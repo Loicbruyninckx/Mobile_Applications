@@ -16,6 +16,7 @@
 | `src/services/supabaseClient.ts` | Op native: de adapter, `detectSessionInUrl: false` en token vernieuwen via `AppState` | AC1, AC6, BR-03 |
 | `src/services/authService.ts` | Nieuw: `onSessionRefreshed`, alleen op native | AC5 |
 | `src/state/useAuthStore.ts` | Herstelt de gebruiker na een vernieuwde sessie | AC5 |
+| `app/(app)/profiel.tsx` | Toont een foutmelding als uitloggen mislukt (review N2) | AC4 |
 
 ### Controle
 
@@ -32,19 +33,40 @@
 
 Het script gebruikte de echte adapter en Supabase-client, met een nagebootste SecureStore en een nagebootst netwerk. Het staat niet in de repo, want er is geen unit-testframework en een nieuw framework valt buiten de story. De andere Cypress-tests zijn niet uitgevoerd.
 
+### Opgelost na de code review (N1 en N2)
+
+- **N1, `secureSessionStorage.ts`:** een leesfout op het aantal telt nu als "aantal onbekend". Een onleesbaar stuk telt als een stuk dat bestaat en gewist moet worden. De zoeklus stopt bij het eerste ontbrekende stuk, of na 100 onleesbare stukken na elkaar. Fouten bij het schrijven of wissen zelf blijven gemeld.
+- **N2, `profiel.tsx`:** mislukt uitloggen toont een Nederlandse melding onder de knop.
+
+| Controle | Resultaat |
+| --- | --- |
+| Script: inloggen en uitloggen bij een onleesbaar aantal, een onleesbaar stuk, beide, alle stukken en alles onleesbaar | Geslaagd. Na uitloggen is de opslag leeg, na inloggen is de sessie heel en zijn er geen oude stukken |
+| Hetzelfde script zonder leesfout, en op de code van voor de fix | Zonder leesfout geslaagd. De oude code faalt bij een onleesbaar aantal en als alle stukken onleesbaar zijn |
+| Script: schrijf- en wisfouten, ook samen met een leesfout | Telkens de Nederlandse fout. Opnieuw wissen lukt daarna |
+| Script: uitloggen zonder internet, met een geldig en een verlopen token | Zoals beschreven bij Aandachtspunten |
+| Tijdelijke Cypress-test op web: uitloggen met een verlopen token en geblokkeerde vernieuwing | Melding zichtbaar op Profiel |
+| Cypress `login.cy.ts` | 3 van 3 geslaagd |
+| `npx tsc --noEmit`, `npx expo export -p web` | Alleen de 21 bekende TS2307-fouten, export geslaagd |
+
+Het script gebruikte een nagebootste SecureStore en een nagebootst netwerk. Het script en de tijdelijke test staan niet in de repo. **Nog te testen op toestel.**
+
 ### Nog te testen op toestel
 
 1. Inloggen, de app wegvegen en opnieuw openen: je ziet meteen Home.
 2. Uitloggen, wegvegen en openen: je ziet het loginscherm.
 3. Inloggen met een account met een emoji in de gebruikersnaam en de app herstarten.
 4. Inloggen, de app sluiten en wachten tot het token verlopen is (standaard 1 uur). Open in vliegtuigmodus, wacht op het loginscherm en zet het internet weer aan: je komt vanzelf op Home.
-5. Bij de app-info van Android staan geen microfoon en geen locatie "altijd toestaan".
+5. Inloggen, wachten tot het token verlopen is en uitloggen in vliegtuigmodus: na ongeveer 25 seconden zie je de melding op Profiel.
+6. Bij de app-info van Android staan geen microfoon en geen locatie "altijd toestaan".
 
 ### Aandachtspunten
 
 - **Offline starten met een verlopen token is traag.** Supabase blijft ongeveer 25 seconden proberen, zolang zie je de spinner. Daarna komt het loginscherm. Is het internet terug, dan duurt het herstel tot ongeveer anderhalve minuut. Dat zijn vaste tijden in Supabase.
 - **Android toont onze uitleg niet in de toestemmingsvraag.** De teksten in `app.json` verschijnen alleen op iOS. Op Android moet de uitleg in de app zelf staan. Dat hoort bij Story_003 tot Story_006.
-- **Uitloggen zonder internet met een verlopen token** geeft de bestaande foutmelding en de sessie blijft bewaard.
+- **Uitloggen zonder internet** hangt af van het token:
+  - **Nog geldig:** de sessie is meteen van het toestel gewist en je ziet het loginscherm.
+  - **Verlopen:** na ongeveer 25 seconden staat op Profiel "Er ging iets mis. Controleer je internetverbinding en probeer opnieuw." Je blijft ingelogd en de sessie blijft bewaard. Supabase onthoudt de mislukking 60 seconden. Opnieuw uitloggen lukt dus pas daarna, ook als het internet al terug is.
+- **De melding op Profiel wordt niet vanzelf voorgelezen**, terwijl `design.md` dat vraagt voor nieuwe foutmeldingen. De primitive `Text` ondersteunt `accessibilityLiveRegion` nog niet.
 
 ### Technische aannames
 

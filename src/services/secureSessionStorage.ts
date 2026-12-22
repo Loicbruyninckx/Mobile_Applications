@@ -4,6 +4,9 @@ import * as SecureStore from 'expo-secure-store';
 /** Een teken is hoogstens 3 bytes, dus een stuk blijft onder de grens van 2048 bytes van SecureStore. */
 const MAX_CHUNK_LENGTH = 600;
 
+/** Zoveel onleesbare stukken na elkaar en het zoeken stopt. Een sessie telt normaal ongeveer 20 stukken. */
+const MAX_UNREADABLE_IN_A_ROW = 100;
+
 const countKey = (key: string) => `${key}.count`;
 const chunkKey = (key: string, index: number) => `${key}.${index}`;
 
@@ -25,10 +28,17 @@ export function splitIntoChunks(value: string): string[] {
   return chunks;
 }
 
-/** Leest het aantal stukken. Geeft undefined als het ontbreekt of geen getal is (Story_001, AC3). */
+/**
+ * Leest het aantal stukken. Geeft undefined als het ontbreekt, geen getal is of onleesbaar is (Story_001, AC3).
+ * Een leesfout telt als "aantal onbekend", anders zou ze ook bewaren en wissen blokkeren (review N1).
+ */
 async function readCount(key: string): Promise<number | undefined> {
-  const stored = await SecureStore.getItemAsync(countKey(key));
-  return stored !== null && /^\d+$/.test(stored) ? Number(stored) : undefined;
+  try {
+    const stored = await SecureStore.getItemAsync(countKey(key));
+    return stored !== null && /^\d+$/.test(stored) ? Number(stored) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Leest alle stukken en plakt ze aan elkaar. Geeft undefined als er iets ontbreekt (Story_001, AC3). */
@@ -45,15 +55,39 @@ async function readValue(key: string): Promise<string | undefined> {
   return value;
 }
 
+/** Kijkt of een stuk bestaat. Een onleesbaar stuk bestaat ook en moet dus gewist worden (Story_001, AC4, review N1). */
+async function findChunk(key: string, index: number): Promise<'readable' | 'unreadable' | 'missing'> {
+  try {
+    const chunk = await SecureStore.getItemAsync(chunkKey(key, index));
+    return chunk === null ? 'missing' : 'readable';
+  } catch {
+    return 'unreadable';
+  }
+}
+
+/**
+ * Zoekt vanaf `start` het eerste stuk dat niet bestaat (Story_001, AC4).
+ * Stopt ook na 100 onleesbare stukken na elkaar. Anders blijft de lus draaien als elke leesactie mislukt (review N1).
+ */
+async function findEnd(key: string, start: number): Promise<number> {
+  let end = start;
+  let unreadableInARow = 0;
+  while (unreadableInARow < MAX_UNREADABLE_IN_A_ROW) {
+    const chunk = await findChunk(key, end);
+    if (chunk === 'missing') return end;
+    unreadableInARow = chunk === 'unreadable' ? unreadableInARow + 1 : 0;
+    end += 1;
+  }
+  return end;
+}
+
 /**
  * Verwijdert alle stukken vanaf `firstIndex` (Story_001, AC4).
- * Zoekt ook verder dan het bekende aantal, want na een onderbroken schrijfactie ontbreekt dat aantal.
+ * Zoekt ook verder dan het bekende aantal, want dat ontbreekt na een onderbroken schrijfactie of een leesfout.
  * Verwijdert van achter naar voor: bij een onderbreking blijft er geen gat en vindt een volgende keer de rest.
  */
 async function removeChunksFrom(key: string, firstIndex: number, knownCount: number): Promise<void> {
-  let end = Math.max(firstIndex, knownCount);
-  while ((await SecureStore.getItemAsync(chunkKey(key, end))) !== null) end += 1;
-
+  const end = await findEnd(key, Math.max(firstIndex, knownCount));
   for (let index = end - 1; index >= firstIndex; index -= 1) {
     await SecureStore.deleteItemAsync(chunkKey(key, index));
   }

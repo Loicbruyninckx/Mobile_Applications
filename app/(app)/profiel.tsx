@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { Avatar } from '../../src/components/primitives/Avatar';
 import { Card } from '../../src/components/primitives/Card';
@@ -9,6 +10,17 @@ import { colors } from '../../src/theme/colors';
 
 export default function ProfielScreen() {
   const { user, logout, isLoading } = useAuthStore();
+  const [logoutError, setLogoutError] = useState<string | undefined>();
+
+  /** Logt uit en toont een melding als dat mislukt, bijvoorbeeld zonder internet (Story_001, AC4, review N2). */
+  const handleLogout = async () => {
+    setLogoutError(undefined);
+    try {
+      await logout();
+    } catch (e) {
+      setLogoutError(e instanceof Error ? e.message : 'Uitloggen is mislukt. Probeer opnieuw.');
+    }
+  };
 
   return (
     <Screen padding="lg">
@@ -22,9 +34,14 @@ export default function ProfielScreen() {
             </Stack>
           </Stack>
         )}
-        <Card>
-          <MenuRow label="Uitloggen" onPress={logout} isLoading={isLoading} danger testID="logout-button" />
-        </Card>
+        <Stack gap="sm">
+          <Card>
+            <MenuRow label="Uitloggen" onPress={handleLogout} isLoading={isLoading} danger testID="logout-button" />
+          </Card>
+          {logoutError !== undefined && (
+            <Text color={colors.error} testID="logout-error">{logoutError}</Text>
+          )}
+        </Stack>
       </Stack>
     </Screen>
   );
