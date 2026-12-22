@@ -1,7 +1,7 @@
 # Analyse: bierapp-native
 
 - **Datum:** 22 december 2026
-- **Status:** wacht op goedkeuring van Loïc
+- **Status:** goedgekeurd door Loïc op 22 december 2026
 - **Template:** `analysis_template_v1.0.md`. Weggelaten omdat ze hier niets toevoegen: naamgeving, business events, audit, capaciteit, observability en het volledige domeinmodel (dat staat in `.adf/project-context.md`).
 
 ## 1. Doel en scope
