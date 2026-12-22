@@ -6,7 +6,9 @@ cypress/videos/
 cypress/screenshots/
 .DS_Store
 docs
-.claude
+.claude/*
+!.claude/agents/
+!.claude/skills/
 .idea
 .expo
 *.pem
@@ -22,9 +24,6 @@ yarn-error.*
 expo-env.d.ts
 # @end expo-cli
 storybook-static/
-
-# Claude Code
-CLAUDE.md
 
 # Cypress: wachtwoorden van de testaccounts
 cypress.env.json
