@@ -4,7 +4,7 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 
 | LineId | StoryId | Title | Epic | Status | Taak |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Story_001 | Ingelogd blijven na een herstart | Basis op Android | ToDo | 1 |
+| 1 | Story_001 | Ingelogd blijven na een herstart | Basis op Android | Doing | 1 |
 | 2 | Story_002 | Alles zichtbaar naast notch, statusbalk en toetsenbord | Basis op Android | ToDo | 2 |
 | 3 | Story_003 | Een foto uit de galerij bij een rating, alleen zichtbaar voor je groepen | Foto en locatie | ToDo | 3 |
 | 4 | Story_004 | Een foto maken met de camera bij een rating | Foto en locatie | ToDo | 3 |
@@ -15,3 +15,7 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 | 9 | Story_009 | Je account en foto's verwijderen | Account en privacy | ToDo | 6c |
 | 10 | Story_010 | De privacyverklaring lezen zonder account | Account en privacy | ToDo | 6c |
 | 11 | Story_011 | Code opruimen volgens de schoolregels | Codekwaliteit | ToDo | 6d |
+
+## Opmerkingen
+
+- Story_001: gebouwd op 22 december 2026, nog te testen op toestel. Zie `development-summary.md`.

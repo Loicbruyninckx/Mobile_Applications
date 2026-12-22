@@ -3,6 +3,7 @@ import {
   getCurrentUser,
   login as loginService,
   logout as logoutService,
+  onSessionRefreshed,
   onSignedOut,
   register as registerService,
 } from '../services/authService';
@@ -21,6 +22,22 @@ interface AuthState {
 
 let stopListening: (() => void) | undefined;
 
+/**
+ * Logt de gebruiker opnieuw in als Supabase zijn sessie later toch kon vernieuwen (Story_001, AC5).
+ * Doet niets als er al iemand ingelogd is, ook als dat tijdens het laden gebeurde.
+ */
+async function restoreUser(): Promise<void> {
+  if (useAuthStore.getState().isAuthenticated) return;
+  try {
+    const user = await getCurrentUser();
+    if (user !== undefined && !useAuthStore.getState().isAuthenticated) {
+      useAuthStore.setState({ user, isAuthenticated: true });
+    }
+  } catch {
+    // De gebruiker blijft op het loginscherm en kan daar gewoon inloggen.
+  }
+}
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: undefined,
   isAuthenticated: false,
@@ -31,7 +48,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (get().isInitialized) return;
 
     stopListening?.();
-    stopListening = onSignedOut(() => set({ user: undefined, isAuthenticated: false }));
+    const stopSignedOut = onSignedOut(() => set({ user: undefined, isAuthenticated: false }));
+    const stopRefreshed = onSessionRefreshed(restoreUser);
+    stopListening = () => {
+      stopSignedOut();
+      stopRefreshed();
+    };
 
     try {
       const user = await getCurrentUser();

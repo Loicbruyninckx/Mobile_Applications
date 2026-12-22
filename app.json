@@ -12,10 +12,20 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "be.loicbruyninckx.bierapp",
       "adaptiveIcon": {
         "foregroundImage": "./public/icon-512.png",
         "backgroundColor": "#0B0B0B"
-      }
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_BACKGROUND_LOCATION"
+      ],
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -30,10 +40,50 @@
     "plugins": [
       "expo-router",
       "expo-asset",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Bierapp gebruikt je camera om een foto van je bier te maken en QR-codes van groepen te scannen.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Bierapp gebruikt je foto's om een foto bij je rating te zetten.",
+          "cameraPermission": "Bierapp gebruikt je camera om een foto van je bier te maken en QR-codes van groepen te scannen.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Bierapp zet je locatie bij een foto, zodat je groep ziet waar je bent.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "3d96d65b-7548-4b0e-9243-f76a21406a1b"
+      }
+    },
+    "owner": "loicbruyninckx"
   }
 }

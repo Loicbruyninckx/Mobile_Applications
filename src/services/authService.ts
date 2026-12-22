@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import type { AuthError, User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase } from './supabaseClient';
 import type { User } from '../types/User';
@@ -90,6 +91,23 @@ export async function getCurrentUser(): Promise<User | undefined> {
 export function onSignedOut(callback: () => void): () => void {
   const { data } = supabase.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') {
+      callback();
+    }
+  });
+  return () => data.subscription.unsubscribe();
+}
+
+/**
+ * Meldt dat Supabase de sessie vernieuwd heeft (Story_001, AC5).
+ * Nodig als de app zonder internet startte met een verlopen token: de sessie komt dan pas later terug.
+ * Alleen op native, want op web verandert het gedrag niet (BR-03).
+ * Geeft een functie terug die het luisteren stopt.
+ */
+export function onSessionRefreshed(callback: () => void): () => void {
+  if (Platform.OS === 'web') return () => undefined;
+
+  const { data } = supabase.auth.onAuthStateChange((event) => {
+    if (event === 'TOKEN_REFRESHED') {
       callback();
     }
   });
