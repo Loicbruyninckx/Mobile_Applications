@@ -1,7 +1,7 @@
 # Architectuur: bierapp-native
 
 - **Datum:** 22 december 2026
-- **Status:** wacht op nazicht door Loïc
+- **Status:** goedgekeurd door Loïc op 22 december 2026
 - **Basis:** `.adf/project-context.md`, `.adf/work-items/bierapp-native/analysis.md` en de code op `opdracht-2-native`
 
 ## 1. Uitgangspunt
