@@ -462,7 +462,7 @@ Beperk het veld niet tot 30 tekens. Anders wordt een te lange naam stil afgeknip
 > Ga naar Profiel, tik op "Account verwijderen" en typ VERWIJDER. Je account, ratings, foto's en locaties verdwijnen dan. Groepen met andere leden blijven bestaan. Bieren en cafés die je toevoegde, blijven ook bestaan, zonder je naam.
 >
 > **Vragen?**
-> Mail naar [CONTACTADRES].
+> Mail naar loic.bruyninckx@gmail.com.
 
 Elke zin moet kloppen met de gebouwde code (Story_010, AC5). Kijk bij het bouwen vooral na:
 
@@ -505,7 +505,7 @@ Alleen criteria die de gebruiker op het scherm ziet. De rest hoort bij het bouwe
 | Story_009 | AC1, AC2, AC3, AC7, AC8 | Verwijderen: bevestiging en teksten |
 | Story_010 | AC1 tot AC4, AC6 | Privacy: links, terugknop en tekst |
 
-## 8. Keuzes en open punten
+## 8. Keuzes en beslissingen
 
 De stories laten deze keuzes open. Ze gelden als Loïc dit ontwerp goedkeurt.
 
@@ -516,4 +516,4 @@ De stories laten deze keuzes open. Ze gelden als Loïc dit ontwerp goedkeurt.
 | K3 | De melding bij een onbekende groepscode krijgt een nieuwe tekst, ook bij het intypen | "Overtypte" klopt niet na een scan |
 | K4 | De bevestiging voor het verwijderen vervangt tijdelijk de inhoud van Profiel | De uitleg staat zeker in beeld |
 
-**Open (blokkeert het bouwen niet):** OQ-02, het contactadres in de privacyverklaring. Loïc vult `[CONTACTADRES]` in vóór het indienen.
+**Beslist:** OQ-02, het contactadres in de privacyverklaring is loic.bruyninckx@gmail.com (Loïc, 22 december 2026). Dit vervangt het invulveld `[CONTACTADRES]` uit `stories.md` en `taak-6c.md`.
