@@ -1,7 +1,7 @@
 # Design: bierapp-native
 
 - **Datum:** 22 december 2026
-- **Status:** concept, wacht op goedkeuring van Loïc
+- **Status:** goedgekeurd door Loïc op 22 december 2026
 - **Basis:** `stories.md`, `.adf/architecture/`, `docs/wireframes`, `src/theme/colors.ts` en de bestaande schermen
 - **Ontwerpprincipes:** de 9 uit de cursus (hoofdstuk 3.2), zoals ze in `docs/stappenplan.md` bij stap 10 staan
 
@@ -507,7 +507,7 @@ Alleen criteria die de gebruiker op het scherm ziet. De rest hoort bij het bouwe
 
 ## 8. Keuzes en beslissingen
 
-De stories laten deze keuzes open. Ze gelden als Loïc dit ontwerp goedkeurt.
+De stories laten deze keuzes open. Loïc keurde ze goed op 22 december 2026.
 
 | ID | Keuze | Waarom |
 | --- | --- | --- |
