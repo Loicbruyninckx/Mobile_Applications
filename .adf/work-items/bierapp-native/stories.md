@@ -566,7 +566,7 @@ Als bezoeker wil ik de privacyverklaring lezen zonder account, zodat ik weet wat
 - AC3: De tekst behandelt login, e-mail, gebruikersnaam, ratings, foto's, locatie en groepen, en noemt Supabase als verwerker.
 - AC4: De tekst bevat de twee punten van BR-38 en legt uit hoe je het account verwijdert.
 - AC5: Elke uitspraak klopt met de code en met hoofdstuk 5 van `analysis.md`.
-- AC6: Zolang ze onbekend zijn, staan de regio en het contactadres er als `[REGIO SUPABASE]` en `[CONTACTADRES]`. Vóór het indienen zijn ze ingevuld.
+- AC6: De tekst noemt Frankfurt, Duitsland (EU) als plaats waar Supabase de gegevens bewaart. Zolang het contactadres onbekend is, staat er `[CONTACTADRES]`. Vóór het indienen is het ingevuld.
 
 **Testscenario's**
 
@@ -582,9 +582,12 @@ Als bezoeker wil ik de privacyverklaring lezen zonder account, zodat ik weet wat
 **Demo:** de verklaring openen vanaf registreren, zonder in te loggen.
 **Waarde:** duidelijkheid over gegevens vóór iemand een account maakt.
 **Buiten scope:** toestemming laten aanvinken, een Engelse versie.
-**Open vragen (blokkeren het bouwen niet)**
+**Beslist**
 
-- OQ-01: in welke regio staan de gegevens bij Supabase? Loïc kijkt dit na.
+- OQ-01: de gegevens staan bij Supabase in `eu-central-1` (Frankfurt, Duitsland). Nagekeken door Loïc op 22 december 2026. Dit vervangt het invulveld `[REGIO SUPABASE]` uit `taak-6c.md`.
+
+**Open vraag (blokkeert het bouwen niet)**
+
 - OQ-02: welk contactadres komt in de verklaring? Loïc vult dit in.
 
 ---
@@ -665,6 +668,10 @@ Als ontwikkelaar wil ik dat de code de schoolregels volgt, zodat ze klaar is om 
 | R10 | BR-39, BR-40 | Elke story, via DoD-1 |
 | Schoolregels | `CLAUDE.md` | Story_011, en elke story via DoD-5 |
 
-## Open vragen
+## Beslissingen en open vragen
 
-OQ-01 en OQ-02 horen bij Story_010. OQ-03 (aanvaardt de lector een app die alleen voor Android is?) raakt alle stories en blijft open bij Loïc. Tot er een antwoord is, blijft Android het enige native platform.
+| ID | Status | Antwoord |
+| --- | --- | --- |
+| OQ-01 | Beslist door Loïc op 22 december 2026 | Regio `eu-central-1` (Frankfurt), zie Story_010 |
+| OQ-02 | Open, blokkeert niet | Contactadres voor de privacyverklaring, zie Story_010 |
+| OQ-03 | Beslist door Loïc op 22 december 2026 | Alleen Android is goed. Geldt voor alle stories |
