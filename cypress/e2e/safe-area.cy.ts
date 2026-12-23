@@ -73,6 +73,21 @@ describe('Veilige zones (Story_002)', () => {
   });
 });
 
+describe('Offline balk onder de statusbalk (Story_007, AC1)', () => {
+  it('de statusbalk blijft vrij en die ruimte staat er niet dubbel', () => {
+    openApp(INSETS);
+    cy.window().then((win) => {
+      Object.defineProperty(win.navigator, 'onLine', { configurable: true, get: () => false });
+      win.dispatchEvent(new win.Event('offline'));
+    });
+    expectTop(cy.get('[data-testid="offline-banner"]'), INSETS.top);
+    cy.get('[data-testid="offline-banner"]').then(($banner) => {
+      expectTop(cy.get('[data-testid="home-screen"]'), $banner[0].getBoundingClientRect().bottom);
+    });
+    cy.get('[data-testid="tab-bar"]').should('have.css', 'padding-bottom', `${INSETS.bottom + 6}px`);
+  });
+});
+
 /** De Android-terugknop roept dezelfde functie op als de knop op het scherm. De knop van Android zelf test je op een gsm. */
 describe('Terug van groepsdetail naar Groepen (Story_002, AC4)', () => {
   beforeEach(() => openApp(NO_INSETS));

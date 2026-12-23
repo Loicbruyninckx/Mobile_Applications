@@ -98,6 +98,7 @@ const mocks = {
   'expo-crypto': { randomUUID: () => 'uuid' },
   'expo-image-manipulator': { ImageManipulator, SaveFormat: { JPEG: 'jpeg' } },
   'expo-image-picker': picker,
+  'expo-network': { getNetworkStateAsync: async () => fake.network() },
   './supabaseClient': { supabase },
 };
 
@@ -143,6 +144,7 @@ beforeEach(() => {
     inserted: {},
     photoWidth: 4000,
     permission: { granted: true, canAskAgain: true },
+    network: () => ({ isInternetReachable: true }),
     pick: () => ({ canceled: false, assets: [{ uri: 'file:///groot.jpg' }] }),
   };
 });
@@ -239,4 +241,44 @@ test('Story_003: mislukt alleen het delen, dan blijft de foto bestaan', async ()
   fake.fail = 'rating_shares';
   await assert.rejects(app.addRating(ratingInput()), { name: 'RatingShareError' });
   assert.ok(!fake.log.includes('remove'));
+});
+
+const OFFLINE = () => ({ isInternetReachable: false });
+const OFFLINE_ERROR = /Geen internet\. Je rating is niet gepost, maar alles staat er nog/;
+
+test('Story_007 AC4: posten zonder internet geeft de offline melding, ongeacht welke stap mislukt', async () => {
+  for (const step of ['upload', 'ratings']) {
+    fake.log = [];
+    fake.fail = step;
+    fake.network = OFFLINE;
+    await assert.rejects(app.addRating(ratingInput()), OFFLINE_ERROR);
+    assert.ok(fake.log.filter((entry) => entry === 'upload').length === 1, 'geen automatische nieuwe poging (AC6)');
+  }
+});
+
+test('Story_007: met internet of met een onbekende status blijft de gewone fout', async () => {
+  fake.fail = 'upload';
+  const unknown = [
+    () => ({ isInternetReachable: true }),
+    () => ({}),
+    () => {
+      throw new Error('onbekend');
+    },
+  ];
+  for (const network of unknown) {
+    fake.network = network;
+    await assert.rejects(app.addRating(ratingInput()), /Je foto kon niet geüpload worden/);
+  }
+});
+
+test('Story_007 AC5: is de rating bewaard maar niet gedeeld, dan zegt de app niet dat ze niet gepost is', async () => {
+  fake.fail = 'rating_shares';
+  fake.network = OFFLINE;
+  await assert.rejects(app.addRating(ratingInput()), app.RatingShareError);
+});
+
+test('Story_007: een onleesbare foto houdt haar eigen fout, ook zonder internet', async () => {
+  fake.fail = 'open';
+  fake.network = OFFLINE;
+  await assert.rejects(app.addRating(ratingInput()), /Deze foto kon niet geopend worden/);
 });

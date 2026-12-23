@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { openInMap } from '../../src/services/locationService';
 import { getMyRatings } from '../../src/services/ratingService';
+import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
@@ -60,7 +61,7 @@ export default function MijnRatingsScreen() {
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Laden mislukt.'));
   }, []);
 
-  useFocusEffect(load);
+  useLoadOnFocus(load);
 
   const visibleRatings = useMemo(() => {
     if (ratings === undefined) return [];

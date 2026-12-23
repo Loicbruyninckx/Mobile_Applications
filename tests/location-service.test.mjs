@@ -35,6 +35,7 @@ const mocks = {
       },
     },
   },
+  'expo-network': { getNetworkStateAsync: async () => ({ isInternetReachable: true }) },
   'expo-location': {
     Accuracy: { Balanced: 3 },
     getForegroundPermissionsAsync: async () => fake.current(),
@@ -95,7 +96,7 @@ before(async () => {
       {
         name: 'mocks',
         setup(pluginBuild) {
-          pluginBuild.onResolve({ filter: /^(react-native|expo-location|\.\/(photoService|authService|supabaseClient))$/ }, ({ path }) => ({
+          pluginBuild.onResolve({ filter: /^(react-native|expo-location|expo-network|\.\/(photoService|authService|supabaseClient))$/ }, ({ path }) => ({
             path,
             namespace: 'mock',
           }));

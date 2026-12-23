@@ -1,7 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { getHomeData } from '../../src/services/homeService';
 import { openInMap } from '../../src/services/locationService';
+import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
@@ -51,7 +52,7 @@ export default function HomeScreen() {
       });
   }, []);
 
-  useFocusEffect(useCallback(() => load(false), [load]));
+  useLoadOnFocus(useCallback(() => load(false), [load]));
   const refresh = useCallback(() => load(true), [load]);
 
   const groupNames = useMemo(() => new Map((data?.groups ?? []).map((group) => [group.id, group.name])), [data]);

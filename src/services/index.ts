@@ -7,3 +7,4 @@ export * from './homeService';
 export * from './photoService';
 export * from './locationService';
 export * from './cameraService';
+export * from './networkService';

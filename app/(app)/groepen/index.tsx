@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { canScanQrCode } from '../../../src/services/cameraService';
 import {
   createGroup,
@@ -21,6 +21,7 @@ import { StyledButton } from '../../../src/components/StyledButton';
 import { GroupCard } from '../../../src/components/GroupCard';
 import { CardSkeleton } from '../../../src/components/CardSkeleton';
 import { useJoinResult } from '../../../src/hooks/useJoinResult';
+import { useLoadOnFocus } from '../../../src/hooks/useLoadOnFocus';
 import { colors } from '../../../src/theme/colors';
 import type { GroupWithMemberCount, JoinGroupResult } from '../../../src/types/Group';
 
@@ -61,7 +62,7 @@ export default function GroepenScreen() {
       .catch((e: unknown) => setLoadError(e instanceof Error ? e.message : 'Laden mislukt.'));
   }, []);
 
-  useFocusEffect(load);
+  useLoadOnFocus(load);
 
   // Het resultaat komt van het scanscherm. Wis het, zodat de melding maar één keer komt (Story_006, AC3).
   useEffect(() => {

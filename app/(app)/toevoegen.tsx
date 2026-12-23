@@ -99,7 +99,8 @@ export default function ToevoegenScreen() {
     useCallback(() => {
       getMyGroups()
         .then(setGroups)
-        .catch(() => setGroups([]));
+        // De groepen die er al stonden blijven staan, zodat de keuze niet verdwijnt zonder internet (Story_007, AC4).
+        .catch(() => undefined);
     }, []),
   );
 

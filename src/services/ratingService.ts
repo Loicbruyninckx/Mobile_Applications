@@ -1,6 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { getCurrentUserId } from './authService';
-import { getSignedPhotoUrls, removeUnusedPhoto, uploadPhoto } from './photoService';
+import { isOffline } from './networkService';
+import { getSignedPhotoUrls, PHOTO_OPEN_ERROR, removeUnusedPhoto, uploadPhoto } from './photoService';
 import { supabase } from './supabaseClient';
 import {
   BEER_COLUMNS,
@@ -21,6 +22,8 @@ import type { FeedRating, MyRating, NewRatingInput, Rating } from '../types/Rati
 
 const SEARCH_LIMIT = 8;
 const UNIQUE_VIOLATION = '23505';
+const OFFLINE_POST_ERROR =
+  'Geen internet. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je weer verbinding hebt.';
 
 export class RatingShareError extends Error {
   constructor() {
@@ -204,12 +207,12 @@ async function saveRating(input: NewRatingInput, photoPath?: string): Promise<Ra
 }
 
 /**
- * Post een rating, met of zonder foto (Story_003, architectuur hoofdstuk 5).
+ * Voert de stappen van het posten uit, met of zonder foto (Story_003, architectuur hoofdstuk 5).
  * De foto gaat eerst. Mislukt de upload, dan wordt er niets bewaard (AC8).
  * Mislukt daarna het bier, het café of de rating, dan verdwijnt de foto weer (AC9).
  * Mislukt alleen het delen, dan blijven de rating en de foto bestaan en volgt een RatingShareError.
  */
-export async function addRating(input: NewRatingInput): Promise<Rating> {
+async function postRating(input: NewRatingInput): Promise<Rating> {
   const photoPath = input.photoUri !== undefined ? await uploadPhoto(input.photoUri) : undefined;
 
   let rating: Rating;
@@ -229,4 +232,28 @@ export async function addRating(input: NewRatingInput): Promise<Rating> {
   }
 
   return rating;
+}
+
+/**
+ * Kiest de fout die de gebruiker ziet als het posten mislukt (Story_007, AC4).
+ * Zonder internet is dat de offline melding. Twee fouten blijven altijd staan: de rating is wel bewaard maar
+ * niet gedeeld, en de foto is onleesbaar. Die los je niet op door later opnieuw te posten.
+ */
+async function toPostError(error: unknown): Promise<unknown> {
+  if (error instanceof RatingShareError) return error;
+  if (error instanceof Error && error.message === PHOTO_OPEN_ERROR) return error;
+  return (await isOffline()) ? new Error(OFFLINE_POST_ERROR) : error;
+}
+
+/**
+ * Post een rating (Story_003, Story_005 en Story_007).
+ * De app probeert altijd, ook als de status offline is, want die kan verouderd zijn. Ze probeert nooit zelf opnieuw (Story_007, AC6).
+ * Gooit een Nederlandse fout als het mislukt.
+ */
+export async function addRating(input: NewRatingInput): Promise<Rating> {
+  try {
+    return await postRating(input);
+  } catch (e) {
+    throw await toPostError(e);
+  }
 }
