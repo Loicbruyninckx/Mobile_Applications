@@ -36,6 +36,8 @@ const GROUPS_NOT_LOADED =
   'Je groepen zijn nog niet geladen. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je groepen er staan.';
 const CAFE_NOT_CONFIRMED =
   'Je nieuwe café is nog niet toegevoegd. Tik op "Gebruik dit café" of op "Annuleren" en post dan opnieuw.';
+const CAFE_NOT_CHOSEN =
+  'Je hebt nog geen café gekozen. Kies er een uit de lijst, voeg het toe of maak het zoekveld leeg, en post dan opnieuw.';
 
 interface BeerForm {
   name: string;
@@ -183,6 +185,13 @@ export default function ToevoegenScreen() {
     setCafeFormError(undefined);
   };
 
+  /** Sluit "Nieuw café" zonder café. Het zoekveld gaat mee leeg, anders houdt die tekst het posten tegen (review N33). */
+  const cancelNewCafe = () => {
+    setCafeForm(undefined);
+    setCafeFormError(undefined);
+    setCafeQuery('');
+  };
+
   /** Haalt één keer de locatie op bij de huidige foto (Story_005, AC2 en AC5). */
   const addLocation = async () => {
     const photo = photoNumber.current;
@@ -275,6 +284,11 @@ export default function ToevoegenScreen() {
     // Anders wordt de rating zonder het ingevulde café bewaard, en dat is achteraf niet te herstellen (punt 16 van de volledige test).
     if (cafeForm !== undefined) {
       setError(CAFE_NOT_CONFIRMED);
+      return;
+    }
+    // Hetzelfde verlies: er staat een café in het zoekveld, maar er is er geen gekozen (review N33).
+    if (cafeChoice === undefined && cafeQuery.trim() !== '') {
+      setError(CAFE_NOT_CHOSEN);
       return;
     }
     // Zonder de groepen zou de rating met niemand gedeeld worden, en dat is achteraf niet te herstellen (Story_007).
@@ -540,10 +554,7 @@ export default function ToevoegenScreen() {
                 <StyledButton
                   label="Annuleren"
                   variant="secondary"
-                  onPress={() => {
-                    setCafeForm(undefined);
-                    setCafeFormError(undefined);
-                  }}
+                  onPress={cancelNewCafe}
                 />
               </Stack>
             </Card>

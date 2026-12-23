@@ -165,9 +165,52 @@ describe('Bier en café toevoegen', () => {
     // Annuleren mag ook: dan post je bewust zonder café.
     fillForm();
     cy.contains('Annuleren').click();
+    get('cafe-search').should('have.value', '');
     get('save-rating-button').click();
     cy.wait('@save').its('request.body').should('not.have.property', 'cafe_id');
     cy.get('@cafe.all').should('have.length', 1);
+  });
+
+  it('een getypt café zonder keuze houdt het posten tegen, tot je kiest of het veld leegmaakt (review N33)', () => {
+    cy.intercept('GET', '**/rest/v1/beers*', { body: [{ id: 'bier', name: 'Testbier', created_at: CREATED_AT }] });
+    cy.intercept('GET', '**/rest/v1/cafes*', { body: [{ id: 'kroeg', name: 'De Kroeg', city: 'Leuven', created_at: CREATED_AT }] });
+    const fillForm = (cafe: string) => {
+      get('beer-search').type('Testbier');
+      get('beer-result').first().click();
+      get('star-4').click();
+      get('cafe-search').type(cafe);
+    };
+    const postIsBlocked = () => {
+      get('save-rating-button').click();
+      get('rating-error').should('contain.text', 'Je hebt nog geen café gekozen.');
+    };
+
+    // Kiezen uit de lijst: het café gaat mee.
+    fillForm('De Kroeg');
+    postIsBlocked();
+    get('cafe-search').should('have.value', 'De Kroeg');
+    get('beer-selected').should('contain.text', 'Testbier');
+    cy.get('@save.all').should('have.length', 0);
+    get('cafe-result').first().click();
+    get('save-rating-button').click();
+    cy.wait('@save').its('request.body').should('include', { cafe_id: 'kroeg' });
+    get('rating-toast').should('contain.text', 'opgeslagen');
+
+    // "Wijzig" laat de tekst staan, dus dan is er opnieuw geen café gekozen. Het veld leegmaken is bewust zonder café posten.
+    fillForm('De Kroeg');
+    get('cafe-result').first().click();
+    get('cafe-selected').click();
+    postIsBlocked();
+    cy.get('@save.all').should('have.length', 1);
+    get('cafe-search').clear();
+    get('save-rating-button').click();
+    cy.wait('@save').its('request.body').should('not.have.property', 'cafe_id');
+    get('rating-toast').should('contain.text', 'opgeslagen');
+
+    // Alleen spaties is geen café.
+    fillForm('   ');
+    get('save-rating-button').click();
+    cy.wait('@save').its('request.body').should('not.have.property', 'cafe_id');
   });
 
   it('dubbel tikken op "Post rating" bewaart één rating', () => {
