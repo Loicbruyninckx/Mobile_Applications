@@ -6,6 +6,9 @@ import type { GroupMemberWithProfile } from '../types/GroupMember';
 export const GROUP_NAME_MAX = 50;
 export const INVITE_CODE_LENGTH = 6;
 
+const QR_PREFIX = 'BIERAPP:';
+const GROUP_QR_PATTERN = /^BIERAPP:([A-Z0-9]{6})$/;
+
 function readMemberCount(row: Row): number {
   const value = row.group_members;
   if (!Array.isArray(value)) return 0;
@@ -76,6 +79,19 @@ export function normalizeInviteCode(input: string): string {
     .slice(0, INVITE_CODE_LENGTH);
 }
 
+/** Maakt de inhoud van de QR-code van een groep, bijvoorbeeld `BIERAPP:ABC234` (Story_006, AC1, ADR004). */
+export function toGroupQrText(inviteCode: string): string {
+  return `${QR_PREFIX}${inviteCode}`;
+}
+
+/**
+ * Haalt de groepscode uit een gescande QR-code, of geeft undefined als de QR-code niet van Bierapp is (Story_006, AC5, BR-19).
+ * Gebruik dit vóór `normalizeInviteCode`, want die maakt van elke tekst een code.
+ */
+export function parseGroupQrText(text: string): string | undefined {
+  return GROUP_QR_PATTERN.exec(text)?.[1];
+}
+
 async function findMembershipByCode(code: string): Promise<Group | undefined> {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData.session?.user.id;
@@ -109,7 +125,7 @@ export async function joinGroupByCode(code: string): Promise<JoinGroupResult> {
   const { data, error } = await supabase.rpc('join_group_by_code', { code: clean });
   if (error) {
     if (error.code === 'P0002') {
-      throw new Error('Deze code bestaat niet. Controleer of je hem juist overtypte.');
+      throw new Error('Deze code bestaat niet. Controleer de code en probeer opnieuw.');
     }
     throw new Error('Joinen mislukt. Controleer je internetverbinding en probeer opnieuw.');
   }

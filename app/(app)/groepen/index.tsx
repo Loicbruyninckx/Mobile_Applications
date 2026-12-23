@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
+import { canScanQrCode } from '../../../src/services/cameraService';
 import {
   createGroup,
   getMyGroups,
@@ -19,12 +20,20 @@ import { Toast } from '../../../src/components/primitives/Toast';
 import { StyledButton } from '../../../src/components/StyledButton';
 import { GroupCard } from '../../../src/components/GroupCard';
 import { CardSkeleton } from '../../../src/components/CardSkeleton';
+import { useJoinResult } from '../../../src/hooks/useJoinResult';
 import { colors } from '../../../src/theme/colors';
-import type { GroupWithMemberCount } from '../../../src/types/Group';
+import type { GroupWithMemberCount, JoinGroupResult } from '../../../src/types/Group';
 
 interface ToastState {
   message: string;
   variant: 'default' | 'success';
+}
+
+/** De melding na het joinen, gelijk voor een getypte en een gescande code (Story_006, AC3). */
+function toJoinToast({ groupName, alreadyMember }: JoinGroupResult): ToastState {
+  return alreadyMember
+    ? { message: `Je bent al lid van ${groupName}.`, variant: 'default' }
+    : { message: `Je bent lid van ${groupName}! 🍻`, variant: 'success' };
 }
 
 function openGroup(id: string) {
@@ -32,6 +41,7 @@ function openGroup(id: string) {
 }
 
 export default function GroepenScreen() {
+  const { joinResult, setJoinResult } = useJoinResult();
   const [groups, setGroups] = useState<GroupWithMemberCount[] | undefined>();
   const [loadError, setLoadError] = useState<string | undefined>();
 
@@ -53,6 +63,13 @@ export default function GroepenScreen() {
 
   useFocusEffect(load);
 
+  // Het resultaat komt van het scanscherm. Wis het, zodat de melding maar één keer komt (Story_006, AC3).
+  useEffect(() => {
+    if (joinResult === undefined) return;
+    setToast(toJoinToast(joinResult));
+    setJoinResult(undefined);
+  }, [joinResult, setJoinResult]);
+
   useEffect(() => {
     if (toast === undefined) return;
     const timer = setTimeout(() => setToast(undefined), 3000);
@@ -65,11 +82,7 @@ export default function GroepenScreen() {
     try {
       const result = await joinGroupByCode(joinCode);
       setJoinCode('');
-      setToast(
-        result.alreadyMember
-          ? { message: `Je bent al lid van ${result.groupName}.`, variant: 'default' }
-          : { message: `Je bent lid van ${result.groupName}! 🍻`, variant: 'success' },
-      );
+      setToast(toJoinToast(result));
       load();
     } catch (e) {
       setJoinError(e instanceof Error ? e.message : 'Joinen mislukt.');
@@ -156,7 +169,9 @@ export default function GroepenScreen() {
             <Stack gap="md" padding="lg">
               <Stack>
                 <Text size="xl" weight="bold" color={colors.onAccent}>Code gekregen?</Text>
-                <Text color={colors.onAccent}>Typ hem hier en je zit erin.</Text>
+                <Text color={colors.onAccent}>
+                  {canScanQrCode ? 'Typ hem hier of scan de QR-code.' : 'Typ hem hier en je zit erin.'}
+                </Text>
               </Stack>
               <Row gap="sm">
                 <Stack flex={1}>
@@ -178,6 +193,14 @@ export default function GroepenScreen() {
                 <Text weight="bold" color={colors.onAccent} testID="join-error">
                   ⚠ {joinError}
                 </Text>
+              )}
+              {canScanQrCode && (
+                <StyledButton
+                  label="Scan QR-code"
+                  variant="dark"
+                  onPress={() => router.push('/groepen/scan')}
+                  testID="scan-qr-button"
+                />
               )}
             </Stack>
           </Card>

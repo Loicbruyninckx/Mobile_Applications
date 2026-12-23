@@ -306,3 +306,60 @@ Op de gsm ook:
 
 - De app wacht hoogstens 10 seconden op de plek en 5 seconden op de plaatsnaam. In de browser telt de tijd om toestemming te geven niet mee.
 - Op web vraagt de app een verse plek. `expo-location` gebruikt anders een oude uit de cache.
+
+## Story_006: groep joinen met een QR-code (taak 5)
+
+- **Datum:** 23 december 2026
+- **Status:** gebouwd, **nog te testen op toestel en met de echte Supabase**
+- **Database:** geen wijziging
+- **Pakketten:** geen nieuwe
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `src/services/groupService.ts` | `toGroupQrText` en `parseGroupQrText`, losse functies. Nieuwe tekst bij een onbekende code (K3) | AC1, AC5, AC6, BR-19 |
+| `src/services/cameraService.ts`, `src/types/Camera.ts` | Nieuw: cameratoestemming, en of scannen bestaat op dit platform | AC8, BR-22 |
+| `src/components/GroupQrCode.tsx`, `app/(app)/groepen/[id].tsx` | QR-code in de kaart met de code | AC1, BR-18 |
+| `app/(app)/groepen/scan.tsx` | Nieuw scanscherm met bevestiging. Op web ga je naar Groepen | AC2, AC4 tot AC9 |
+| `app/(app)/groepen/index.tsx` | Knop "Scan QR-code", alleen op Android | BR-21, BR-22 |
+| `src/hooks/useJoinResult.tsx`, `app/(app)/groepen/_layout.tsx` | Geeft het resultaat van de scan door aan Groepen, dat de melding toont | AC3 |
+| `tests/group-qr.test.mjs`, `cypress/e2e/group-qr.cy.ts` | Nieuw: 6 tests van de services en 3 tests op web | Alle |
+
+### Controle
+
+| Criterium | Hoe nagekeken | Resultaat |
+| --- | --- | --- |
+| AC1 | `group-qr.cy.ts`, en een schermafbeelding uitgelezen met een QR-lezer (`jsqr`): `BIERAPP:ABC234` | Geslaagd op web, **nog te testen op toestel** |
+| AC5, BR-19 | `group-qr.test.mjs`: 15 teksten die geweigerd moeten worden | Geslaagd |
+| AC2 tot AC9, het scanscherm | Tijdelijke Cypress-test van 11 scenario's in de browser, met een nagebootste camera en Supabase | Geslaagd, **nog te testen op toestel** |
+| DoD-1 | `safe-area`, `photo`, `location` en `fonts` in Cypress, en de andere unit tests | Geslaagd |
+| DoD-2 | `npx tsc --noEmit`, `npx expo export` voor web en Android | Alleen de bekende TS2307-fouten, exports geslaagd |
+
+- **De tijdelijke test staat niet in de repo.** Hij had een aangepaste Metro-configuratie nodig, want op web bestaat het scanscherm niet.
+- **Niet uitgevoerd:** `join-group.cy.ts`, `login.cy.ts`, `rate-beer.cy.ts` en de twee privacytests, want die gebruiken de echte database.
+
+### Zelf testen op de gsm
+
+| # | Doe dit | Verwacht |
+| --- | --- | --- |
+| 1 | **Geldige code.** Open een groep op je laptop. Scan met je gsm, ingelogd met een ander account, en hou de camera op de code | Eén keer "Code herkend" met de juiste code. Pas na "Join groep" ben je lid, met de melding "Je bent lid van ..." |
+| 2 | **Annuleren.** Scan opnieuw met een account dat nog geen lid is en tik op "Annuleren" | Terug op Groepen, geen lid |
+| 3 | **Onbekende code.** Maak een QR-code met de tekst `BIERAPP:XXXXXX`, scan ze en bevestig | "Joinen mislukt" en "Deze code bestaat niet. Controleer de code en probeer opnieuw." |
+| 4 | **Andere QR-code.** Scan de QR-code van een website | "Geen QR-code van Bierapp", zonder poging om te joinen |
+| 5 | **Al lid.** Scan de code van een groep waar je al in zit en bevestig | "Je bent al lid van ...", de groep staat er niet dubbel |
+| 6 | **Camera geweigerd.** Trek de cameratoestemming in, open de scanner en weiger | Uitleg, "Code intypen" werkt. Na twee keer weigeren verdwijnt "Camera toestaan" en verwijst de uitleg naar de instellingen |
+| 7 | **Camera uit.** Open de scanner en ga naar een andere tab, of zet de app op de achtergrond | Het groene cameralampje van Android (vanaf versie 12) gaat uit |
+| 8 | **Schermlezer.** Zet TalkBack aan en scan een code | Het resultaat wordt vanzelf voorgelezen, de code teken per teken |
+
+### Afwijkingen en aandachtspunten
+
+- **"Vul de code in"** uit de taak is uitgewerkt zoals in `design.md`: de code staat op het bevestigingsscherm, niet in het invoerveld op Groepen.
+- **Een extra component en hook** die niet in `design.md` staan: `GroupQrCode` en `useJoinResult`. Het resultaat doorgeven via de parameters van expo-router werkte niet.
+- **De bevestiging toont de code, niet de groepsnaam.** Zo staat het in het ontwerp.
+- **Een foto van de QR-code** geeft evenveel toegang als de code zelf (ADR004).
+
+### Technische aannames
+
+- Wissel je van tab tijdens het joinen, dan gaat het joinen door. De melding komt als je terug op Groepen bent.
+- Op Android zet expo-camera de camera zelf uit op de achtergrond. Bij een andere tab verwijdert het scherm het camerabeeld, want de optie `active` werkt alleen op iOS.

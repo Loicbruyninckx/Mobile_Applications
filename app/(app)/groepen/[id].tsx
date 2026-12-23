@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { getGroup, getGroupMembers } from '../../../src/services/groupService';
+import { getGroup, getGroupMembers, toGroupQrText } from '../../../src/services/groupService';
 import { copyToClipboard } from '../../../src/services/clipboardService';
 import { useAuthStore } from '../../../src/state/useAuthStore';
 import { Screen } from '../../../src/components/primitives/Screen';
@@ -15,6 +15,7 @@ import { Skeleton } from '../../../src/components/primitives/Skeleton';
 import { Toast } from '../../../src/components/primitives/Toast';
 import { StyledButton } from '../../../src/components/StyledButton';
 import { BackButton } from '../../../src/components/BackButton';
+import { GroupQrCode } from '../../../src/components/GroupQrCode';
 import { GroupBanner } from '../../../src/components/GroupBanner';
 import { AvatarStack } from '../../../src/components/AvatarStack';
 import { MemberRow } from '../../../src/components/MemberRow';
@@ -120,7 +121,7 @@ export default function GroepsdetailScreen() {
               </Row>
 
               <Card variant="dashed">
-                <Stack gap="sm" padding="lg">
+                <Stack gap="md" padding="lg">
                   <Row gap="md" justify="space-between">
                     <Stack flex={1}>
                       <Text color={colors.textSecondary}>Nodig vrienden uit met</Text>
@@ -130,8 +131,11 @@ export default function GroepsdetailScreen() {
                     </Stack>
                     <StyledButton label="Kopieer" onPress={handleCopy} testID="copy-code-button" />
                   </Row>
+                  <Row justify="center">
+                    <GroupQrCode value={toGroupQrText(group.inviteCode)} groupName={group.name} testID="group-qr" />
+                  </Row>
                   <Text size="sm" color={colors.textSecondary}>
-                    Vrienden typen deze code in bij Groepen → Code gekregen?
+                    Laat vrienden deze QR-code scannen bij Groepen in de Android-app, of laat ze de code intypen.
                   </Text>
                 </Stack>
               </Card>
