@@ -1,6 +1,7 @@
 import type { Beer } from '../types/Beer';
 import type { Cafe } from '../types/Cafe';
 import type { Group } from '../types/Group';
+import type { RatingLocation } from '../types/Location';
 import type { Rating, Score } from '../types/Rating';
 
 export type Row = Record<string, unknown>;
@@ -31,7 +32,8 @@ export function toScore(value: unknown): Score | undefined {
 export const BEER_COLUMNS = 'id, name, brewery, style, abv, created_by, created_at';
 export const CAFE_COLUMNS = 'id, name, city, created_by, created_at';
 export const GROUP_COLUMNS = 'id, name, photo_url, invite_code, created_by, created_at';
-export const RATING_COLUMNS = 'id, user_id, beer_id, cafe_id, score, review, photo_url, created_at';
+export const RATING_COLUMNS =
+  'id, user_id, beer_id, cafe_id, score, review, photo_url, latitude, longitude, location_label, created_at';
 
 export function toBeer(row: Row): Beer {
   return {
@@ -66,6 +68,14 @@ export function toGroup(row: Row): Group {
   };
 }
 
+/** Leest de locatie van een rating. Zonder volledige coördinaten is er geen locatie, zoals bij oude ratings (Story_005, AC9). */
+function toLocation(row: Row): RatingLocation | undefined {
+  const latitude = readOptionalNumber(row, 'latitude');
+  const longitude = readOptionalNumber(row, 'longitude');
+  if (latitude === undefined || longitude === undefined) return undefined;
+  return { latitude, longitude, label: readOptionalString(row, 'location_label') };
+}
+
 export function toRating(row: Row): Rating {
   return {
     id: readString(row, 'id'),
@@ -75,6 +85,7 @@ export function toRating(row: Row): Rating {
     score: toScore(row.score) ?? 1,
     review: readOptionalString(row, 'review'),
     photoUrl: readOptionalString(row, 'photo_url'),
+    location: toLocation(row),
     createdAt: readString(row, 'created_at'),
   };
 }

@@ -1,5 +1,6 @@
 import { usePhotoFallback } from '../hooks/usePhotoFallback';
 import { colors } from '../theme/colors';
+import type { RatingLocation } from '../types/Location';
 import type { FeedRating } from '../types/Rating';
 import { formatTimeAgo } from '../utils/formatDate';
 import { Avatar } from './primitives/Avatar';
@@ -7,6 +8,7 @@ import { Card } from './primitives/Card';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
+import { LocationRow } from './LocationRow';
 import { PhotoBox } from './PhotoBox';
 import { StarDisplay } from './StarDisplay';
 
@@ -15,6 +17,8 @@ interface FeedCardProps {
   imageUri?: string;
   groupLabel?: string;
   isMine?: boolean;
+  /** Opent de locatie van de rating op een kaart (Story_005, AC6). */
+  onOpenMap: (location: RatingLocation) => Promise<void>;
   testID?: string;
 }
 
@@ -23,7 +27,7 @@ function details(rating: FeedRating, groupLabel?: string): string {
   return [rating.beer.style, cafe, groupLabel].filter((part) => part !== undefined && part !== '').join(' · ');
 }
 
-export function FeedCard({ rating, imageUri, groupLabel, isMine = false, testID }: FeedCardProps) {
+export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenMap, testID }: FeedCardProps) {
   const beerDetails = details(rating, groupLabel);
   const photo = usePhotoFallback(imageUri);
   const id = (suffix: string) => (testID !== undefined ? `${testID}-${suffix}` : undefined);
@@ -42,6 +46,10 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, testID 
       {beerDetails !== '' && <Text color={colors.textSecondary}>{beerDetails}</Text>}
       {rating.review !== undefined && <Text testID={id('review')}>“{rating.review}”</Text>}
     </>
+  );
+
+  const location = rating.location !== undefined && (
+    <LocationRow location={rating.location} onOpenMap={onOpenMap} testID={id('location')} />
   );
 
   if (photo.uri !== undefined) {
@@ -66,6 +74,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, testID 
               {text}
             </Stack>
           </Row>
+          {location}
         </Stack>
       </Card>
     );
@@ -82,6 +91,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, testID 
           </Stack>
           <StarDisplay score={rating.score} testID={id('stars')} />
         </Row>
+        {location}
       </Stack>
     </Card>
   );

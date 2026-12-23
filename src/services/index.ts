@@ -5,3 +5,4 @@ export * from './ratingService';
 export * from './clipboardService';
 export * from './homeService';
 export * from './photoService';
+export * from './locationService';

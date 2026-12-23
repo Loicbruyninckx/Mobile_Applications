@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
+import { openInMap } from '../../src/services/locationService';
 import { getMyRatings } from '../../src/services/ratingService';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
@@ -115,6 +116,7 @@ export default function MijnRatingsScreen() {
             rank={byScoreOrder ? index + 1 : undefined}
             variant={byScoreOrder && index === 0 ? 'hero' : 'row'}
             showDate={!byScoreOrder}
+            onOpenMap={openInMap}
             testID="rating-card"
           />
         ))}

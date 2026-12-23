@@ -1,5 +1,6 @@
 import type { Beer, NewBeer } from './Beer';
 import type { Cafe, NewCafe } from './Cafe';
+import type { RatingLocation } from './Location';
 
 export type Score = 1 | 2 | 3 | 4 | 5;
 
@@ -11,6 +12,8 @@ export interface Rating {
   score: Score;
   review?: string;
   photoUrl?: string;
+  /** Alleen bij een rating met foto (Story_005, BR-14). */
+  location?: RatingLocation;
   createdAt: string;
 }
 
@@ -25,6 +28,8 @@ export interface NewRatingInput {
   review?: string;
   /** Plaats van de gekozen foto op het toestel. Wordt pas bij het posten geüpload (Story_003). */
   photoUri?: string;
+  /** Wordt alleen bewaard als er ook een foto is (Story_005, BR-14). */
+  location?: RatingLocation;
   groupIds: string[];
 }
 

@@ -172,7 +172,7 @@ export async function getGroupFeed(groupIds: string[]): Promise<FeedRating[]> {
   });
 }
 
-/** Zoekt of maakt het bier en het café en bewaart daarna de rating, met het pad van de foto (Story_003). */
+/** Zoekt of maakt het bier en het café en bewaart daarna de rating, met het pad van de foto (Story_003) en de locatie. Zonder foto gaat er geen locatie mee (Story_005, BR-14). */
 async function saveRating(input: NewRatingInput, photoPath?: string): Promise<Rating> {
   const beer = input.beer.kind === 'existing' ? input.beer.beer : await createBeer(input.beer.beer);
 
@@ -182,9 +182,19 @@ async function saveRating(input: NewRatingInput, photoPath?: string): Promise<Ra
   }
 
   const review = input.review?.trim() || undefined;
+  const location = photoPath !== undefined ? input.location : undefined;
   const { data, error } = await supabase
     .from('ratings')
-    .insert({ beer_id: beer.id, cafe_id: cafeId, score: input.score, review, photo_url: photoPath })
+    .insert({
+      beer_id: beer.id,
+      cafe_id: cafeId,
+      score: input.score,
+      review,
+      photo_url: photoPath,
+      latitude: location?.latitude,
+      longitude: location?.longitude,
+      location_label: location?.label,
+    })
     .select(RATING_COLUMNS)
     .single();
   if (error) {

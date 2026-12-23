@@ -18,6 +18,8 @@ interface PhotoFieldProps {
   onRemove: () => void;
   onPreviewError: () => void;
   onOpenSettings: () => void;
+  /** Staat tussen het voorbeeld en "Verwijder foto", en alleen als er een foto is (Story_005, het locatieblok). */
+  children?: React.ReactNode;
   testID: string;
 }
 
@@ -35,6 +37,7 @@ export function PhotoField({
   onRemove,
   onPreviewError,
   onOpenSettings,
+  children,
   testID,
 }: PhotoFieldProps) {
   return (
@@ -50,6 +53,7 @@ export function PhotoField({
             onError={onPreviewError}
             testID={`${testID}-preview`}
           />
+          {children}
           <StyledButton
             label="Verwijder foto"
             variant="secondary"

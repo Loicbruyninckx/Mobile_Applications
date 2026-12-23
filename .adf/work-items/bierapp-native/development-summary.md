@@ -247,3 +247,62 @@ Op de gsm ook:
 
 - Verkleinen gebeurt bij het posten, zoals in `architecture.md`. Een onleesbaar bestand valt al op bij het voorbeeld.
 - Een foto die smaller is dan 1280 px wordt niet vergroot.
+
+## Story_005: locatie bij een foto (taak 4)
+
+- **Datum:** 23 december 2026
+- **Status:** gebouwd, **nog te testen op toestel en met de echte Supabase**
+- **Database:** `supabase/migrations/003_rating_location.sql` is **nog niet uitgevoerd**. Loïc voert het uit vóór de nieuwe code start. Zonder 003 laden Home en Mijn ratings niet en mislukt posten
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `supabase/migrations/003_rating_location.sql` | Drie optionele kolommen en vijf checks, herhaalbaar | AC8, AC9, BR-14 |
+| `src/services/locationService.ts` | Nieuw: toestemming, één keer ophalen, plaatsnaam en kaart openen | AC1, AC2, AC5 tot AC7, BR-13 |
+| `src/types/Location.ts`, `Rating.ts` | Nieuwe types, en een optionele `location` bij `Rating` en `NewRatingInput` | AC2, AC9 |
+| `src/services/rowParsers.ts`, `ratingService.ts` | Lezen en bewaren de locatie. Zonder foto gaat er geen locatie mee | AC3, AC4, AC9, BR-14 |
+| `src/components/LocationField.tsx`, `PhotoField.tsx`, `app/(app)/toevoegen.tsx` | Locatieblok tussen het voorbeeld en "Verwijder foto" | AC1 tot AC5 |
+| `src/components/LocationRow.tsx`, `FeedCard.tsx`, `RatingCard.tsx`, `app/(app)/index.tsx`, `mijn-ratings.tsx` | Plaatsnaam en "Open in kaart" | AC6, AC7, AC9 |
+| `tests/location-service.test.mjs`, `cypress/e2e/location.cy.ts` | Nieuw: 10 tests van de services en 8 tests op web | Alle |
+
+### Controle
+
+| Criterium | Hoe nagekeken | Resultaat |
+| --- | --- | --- |
+| AC1 tot AC5, K1 | `location.cy.ts` met een nagebootste browserlocatie en Supabase | Geslaagd op web, **nog te testen op toestel** |
+| AC5 zoals op Android: weigeren, gps uit, time-out | `location-service.test.mjs` met een nagebootste `expo-location` | Geslaagd, **nog te testen op toestel** |
+| AC6, AC7, AC9 | Beide tests. De kaart zelf is niet geopend | Geslaagd, **nog te testen op toestel** |
+| AC8, BR-16 | `001` en `003` (twee keer) in een lokale Postgres (PGlite): 13 geldige en ongeldige ratings, en lezen als eigenaar, groepsgenoot en buitenstaander | Geslaagd, **nog te testen in Supabase** |
+| DoD-1 | `photo.cy.ts`, `safe-area.cy.ts`, `fonts.cy.ts` en `photo-service.test.mjs` | 12 van 12, 9 van 9, 2 van 2 en 11 van 11 geslaagd |
+| DoD-2 | `npx tsc --noEmit`, `npx expo export` voor web en Android | Alleen de 21 bekende TS2307-fouten, exports geslaagd |
+
+- **Niet uitgevoerd:** `login.cy.ts`, `rate-beer.cy.ts`, `join-group.cy.ts` en `photo-privacy.cy.ts`, want die gebruiken de echte database.
+- De test van de SQL staat niet in de repo, want die vraagt een extra pakket.
+
+### Zelf testen op de gsm
+
+| # | Doe dit | Verwacht |
+| --- | --- | --- |
+| 1 | Kies een foto, zonder dat locatie al toegestaan is | "Je groep ziet waar je bent." Android vraagt pas iets na "Locatie toevoegen" |
+| 2 | Sta locatie toe en post, gedeeld met een groep | De plaatsnaam staat in het formulier, op Home en in Mijn ratings. "Open in kaart" toont de juiste plek, ook bij een groepsgenoot |
+| 3 | Maak een foto met de camera, nu locatie toegestaan is | De app haalt de locatie meteen op |
+| 4 | Verwijder de locatie en post | Rating met foto, zonder locatie |
+| 5 | Weiger de locatie | Een melding, en posten lukt |
+| 6 | Zet gps uit en kies een foto | Een melding binnen ongeveer 10 seconden, geen venster van Google, en posten lukt |
+| 7 | Sta alleen "Bij benadering" toe | De app vindt een plek, maar minder precies |
+| 8 | Bekijk oude ratings | Zoals voorheen |
+
+### Afwijkingen en aandachtspunten
+
+- **Uitleg met een knop.** De taak zegt dat de app de locatie ophaalt zodra er een foto is. Zonder toestemming staat er eerst uitleg met "Locatie toevoegen" (keuze K2 in `design.md`). Is er al toestemming, dan start het ophalen vanzelf.
+- **Twee extra checks in de database**, volgens ADR003: geen locatie zonder foto, en geen plaatsnaam zonder coördinaten.
+- **Op web is er nooit een plaatsnaam.** `expo-location` heeft daar geen plaatsnaamdienst. In de lijst staat dan "Locatie", met de kaartknop.
+- **De plaatsnaam is de stad of gemeente**, bijvoorbeeld "Leuven", niet de straat. De kaart toont wel de exacte plek. Loïc kan dat nog anders kiezen.
+- **"Open in kaart" gebruikt een link naar Google Maps.** Android opent die in de kaartapp of in de browser.
+- **Komt de locatie binnen terwijl de rating gepost wordt**, dan toont het formulier ze even, maar ze gaat niet mee (K1).
+
+### Technische aannames
+
+- De app wacht hoogstens 10 seconden op de plek en 5 seconden op de plaatsnaam. In de browser telt de tijd om toestemming te geven niet mee.
+- Op web vraagt de app een verse plek. `expo-location` gebruikt anders een oude uit de cache.

@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { addRating, RatingShareError, searchBeers, searchCafes } from '../../src/services/ratingService';
 import { getMyGroups } from '../../src/services/groupService';
+import { hasLocationPermission, requestLocation } from '../../src/services/locationService';
 import { canTakePhoto, openAppSettings, PHOTO_OPEN_ERROR, pickPhotoFromGallery, takePhoto } from '../../src/services/photoService';
 import { useSearch } from '../../src/hooks/useSearch';
 import { Screen } from '../../src/components/primitives/Screen';
@@ -17,12 +18,14 @@ import { SCORE_LABELS, StarRating } from '../../src/components/StarRating';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { ChoiceCard } from '../../src/components/ChoiceCard';
 import { ChoiceChip } from '../../src/components/ChoiceChip';
+import { LocationField } from '../../src/components/LocationField';
 import { PhotoField } from '../../src/components/PhotoField';
 import { SearchPicker } from '../../src/components/SearchPicker';
 import { colors } from '../../src/theme/colors';
 import type { Beer, NewBeer } from '../../src/types/Beer';
 import type { Cafe } from '../../src/types/Cafe';
 import type { Group } from '../../src/types/Group';
+import type { LocationStatus } from '../../src/types/Location';
 import type { PhotoDenial, PhotoPickResult } from '../../src/types/Photo';
 import type { BeerChoice, CafeChoice, Score } from '../../src/types/Rating';
 
@@ -74,6 +77,10 @@ export default function ToevoegenScreen() {
   const [photoUri, setPhotoUri] = useState<string | undefined>();
   const [photoDenial, setPhotoDenial] = useState<PhotoDenial | undefined>();
   const [photoError, setPhotoError] = useState<string | undefined>();
+
+  const [locationStatus, setLocationStatus] = useState<LocationStatus | undefined>();
+  /** Telt de foto's, zodat een locatie van een vorige foto genegeerd wordt (Story_005, AC4). */
+  const photoNumber = useRef(0);
 
   const [cafeQuery, setCafeQuery] = useState('');
   const [cafeChoice, setCafeChoice] = useState<CafeChoice | undefined>();
@@ -151,8 +158,30 @@ export default function ToevoegenScreen() {
     setCafeFormError(undefined);
   };
 
-  /** Vervangt de foto in het formulier, of haalt ze weg. Oude meldingen over de foto verdwijnen (Story_003 AC2, Story_004 AC2). */
+  /** Haalt één keer de locatie op bij de huidige foto (Story_005, AC2 en AC5). */
+  const addLocation = async () => {
+    const photo = photoNumber.current;
+    setLocationStatus({ kind: 'loading' });
+    const result = await requestLocation();
+    if (photo === photoNumber.current) setLocationStatus(result);
+  };
+
+  /** Begint het locatieblok bij een nieuwe foto: met de uitleg, of meteen met ophalen als het al mag (Story_005, AC1). */
+  const startLocation = async () => {
+    const photo = photoNumber.current;
+    const isAllowed = await hasLocationPermission();
+    if (photo !== photoNumber.current) return;
+    if (isAllowed) await addLocation();
+    else setLocationStatus({ kind: 'ask' });
+  };
+
+  /**
+   * Vervangt de foto in het formulier, of haalt ze weg. Oude meldingen over de foto verdwijnen (Story_003 AC2, Story_004 AC2).
+   * De locatie hoort bij de foto en verdwijnt dus mee (Story_005, AC4).
+   */
   const changePhoto = (uri: string | undefined) => {
+    photoNumber.current += 1;
+    setLocationStatus(undefined);
     setPhotoUri(uri);
     setPhotoDenial(undefined);
     setPhotoError(undefined);
@@ -167,6 +196,7 @@ export default function ToevoegenScreen() {
       if (result.kind === 'denied') setPhotoDenial(result);
       if (result.kind === 'picked') {
         changePhoto(result.uri);
+        void startLocation();
         AccessibilityInfo.announceForAccessibility('Foto toegevoegd');
       }
     } catch (e) {
@@ -226,6 +256,8 @@ export default function ToevoegenScreen() {
         score,
         review,
         photoUri,
+        // Wordt de locatie nog opgehaald, dan wacht het posten niet en gaat ze niet mee (Story_005, keuze K1).
+        location: locationStatus?.kind === 'found' ? locationStatus.location : undefined,
         groupIds: groups.map((g) => g.id).filter((id) => !unselectedGroupIds.includes(id)),
       });
       resetForm();
@@ -371,7 +403,17 @@ export default function ToevoegenScreen() {
             onPreviewError={handlePreviewError}
             onOpenSettings={handleOpenSettings}
             testID="photo"
-          />
+          >
+            {locationStatus !== undefined && (
+              <LocationField
+                status={locationStatus}
+                disabled={isSaving}
+                onAdd={addLocation}
+                onRemove={() => setLocationStatus({ kind: 'removed' })}
+                testID="location"
+              />
+            )}
+          </PhotoField>
 
           <InputField
             label="Review (optioneel)"

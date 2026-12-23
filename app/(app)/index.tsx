@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { getHomeData } from '../../src/services/homeService';
+import { openInMap } from '../../src/services/locationService';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
@@ -84,6 +85,7 @@ export default function HomeScreen() {
             imageUri={rating.imageUri}
             groupLabel={home.groups.length > 1 ? groupLabel(rating) : undefined}
             isMine={rating.userId === myUserId}
+            onOpenMap={openInMap}
             testID="feed-card"
           />
         ))}

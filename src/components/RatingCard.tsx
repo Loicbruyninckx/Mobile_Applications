@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { usePhotoFallback } from '../hooks/usePhotoFallback';
 import { colors } from '../theme/colors';
 import { formatDate } from '../utils/formatDate';
+import type { RatingLocation } from '../types/Location';
 import type { MyRating, RatingWithDetails } from '../types/Rating';
 import { Card } from './primitives/Card';
 import { Divider } from './primitives/Divider';
@@ -9,6 +10,7 @@ import { Icon } from './primitives/Icon';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
+import { LocationRow } from './LocationRow';
 import { PhotoBox } from './PhotoBox';
 import { StarDisplay } from './StarDisplay';
 
@@ -17,6 +19,8 @@ interface RatingCardProps {
   rank?: number;
   variant?: 'hero' | 'row';
   showDate?: boolean;
+  /** Opent de locatie van de rating op een kaart (Story_005, AC6). */
+  onOpenMap: (location: RatingLocation) => Promise<void>;
   testID?: string;
 }
 
@@ -26,7 +30,7 @@ function subtitle(rating: RatingWithDetails, showDate: boolean): string {
   return [rating.beer.style, cafe, date].filter((part) => part !== undefined).join(' · ');
 }
 
-export function RatingCard({ rating, rank, variant = 'row', showDate = false, testID }: RatingCardProps) {
+export function RatingCard({ rating, rank, variant = 'row', showDate = false, onOpenMap, testID }: RatingCardProps) {
   const details = subtitle(rating, showDate);
   const photo = usePhotoFallback(rating.imageUri);
   const childID = (suffix: string) => (testID !== undefined ? `${testID}-${suffix}` : undefined);
@@ -41,6 +45,10 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, te
     <Text color={colors.textSecondary} numberOfLines={2} testID={childID('review')}>
       “{rating.review}”
     </Text>
+  );
+
+  const location = rating.location !== undefined && (
+    <LocationRow location={rating.location} onOpenMap={onOpenMap} testID={childID('location')} />
   );
 
   const photoProps = {
@@ -64,6 +72,7 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, te
             {detailsText}
             {review}
           </Stack>
+          {location}
         </Stack>
       </Card>
     );
@@ -92,6 +101,7 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, te
           </Stack>
           <StarDisplay score={rating.score} variant="plain" testID={childID('stars')} />
         </Row>
+        {location}
       </View>
       <Divider />
     </Stack>
