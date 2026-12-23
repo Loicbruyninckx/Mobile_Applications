@@ -1,3 +1,4 @@
+import { getCurrentUserId } from './authService';
 import { supabase } from './supabaseClient';
 import { GROUP_COLUMNS, readNestedRow, readOptionalNumber, readOptionalString, readString, toGroup, type Row } from './rowParsers';
 import type { Group, GroupWithMemberCount, JoinGroupResult } from '../types/Group';
@@ -5,6 +6,7 @@ import type { GroupMemberWithProfile } from '../types/GroupMember';
 
 export const GROUP_NAME_MAX = 50;
 export const INVITE_CODE_LENGTH = 6;
+const GROUPS_LOAD_ERROR = 'Je groepen konden niet geladen worden.';
 
 const QR_PREFIX = 'BIERAPP:';
 const GROUP_QR_PATTERN = /^BIERAPP:([A-Z0-9]{6})$/;
@@ -17,13 +19,23 @@ function readMemberCount(row: Row): number {
   return readOptionalNumber(Object.fromEntries(Object.entries(first)), 'count') ?? 0;
 }
 
+/**
+ * Haalt de groepen van de ingelogde gebruiker op, met het aantal leden.
+ * Controleert eerst of er een sessie is. Zonder sessie, bijvoorbeeld als het vernieuwen mislukte, geeft de database
+ * een lege lijst in plaats van een fout. Dat zou lijken op "geen groep" (Story_007, review N22).
+ * Gooit een Nederlandse fout als er geen sessie is of als het laden mislukt.
+ */
 export async function getMyGroups(): Promise<GroupWithMemberCount[]> {
+  await getCurrentUserId().catch(() => {
+    throw new Error(GROUPS_LOAD_ERROR);
+  });
+
   const { data, error } = await supabase
     .from('groups')
     .select(`${GROUP_COLUMNS}, group_members(count)`)
     .order('name');
   if (error) {
-    throw new Error('Je groepen konden niet geladen worden.');
+    throw new Error(GROUPS_LOAD_ERROR);
   }
   return data.map((row: Row) => ({ ...toGroup(row), memberCount: readMemberCount(row) }));
 }

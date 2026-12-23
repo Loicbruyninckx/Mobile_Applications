@@ -349,6 +349,45 @@ describe('Melding zonder internet (Story_007)', () => {
     cy.get('[data-testid="rating-toast"]').should('contain.text', 'opgeslagen');
   });
 
+  [
+    { when: 'nog niet geladen', loadedBefore: false },
+    { when: 'al geladen', loadedBefore: true },
+  ].forEach(({ when, loadedBefore }) => {
+    it(`Een verlopen sessie die niet vernieuwd raakt, geeft nooit "geen groep", met de groepen ${when} (review N22)`, () => {
+      openApp();
+      if (loadedBefore) {
+        cy.get('[data-testid="tab-toevoegen"]').click();
+        cy.get(`[data-testid="group-chip-${FAKE_GROUPS[1].id}"]`).click();
+        cy.get('[data-testid="tab-profiel"]').click();
+      }
+      // Zonder login geeft de database geen fout, maar een lege lijst.
+      let anonymousRequests = 0;
+      cy.intercept('GET', '**/rest/v1/groups*', (req) => {
+        anonymousRequests += 1;
+        req.reply([]);
+      });
+      cy.intercept('POST', '**/auth/v1/token*', { forceNetworkError: true }).as('refresh');
+      cy.window().then((win) => {
+        const key = Object.keys(win.localStorage).find((name) => name.endsWith('-auth-token')) ?? '';
+        const session = JSON.parse(win.localStorage.getItem(key) ?? '{}');
+        win.localStorage.setItem(key, JSON.stringify({ ...session, expires_at: Math.floor(Date.now() / 1000) - 60 }));
+      });
+      cy.get('[data-testid="tab-toevoegen"]').click();
+      cy.wait('@refresh');
+      if (loadedBefore) {
+        // Supabase probeert het vernieuwen ongeveer 25 seconden. Daarna staan de groepen en de keuze er nog.
+        cy.wait(35000);
+        cy.get(`[data-testid="group-chip-${FAKE_GROUPS[0].id}"]`).should('have.attr', 'aria-checked', 'true');
+        cy.get(`[data-testid="group-chip-${FAKE_GROUPS[1].id}"]`).should('have.attr', 'aria-checked', 'false');
+      } else {
+        cy.get('[data-testid="share-groups-error"]', { timeout: 45000 }).should('contain.text', 'Je groepen konden niet geladen worden.');
+        cy.get('[data-testid="share-groups-retry"]').should('exist');
+      }
+      cy.contains(NO_GROUP).should('not.exist');
+      cy.then(() => expect(anonymousRequests, 'aanvragen zonder login').to.equal(0));
+    });
+  });
+
   it('AC4: staan er al groepen en mislukt het herladen, dan blijven de groepen en de keuze staan', () => {
     openApp();
     cy.get('[data-testid="tab-toevoegen"]').click();

@@ -32,6 +32,10 @@ let fake;
 function selectGroups(columns) {
   const query = {
     eq: () => query,
+    order: async () => {
+      fake.groupRequests += 1;
+      return fake.groupsResult;
+    },
     maybeSingle: async () => ({ data: columns.includes('group_members') && !fake.isMember ? null : GROUP_ROW, error: null }),
   };
   return query;
@@ -42,7 +46,7 @@ const mocks = {
   'expo-camera': { Camera: { requestCameraPermissionsAsync: async () => fake.permission() } },
   './supabaseClient': {
     supabase: {
-      auth: { getSession: async () => ({ data: { session: { user: { id: 'user-1' } } } }) },
+      auth: { getSession: async () => ({ data: { session: fake.hasSession ? { user: { id: 'user-1' } } : null } }) },
       from: () => ({ select: selectGroups }),
       rpc: async (name, args) => {
         fake.rpcCalls.push([name, args]);
@@ -85,6 +89,9 @@ before(async () => {
 beforeEach(() => {
   fake = {
     isMember: false,
+    hasSession: true,
+    groupRequests: 0,
+    groupsResult: { data: [{ ...GROUP_ROW, group_members: [{ count: 2 }] }], error: null },
     rpcCalls: [],
     rpcResult: { data: 'groep-a', error: null },
     permission: async () => ({ granted: true, canAskAgain: true }),
@@ -149,4 +156,18 @@ test('AC8: toestemming gegeven, geweigerd, definitief geweigerd en mislukt', asy
     throw new Error('Geen activiteit');
   };
   assert.deepEqual(await app.requestCameraAccess(), { kind: 'denied', canAskAgain: true });
+});
+
+test('review N22: de groepen laden met een sessie, en een lege lijst blijft dan een lege lijst', async () => {
+  const [group] = await app.getMyGroups();
+  assert.deepEqual([group.name, group.memberCount], ['Alfa', 2]);
+  fake.groupsResult = { data: [], error: null };
+  assert.deepEqual(await app.getMyGroups(), []);
+});
+
+test('review N22: zonder sessie volgt een fout en geen lege lijst, en er vertrekt geen aanvraag', async () => {
+  fake.hasSession = false;
+  fake.groupsResult = { data: [], error: null };
+  await assert.rejects(app.getMyGroups(), { message: 'Je groepen konden niet geladen worden.' });
+  assert.equal(fake.groupRequests, 0);
 });
