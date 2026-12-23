@@ -3,7 +3,11 @@ import { mergeConfig } from 'vite';
 import { transformAsync } from '@babel/core';
 import { readFileSync } from 'fs';
 
-const REACT_NATIVE_PACKAGE_REGEX = /node_modules\/(react-native|@react-native|@expo|expo(-[a-z-]+)?)\/.*\.js$/;
+// Windows geeft paden met `\`, andere systemen met `/`.
+const REACT_NATIVE_PACKAGE_REGEX = /node_modules[\\/](react-native|@react-native|@expo|expo(-[a-z-]+)?)[\\/].*\.js$/;
+
+// Kies zoals Expo eerst de webversie van een bestand. Nodig voor react-native-safe-area-context in Screen (Story_002).
+const WEB_FIRST_EXTENSIONS = ['.web.tsx', '.web.ts', '.web.js', '.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'];
 
 const babelTransformReactNative = async (code: string, filename: string): Promise<string> => {
   const result = await transformAsync(code, {
@@ -47,14 +51,18 @@ const config: StorybookConfig = {
     name: '@storybook/react-vite',
     options: {},
   },
-  viteFinal: async (baseConfig) => {
+  viteFinal: async (baseConfig, { configType }) => {
     return mergeConfig(baseConfig, {
+      // Expo vult deze waarden zelf in, Vite niet. Zonder dit crasht elke story met een Expo-pakket, zoals Icon.
+      define: {
+        __DEV__: JSON.stringify(configType === 'DEVELOPMENT'),
+        'process.env.EXPO_OS': JSON.stringify('web'),
+      },
       resolve: {
         alias: {
           'react-native': 'react-native-web',
         },
-        // Kies zoals Expo eerst de webversie van een bestand. Nodig voor react-native-safe-area-context in Screen (Story_002).
-        extensions: ['.web.tsx', '.web.ts', '.web.js', '.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'],
+        extensions: WEB_FIRST_EXTENSIONS,
       },
       plugins: [reactNativeVitePlugin],
       esbuild: {
@@ -63,6 +71,8 @@ const config: StorybookConfig = {
       },
       optimizeDeps: {
         esbuildOptions: {
+          // De voorverwerking in ontwikkelmodus gebruikt `resolve.extensions` niet.
+          resolveExtensions: WEB_FIRST_EXTENSIONS,
           plugins: [reactNativeEsbuildPlugin],
           jsx: 'automatic',
           jsxImportSource: 'react',
