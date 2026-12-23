@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
+import { router } from 'expo-router';
 import { addRating, RatingShareError, searchBeers, searchCafes } from '../../src/services/ratingService';
 import { getMyGroups } from '../../src/services/groupService';
 import { hasLocationPermission, requestLocation } from '../../src/services/locationService';
 import { canTakePhoto, openAppSettings, PHOTO_OPEN_ERROR, pickPhotoFromGallery, takePhoto } from '../../src/services/photoService';
+import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
 import { useSearch } from '../../src/hooks/useSearch';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
@@ -95,7 +96,8 @@ export default function ToevoegenScreen() {
   const [error, setError] = useState<string | undefined>();
   const [toast, setToast] = useState<ToastState | undefined>();
 
-  useFocusEffect(
+  // Ook als de verbinding terug is, anders wordt een rating met niemand gedeeld (Story_007).
+  useLoadOnFocus(
     useCallback(() => {
       getMyGroups()
         .then(setGroups)

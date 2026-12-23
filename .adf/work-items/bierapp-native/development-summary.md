@@ -381,7 +381,7 @@ Op de gsm ook:
 | `src/components/OfflineBanner.tsx`, `app/_layout.tsx` | De balk boven elk scherm, onder de statusbalk | AC1, AC7 |
 | `app/(app)/index.tsx`, `mijn-ratings.tsx`, `groepen/index.tsx` | Gebruiken `useLoadOnFocus` | AC2 |
 | `src/services/ratingService.ts` | Een duidelijke fout als posten zonder internet mislukt | AC4 |
-| `app/(app)/toevoegen.tsx` | De groepen blijven staan als het laden ervan mislukt. Vroeger verdwenen ze, en dan werd de rating later met niemand gedeeld | AC4 |
+| `app/(app)/toevoegen.tsx` | Gebruikt `useLoadOnFocus`. De groepen blijven staan als het laden ervan mislukt. Vroeger verdwenen ze, en dan werd de rating later met niemand gedeeld | AC4 |
 | `cypress/e2e/offline.cy.ts`, `safe-area.cy.ts`, `tests/photo-service.test.mjs`, `tests/location-service.test.mjs` | Nieuwe en aangepaste tests | Alle |
 
 `public/sw.js` is niet gewijzigd: de PWA opent al offline en Supabase gaat er niet door.
@@ -390,7 +390,7 @@ Op de gsm ook:
 
 | Criterium | Hoe nagekeken | Resultaat |
 | --- | --- | --- |
-| AC1 tot AC7 | `offline.cy.ts`, 8 tests in de browser met een nagebootste status en Supabase | Geslaagd op web, **nog te testen op toestel** |
+| AC1 tot AC7 | `offline.cy.ts`, 9 tests in de browser met een nagebootste status en Supabase | Geslaagd op web, **nog te testen op toestel** |
 | AC1, met notch | `safe-area.cy.ts` en een schermafbeelding | Geslaagd op web |
 | AC4 tot AC6, posten | 4 nieuwe tests in `photo-service.test.mjs` | Geslaagd |
 | AC7 | Alleen `role="alert"` en `aria-live` nagekeken | **TalkBack nog te testen** |
@@ -421,5 +421,5 @@ Op de gsm ook:
 
 - **Extra controle naast `useNetworkState`.** Op Android leest `expo-network` de status tijdens een melding, en die kan dan verouderd zijn. De app kijkt daarom 2 seconden later nog eens, en zolang ze offline is om de 2 seconden.
 - **Verbonden zonder echt internet**, bijvoorbeeld wifi met een loginpagina, geeft geen balk: `expo-network` ziet alleen of er een netwerk is. Posten geeft dan de gewone fout.
-- **Toevoegen laadt niet opnieuw bij verbinding**, want de story noemt alleen Home, Mijn ratings en Groepen. Open je Toevoegen voor het eerst zonder internet, dan staat er "Je zit nog in geen groep" tot je van tab wisselt. Post je zonder dat te doen, dan wordt de rating met niemand gedeeld.
+- **Toevoegen laadt de groepen ook opnieuw bij verbinding.** De story noemt alleen Home, Mijn ratings en Groepen. Anders werd een rating met niemand gedeeld als je Toevoegen voor het eerst zonder internet opende. Beslist door Loïc op 23 december 2026.
 - **Posten met een verlopen login** kan zonder internet langer duren voor de fout komt, want Supabase probeert eerst de login te vernieuwen.

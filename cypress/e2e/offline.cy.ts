@@ -138,6 +138,17 @@ describe('Melding zonder internet (Story_007)', () => {
     });
   });
 
+  it('Toevoegen voor het eerst geopend zonder internet: de groepen komen vanzelf als de verbinding terug is', () => {
+    openApp();
+    setOnline(false);
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.contains('Je zit nog in geen groep. Deze rating').scrollIntoView().should('be.visible');
+    cy.get('[data-testid="review-input"]').type('Lekker fris');
+    setOnline(true);
+    FAKE_GROUPS.forEach((group) => cy.get(`[data-testid="group-chip-${group.id}"]`).should('exist'));
+    cy.get('[data-testid="review-input"]').should('have.value', 'Lekker fris');
+  });
+
   it('AC4, AC5, AC6: posten mislukt zonder internet, alles blijft staan en opnieuw posten bewaart één rating', () => {
     let saved = 0;
     openApp();
