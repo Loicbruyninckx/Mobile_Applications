@@ -262,3 +262,110 @@ Open een groep op je laptop. Log op je gsm in met een ander account, dat nog gee
 | 35 | Open de scanner, ga naar een andere tab en kom terug. Zet daarna de app op de achtergrond | Het groene cameralampje gaat telkens uit. Terug op de scanner werkt de camera weer (AC9) | Niet getest |
 | 36 | Toon de QR-code op je gsm en scan ze met een tweede Android-toestel, als je er een hebt | De code wordt herkend (AC1 op Android) | Niet getest |
 | 37 | Zet TalkBack aan en scan een code | Het resultaat wordt vanzelf voorgelezen | Niet getest |
+
+## Story_007: Een melding zonder internet (taak 6a)
+
+- **Datum:** 23 december 2026, code van commit `cd632b5`
+- **Stand:** automatisch geslaagd op web, ook posten in de **echte Supabase** met een browser die echt offline staat. Alleen het voorlezen (AC7) is niet volledig aangetoond. Op toestel nog niets getest.
+- **Let op:** `code-review.md` bevat nog geen review van deze story.
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| AC1 balk op elk scherm | Geslaagd | Niet getest | `offline.cy.ts`, ook op login. `offline-database.cy.ts` op de vijf tabs. `safe-area.cy.ts` voor de statusbalk |
+| AC2 balk weg, één keer herladen | Geslaagd | Niet getest | `offline.cy.ts` telt de aanvragen van Home, Mijn ratings en Groepen |
+| AC3 geen balk bij het opstarten | Geslaagd | Niet getest | `offline.cy.ts` |
+| AC4 fout, en alles blijft staan | Geslaagd | Niet getest | `offline-database.cy.ts`: bier, score, foto, locatie, review en groep. Ook `photo-service.test.mjs` |
+| AC5 opnieuw posten geeft één rating | Geslaagd | Niet getest | `offline-database.cy.ts`: precies 1 rating in Supabase |
+| AC6 niets vanzelf verstuurd | Geslaagd | Niet getest | Zelfde test: 0 ratings in Supabase nadat de verbinding terug is |
+| AC7 schermlezer | Deels | Niet getest | Alleen `role="alert"` en `aria-live` zijn nagekeken. Er draaide geen schermlezer |
+
+**Nieuw:** `offline-database.cy.ts` (2 tests). De test zet de browser offline zoals "Offline" in de Chrome DevTools.
+
+## Story_008: Je gebruikersnaam aanpassen (taak 6b)
+
+- **Datum:** 23 december 2026, code van commit `cd632b5`
+- **Stand:** automatisch alles geslaagd, ook in de **echte Supabase**. Op toestel nog niets getest.
+- **Let op:** `code-review.md` bevat nog geen review van deze story.
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| AC1 nieuwe naam op Profiel en Home, ook na een herstart | Geslaagd | Niet getest | `username-database.cy.ts`: ook na herladen, en als de database onbereikbaar is |
+| AC2 groepsleden zien de naam | Geslaagd | Niet getest | Zelfde test: test2 ziet de naam in de feed en bij de leden |
+| AC3 te kort of te lang | Geslaagd | Niet getest | `username.cy.ts`, `username.test.mjs`. De database weigert zelf ook 2 en 31 tekens, en aanvaardt 3 en 30 |
+| AC4 bezette naam | Geslaagd | Niet getest | `username-database.cy.ts`: de naam van test2 met andere hoofdletters. De hoofdletters van je eigen naam wijzigen lukt wel |
+| AC5 annuleren | Geslaagd | Niet getest | `username.cy.ts` |
+| AC6 naam van een ander | Geslaagd | Niet van toepassing | `username-database.cy.ts`: buitenstaander, groepsgenoot en iemand zonder login wijzigen 0 rijen |
+
+**Nieuw:** `username-database.cy.ts` (6 tests). De test herstelt de namen, de testrating en het lidmaatschap.
+
+### Zelf te testen op toestel (taak 6a en 6b)
+
+Gebruik voor test 39 en 42 de preview-build.
+
+| # | Test | Verwacht | Resultaat |
+| --- | --- | --- | --- |
+| 38 | Zet vliegtuigmodus aan, open elke tab en zet hem weer uit. Wissel ook van wifi naar mobiele data | De balk staat onder de statusbalk, verdwijnt vanzelf en blijft niet hangen (S7 AC1, AC2) | Niet getest |
+| 39 | Vul een rating in met foto en locatie, post in vliegtuigmodus, en post opnieuw met internet | Een fout, alles blijft staan, en daarna precies één rating (S7 AC4, AC5, AC6) | Niet getest |
+| 40 | Zet TalkBack aan en ga offline | De balk wordt vanzelf voorgelezen (S7 AC7) | Niet getest |
+| 41 | Wijzig je naam op Profiel, bekijk Home en een groep met een tweede account | Overal de nieuwe naam (S8 AC1, AC2) | Niet getest |
+| 42 | Sluit de app daarna af en open ze in vliegtuigmodus | Na enkele seconden de nieuwe naam (S8 AC1) | Niet getest |
+
+## Tussencontrole
+
+- **Datum:** 23 december 2026, code van commit `cd632b5`, op een verse webbuild
+- **Kort:** geen blokkerende punten. Vier belangrijke punten, waarvan er twee in de code op te lossen zijn.
+
+### Deel A: de gebouwde stories
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten. In `cypress/` alleen de 3 fouten van T2 |
+| `node --test`, alle bestanden in `tests/` | 44 van 44: `group-qr` 6, `location-service` 10, `photo-service` 15, `secure-session` 7, `username` 6 |
+| Cypress, alles samen (14 bestanden, 78 tests) | **71 geslaagd, 2 gefaald, 5 overgeslagen** |
+| Cypress, na het herhalen van wat faalde | **77 geslaagd, 1 wisselvallig** (`fonts.cy.ts`, T3) |
+
+- **`username-database.cy.ts` faalde in zijn voorbereiding**, daardoor zijn de andere 5 tests overgeslagen. Dat was een fout in de nieuwe test: `login.cy.ts` logt uit en dat beëindigt elke sessie van test1. De test logt nu opnieuw in. Daarna samen met `login.cy.ts` gedraaid: 9 van 9. De hele suite is daarna niet nog eens gedraaid.
+- **T3 is verklaard.** De test "toont de app ook als geen enkel lettertype laadt" faalde vandaag in beide volledige runs en 1 keer op 10 losse runs. De app geeft de fout **altijd**: blijft de pagina 2 seconden langer open, dan faalt de test 5 keer op 5. Meestal is de test al klaar voor de fout komt. De oorzaak ligt vrijwel zeker bij het pakket `@expo/vector-icons`: elk icoon laadt het lettertype zelf nog eens en vangt een mislukking niet op. Op login staat één icoon en er komt precies één fout. De app blijft bruikbaar, maar zonder iconen. De test is niet aangepast.
+- **Nog geen code review:** Story_002, Story_005, Story_006, Story_007 en Story_008.
+
+### Deel B: zal de Android-build werken?
+
+| # | Controle | Resultaat |
+| --- | --- | --- |
+| 1 | Geneste native pakketten | Eén: `expo-keep-awake` in `node_modules/expo/node_modules`. Het ontbreekt in de autolinking-lijst. Alleen `expo` zelf gebruikt het, en enkel in development: het scherm kan dan uitgaan tijdens het testen. De fout wordt opgevangen. In de productiebundel zit het niet, dus de preview-build mist niets |
+| 2 | Pakketten die `app/` en `src/` importeren | Alle staan rechtstreeks in `package.json`. Alle met Android-code staan in de autolinking-lijst, ook `expo-file-system`, `react-native-svg`, `react-native-screens` en `react-native-safe-area-context`. Elke verplichte Expo-module in de Android-bundel hoort bij een gekoppeld pakket |
+| 3 | `npx expo install --check` en `npx expo-doctor` | Versies kloppen. Doctor: 17 van 18, alleen het bekende conflict met het script `storybook` |
+| 4 | `npm ci --dry-run` | Geslaagd, `package-lock.json` klopt met `package.json` |
+| 5 | `npx expo export -p android` | Geslaagd. Ionicons, 3 keer Inter en 2 keer Space Grotesk zitten erin en zijn identiek aan de bronbestanden. De afbeeldingen van de navigatie ook. De app heeft zelf geen vaste afbeeldingen in de code. Het app-icoon komt uit `app.json` en bestaat |
+| 6 | Berekend Android-manifest | Camera en locatie staan erin. Microfoon en achtergrondlocatie staan op "remove". Ook aanwezig: opslagtoestemmingen en `SYSTEM_ALERT_WINDOW` (N3) |
+| 7 | `eas.json` | `development` en `preview` kiezen elk hun eigen omgeving, en `preview` maakt een `.apk`. Beide omgevingen op EAS hebben de twee Supabase-variabelen. Alleen de namen zijn bekeken, niet de waarden |
+| 8 | Stil genegeerde fouten bij het laden | Zie punt 1, 2, 6 en 7 in de tabel hieronder. De andere plaatsen tonen een melding of zijn bewust zo gekozen en beschreven |
+| 9 | Native wijzigingen sinds `cad73a0` | Ja, één: commit `2b912cb` (`expo-file-system`). `app.json` en `eas.json` zijn niet gewijzigd. De enige Android-build op EAS is van `2f43b8e`, dus van daarvoor. **Er is nu al een nieuwe development build nodig.** De commits na `2b912cb` vragen geen extra build |
+
+### Punten
+
+| # | Punt | Ernst | Voorstel |
+| --- | --- | --- | --- |
+| 1 | **Mislukt het laden van je groepen op Toevoegen, dan zegt de app "Je zit nog in geen groep".** Post je dan, dan wordt de rating met niemand gedeeld en zie je toch "Rating opgeslagen!". Nagebootst met internet en een fout van de server | Belangrijk | Een melding met "Opnieuw proberen", en geen "geen groep" tonen zolang de groepen niet geladen zijn (`toevoegen.tsx`). Geen native wijziging |
+| 2 | **Mislukken de lettertypes op Android, dan start de app zonder enig spoor.** `useAppFonts` gebruikt de fout alleen om door te gaan. Zo bleef de vorige fout verborgen. Alleen in de code gezien | Belangrijk | Schrijf de fout minstens naar de console (`useAppFonts.ts`). Geen native wijziging |
+| 3 | De enige development build is ouder dan `2b912cb` en mist `expo-file-system` | Belangrijk | Een nieuwe development build maken |
+| 4 | Vijf stories hebben nog geen code review: 002, 005, 006, 007 en 008 | Belangrijk | `claude --agent adf-code-reviewer` |
+| 5 | `expo-keep-awake` ontbreekt in de build. Merkbaar in development, niet in preview | Klein | Eventueel toevoegen met `npx expo install expo-keep-awake`, zoals bij `expo-file-system`. Doe dat vóór de build, want het is native |
+| 6 | T3: een mislukt icoon-lettertype geeft een onafgehandelde fout, en de iconen blijven leeg | Klein | Opvangen in `Icon.tsx`. Laat de test daarna 2 seconden langer open, dan is hij niet meer wisselvallig |
+| 7 | Is de database onbereikbaar bij het opstarten, dan duurt het laadscherm ongeveer 9 seconden op web. Er komt geen uitleg | Klein | Een kortere wachttijd voor de naam, want die staat ook in de sessie |
+| 8 | N3: het manifest vraagt opslagtoestemmingen en `SYSTEM_ALERT_WINDOW` | Klein | Loïc beslist, liefst vóór de build, want `app.json` wijzigen vraagt een nieuwe build |
+| 9 | Uitloggen op één toestel beëindigt ook de sessies op je andere toestellen. Dat bleek bij het testen | Klein | Beslis of dat zo mag. Anders alleen lokaal uitloggen |
+| 10 | T2: 3 typefouten in `fonts.cy.ts` | Klein | Meenemen in Story_011 |
+| 11 | `story-execution-tracker.md` zegt nog dat migratie 003 niet uitgevoerd is. De tests bewijzen van wel | Klein | Bijwerken door `adf-development` |
+
+### Niet getest
+
+- **Er is geen EAS-build gemaakt en niets op een gsm getest.** Deze controle bewijst niet dat de app op een echt toestel werkt. Het samenvoegen van het manifest door Gradle is ook niet uitgevoerd.
+- De waarden van de Supabase-variabelen op EAS. Zijn die fout, dan start de app niet goed.
+- Echte lettertypes en iconen op Android, de camera, het scannen, vliegtuigmodus en TalkBack.
+
+**Aannames:** de twee nieuwe testbestanden wijzigen tijdelijk gegevens van test1 en test2 in de echte database. Achteraf gecontroleerd: de namen en het lidmaatschap zijn zoals voordien, en er bleven geen ratings of foto's achter.
+
+**Advies:** een development build haalt de code van je computer, dus die kan nu al. Los punt 1 en 2 op voor je een preview-build maakt, want daar zit de code vast in. Beslis over punt 5 en 8 voor je eender welke build start.
+
+**Klaar om te builden.**
