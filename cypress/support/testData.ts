@@ -7,6 +7,17 @@ export const FEED_REVIEW = 'E2E-feed rating';
 
 export const E2E_REVIEWS = [RATE_REVIEW, FEED_REVIEW];
 
+export const SHARED_PHOTO_REVIEW = 'E2E-foto gedeeld';
+export const PRIVATE_PHOTO_REVIEW = 'E2E-foto zonder groep';
+export const PLANTED_PHOTO_REVIEW = 'E2E-foto van iemand anders';
+export const PHOTO_REVIEWS = [SHARED_PHOTO_REVIEW, PRIVATE_PHOTO_REVIEW, PLANTED_PHOTO_REVIEW];
+
+/** Wat Supabase antwoordt als een account een foto met het juiste pad opvraagt (Story_003, AC3 en AC4). */
+export interface PhotoAccess {
+  signedUrl: boolean;
+  download: boolean;
+}
+
 export interface TestContext {
   groupId: string;
   test1Id: string;

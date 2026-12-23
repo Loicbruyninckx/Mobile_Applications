@@ -1,23 +1,9 @@
 import { stubBackend } from '../support/fakeBackend';
+import { choosePhoto, GPS_MARKER } from '../support/photo';
 
 const USER_ID = '00000000-0000-4000-8000-000000000001';
-const GPS_MARKER = 'GPS-GEHEIM';
 const SIGNED_PHOTO = '/icon-192.png';
 const BEER = { id: 'bier', name: 'Testbier', created_at: '2026-01-01T12:00:00Z' };
-
-/** Maakt een echte JPEG van 2000 x 1000 met een herkenbaar Exif-blok erin, zoals een gsm er een met gps-gegevens maakt. */
-function jpegWithGps() {
-  return cy.document().then((doc) => {
-    const canvas = doc.createElement('canvas');
-    canvas.width = 2000;
-    canvas.height = 1000;
-    canvas.getContext('2d')?.fillRect(0, 0, 2000, 1000);
-    const jpeg = Cypress.Buffer.from(canvas.toDataURL('image/jpeg').split(',')[1], 'base64');
-    const exif = Cypress.Buffer.from(`Exif\0\0${GPS_MARKER}`, 'latin1');
-    const header = Cypress.Buffer.from([0xff, 0xe1, 0, exif.length + 2]);
-    return Cypress.Buffer.from([...jpeg.subarray(0, 2), ...header, ...exif, ...jpeg.subarray(2)]);
-  });
-}
 
 function openToevoegen() {
   stubBackend();
@@ -44,14 +30,6 @@ function fillForm() {
   cy.get('[data-testid="beer-search"]').type('Testbier');
   cy.get('[data-testid="beer-result"]').first().click();
   cy.get('[data-testid="star-4"]').click();
-}
-
-function choosePhoto() {
-  jpegWithGps().then((contents) => {
-    cy.get('[data-testid="photo-gallery"]').click();
-    cy.get('[data-testid="file-input"]').selectFile({ contents, fileName: 'bier.jpg', mimeType: 'image/jpeg' }, { force: true });
-  });
-  cy.get('[data-testid="photo-preview"]').should('exist');
 }
 
 const post = () => cy.get('[data-testid="save-rating-button"]').click();
@@ -90,6 +68,31 @@ describe('Foto bij een rating (Story_003 en Story_004)', () => {
     post();
     cy.wait('@save').its('request.body').should('not.have.property', 'photo_url');
     cy.get('@upload.all').should('have.length', 0);
+  });
+
+  it('een nieuwe foto vervangt de vorige: alleen de laatste wordt geüpload', () => {
+    fillForm();
+    choosePhoto();
+    choosePhoto(800);
+    cy.get('[data-testid="photo-preview"]').should('have.length', 1);
+    post();
+    cy.get('[data-testid="rating-toast"]').should('contain.text', 'opgeslagen');
+    cy.wait('@upload').then(({ request }) => {
+      cy.window()
+        .then((win) => win.createImageBitmap(new win.Blob([Cypress.Buffer.from(request.body)])))
+        .then((bitmap) => expect(bitmap.width, 'breedte van de tweede foto').to.equal(800));
+    });
+    cy.get('@upload.all').should('have.length', 1);
+  });
+
+  it('mislukt alleen het delen, dan blijven de rating en de foto bestaan, met een melding', () => {
+    cy.intercept('POST', '**/rest/v1/rating_shares*', { statusCode: 500, body: { message: 'fout' } });
+    fillForm();
+    choosePhoto();
+    post();
+    cy.get('[data-testid="rating-toast"]').should('contain.text', 'Je rating is opgeslagen, maar delen');
+    cy.wait('@save').its('request.body').should('have.property', 'photo_url');
+    cy.get('@remove.all').should('have.length', 0);
   });
 
   [

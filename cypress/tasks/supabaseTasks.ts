@@ -2,7 +2,16 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { E2E_REVIEWS, FEED_REVIEW, TEST_BEER_NAME, TESTGROEP_CODE, type TestContext } from '../support/testData';
+import {
+  E2E_REVIEWS,
+  FEED_REVIEW,
+  PHOTO_REVIEWS,
+  PLANTED_PHOTO_REVIEW,
+  TEST_BEER_NAME,
+  TESTGROEP_CODE,
+  type PhotoAccess,
+  type TestContext,
+} from '../support/testData';
 
 interface Credentials {
   email: string;
@@ -94,7 +103,108 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
     return readId(data);
   }
 
+  /** Een client zonder login, of de client van een testaccount. */
+  async function photoClient(user: TestUser | 'anon'): Promise<SupabaseClient> {
+    if (user !== 'anon') return (await signIn(user)).client;
+    return createClient(supabaseUrl, supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  }
+
+  async function getTestBeerId(client: SupabaseClient): Promise<string> {
+    const { data, error } = await client.from('beers').select('id').ilike('name', TEST_BEER_NAME).limit(1).maybeSingle();
+    if (error || !data) throw new Error('Testbier niet gevonden. Voer supabase/seed.sql uit in de SQL Editor.');
+    return readId(data);
+  }
+
   on('task', {
+    async isTest2InTestgroep(): Promise<boolean> {
+      const groupId = await getTestgroepId();
+      const { client, userId } = await signIn('test2');
+      const { data, error } = await client.from('group_members').select('user_id').eq('group_id', groupId).eq('user_id', userId);
+      if (error) throw new Error(`Lidmaatschap lezen mislukt: ${error.message}`);
+      return data.length > 0;
+    },
+
+    /** Geeft het pad in photo_url van de testrating van test1. */
+    async getPhotoPath(review: string): Promise<string> {
+      const { client, userId } = await signIn('test1');
+      const { data, error } = await client.from('ratings').select('photo_url').eq('user_id', userId).eq('review', review).single();
+      if (error) throw new Error(`Testrating "${review}" lezen mislukt: ${error.message}`);
+      return requireValue(data, 'photo_url', `de rating "${review}"`);
+    },
+
+    /** Leest het bewaarde bestand als eigenaar, in base64. */
+    async readStoredPhoto(path: string): Promise<string> {
+      const { client } = await signIn('test1');
+      const { data, error } = await client.storage.from('photos').download(path);
+      if (error) throw new Error(`Foto lezen als eigenaar mislukt: ${error.message}`);
+      return Buffer.from(await data.arrayBuffer()).toString('base64');
+    },
+
+    /**
+     * Vraagt een nieuwe link en het bestand zelf. De unieke URL slaat de cache van Supabase over: die geeft een foto
+     * die je al eens ophaalde nog tot 1 uur terug, ook als de leesregels ze intussen weigeren.
+     */
+    async getPhotoAccess({ user, path }: { user: TestUser | 'anon'; path: string }): Promise<PhotoAccess> {
+      const client = await photoClient(user);
+      const signed = await client.storage.from('photos').createSignedUrl(path, 60);
+      const { data } = await client.auth.getSession();
+      const downloaded = await fetch(`${supabaseUrl}/storage/v1/object/photos/${path}?test=${Date.now()}`, {
+        headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${data.session?.access_token ?? supabaseAnonKey}` },
+      });
+      return { signedUrl: !signed.error, download: downloaded.ok };
+    },
+
+    /** test2 zet het pad van andermans foto in een eigen rating (Story_003, AC4). */
+    async plantPhotoPath(path: string): Promise<boolean> {
+      const { client } = await signIn('test2');
+      const { error } = await client
+        .from('ratings')
+        .insert({ beer_id: await getTestBeerId(client), score: 1, review: PLANTED_PHOTO_REVIEW, photo_url: path });
+      if (error) throw new Error(`Rating met vreemd pad maken mislukt: ${error.message}`);
+      return true;
+    },
+
+    /** Geeft de fout terug die test2 krijgt bij het uploaden in de map van test1, of een lege tekst als het toch lukt (BR-10). */
+    async uploadToTest1Folder(): Promise<string> {
+      const [{ userId }, { client }] = await Promise.all([signIn('test1'), signIn('test2')]);
+      const path = `${userId}/e2e-indringer.jpg`;
+      const { error } = await client.storage.from('photos').upload(path, Buffer.from([0xff, 0xd8]), { contentType: 'image/jpeg' });
+      if (error) return error.message;
+      await (await signIn('test1')).client.storage.from('photos').remove([path]);
+      return '';
+    },
+
+    /** test2 probeert de foto van test1 te verwijderen. Geeft het aantal verwijderde bestanden terug (BR-10). */
+    async removeAsTest2(path: string): Promise<number> {
+      const { client } = await signIn('test2');
+      const { data } = await client.storage.from('photos').remove([path]);
+      return data?.length ?? 0;
+    },
+
+    /** Verwijdert alleen de ratings van deze test, en alleen de foto's die eraan hangen. */
+    async deletePhotoRatings(): Promise<number> {
+      let deleted = 0;
+      for (const user of ['test1', 'test2'] satisfies TestUser[]) {
+        const { client, userId } = await signIn(user);
+        const { data, error } = await client
+          .from('ratings')
+          .select('id, photo_url')
+          .eq('user_id', userId)
+          .in('review', PHOTO_REVIEWS);
+        if (error) throw new Error(`Fotoratings zoeken mislukt: ${error.message}`);
+
+        const ownPaths = data.map((row) => String(row.photo_url)).filter((path) => path.startsWith(`${userId}/`));
+        if (ownPaths.length > 0) {
+          const { error: photoError } = await client.storage.from('photos').remove(ownPaths);
+          if (photoError) throw new Error(`Testfoto's opruimen mislukt: ${photoError.message}`);
+        }
+        const { error: ratingError } = await client.from('ratings').delete().in('id', data.map(readId));
+        if (ratingError) throw new Error(`Fotoratings opruimen mislukt: ${ratingError.message}`);
+        deleted += data.length;
+      }
+      return deleted;
+    },
+
     async getTestContext(): Promise<TestContext> {
       const [groupId, test1, test2] = await Promise.all([getTestgroepId(), signIn('test1'), signIn('test2')]);
       return { groupId, test1Id: test1.userId, test2Id: test2.userId };

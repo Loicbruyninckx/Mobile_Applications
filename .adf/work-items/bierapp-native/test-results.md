@@ -70,3 +70,77 @@ Geen nieuwe defecten gevonden.
 | 6 | Log in en registreer met het toetsenbord open | Elk veld en de knop zijn bereikbaar | Niet getest |
 | 7 | Open een groep vanaf Groepen en vanaf de hotspot op Home, en gebruik telkens de Android-terugknop | Je komt op Groepen (S2 AC4) | Niet getest |
 | 8 | Bekijk de toestemmingen in de app-info van Android | Geen microfoon, geen locatie "altijd toestaan" | Niet getest |
+
+## Story_003: Een foto uit de galerij bij een rating (taak 3)
+
+- **Datum:** 23 december 2026, code van commit `db0e935`
+- **Stand:** automatisch alles geslaagd, ook de afscherming in de **echte Supabase**. Op toestel nog niets getest. De story is nog niet volledig aangetoond.
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| AC1 posten en tonen | Geslaagd | Niet getest | `photo-privacy.cy.ts`: de eigenaar ziet de foto in Mijn ratings en de feed, een groepsgenoot in de feed |
+| AC2 verwijderen | Geslaagd | Niet getest | `photo.cy.ts`, ook tijdens een trage upload (B1 uit de review) |
+| AC3 buitenstaander | Geslaagd | Niet van toepassing | `photo-privacy.cy.ts`: met het juiste pad krijgt test2 geen link en geen bestand. Zonder login ook niet |
+| AC4 vreemd pad in eigen rating | Geslaagd | Niet van toepassing | Zelfde test, en de eigen rating toont geen foto |
+| AC5 geen gps | Geslaagd op web | Niet getest | Zelfde test: het bestand in Supabase heeft geen Exif-blok. Op Android verkleint andere code de foto |
+| AC6 toestemming geweigerd | Geslaagd, nagebootst | Niet getest | Zie Story_004 AC3. De galerij vraagt geen toestemming |
+| AC7 annuleren | Geslaagd | Niet getest | `photo.cy.ts`, `photo-service.test.mjs` |
+| AC8 upload mislukt | Geslaagd | Niet getest | `photo.cy.ts`, `photo-service.test.mjs` |
+| AC9 rating mislukt | Geslaagd | Niet van toepassing | Zelfde tests |
+| AC10 foto niet te laden | Geslaagd | Niet getest | `photo.cy.ts` |
+
+Ook geslaagd in de echte Supabase: uploaden in of verwijderen uit andermans map (BR-10), een foto zonder groep (BR-09) en geen nieuwe toegang na het verlaten van de groep. Alleen het delen laten mislukken is getest met een nagebootste Supabase.
+
+- **Nieuw:** `photo-privacy.cy.ts` (6 tests) en 2 tests in `photo.cy.ts`: een foto vervangen, en alleen het delen mislukt.
+- `photo-privacy.cy.ts` gebruikt alleen test1 en test2, en verwijdert zijn eigen ratings en foto's. test2 speelt na elkaar buitenstaander en groepsgenoot, dus er waren twee accounts en geen drie.
+
+## Story_004: Een foto maken met de camera (taak 3)
+
+- **Datum:** 23 december 2026, code van commit `db0e935`
+- **Stand:** de schermlogica is geslaagd met een nagebootste camera. De echte camera is niet getest. De story is nog niet volledig aangetoond.
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| AC1 foto maken | Geslaagd, nagebootst | Niet getest | Tijdelijke test en `photo-service.test.mjs`: de vraag komt pas na de tik, daarna voorbeeld, verwijderen en posten |
+| AC2 vervangen | Geslaagd, nagebootst | Niet getest | Tijdelijke test: alleen de camerafoto wordt geüpload |
+| AC3 camera geweigerd | Geslaagd, nagebootst | Niet getest | Tijdelijke test: uitleg, posten zonder foto en de galerij werken. "Open instellingen" staat er alleen als vragen niet meer kan |
+| AC4 camera sluiten | Geslaagd, nagebootst | Niet getest | Tijdelijke test: de bestaande foto en het formulier blijven staan |
+| AC5 web | Geslaagd | Niet van toepassing | `photo.cy.ts` |
+
+De tijdelijke test (6 van 6) draaide op een kopie van de webbuild waarin "Maak foto" aan stond en de toestemming nagebootst was. Hij staat niet in de repo.
+
+## Controles voor Story_003 en Story_004 (DoD)
+
+| Controle | Resultaat |
+| --- | --- |
+| Cypress op een verse webbuild | 37 van 37 geslaagd: photo 12, photo-privacy 6, safe-area 9, fonts 2, login 3, rate-beer 2, join-group 3 |
+| `node --test` | `photo-service` 11 van 11, `secure-session` 7 van 7 |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `npx expo export` voor web en Android | Geslaagd. Geen EAS-build uitgevoerd |
+| Fotoknoppen (DoD-3) | Minstens 48 hoog, met label en rol |
+
+Twee nieuwe tests faalden bij de eerste run. De test voor vervangen gebruikte twee keer dezelfde foto: een fout in de test. De andere toonde bevinding T1.
+
+## Bevindingen bij Story_003 en Story_004
+
+Geen enkel criterium gefaald. Wel twee opmerkingen:
+
+| # | Bevinding | Ernst | Voorstel |
+| --- | --- | --- | --- |
+| T1 | **Wie de groep verlaat, kan een foto die hij al gedownload had nog even ophalen.** De cache van Supabase geeft ze terug, hoewel de leesregels ze weigeren. Gemeten tot 75 seconden na het verlaten. De cache-instelling staat op 1 uur. Een nieuwe link wordt wel meteen geweigerd, en de app gebruikt alleen links. Wie de foto nooit mocht zien, krijgt ze niet | Laag | Lijkt op het risico dat ADR002 al aanvaardt voor links. Loïc beslist of dit ook aanvaard is. Kijk bij Story_009 na of een verwijderde foto ook zo lang blijft |
+| T2 | `cypress/e2e/fonts.cy.ts` geeft 3 typefouten met `npx tsc --noEmit -p cypress/tsconfig.json`. De gewone typecheck slaat `cypress/` over. De tests zelf slagen | Laag | Meenemen in Story_011 |
+
+**Risico's:** de camera, het verkleinen op Android en de echte toestemmingen zijn niet bewezen. Uit de review blijven N3, N6 en N8 tot N12 open. N10 (grote foto's) en N12 (groep uitvinken tijdens het posten) zijn hier niet getest.
+
+### Zelf te testen op toestel (taak 3)
+
+| # | Test | Verwacht | Resultaat |
+| --- | --- | --- | --- |
+| 13 | Tik op "Maak foto", geef toestemming, maak een foto staand en een liggend, en post ze | De vraag komt pas na de tik. Voorbeeld en geposte foto staan recht, in Mijn ratings en op Home (S4 AC1, S3 AC1) | Niet getest |
+| 14 | Kies een galerijfoto, vervang ze door een camerafoto, tik op "Verwijder foto" en post | Telkens één voorbeeld, daarna een rating zonder foto (S4 AC2, S3 AC2) | Niet getest |
+| 15 | Sluit de camera en de galerij zonder foto | Niets verandert, geen melding (S4 AC4, S3 AC7) | Niet getest |
+| 16 | Weiger de camera één keer en post zonder foto. Weiger daarna nog eens | Eerst uitleg en posten lukt. Daarna werkt "Open instellingen" (S4 AC3, S3 AC6) | Niet getest |
+| 17 | Vul alles in met een foto, zet vliegtuigmodus aan en post. Met een development build: open eerst het scherm | Een melding, en het formulier en de foto blijven staan (S3 AC8) | Niet getest |
+| 18 | Zet locatie aan in de camera-app, maak daar een foto, post ze via de galerij en download ze uit de bucket `photos` in Supabase | JPEG, hoogstens 1280 breed, geen locatie in de eigenschappen (S3 AC5) | Niet getest |
+| 19 | Maak een foto op de hoogste resolutie van je camera-app en post ze via de galerij | De app stopt niet en de foto verschijnt (N10) | Niet getest |
+| 20 | Bekijk Home met een tweede account in dezelfde groep | De foto is zichtbaar (S3 AC1) | Niet getest |
