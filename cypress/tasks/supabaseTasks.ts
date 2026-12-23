@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import {
+  E2E_GROUP_NAME,
   E2E_REVIEWS,
   FEED_REVIEW,
   LOCATION_CHECK_REVIEW,
@@ -15,6 +16,7 @@ import {
   type PhotoAccess,
   type StoredUsername,
   type TestContext,
+  type ThrowawayAccount,
 } from '../support/testData';
 
 interface Credentials {
@@ -28,6 +30,9 @@ interface SignedIn {
 }
 
 type TestUser = 'test1' | 'test2';
+
+/** Alleen een adres in deze vorm mag een taak verwijderen. Zo kan een fout in een test nooit een ander account wissen. */
+const THROWAWAY_EMAIL = /^e2e-wegwerp-\d+@test\.be$/;
 
 function readEnvFile(path: string): Record<string, string> {
   if (!existsSync(path)) return {};
@@ -117,6 +122,16 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
     const { data, error } = await client.from('beers').select('id').ilike('name', TEST_BEER_NAME).limit(1).maybeSingle();
     if (error || !data) throw new Error('Testbier niet gevonden. Voer supabase/seed.sql uit in de SQL Editor.');
     return readId(data);
+  }
+
+  /** Logt in met een wegwerpaccount. Geeft undefined als het account niet (meer) bestaat. */
+  async function signInThrowaway(email: string, password: string): Promise<SupabaseClient | undefined> {
+    if (!THROWAWAY_EMAIL.test(email)) throw new Error(`${email} is geen wegwerpaccount van een test.`);
+    const client = await photoClient('anon');
+    const { error } = await client.auth.signInWithPassword({ email, password });
+    if (!error) return client;
+    if (error.code === 'invalid_credentials') return undefined;
+    throw new Error(`Inloggen met het wegwerpaccount mislukt: ${error.message}`);
   }
 
   on('task', {
@@ -292,12 +307,73 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
 
     /**
      * Roept de functie van 004_delete_account.sql aan zonder login en geeft de foutcode terug, of "aanvaard" (Story_009, AC9).
-     * Doe dit nooit met een ingelogde client: dat verwijdert het account definitief.
+     * Doe dit nooit met een ingelogde client: dat verwijdert het account definitief. Alleen `deleteThrowawayAccount` mag dat.
      */
     async tryDeleteAccountAsAnon(): Promise<string> {
       const client = await photoClient('anon');
       const { error } = await client.rpc('delete_own_account');
       return error ? error.code : 'aanvaard';
+    },
+
+    /**
+     * Stopt met een duidelijke fout als registreren niet meteen een login geeft. Zo vertrekt er nooit een bevestigingsmail.
+     * De instellingen zijn openbaar te lezen met de anon key.
+     */
+    async requireOpenSignup(): Promise<boolean> {
+      const response = await fetch(`${supabaseUrl}/auth/v1/settings`, { headers: { apikey: supabaseAnonKey } });
+      if (!response.ok) throw new Error(`Instellingen van Supabase Auth lezen mislukt: status ${response.status}`);
+      const settings: unknown = await response.json();
+      if (typeof settings !== 'object' || !settings) throw new Error('Supabase Auth gaf geen instellingen terug.');
+      if ('disable_signup' in settings && settings.disable_signup === true) {
+        throw new Error('Registreren staat uit in Supabase. De registratietest kan niet draaien.');
+      }
+      if (!('mailer_autoconfirm' in settings) || settings.mailer_autoconfirm !== true) {
+        throw new Error('Supabase vraagt e-mailbevestiging. De registratietest kan niet draaien. Zet "Confirm email" uit of test met de hand.');
+      }
+      return true;
+    },
+
+    /** Kijkt of inloggen met een wegwerpaccount nog lukt. Alleen "foute gegevens" telt als weg, elke andere fout niet. */
+    async throwawayAccountExists({ email, password }: ThrowawayAccount): Promise<boolean> {
+      return (await signInThrowaway(email, password)) !== undefined;
+    },
+
+    /** Vangnet als de test halfweg stopt: verwijdert het wegwerpaccount zonder de app. Geeft false als het al weg was. */
+    async deleteThrowawayAccount({ email, password }: ThrowawayAccount): Promise<boolean> {
+      const client = await signInThrowaway(email, password);
+      if (client === undefined) return false;
+      const { error } = await client.rpc('delete_own_account');
+      if (error) throw new Error(`Wegwerpaccount ${email} opruimen mislukt: ${error.message}`);
+      return true;
+    },
+
+    /** Geeft de code van de groep die de test net als test1 maakte. */
+    async getE2eGroupCode(groupId: string): Promise<string> {
+      const { client } = await signIn('test1');
+      const { data, error } = await client.from('groups').select('invite_code').eq('id', groupId).eq('name', E2E_GROUP_NAME).single();
+      if (error) throw new Error(`Testgroep van de app lezen mislukt: ${error.message}`);
+      return requireValue(data, 'invite_code', 'groups');
+    },
+
+    /** Verwijdert alleen groepen die test1 zelf maakte en die precies de testnaam hebben. */
+    async deleteE2eGroups(): Promise<number> {
+      const { client, userId } = await signIn('test1');
+      const { data, error } = await client.from('groups').delete().eq('created_by', userId).eq('name', E2E_GROUP_NAME).select('id');
+      if (error) throw new Error(`Testgroepen opruimen mislukt: ${error.message}`);
+      return data.length;
+    },
+
+    /** Geeft het aantal bieren met precies deze naam. Een bier is niet te verwijderen, dus een test mag er geen bijmaken. */
+    async countBeers(name: string): Promise<number> {
+      const { client } = await signIn('test1');
+      const { count, error } = await client.from('beers').select('id', { count: 'exact', head: true }).eq('name', name);
+      if (error) throw new Error(`Bieren tellen mislukt: ${error.message}`);
+      return count ?? 0;
+    },
+
+    /** Geeft het id van Testbier. */
+    async getTestBeer(): Promise<string> {
+      return getTestBeerId((await signIn('test1')).client);
     },
 
     /** Geeft het aantal rijen dat een bezoeker zonder login in een tabel ziet. Een geweigerde aanvraag telt als 0 (BR-16). */

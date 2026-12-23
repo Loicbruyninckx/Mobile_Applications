@@ -5,7 +5,12 @@ export const TEST_CAFE_NAME = 'Testcafé';
 export const RATE_REVIEW = 'E2E-test review';
 export const FEED_REVIEW = 'E2E-feed rating';
 
-export const E2E_REVIEWS = [RATE_REVIEW, FEED_REVIEW];
+export const NEW_BEER_REVIEW = 'E2E-rating met nieuw bier';
+
+export const E2E_REVIEWS = [RATE_REVIEW, FEED_REVIEW, NEW_BEER_REVIEW];
+
+/** De groep die een test via de app maakt. `deleteE2eGroups` verwijdert groepen van test1 met precies deze naam. */
+export const E2E_GROUP_NAME = 'E2E-groep';
 
 export const SHARED_PHOTO_REVIEW = 'E2E-foto gedeeld';
 export const PRIVATE_PHOTO_REVIEW = 'E2E-foto zonder groep';
@@ -44,6 +49,13 @@ export interface PhotoAccess {
 export interface StoredUsername {
   profile: string;
   metadata: string;
+}
+
+/** Een account dat een test zelf registreert en daarna weer verwijdert (Story_009). */
+export interface ThrowawayAccount {
+  email: string;
+  password: string;
+  username: string;
 }
 
 export interface TestContext {

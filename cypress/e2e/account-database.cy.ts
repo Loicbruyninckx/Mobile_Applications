@@ -1,6 +1,6 @@
 /**
  * Test de functie van 004_delete_account.sql in de echte Supabase, zonder login (Story_009, AC9).
- * Verwijdert niets. Het verwijderen zelf wordt alleen met de hand getest, met een nieuw wegwerpaccount.
+ * Verwijdert niets. Het verwijderen zelf staat in register-database.cy.ts, met een eigen wegwerpaccount.
  */
 describe('Account verwijderen (Story_009, echte database)', () => {
   it('AC9: zonder login weigert de database de functie', () => {

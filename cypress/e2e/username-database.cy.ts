@@ -75,6 +75,19 @@ describe('Gebruikersnaam wijzigen (Story_008, echte database)', () => {
     shownName().should('have.text', NEW_NAME);
   });
 
+  it('AC1: wijzigen en daarna terugzetten via de app geeft weer precies de oude naam', () => {
+    openProfielAsTest1();
+    saveName(NEW_NAME);
+    shownName().should('have.text', NEW_NAME);
+    storedName().its('profile').should('equal', NEW_NAME);
+
+    saveName(test1.profile);
+    shownName().should('have.text', test1.profile);
+    storedName().should('deep.equal', { profile: test1.profile, metadata: test1.profile });
+    cy.get('[data-testid="tab-index"]').click();
+    cy.get('[data-testid="home-greeting"]').should('have.text', `Hey ${test1.profile}`);
+  });
+
   it('AC2: een groepsgenoot ziet de nieuwe naam in de feed en bij de leden', () => {
     cy.task('joinTestgroep');
     cy.task('tryOwnUsername', NEW_NAME).should('equal', 'aanvaard');
