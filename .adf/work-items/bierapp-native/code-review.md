@@ -51,3 +51,31 @@ Geen.
 | `npx expo install --check` | Versies in orde |
 | `npx expo-doctor` | 17 van 18. Alleen het bekende conflict met de scriptnaam `storybook` |
 | Android-build en toestel | Niet uitgevoerd |
+
+## Story_001: hercontrole van N1 en N2
+
+- **Datum:** 22 december 2026
+- **Bekeken:** commit `2f43b8e`, alleen de fixes voor N1 en N2
+- **Advies:** **geslaagd met opmerkingen**. N1 en N2 zijn opgelost, de story kan naar testing. Niets is op een toestel getest.
+
+| # | Oordeel | Bewijs |
+| --- | --- | --- |
+| N1 | **Opgelost** | Script: wissen, een kortere en een even lange sessie bewaren, telkens bij 7 soorten leesfouten (21 combinaties). Alles slaagt en er blijven geen oude stukken achter. De oude code faalt zodra het aantal onleesbaar is. Schrijf- en wisfouten geven nog altijd de Nederlandse melding |
+| N2 | **Opgelost** | Script met de echte store: met een verlopen token en zonder internet geeft `logout` na ongeveer 20 seconden een Nederlandse fout. `profiel.tsx` vangt die op en toont ze onder de knop (code gelezen, niet op een scherm bekeken). Opnieuw proberen kan, want `isLoading` gaat terug uit. De summary klopt nu |
+
+### Nieuwe opmerkingen (niet-blokkerend)
+
+| # | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- |
+| N6 | De melding wordt niet vanzelf voorgelezen, terwijl `design.md` (regel 29) dat vraagt. De summary vermeldt dit zelf | `app/(app)/profiel.tsx`, regel 42 en `src/components/primitives/Text.tsx` | Geef `Text` een optionele `accessibilityLiveRegion` zodra een volgende story ook foutmeldingen toevoegt |
+| N7 | Komt het internet terug, dan mislukt opnieuw uitloggen nog tot 60 seconden na de mislukte poging. De melding wijst dan ten onrechte naar de verbinding. De oorzaak zit in Supabase, de summary vermeldt dit zelf | `authService.ts`, `toFriendlyError` | Aanvaardbaar. Eventueel "Probeer het over een minuut opnieuw." bij uitloggen |
+
+N3, N4 en N5 vielen buiten deze hercontrole en blijven open.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| Script met de echte adapter, Supabase-client en store, en een nagebootste SecureStore en netwerk | Geslaagd. Staat niet in de repo |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| Cypress, webbuild en toestel | Niet herhaald. Volgens de summary slagen `login.cy.ts` en de webbuild |
