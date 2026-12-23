@@ -384,3 +384,79 @@ Geen.
 - **Vroegere opmerkingen die open blijven:** N3 (zelfde als punt 8), N8, N10 en N11. Niet opnieuw beoordeeld.
 - **Schoolregels:** gevolgd in de vijf stories. Supabase-calls staan alleen in `src/services`, er is geen nieuwe `never` of `as`, en `null` komt alleen voor in een vergelijking met `expo-font` (`useAppFonts.ts:39`). De mappenstructuur is gelijk.
 - **Aanname:** de webbuild en Cypress zijn niet herhaald, omdat de app-code sinds de Tussencontrole niet gewijzigd is.
+
+## Story_009: account en foto's verwijderen (taak 6c)
+
+- **Datum:** 23 december 2026
+- **Bekeken:** commit `785f566`, vergeleken met de story, `design.md`, `architecture.md`, ADR005 en `CLAUDE.md`
+- **Advies:** **geslaagd met opmerkingen**. Los N26 op vóór Loïc `004_delete_account.sql` uitvoert. Nu is dat nog één regel in een nieuw bestand, later vraagt het een extra migratie.
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N26 | Belangrijk | **Een groep kan toch verdwijnen voor de anderen (BR-33, AC5).** Verwijderen de maker en zijn opvolger op hetzelfde moment hun account, dan gaat de groep naar de opvolger en verdwijnt ze meteen mee met hem. Een derde lid verliest de groep, definitief. Nagebootst met twee verbindingen in een echte Postgres. In de omgekeerde volgorde krijgt de maker een fout en lukt opnieuw proberen. De kans is heel klein: beide moeten binnen enkele milliseconden vallen | `supabase/migrations/004_delete_account.sql:22-28` | Laat verwijderingen op elkaar wachten. Zet vóór het vastzetten van de groepen: `perform pg_advisory_xact_lock(hashtext('delete_own_account'));`. Getest op een kopie: de groep blijft in beide volgordes, zonder fout |
+| N27 | Klein | **Een foto kan achterblijven, ook op hetzelfde toestel.** De summary noemt een ander toestel. De tabs blijven ook werken: post een rating met foto op traag internet, ga naar Profiel en verwijder je account. Is de upload pas daarna klaar, dan mislukt de rating, en het opruimen ook, want de sessie is weg. Niemand ziet de foto nog, maar alleen de beheerder kan ze verwijderen. Afgeleid uit de code, niet nagebootst | `src/services/photoService.ts` (`deleteAllMyPhotos`), `src/services/ratingService.ts` (`postRating`) | Aanvaarden en in ADR005 noteren, of het verwijderen weigeren zolang er een rating gepost wordt |
+| N28 | Klein | **Een spatie achter VERWIJDER houdt de knop uit, zonder uitleg.** Sommige toetsenborden zetten zelf een spatie na een gekozen suggestie, en die zie je niet. Niet getest op toestel | `src/components/DeleteAccountConfirm.tsx`, `disabled` | Vergelijk met `typedWord.trim()` |
+| N29 | Klein | **"Je account bestaat nog" is niet altijd zeker.** Valt de verbinding weg na het verwijderen maar vóór het antwoord, dan is het account wel weg. Opnieuw proberen is veilig. De tekst komt letterlijk uit `design.md` | `src/services/accountService.ts:5` | Bijvoorbeeld: "Je foto's zijn verwijderd, maar we weten niet zeker of je account weg is. Probeer opnieuw." Pas `design.md` mee aan |
+
+- **N6, nog half open:** `logout-error` heeft nog altijd geen `announce`, hoewel deze story `app/(app)/profiel.tsx` opnieuw wijzigde. **Klein.**
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel | Bewijs |
+| --- | --- | --- |
+| AC1, AC2 bevestigen en annuleren | In orde | Cypress. Zie N28 |
+| AC3 loginscherm en sessie gewist | In orde, opnieuw inloggen nog te testen met de echte Supabase | Cypress en unit tests |
+| AC4 alles weg, ook boven 100 foto's | In orde. Zie N27 | Unit test met 250 foto's, de cascade in Postgres |
+| AC5 groep blijft | In orde, behalve bij N26 | Postgres: het lid met de oudste `joined_at` wordt maker |
+| AC6, AC10 lege groep weg, bieren blijven | In orde. Cafés hebben dezelfde regel, maar zijn niet apart getest | Postgres |
+| AC7, AC8 fout en opnieuw proberen | In orde. Zie N29 | Cypress en unit tests |
+| AC9 alleen het eigen account | In orde | Postgres: `anon` en een aanvraag zonder gebruiker worden geweigerd. De functie heeft geen parameters |
+
+### Aandachtspunten uit de opdracht
+
+- **RLS:** in orde. De functie omzeilt RLS bewust (`security definer`), maar werkt alleen met `auth.uid()` en heeft een leeg `search_path`. Foto's verwijderen gaat via `photos_delete_own_folder`, dus alleen in de eigen map.
+- **Toestemmingen:** geen nieuwe.
+- **Foutafhandeling:** in orde. Een lege fotolijst door een verlopen sessie (N22) telt hier niet als "geen foto's".
+- **Webversie:** in orde. Geen alert, en de sessie verdwijnt ook uit localStorage.
+- **Schoolregels:** gevolgd. Geen `never` of `as`. De ene `null` (`useScreenReaderFocus.ts:20`) heeft een reden erbij. Supabase-calls staan in `src/services`, en de mappenstructuur is gelijk.
+
+## Story_010: privacyverklaring zonder account (taak 6c)
+
+- **Bekeken:** commit `785f566`
+- **Advies:** **geslaagd met opmerkingen**
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N30 | Klein | **De verklaring zwijgt over technische gegevens.** Supabase Auth bewaart normaal bij een login ook het IP-adres en het soort toestel, en kan een logboek met e-mailadressen bijhouden dat niet mee verdwijnt met het account. De webversie staat bij Vercel, en die wordt niet genoemd. Dit is algemene kennis over beide diensten, niet nagekeken in dit project | `app/privacy.tsx`, "Welke gegevens we bewaren" en "Waar je gegevens staan" | Loïc: kijk in Supabase of `auth.audit_log_entries` gevuld is. Voeg daarna één zin toe over deze gegevens en over Vercel |
+| N31 | Klein | **De verklaring openen wist een half ingevuld formulier**, op registreren en op Toevoegen. De summary vermeldt dit. Vooral bij registreren valt het op, want de link staat onder de ingevulde velden | `app/login.tsx`, `openPrivacy` | Aanvaarden, of de naam en het e-mailadres bewaren. Bewaar het wachtwoord niet en zet niets daarvan in de URL |
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel |
+| --- | --- |
+| AC1, AC2 openen en terug | In orde op web, met Cypress. De Android-terugknop is nog te testen |
+| AC3, AC4, AC6 inhoud | In orde. Frankfurt en het contactadres staan erin, zoals beslist in `stories.md` en `design.md` |
+| AC5 klopt met de code | In orde. De zinnen over foto, locatie, plaatsnaam, kaart, foto-link en groepen vergeleken met de services en de RLS. De afwijkingen van `design.md` zijn terecht. Zie N30 voor wat ontbreekt |
+
+## Uitgevoerde controles voor Story_009 en Story_010
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `node --test`, elk bestand in `tests/` | 57 van 57 |
+| `npx expo export -p web` | Geslaagd |
+| Cypress op die webbuild: `account.cy.ts` en `username.cy.ts`, met een nagebootste Supabase | 14 van 14 |
+| Migraties 001 tot 004 in een tijdelijke lokale Postgres, met nagebootste `auth` en `storage`. 004 twee keer uitgevoerd | Geslaagd, behalve N26. Staat niet in de repo |
+| Andere Cypress-tests, de echte Supabase en een toestel | Niet uitgevoerd |
