@@ -324,6 +324,7 @@ export default function ToevoegenScreen() {
             key={group.id}
             label={group.name}
             selected={!unselectedGroupIds.includes(group.id)}
+            disabled={isSaving}
             onPress={() => toggleGroup(group.id)}
             testID={`group-chip-${group.id}`}
           />

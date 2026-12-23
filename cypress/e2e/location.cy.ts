@@ -1,4 +1,4 @@
-import { stubBackend } from '../support/fakeBackend';
+import { FAKE_GROUPS, stubBackend } from '../support/fakeBackend';
 import { choosePhoto } from '../support/photo';
 
 const USER_ID = '00000000-0000-4000-8000-000000000001';
@@ -30,7 +30,7 @@ function openToevoegen(permission: 'granted' | 'prompt') {
   requests = [];
   stubBackend();
   cy.intercept('GET', '**/rest/v1/beers*', { body: [BEER] });
-  cy.intercept('POST', '**/rest/v1/rating_shares*', { statusCode: 201, body: [] });
+  cy.intercept('POST', '**/rest/v1/rating_shares*', { statusCode: 201, body: [] }).as('share');
   cy.intercept('POST', '**/storage/v1/object/photos/**', { body: { Id: 'x', Key: 'photos/x' } });
   cy.intercept('POST', '**/rest/v1/ratings*', {
     statusCode: 201,
@@ -152,6 +152,27 @@ describe('Locatie bij een foto (Story_005)', () => {
     status().should('contain.text', 'Locatie ophalen…');
     post();
     expectSavedWithoutLocation();
+  });
+
+  it('N12: tijdens het posten kan je geen groep meer aan- of uitvinken', () => {
+    openToevoegen('granted');
+    choosePhoto();
+    waitForRequests(1);
+    answer(0, { place: PLACE });
+    cy.intercept('POST', '**/storage/v1/object/photos/**', { body: { Id: 'x', Key: 'photos/x' }, delay: 2000 });
+    const chip = () => cy.get(`[data-testid="group-chip-${FAKE_GROUPS[0].id}"]`);
+    chip().should('have.attr', 'aria-checked', 'true').and('not.have.attr', 'aria-disabled');
+    post();
+    chip().should('have.attr', 'aria-disabled', 'true');
+    chip().click({ force: true });
+    chip().should('have.attr', 'aria-checked', 'true');
+    cy.wait('@share')
+      .its('request.body')
+      .should('deep.equal', FAKE_GROUPS.map((group) => ({ rating_id: 'nieuw', group_id: group.id })));
+    cy.get('[data-testid="rating-toast"]').should('contain.text', 'opgeslagen');
+    chip().should('not.have.attr', 'aria-disabled');
+    chip().click();
+    chip().should('have.attr', 'aria-checked', 'false');
   });
 
   it('AC6, AC7, AC9: de lijsten tonen de plaatsnaam en de kaartknop, en een oude rating zoals voorheen', () => {

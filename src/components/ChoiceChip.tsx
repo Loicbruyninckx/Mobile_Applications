@@ -8,16 +8,20 @@ interface ChoiceChipProps {
   selected: boolean;
   onPress: () => void;
   variant?: 'light' | 'accent';
+  /** Dimt de keuze en negeert tikken, zoals tijdens het posten (Story_005, review N12). */
+  disabled?: boolean;
   testID?: string;
 }
 
-export function ChoiceChip({ label, selected, onPress, variant = 'light', testID }: ChoiceChipProps) {
+/** Een keuze die je aan- of uitvinkt, zoals een groep om een rating mee te delen (Story_005, review N12). */
+export function ChoiceChip({ label, selected, onPress, variant = 'light', disabled = false, testID }: ChoiceChipProps) {
   const color = selected ? colors.onAccent : colors.text;
 
   return (
     <Pressable
       onPress={onPress}
-      style={[styles.base, selected ? styles[variant] : styles.unselected]}
+      disabled={disabled}
+      style={[styles.base, selected ? styles[variant] : styles.unselected, disabled && styles.disabled]}
       role="checkbox"
       aria-checked={selected}
       accessibilityLabel={label}
@@ -42,4 +46,5 @@ const styles = StyleSheet.create({
   light: { backgroundColor: colors.text, borderColor: colors.text },
   accent: { backgroundColor: colors.accent, borderColor: colors.accent },
   unselected: { backgroundColor: 'transparent', borderColor: colors.border },
+  disabled: { opacity: 0.7 },
 });

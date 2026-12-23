@@ -320,6 +320,20 @@ Op de gsm ook:
 - De app wacht hoogstens 10 seconden op de plek en 5 seconden op de plaatsnaam. In de browser telt de tijd om toestemming te geven niet mee.
 - Op web vraagt de app een verse plek. `expo-location` gebruikt anders een oude uit de cache.
 
+### Opgelost na de code review (N12)
+
+- **Datum:** 23 december 2026
+- **Probleem:** vinkte je tijdens het posten een groep uit, dan kreeg die toch de rating, de foto en de locatie.
+
+| Bestand | Wijziging |
+| --- | --- |
+| `src/components/ChoiceChip.tsx` | Optioneel `disabled`: gedimd, negeert tikken, en de schermlezer leest "uitgeschakeld" voor |
+| `app/(app)/toevoegen.tsx` | De groepen staan vast zolang de rating gepost wordt |
+| `cypress/e2e/location.cy.ts` | Nieuwe test met een trage upload |
+
+- **Controle:** de nieuwe test faalt op de code van voordien en slaagt nu.
+- **Niet opgelost:** bier, score, review en café blijven aanpasbaar tijdens het posten. Zo'n late wijziging gaat verloren, maar er wordt niets extra gedeeld. De review vroeg minstens de groepen.
+
 ## Story_006: groep joinen met een QR-code (taak 5)
 
 - **Datum:** 23 december 2026
