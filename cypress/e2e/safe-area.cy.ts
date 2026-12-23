@@ -111,3 +111,59 @@ describe('Terug van groepsdetail naar Groepen (Story_002, AC4)', () => {
     goBackToGroepen();
   });
 });
+
+/**
+ * Een open toetsenbord maakt het scherm op Android kleiner (adjustResize). Hier is het venster zelf 380 hoog.
+ * Dat bewijst alleen dat de indeling klopt. Het echte toetsenbord test je op een gsm.
+ */
+describe('Bereikbaar op een klein scherm (Story_002, AC1 en AC3)', () => {
+  const KEYBOARD_HEIGHT = 360;
+
+  function expectInsideView(selector: string) {
+    cy.get(`${selector}:visible`).should(($element) => {
+      const { top, bottom } = $element[0].getBoundingClientRect();
+      const view = $element[0].ownerDocument.documentElement.clientHeight;
+      expect(top, 'bovenkant').to.be.at.least(INSETS.top);
+      expect(bottom, 'onderkant').to.be.at.most(view - INSETS.bottom);
+    });
+  }
+
+  it('Toevoegen: review typen en "Post rating" bereiken', () => {
+    openApp(INSETS);
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.viewport(360, 740 - KEYBOARD_HEIGHT);
+    cy.get('[data-testid="review-input"]').scrollIntoView().type('Lekker fris');
+    cy.get('[data-testid="review-input"]').should('have.value', 'Lekker fris');
+    expectInsideView('[data-testid="save-rating-button"]');
+    cy.get('[data-testid="save-rating-button"]').click();
+    cy.get('[data-testid="rating-error"]').should('be.visible');
+  });
+
+  it('Login en registreren: elk veld en de knop zijn bereikbaar', () => {
+    openLogin(INSETS);
+    // Wacht op de veilige zone. Anders schuift de inhoud nog op na het scrollen.
+    expectTop(title('BIERAPP'), INSETS.top + PADDING, INSETS.top + PADDING + 12);
+    cy.viewport(360, 740 - KEYBOARD_HEIGHT);
+    ['email-input', 'password-input', 'login-button', 'switch-mode-button'].forEach((id) => {
+      cy.get(`[data-testid="${id}"]`).scrollIntoView();
+      expectInsideView(`[data-testid="${id}"]`);
+    });
+    cy.get('[data-testid="switch-mode-button"]').click();
+    ['username-input', 'email-input', 'password-input', 'register-button'].forEach((id) => {
+      cy.get(`[data-testid="${id}"]`).scrollIntoView();
+      expectInsideView(`[data-testid="${id}"]`);
+    });
+  });
+
+  it('Mijn ratings: de laatste kaart staat na scrollen volledig boven de tabbalk', () => {
+    openApp(INSETS);
+    cy.get('[data-testid="tab-mijn-ratings"]').click();
+    cy.get('[data-testid="rating-card"]').should('have.length', 8).last().scrollIntoView();
+    cy.get('[data-testid="tab-bar"]').then(($bar) => {
+      const barTop = $bar[0].getBoundingClientRect().top;
+      cy.get('[data-testid="rating-card"]')
+        .last()
+        .should(($card) => expect($card[0].getBoundingClientRect().bottom).to.be.at.most(barTop));
+    });
+  });
+});
