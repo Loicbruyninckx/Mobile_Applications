@@ -213,6 +213,58 @@ describe('Bier en café toevoegen', () => {
     cy.wait('@save').its('request.body').should('not.have.property', 'cafe_id');
   });
 
+  it('de melding over het café verdwijnt zodra ze niet meer klopt, en een andere melding blijft staan (review N36)', () => {
+    cy.intercept('GET', '**/rest/v1/beers*', { body: [{ id: 'bier', name: 'Testbier', created_at: CREATED_AT }] });
+    cy.intercept('GET', '**/rest/v1/cafes*', { body: [{ id: 'kroeg', name: 'De Kroeg', city: 'Leuven', created_at: CREATED_AT }] });
+    const postShows = (message: string) => {
+      get('save-rating-button').click();
+      get('rating-error').should('contain.text', message);
+    };
+    const NOT_CHOSEN = 'Je hebt nog geen café gekozen.';
+    const NOT_CONFIRMED = 'Je nieuwe café is nog niet toegevoegd.';
+
+    // Een melding over iets anders blijft staan.
+    get('cafe-search').type('De Kroeg');
+    postShows('Kies eerst een bier.');
+    get('cafe-result').first().click();
+    get('rating-error').should('contain.text', 'Kies eerst een bier.');
+    get('cafe-selected').click();
+    get('beer-search').type('Testbier');
+    get('beer-result').first().click();
+    get('star-4').click();
+
+    // Een café kiezen, en het zoekveld leegmaken.
+    postShows(NOT_CHOSEN);
+    get('cafe-result').first().click();
+    get('rating-error').should('not.exist');
+    get('cafe-selected').click();
+    postShows(NOT_CHOSEN);
+    get('cafe-search').type('en');
+    get('rating-error').should('contain.text', NOT_CHOSEN);
+    get('cafe-search').clear();
+    get('rating-error').should('not.exist');
+
+    // Het formulier openen, annuleren en bevestigen.
+    get('cafe-search').type('Nieuwcafe');
+    postShows(NOT_CHOSEN);
+    get('cafe-add').click();
+    get('rating-error').should('not.exist');
+    postShows(NOT_CONFIRMED);
+    cy.contains('Annuleren').click();
+    get('rating-error').should('not.exist');
+    get('cafe-search').type('Nieuwcafe');
+    get('cafe-add').click();
+    postShows(NOT_CONFIRMED);
+    // Zonder stad is het café nog niet gekozen, dus de melding klopt nog.
+    get('new-cafe-confirm').click();
+    get('rating-error').should('contain.text', NOT_CONFIRMED);
+    get('new-cafe-city').type('Leuven');
+    get('new-cafe-confirm').click();
+    get('cafe-selected').should('contain.text', 'Nieuwcafe');
+    get('rating-error').should('not.exist');
+    cy.get('@save.all').should('have.length', 0);
+  });
+
   it('dubbel tikken op "Post rating" bewaart één rating', () => {
     cy.intercept('GET', '**/rest/v1/beers*', { body: [{ id: 'bier', name: 'Testbier', created_at: CREATED_AT }] });
     get('beer-search').type('Testbier');

@@ -169,9 +169,27 @@ export default function ToevoegenScreen() {
     setBeerFormError(undefined);
   };
 
+  /** Wist alleen een melding over het café, zodra ze niet meer klopt. Andere meldingen blijven staan (review N36). */
+  const clearCafeError = () => {
+    setError((current) => (current === CAFE_NOT_CONFIRMED || current === CAFE_NOT_CHOSEN ? undefined : current));
+  };
+
+  /** Een leeg zoekveld betekent bewust geen café, dus dan klopt de melding niet meer (review N33 en N36). */
+  const changeCafeQuery = (query: string) => {
+    setCafeQuery(query);
+    if (query.trim() === '') clearCafeError();
+  };
+
   const selectCafe = (id: string) => {
     const cafe = cafeSearch.results.find((c) => c.id === id);
-    if (cafe !== undefined) setCafeChoice({ kind: 'existing', cafe });
+    if (cafe === undefined) return;
+    setCafeChoice({ kind: 'existing', cafe });
+    clearCafeError();
+  };
+
+  const openCafeForm = () => {
+    setCafeForm({ name: cafeQuery.trim(), city: '' });
+    clearCafeError();
   };
 
   const confirmNewCafe = () => {
@@ -183,13 +201,14 @@ export default function ToevoegenScreen() {
     setCafeChoice({ kind: 'new', cafe: { name: cafeForm.name.trim(), city: cafeForm.city.trim() } });
     setCafeForm(undefined);
     setCafeFormError(undefined);
+    clearCafeError();
   };
 
   /** Sluit "Nieuw café" zonder café. Het zoekveld gaat mee leeg, anders houdt die tekst het posten tegen (review N33). */
   const cancelNewCafe = () => {
     setCafeForm(undefined);
     setCafeFormError(undefined);
-    setCafeQuery('');
+    changeCafeQuery('');
   };
 
   /** Haalt één keer de locatie op bij de huidige foto (Story_005, AC2 en AC5). */
@@ -563,7 +582,7 @@ export default function ToevoegenScreen() {
               label="Café (optioneel)"
               placeholder="In welk café?"
               query={cafeQuery}
-              onQueryChange={setCafeQuery}
+              onQueryChange={changeCafeQuery}
               results={cafeSearch.results.map((cafe) => ({
                 id: cafe.id,
                 title: cafe.name,
@@ -575,7 +594,7 @@ export default function ToevoegenScreen() {
               inputIcon="location-outline"
               onSelect={selectCafe}
               addLabel="Nieuw café toevoegen"
-              onAdd={() => setCafeForm({ name: cafeQuery.trim(), city: '' })}
+              onAdd={openCafeForm}
               testID="cafe"
             />
           )}
