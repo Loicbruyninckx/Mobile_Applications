@@ -96,6 +96,8 @@ export default function ToevoegenScreen() {
   const [groups, setGroups] = useState<Group[] | undefined>();
   const [groupsError, setGroupsError] = useState<string | undefined>();
   const [unselectedGroupIds, setUnselectedGroupIds] = useState<string[]>([]);
+  /** Telt de laadpogingen, zodat een laat antwoord van een vorige poging genegeerd wordt (Story_007). */
+  const groupsAttempt = useRef(0);
 
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | undefined>();
@@ -104,12 +106,21 @@ export default function ToevoegenScreen() {
   /**
    * Laadt de groepen om mee te delen. Mislukt het, dan blijven de groepen die er al stonden staan, zodat de keuze
    * niet verdwijnt zonder internet (Story_007, AC4). Stonden er nog geen, dan toont het scherm de fout.
+   * Een lege lijst telt bij elke poging weer als niet geladen: je kan intussen lid geworden zijn van een groep.
    */
   const loadGroups = useCallback(() => {
+    groupsAttempt.current += 1;
+    const attempt = groupsAttempt.current;
     setGroupsError(undefined);
+    setGroups((current) => (current?.length === 0 ? undefined : current));
     getMyGroups()
-      .then(setGroups)
-      .catch((e: unknown) => setGroupsError(e instanceof Error ? e.message : 'Je groepen konden niet geladen worden.'));
+      .then((loaded) => {
+        if (attempt === groupsAttempt.current) setGroups(loaded);
+      })
+      .catch((e: unknown) => {
+        if (attempt !== groupsAttempt.current) return;
+        setGroupsError(e instanceof Error ? e.message : 'Je groepen konden niet geladen worden.');
+      });
   }, []);
 
   // Ook als de verbinding terug is, anders wordt een rating met niemand gedeeld (Story_007).

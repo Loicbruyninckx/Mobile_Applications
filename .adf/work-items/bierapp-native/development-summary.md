@@ -480,6 +480,21 @@ Op de gsm ook:
 - **Aanname, Loïc beslist:** posten is geblokkeerd zolang de groepen niet geladen zijn. Dat stond niet in het voorstel, maar is de veiligste keuze. Wie de groepen niet geladen krijgt, kan dus ook niet alleen voor zichzelf posten.
 - **Onveranderd:** staan er al groepen en mislukt het herladen, dan blijven die staan zonder melding (AC4).
 
+### Opgelost na de Hercontrole (punt 12)
+
+- **Datum:** 23 december 2026
+- **Probleem:** "Je zit nog in geen groep" bleef staan van een vorige keer. Werd je intussen lid van een groep en mislukte het herladen, dan werd je rating met niemand gedeeld.
+
+| Bestand | Wijziging |
+| --- | --- |
+| `app/(app)/toevoegen.tsx` | Een lege lijst telt bij elke laadpoging weer als niet geladen. Mislukt de poging, dan komen de fout en "Opnieuw proberen", en kan je niet posten. Alleen het antwoord van de laatste poging telt |
+| `cypress/e2e/offline.cy.ts` | 3 nieuwe tests: herladen mislukt zonder groep, een laat antwoord van een vorige poging, en behoud van groepen en keuze (AC4) |
+
+- **Controle:** de eerste twee tests falen op de code van voordien en slagen nu. De derde bewaakt gedrag dat al goed was. De 8 Cypress-bestanden die Toevoegen openen (63 tests) en de 46 unit tests slagen op web. **Nog te testen op toestel.**
+- **Merkbaar:** wie in geen groep zit, ziet bij elk bezoek even "Je groepen laden…" en kan dan nog niet posten. Mislukt het laden, dan kan posten pas na een geslaagde poging.
+- **Aanname:** ook tijdens het herladen blokkeert posten, want dan weet de app het nog niet zeker.
+- **Niet opgelost:** staan er al groepen en mislukt het herladen, dan ontbreekt een nieuwe groep zonder melding (AC4). Punt 13 is ook niet aangepast.
+
 ## Story_008: gebruikersnaam aanpassen (taak 6b)
 
 - **Datum:** 23 december 2026

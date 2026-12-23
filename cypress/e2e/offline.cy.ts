@@ -213,6 +213,75 @@ describe('Melding zonder internet (Story_007)', () => {
     cy.then(() => expect(shared, 'niets gedeeld').to.equal(0));
   });
 
+  it('Zonder groep, en daarna mislukt het herladen: geen "geen groep" meer, niet posten, en delen na "Opnieuw proberen"', () => {
+    let saved = 0;
+    openApp();
+    cy.intercept('GET', '**/rest/v1/groups*', { body: [] });
+    cy.intercept({ method: 'POST', url: '**/rest/v1/ratings*', middleware: true }, () => {
+      saved += 1;
+    });
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.contains(NO_GROUP).should('exist');
+    cy.get('[data-testid="beer-search"]').type('Testbier');
+    cy.get('[data-testid="beer-result"]').first().click();
+    cy.get('[data-testid="star-4"]').click();
+    cy.get('[data-testid="review-input"]').type('Lekker fris');
+
+    // Intussen word je lid van een groep, maar het herladen mislukt.
+    cy.intercept('GET', '**/rest/v1/groups*', { statusCode: 400, body: { message: 'fout' }, delay: 2000 });
+    cy.get('[data-testid="tab-profiel"]').click();
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.contains(NO_GROUP).should('not.exist');
+    cy.get('[data-testid="share-groups-loading"]').should('exist');
+    cy.get('[data-testid="share-groups-error"]').should('contain.text', 'Je groepen konden niet geladen worden.');
+    cy.contains(NO_GROUP).should('not.exist');
+
+    cy.get('[data-testid="save-rating-button"]').click();
+    cy.get('[data-testid="rating-error"]').should('contain.text', 'Je groepen zijn nog niet geladen.');
+    cy.then(() => expect(saved, 'niets gepost').to.equal(0));
+
+    stubRequests();
+    cy.get('[data-testid="share-groups-retry"]').click();
+    FAKE_GROUPS.forEach((group) => cy.get(`[data-testid="group-chip-${group.id}"]`).should('exist'));
+    cy.get('[data-testid="beer-selected"]').should('contain.text', 'Testbier');
+    cy.get('[data-testid="save-rating-button"]').click();
+    cy.wait('@save').its('request.body').should('include', { score: 4, review: 'Lekker fris' });
+    cy.wait('@share')
+      .its('request.body')
+      .should('deep.equal', FAKE_GROUPS.map((group) => ({ rating_id: 'nieuw', group_id: group.id })));
+  });
+
+  it('Een laat antwoord "geen groep" van een vorige poging verbergt de fout van de laatste poging niet', () => {
+    openApp();
+    cy.intercept('GET', '**/rest/v1/groups*', { body: [], delay: 3000 }).as('oldAttempt');
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.get('[data-testid="share-groups-loading"]').should('exist');
+    cy.get('[data-testid="tab-profiel"]').click();
+    cy.intercept('GET', '**/rest/v1/groups*', { statusCode: 400, body: { message: 'fout' } });
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.get('[data-testid="share-groups-error"]').should('exist');
+    cy.wait('@oldAttempt');
+    // Geeft het scherm tijd om het late antwoord te verwerken.
+    cy.wait(500);
+    cy.contains(NO_GROUP).should('not.exist');
+    cy.get('[data-testid="share-groups-error"]').should('exist');
+  });
+
+  it('AC4: staan er al groepen en mislukt het herladen, dan blijven de groepen en de keuze staan', () => {
+    openApp();
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.get(`[data-testid="group-chip-${FAKE_GROUPS[1].id}"]`).click();
+    cy.intercept('GET', '**/rest/v1/groups*', { statusCode: 400, body: { message: 'fout' } }).as('failedReload');
+    cy.get('[data-testid="tab-profiel"]').click();
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.wait('@failedReload');
+    // Geeft het scherm tijd om de fout te verwerken.
+    cy.wait(500);
+    cy.get(`[data-testid="group-chip-${FAKE_GROUPS[0].id}"]`).should('have.attr', 'aria-checked', 'true');
+    cy.get(`[data-testid="group-chip-${FAKE_GROUPS[1].id}"]`).should('have.attr', 'aria-checked', 'false');
+    cy.get('[data-testid="share-groups-error"]').should('not.exist');
+  });
+
   it('AC4, AC5, AC6: posten mislukt zonder internet, alles blijft staan en opnieuw posten bewaart één rating', () => {
     let saved = 0;
     openApp();
