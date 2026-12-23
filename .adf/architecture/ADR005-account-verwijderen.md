@@ -14,7 +14,7 @@
 De app doet dit in een vaste volgorde:
 
 1. **Foto's** verwijderen via de Storage API.
-2. **Account** verwijderen met de databasefunctie `delete_own_account()` uit `004_delete_account.sql`.
+2. **Account** verwijderen met de databasefunctie `delete_own_account()` uit `004_delete_account.sql`, vervangen door `005_delete_account_lock.sql`.
 3. **Sessie** op het toestel wissen.
 
 Mislukt een stap, dan stopt de app en toont ze een fout. Opnieuw proberen is altijd veilig.
@@ -34,6 +34,7 @@ Mislukt een stap, dan stopt de app en toont ze een fout. Opnieuw proberen is alt
 - Verwijder daarna de rij in `auth.users`. Profiel, ratings, lidmaatschappen en groepen zonder andere leden volgen via cascade.
 - `security definer`, `set search_path = ''`, en alleen uitvoerbaar door `authenticated`.
 - Alles gebeurt in één transactie: het lukt volledig of er verandert niets.
+- Verwijderingen wachten op elkaar (005). Anders verdwijnt een groep als de maker en zijn opvolger tegelijk hun account verwijderen (review N26).
 
 **Sessie**
 
@@ -52,3 +53,4 @@ Mislukt een stap, dan stopt de app en toont ze een fout. Opnieuw proberen is alt
 
 - **Lukt stap 1 maar mislukt stap 2, dan zijn de foto's weg en bestaat het account nog.** De ratings tonen dan geen foto. De gebruiker kan opnieuw proberen.
 - Verwijderen is definitief. Test alleen met een wegwerpaccount.
+- **Aanvaard door Loïc op 23 december 2026 (review N27):** wordt er tijdens het verwijderen nog een foto geüpload, dan kan die in Storage achterblijven. Niemand ziet ze nog, en alleen de beheerder kan ze verwijderen.

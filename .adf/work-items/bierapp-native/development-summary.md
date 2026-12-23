@@ -280,7 +280,7 @@ Op de gsm ook:
 
 - **Datum:** 23 december 2026
 - **Status:** gebouwd, **nog te testen op toestel en met de echte Supabase**
-- **Database:** `supabase/migrations/003_rating_location.sql` is **nog niet uitgevoerd**. Loïc voert het uit vóór de nieuwe code start. Zonder 003 laden Home en Mijn ratings niet en mislukt posten
+- **Database:** `supabase/migrations/003_rating_location.sql` is uitgevoerd door Loïc. Zonder 003 laden Home en Mijn ratings niet en mislukt posten
 
 ### Wat is er gewijzigd
 
@@ -546,7 +546,7 @@ Op de gsm ook:
 
 - **Datum:** 23 december 2026
 - **Status:** gebouwd, **nog te testen met een wegwerpaccount, de echte Supabase en op toestel**
-- **Database:** `supabase/migrations/004_delete_account.sql`, **nog uit te voeren door Loïc**, vóór de app dit gebruikt
+- **Database:** `supabase/migrations/004_delete_account.sql`, uitgevoerd door Loïc. `005_delete_account_lock.sql` is **nog uit te voeren** (review N26, zie onderaan)
 - **Pakketten:** geen nieuwe
 
 ### Wat is er gewijzigd
@@ -673,3 +673,58 @@ Gezocht naar `any`, `null`, `never`, `as` en `console`, zonder `import ... as` e
 - **`SegmentedControl` en `Tag` staan niet in AC3**, maar wel onder de regel "Alles wat klikbaar is" van de story. Daarom zijn ze mee aangevuld.
 - **Het label van een kaart is niet verplicht in het type.** Wie later een klikbare `Card` toevoegt, moet zelf `accessibilityLabel` meegeven.
 - **Restanten van de starter die blijven staan**, want ongebruikte onderdelen verwijderen valt buiten de story: `ItemCard.tsx`, `types/Item.ts` en `itemService.ts`. Die service gooit alleen een Engelse fout en wordt nergens gebruikt.
+
+## Opgelost na de volledige test en de code reviews
+
+- **Datum:** 23 december 2026
+- **Status:** gebouwd, **nog te testen op toestel**
+- **Database:** `supabase/migrations/005_delete_account_lock.sql`, **nog uit te voeren door Loïc**. De app werkt ook zonder, maar dan blijft N26 bestaan
+- **Pakketten:** geen nieuwe
+
+### Wat is er gewijzigd
+
+| Punt | Bestand | Wijziging |
+| --- | --- | --- |
+| 15 | `rowParsers.ts`, `ratingService.ts` | Zoeken gebruikt de echte tekst, met komma's, haakjes en andere leestekens. Voeg je een bier of café toe dat al bestaat, dan vindt de app het bestaande terug |
+| 16 | `app/(app)/toevoegen.tsx` | Staat het formulier "Nieuw café" nog open, dan wordt er niet gepost. Er komt een melding en alles blijft staan |
+| N22 | `groupService.ts` | `getMyGroups` controleert eerst of er een sessie is, en geeft anders de bestaande fout. Geldt ook voor Home en Groepen |
+| N26 | `005_delete_account_lock.sql` | Verwijderingen van accounts wachten op elkaar. 004 is niet aangepast |
+| N28 | `DeleteAccountConfirm.tsx` | Spaties voor of achter VERWIJDER tellen niet mee |
+| N29 | `accountService.ts`, `design.md` | "Je foto's zijn verwijderd, maar we weten niet zeker of je account weg is. Probeer opnieuw." |
+| 22, 23 | `.storybook/main.ts` | Paden van Windows, webbestanden in ontwikkelmodus, en `__DEV__` en `process.env.EXPO_OS` ingevuld |
+
+### Controle
+
+| Punt | Hoe nagekeken | Resultaat |
+| --- | --- | --- |
+| 15 | Nieuw: `tests/beer-search.test.mjs` (20 tests), met een nagebootste server | Geslaagd. 13 falen op de oude code |
+| 15 | Tijdelijke test: 4 zoektermen in de echte database, alleen gelezen | De database aanvaardt ze. Er stond geen bier met een leesteken in om te vinden |
+| 16 | Nieuwe test in `regression.cy.ts`, ook met "Annuleren" | Geslaagd, faalt op de oude code |
+| N22 | 2 tests in `group-qr.test.mjs` en 2 in `offline.cy.ts`, met een verlopen sessie in de app | Geslaagd. De 2 in de browser falen op de oude code |
+| N26 | Tijdelijke test met twee verbindingen in een echte Postgres, 001 tot 005. Staat niet in de repo, want dat vraagt een extra pakket | Met 004 verdwijnt de groep. Met 005 blijft ze in beide volgordes, zonder fout. 005 is twee keer uitgevoerd |
+| N28, N29 | `account.cy.ts` en `account.test.mjs` aangepast | Geslaagd, de aangepaste tests in de browser falen op de oude code |
+| 22, 23 | Tijdelijke test die elke story opent, in `storybook dev` en in de gebouwde versie | 54 van 54 zonder fout, in beide |
+| Alles | `node --test`, `npx tsc --noEmit` (ook voor `cypress/`), `npx expo export -p web` | 93 van 93, alleen de 21 bekende TS2307-fouten, export geslaagd |
+| Alles | Volledige Cypress-suite, ook met de echte database | @@CY@@ |
+
+### Zelf testen
+
+1. Voer `005_delete_account_lock.sql` uit in Supabase.
+2. Voeg een bier toe met een komma in de naam en post. Zoek het daarna opnieuw: het staat in de lijst.
+3. Vul een nieuw café in, tik niet op "Gebruik dit café" en post. Er komt een melding en er is niets gepost.
+4. Voer test 55 uit `test-results.md` uit (VERWIJDER kiezen uit de suggesties). Bevestig niet met een echt account.
+
+### Aanvaard door Loïc op 23 december 2026
+
+| Punt | Wat blijft |
+| --- | --- |
+| N27 | Een foto die tijdens het verwijderen nog geüpload wordt, kan in Storage achterblijven. Ook genoteerd in ADR005 |
+| N31 | De privacyverklaring openen wist een half ingevuld formulier |
+| Punt 5 (Tussencontrole) | `expo-keep-awake` ontbreekt. Het scherm kan uitgaan tijdens het ontwikkelen, de preview-build mist niets |
+| Punt 8 (Tussencontrole), ook N3 | Het manifest vraagt opslagtoestemmingen en `SYSTEM_ALERT_WINDOW` |
+
+### Aandachtspunten
+
+- **De tekst van punt 16 is nieuw en staat niet in `design.md`:** "Je nieuwe café is nog niet toegevoegd. Tik op "Gebruik dit café" of op "Annuleren" en post dan opnieuw." `adf-designer` kan ze aanvullen.
+- **Een `*` in een zoekterm betekent voor Supabase "eender wat".** De lijst kan dan te ruim zijn. Bij het toevoegen vergelijkt de app de naam nog eens zelf.
+- **Na een verlopen sessie zonder internet** duurt het ongeveer 25 seconden voor de fout bij de groepen komt. Zo lang probeert Supabase de sessie te vernieuwen.

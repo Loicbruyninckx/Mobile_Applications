@@ -350,10 +350,10 @@ Gebruik voor test 39 en 42 de preview-build.
 | 2 | **Mislukken de lettertypes op Android, dan start de app zonder enig spoor.** `useAppFonts` gebruikt de fout alleen om door te gaan. Zo bleef de vorige fout verborgen. Alleen in de code gezien | Belangrijk | Schrijf de fout minstens naar de console (`useAppFonts.ts`). Geen native wijziging |
 | 3 | De enige development build is ouder dan `2b912cb` en mist `expo-file-system` | Belangrijk | Een nieuwe development build maken |
 | 4 | Vijf stories hebben nog geen code review: 002, 005, 006, 007 en 008 | Belangrijk | `claude --agent adf-code-reviewer` |
-| 5 | `expo-keep-awake` ontbreekt in de build. Merkbaar in development, niet in preview | Klein | Eventueel toevoegen met `npx expo install expo-keep-awake`, zoals bij `expo-file-system`. Doe dat vóór de build, want het is native |
+| 5 | `expo-keep-awake` ontbreekt in de build. Merkbaar in development, niet in preview | Klein | **Aanvaard door Loïc op 23 december 2026.** Voorstel was: eventueel toevoegen met `npx expo install expo-keep-awake`, zoals bij `expo-file-system`. Doe dat vóór de build, want het is native |
 | 6 | T3: een mislukt icoon-lettertype geeft een onafgehandelde fout, en de iconen blijven leeg | Klein | Opvangen in `Icon.tsx`. Laat de test daarna 2 seconden langer open, dan is hij niet meer wisselvallig |
 | 7 | Is de database onbereikbaar bij het opstarten, dan duurt het laadscherm ongeveer 9 seconden op web. Er komt geen uitleg | Klein | Een kortere wachttijd voor de naam, want die staat ook in de sessie |
-| 8 | N3: het manifest vraagt opslagtoestemmingen en `SYSTEM_ALERT_WINDOW` | Klein | Loïc beslist, liefst vóór de build, want `app.json` wijzigen vraagt een nieuwe build |
+| 8 | N3: het manifest vraagt opslagtoestemmingen en `SYSTEM_ALERT_WINDOW` | Klein | **Aanvaard door Loïc op 23 december 2026.** Voorstel was: Loïc beslist, liefst vóór de build, want `app.json` wijzigen vraagt een nieuwe build |
 | 9 | Uitloggen op één toestel beëindigt ook de sessies op je andere toestellen. Dat bleek bij het testen | Klein | Beslis of dat zo mag. Anders alleen lokaal uitloggen |
 | 10 | T2: 3 typefouten in `fonts.cy.ts` | Klein | Meenemen in Story_011 |
 | 11 | `story-execution-tracker.md` zegt nog dat migratie 003 niet uitgevoerd is. De tests bewijzen van wel | Klein | Bijwerken door `adf-development` |

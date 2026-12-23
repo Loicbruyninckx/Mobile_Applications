@@ -21,10 +21,12 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Story_001: gebouwd op 22 december 2026, nog te testen op toestel. Zie `development-summary.md`.
 - Story_002: gebouwd op 23 december 2026, nog te testen op toestel. De lettertypes en iconen op Android zijn opgelost, maar vragen een nieuwe build. Zie `development-summary.md`.
 - Story_003 en Story_004: gebouwd op 23 december 2026, nog te testen op toestel. `002_photo_privacy.sql` is uitgevoerd in Supabase. Zie `development-summary.md`.
-- Story_005: gebouwd op 23 december 2026, nog te testen op toestel. `003_rating_location.sql` is nog niet uitgevoerd in Supabase. Zie `development-summary.md`.
+- Story_005: gebouwd op 23 december 2026, nog te testen op toestel. `003_rating_location.sql` is uitgevoerd in Supabase, dat bewijzen de tests met de echte database. Zie `development-summary.md`.
 - Story_006: gebouwd op 23 december 2026, nog te testen op toestel. Geen databasewijziging. Zie `development-summary.md`.
-- Story_007: gebouwd op 23 december 2026, nog te testen op toestel. Geen databasewijziging. Zie `development-summary.md`.
+- Story_007: gebouwd op 23 december 2026, nog te testen op toestel. Geen databasewijziging. N22 is opgelost. Zie `development-summary.md`.
 - Story_008: gebouwd op 23 december 2026, nog te testen op toestel en met de echte Supabase. Geen databasewijziging. Zie `development-summary.md`.
-- Story_009: gebouwd op 23 december 2026, nog te testen met een wegwerpaccount. `004_delete_account.sql` is nog niet uitgevoerd in Supabase. Zie `development-summary.md`.
-- Story_010: gebouwd op 23 december 2026, nog te testen op toestel. Geen databasewijziging. Zie `development-summary.md`.
-- Story_011: gebouwd op 23 december 2026, nog te testen met TalkBack op toestel. Geen databasewijziging. Zie `development-summary.md`.
+- Story_009: gebouwd op 23 december 2026, nog te testen met een wegwerpaccount. `004_delete_account.sql` is uitgevoerd in Supabase. **`005_delete_account_lock.sql` (review N26) is nog uit te voeren door Loïc.** N28 en N29 zijn opgelost, N27 is aanvaard. Zie `development-summary.md`.
+- Story_010: gebouwd op 23 december 2026, nog te testen op toestel. Geen databasewijziging. N31 is aanvaard. Zie `development-summary.md`.
+- Story_011: gebouwd op 23 december 2026, nog te testen met TalkBack op toestel. Geen databasewijziging. Punt 22 en 23 (Storybook) zijn opgelost. Zie `development-summary.md`.
+- Punt 15 (leestekens in bier en café) en punt 16 (café niet bevestigd) van de volledige test: opgelost op 23 december 2026, nog te testen op toestel.
+- Aanvaard door Loïc op 23 december 2026: N27, N31, en punt 5 en 8 van de Tussencontrole.
