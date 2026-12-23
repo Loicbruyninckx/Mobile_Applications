@@ -104,6 +104,20 @@ export function readNestedRows(row: Row, key: string): Row[] {
   );
 }
 
-export function cleanSearchTerm(term: string): string {
-  return term.replace(/[,()"\\%_*]/g, ' ').trim();
+/**
+ * Maakt van gewone tekst een patroon voor `ilike` (punt 15 van de volledige test).
+ * `%`, `_` en `\` zijn daar speciale tekens en tellen zo weer als gewone tekst.
+ * Een `*` kan niet: de API van Supabase leest die altijd als "eender wat". Het resultaat kan dan te ruim zijn, nooit te klein.
+ */
+export function toLikePattern(text: string): string {
+  return text.replace(/[\\%_]/g, '\\$&');
+}
+
+/**
+ * Maakt een filter voor `or()`: een van de kolommen bevat de tekst, met leestekens en al (punt 15 van de volledige test).
+ * De aanhalingstekens zijn nodig omdat een komma of haakje anders bij de filter zelf hoort.
+ */
+export function toContainsFilter(columns: string[], text: string): string {
+  const quoted = `%${toLikePattern(text)}%`.replace(/["\\]/g, '\\$&');
+  return columns.map((column) => `${column}.ilike."${quoted}"`).join(',');
 }

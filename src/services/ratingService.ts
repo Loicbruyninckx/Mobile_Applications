@@ -7,13 +7,14 @@ import {
   BEER_COLUMNS,
   CAFE_COLUMNS,
   RATING_COLUMNS,
-  cleanSearchTerm,
   readNestedRow,
   readNestedRows,
   readString,
   type Row,
   toBeer,
   toCafe,
+  toContainsFilter,
+  toLikePattern,
   toRating,
 } from './rowParsers';
 import type { Beer, NewBeer } from '../types/Beer';
@@ -21,6 +22,7 @@ import type { Cafe, NewCafe } from '../types/Cafe';
 import type { FeedRating, MyRating, NewRatingInput, Rating } from '../types/Rating';
 
 const SEARCH_LIMIT = 8;
+const SEARCH_MIN_LENGTH = 2;
 const UNIQUE_VIOLATION = '23505';
 const OFFLINE_POST_ERROR =
   'Geen internet. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je weer verbinding hebt.';
@@ -39,14 +41,25 @@ function saveError(error: PostgrestError, what: string): Error {
   return new Error(`${what} mislukt. Controleer je internetverbinding en probeer opnieuw.`);
 }
 
+/** Een sterretje telt niet mee voor de lengte, want de API leest het als "eender wat". Anders geeft `**` alles terug. */
+function isSearchable(text: string): boolean {
+  return text.replace(/\*/g, '').trim().length >= SEARCH_MIN_LENGTH;
+}
+
+/** Vergelijkt zonder hoofdletters, zoals de unieke index in de database. */
+function isSameText(a: string, b: string): boolean {
+  return a.toLowerCase() === b.toLowerCase();
+}
+
+/** Zoekt bieren op naam of brouwerij, ook met leestekens zoals in "Duvel 6,66" (punt 15 van de volledige test). */
 export async function searchBeers(term: string): Promise<Beer[]> {
-  const clean = cleanSearchTerm(term);
-  if (clean.length < 2) return [];
+  const text = term.trim();
+  if (!isSearchable(text)) return [];
 
   const { data, error } = await supabase
     .from('beers')
     .select(BEER_COLUMNS)
-    .or(`name.ilike.%${clean}%,brewery.ilike.%${clean}%`)
+    .or(toContainsFilter(['name', 'brewery'], text))
     .order('name')
     .limit(SEARCH_LIMIT);
   if (error) {
@@ -55,14 +68,15 @@ export async function searchBeers(term: string): Promise<Beer[]> {
   return data.map(toBeer);
 }
 
+/** Zoekt cafés op naam of stad, ook met leestekens (punt 15 van de volledige test). */
 export async function searchCafes(term: string): Promise<Cafe[]> {
-  const clean = cleanSearchTerm(term);
-  if (clean.length < 2) return [];
+  const text = term.trim();
+  if (!isSearchable(text)) return [];
 
   const { data, error } = await supabase
     .from('cafes')
     .select(CAFE_COLUMNS)
-    .or(`name.ilike.%${clean}%,city.ilike.%${clean}%`)
+    .or(toContainsFilter(['name', 'city'], text))
     .order('name')
     .limit(SEARCH_LIMIT);
   if (error) {
@@ -71,6 +85,7 @@ export async function searchCafes(term: string): Promise<Cafe[]> {
   return data.map(toCafe);
 }
 
+/** Bewaart een nieuw bier. Bestaat het al, dan komt het bestaande bier terug, ook met leestekens in de naam (punt 15 van de volledige test). */
 export async function createBeer(beer: NewBeer): Promise<Beer> {
   const name = beer.name.trim();
   const brewery = beer.brewery?.trim() || undefined;
@@ -84,15 +99,16 @@ export async function createBeer(beer: NewBeer): Promise<Beer> {
   if (!error) return toBeer(data);
 
   if (error.code === UNIQUE_VIOLATION) {
-    const existing = await supabase.from('beers').select(BEER_COLUMNS).ilike('name', cleanSearchTerm(name));
+    const existing = await supabase.from('beers').select(BEER_COLUMNS).ilike('name', toLikePattern(name));
     const match = (existing.data ?? [])
       .map(toBeer)
-      .find((b) => (b.brewery ?? '').toLowerCase() === (brewery ?? '').toLowerCase());
+      .find((b) => isSameText(b.name, name) && isSameText(b.brewery ?? '', brewery ?? ''));
     if (match !== undefined) return match;
   }
   throw saveError(error, 'Bier toevoegen');
 }
 
+/** Bewaart een nieuw café. Bestaat het al, dan komt het bestaande café terug, ook met leestekens in de naam (punt 15 van de volledige test). */
 export async function createCafe(cafe: NewCafe): Promise<Cafe> {
   const name = cafe.name.trim();
   const city = cafe.city.trim();
@@ -106,10 +122,10 @@ export async function createCafe(cafe: NewCafe): Promise<Cafe> {
   if (!error) return toCafe(data);
 
   if (error.code === UNIQUE_VIOLATION) {
-    const existing = await supabase.from('cafes').select(CAFE_COLUMNS).ilike('name', cleanSearchTerm(name));
+    const existing = await supabase.from('cafes').select(CAFE_COLUMNS).ilike('name', toLikePattern(name));
     const match = (existing.data ?? [])
       .map(toCafe)
-      .find((c) => c.city.toLowerCase() === city.toLowerCase());
+      .find((c) => isSameText(c.name, name) && isSameText(c.city, city));
     if (match !== undefined) return match;
   }
   throw saveError(error, 'Café toevoegen');
