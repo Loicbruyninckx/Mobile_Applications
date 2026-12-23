@@ -163,6 +163,21 @@ De nieuwe test faalt op de oude code bij de veilige zones en de hotspot. `join-g
 - **Controle:** de tests voor mislukt en te traag falen op de code van voordien en slagen nu, op web. De melding op Android is **nog te testen op toestel**.
 - **Niet opgelost:** punt 6 (T3). De nieuwe tests negeren die onafgehandelde fout van het icoon bewust.
 
+### Opgelost na de code review (N13)
+
+- **Datum:** 23 december 2026
+- **Probleem:** met het toetsenbord open sloot de eerste tik op Android alleen het toetsenbord.
+
+| Bestand | Wijziging |
+| --- | --- |
+| `src/components/primitives/Screen.tsx` | `keyboardShouldPersistTaps="handled"`: een knop of keuze werkt meteen, een tik ernaast sluit het toetsenbord. Geldt voor elk scherm dat scrolt |
+| `tests/screen.test.mjs` | Nieuw: 2 tests met een nagebootste React Native |
+
+- **Controle:** de test op de instelling faalt zonder de oplossing en slaagt nu. Hij bewijst niet hoe het toetsenbord zich gedraagt.
+- **Nog te testen op toestel:** typ "Duvel" op Toevoegen en tik één keer op het resultaat. Doe hetzelfde met "Inloggen", "Join" en "Opslaan" op Profiel.
+
+**Controle van punt 1, punt 2, N12 en N13 samen:** `npx tsc --noEmit` geeft alleen de 21 bekende TS2307-fouten, 46 van 46 unit tests en 84 van 84 Cypress-tests zijn geslaagd op een verse webbuild. `npx expo export` lukt voor web en Android. Geen database-, pakket- of native wijziging, dus hiervoor is geen nieuwe build nodig.
+
 ## Story_003 en Story_004: foto bij een rating (taak 3)
 
 - **Datum:** 23 december 2026

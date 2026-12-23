@@ -20,6 +20,9 @@ interface ScreenProps {
  *
  * De veilige zone zit in een kader rond de inhoud en niet in de scrollinhoud. Zo schuift er bij het
  * scrollen ook niets onder de statusbalk of notch. Zonder veilige zone, zoals meestal op web, is ze 0.
+ *
+ * Met het toetsenbord open werkt een knop of keuze meteen bij de eerste tik. Een tik ernaast sluit het
+ * toetsenbord (review N13).
  */
 export function Screen({
   children,
@@ -52,6 +55,7 @@ export function Screen({
         style={styles.scroll}
         contentContainerStyle={[styles.content, styles[padding]]}
         testID={testID}
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           onRefresh !== undefined && !pull.enabled ? (
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} colors={[colors.accent]} />
