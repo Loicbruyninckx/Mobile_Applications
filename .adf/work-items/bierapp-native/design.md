@@ -2,6 +2,7 @@
 
 - **Datum:** 22 december 2026
 - **Status:** goedgekeurd door Loïc op 22 december 2026
+- **Bijgewerkt:** 23 december 2026, gelijkgezet met de gebouwde code na de code review (N25, N33, N34, N36 en N37)
 - **Basis:** `stories.md`, `.adf/architecture/`, `docs/wireframes`, `src/theme/colors.ts` en de bestaande schermen
 - **Ontwerpprincipes:** de 9 uit de cursus (hoofdstuk 3.2), zoals ze in `docs/stappenplan.md` bij stap 10 staan
 
@@ -267,7 +268,7 @@ Dit scherm scrolt niet tijdens het scannen. In de andere toestanden wel, voor gr
 
 ### Story_007: melding zonder internet
 
-**Scherm:** `app/_layout.tsx`, boven elk scherm, dus ook op login, het scanscherm en de privacyverklaring.
+**Scherm:** `app/_layout.tsx`, boven elk scherm, dus ook op login, het scanscherm en de privacyverklaring. De groepen en de controles bij het posten staan in `app/(app)/toevoegen.tsx`, verderop in deze story.
 
 **Layout:** `OfflineBanner`, over de volle breedte, onder de statusbalk.
 
@@ -287,15 +288,60 @@ Dit scherm scrolt niet tijdens het scannen. In de andere toestanden wel, voor gr
 
 - **Onbekend bij het opstarten:** geen balk.
 - **Offline:** de balk is zichtbaar en alles blijft bruikbaar. De fout bij posten staat boven "Post rating" (`rating-error`). Bier, score, foto, locatie, review, café en groepen blijven staan.
-- **Terug online:** de balk verdwijnt. Home, Mijn ratings en Groepen laden één keer opnieuw, terwijl de oude inhoud zichtbaar blijft. Alleen een scherm dat nog leeg was, toont skeletons.
+- **Terug online:** de balk verdwijnt. Home, Mijn ratings en Groepen laden één keer opnieuw, terwijl de oude inhoud zichtbaar blijft. Alleen een scherm dat nog leeg was, toont skeletons. Is Toevoegen in beeld, dan laden daar de groepen opnieuw.
 - **Fout bij het herladen:** bestaand gedrag.
 - **Leeg en geweigerd:** n.v.t., de balk heeft geen inhoud van de gebruiker en vraagt geen toestemming.
 
 **Toegankelijkheid:** rol `alert`, wordt voorgelezen zonder de focus te verplaatsen. Het icoon wordt overgeslagen. testID `offline-banner`.
 
+#### Groepen laden op Toevoegen
+
+**Plaats:** onderaan het formulier, onder het café. De groepen laden telkens als het scherm in beeld komt en als de verbinding terug is.
+
+| Toestand | Wat de gebruiker ziet |
+| --- | --- |
+| Laden, nog geen groepen op het scherm | `Spinner` in `accent` met "Je groepen laden…" in `textSecondary` |
+| Fout, nog geen groepen op het scherm | "Je groepen konden niet geladen worden." in `error`, met `StyledButton` secondary "Opnieuw proberen" |
+| Geladen, minstens één groep | "Deel met" en per groep een `ChoiceChip`. Alle groepen staan standaard aan |
+| Geladen, geen groep | "Je zit nog in geen groep. Deze rating is alleen voor jou zichtbaar." |
+
+- **Opnieuw laden met groepen op het scherm:** ze blijven staan, met de keuze van de gebruiker. Mislukt het, dan komt er geen melding.
+- **Opnieuw laden zonder groep:** het scherm toont weer "Laden", want de gebruiker kan intussen lid geworden zijn.
+- **"Geen groep" staat er alleen als dat zeker is**, dus nooit tijdens het laden, na een fout of na een verlopen sessie.
+- **Schermlezer:** de fout wordt vanzelf voorgelezen.
+- **testID's:** `share-groups-loading`, `share-groups-error`, `share-groups-retry` en `group-chip-[id]`.
+
+#### Controles voor het posten
+
+"Post rating" blijft altijd aan te tikken, behalve tijdens het posten. Klopt er iets niet, dan wordt er niets gepost en blijft alles ingevuld. De melding staat boven "Post rating" (`rating-error`) en wordt voorgelezen. Er is hoogstens één melding, volgens deze volgorde:
+
+| # | Situatie | Tekst |
+| --- | --- | --- |
+| 1 | Geen bier gekozen | "Kies eerst een bier." |
+| 2 | Geen score | "Geef een score van 1 tot 5 sterren." |
+| 3 | "Nieuw café" staat nog open | "Je nieuwe café is nog niet toegevoegd. Tik op "Gebruik dit café" of op "Annuleren" en post dan opnieuw." |
+| 4 | Er staat tekst in het zoekveld van het café, maar er is geen café gekozen | "Je hebt nog geen café gekozen. Kies er een uit de lijst, voeg het toe of maak het zoekveld leeg, en post dan opnieuw." |
+| 5 | De groepen zijn nog niet geladen, of het laden mislukte | "Je groepen zijn nog niet geladen. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je groepen er staan." |
+
+Controles 3, 4 en 5 voorkomen dat een rating stil zonder café of zonder groep bewaard wordt. Dat is achteraf niet te herstellen. Een leeg zoekveld, of een veld met alleen spaties, betekent bewust "geen café" en houdt niets tegen.
+
+**Wanneer de melding verdwijnt**
+
+- **Elke melding:** bij een nieuwe tik op "Post rating" en bij het sluiten van het scherm.
+- **De twee cafémeldingen (3 en 4) ook** zodra ze niet meer kloppen:
+  - een café uit de lijst gekozen;
+  - "Nieuw café toevoegen" geopend;
+  - "Gebruik dit café" getikt, met naam en stad ingevuld;
+  - "Annuleren" getikt bij "Nieuw café";
+  - het zoekveld leeggemaakt.
+- **Ze blijven staan** bij het verder typen in het zoekveld, en als "Gebruik dit café" een naam of stad mist.
+- Deze acties wissen alleen een cafémelding. Een andere melding, zoals "Kies eerst een bier.", blijft staan.
+
+**"Annuleren" bij "Nieuw café"** maakt ook het zoekveld leeg. Anders zou de oude tekst het posten blijven tegenhouden.
+
 **Ontwerpprincipes**
 
-- **Feedback:** de gebruiker weet waarom gegevens oud zijn of posten mislukt.
+- **Feedback:** de gebruiker weet waarom gegevens oud zijn of posten mislukt, en wat hij eerst nog moet doen.
 - **Helderheid en eenvoud:** één smalle balk zonder knoppen, zodat raten niet onderbroken wordt.
 - **Performantie:** alleen het zichtbare scherm laadt opnieuw, één keer.
 
@@ -380,8 +426,10 @@ Beperk het veld niet tot 30 tekens. Anders wordt een te lange naam stil afgeknip
 | Situatie | Tekst |
 | --- | --- |
 | Bezig | "Je account wordt verwijderd. Sluit de app niet." |
-| Foto's verwijderen mislukt | "Niet al je foto's konden verwijderd worden. Je account bestaat nog. Controleer je internet en probeer opnieuw." |
+| Foto's verwijderen mislukt | "Niet al je foto's konden verwijderd worden. Controleer je internet en probeer opnieuw." |
 | Account verwijderen mislukt na de foto's | "Je foto's zijn verwijderd, maar we weten niet zeker of je account weg is. Probeer opnieuw." |
+
+Geen van beide fouten zegt dat het account nog bestaat. Viel de verbinding bij een vorige poging weg vóór het antwoord, dan kan het al verwijderd zijn. Opnieuw proberen is veilig.
 
 **Toestanden**
 
@@ -391,7 +439,7 @@ Beperk het veld niet tot 30 tekens. Anders wordt een te lange naam stil afgeknip
 - **Annuleren, of een andere tab openen:** de bevestiging sluit en het veld is weer leeg.
 - **Gelukt:** het loginscherm. Er is geen aparte melding.
 - **Geweigerd:** n.v.t., er is geen toestemming nodig.
-- **Offline:** de fout bij de foto's, het account blijft.
+- **Offline:** de fout bij de foto's. De app begint dan niet aan het verwijderen van het account.
 
 **Toegankelijkheid**
 
@@ -404,7 +452,7 @@ Beperk het veld niet tot 30 tekens. Anders wordt een te lange naam stil afgeknip
 
 - **Touch-vriendelijkheid:** een kritieke actie vraagt een bewuste bevestiging en kan niet door één verkeerde tik gebeuren.
 - **Helderheid en eenvoud:** twee korte lijsten zeggen wat verdwijnt en wat blijft.
-- **Feedback:** bij een fout weet de gebruiker of zijn account nog bestaat.
+- **Feedback:** bij een fout leest de gebruiker wat er mislukte en wat hij kan doen. De app belooft niets wat ze niet zeker weet.
 - **Progressive disclosure:** de uitleg en het veld verschijnen pas als de gebruiker wil verwijderen.
 
 ### Story_010: privacyverklaring
@@ -500,7 +548,7 @@ Alleen criteria die de gebruiker op het scherm ziet. De rest hoort bij het bouwe
 | Story_004 | AC1 tot AC5 | Foto: layout met en zonder foto, geweigerd |
 | Story_005 | AC1 tot AC7, AC9 | Locatie: tabel met toestanden en lijsten |
 | Story_006 | AC1 tot AC9 | QR: A, B en C |
-| Story_007 | AC1 tot AC4, AC7 | Offline: balk en toestanden |
+| Story_007 | AC1 tot AC4, AC7 | Offline: balk en toestanden, groepen laden en controles voor het posten |
 | Story_008 | AC1, AC3, AC4, AC5 | Gebruikersnaam: teksten en toestanden |
 | Story_009 | AC1, AC2, AC3, AC7, AC8 | Verwijderen: bevestiging en teksten |
 | Story_010 | AC1 tot AC4, AC6 | Privacy: links, terugknop en tekst |
