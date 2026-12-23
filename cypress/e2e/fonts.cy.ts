@@ -1,6 +1,8 @@
 import { stubBackend } from '../support/fakeBackend';
 
 const FONT_FILES = /\.ttf/;
+/** De twee fouten van `expo-font` op web als een lettertype niet laadt. */
+const ICON_FONT_ERROR = /A network error occurred|6000ms timeout exceeded/;
 
 /** Op web wacht de app niet op de lettertypes. Het laadscherm op Android test je op een gsm. */
 describe('Lettertypes (Story_002)', () => {
@@ -28,8 +30,8 @@ describe('Lettertypes (Story_002)', () => {
     { name: 'langer dan 5 seconden duren', reply: { statusCode: 404, delay: 8000 }, message: 'De lettertypes zijn na 5 seconden nog niet geladen.' },
   ].forEach(({ name, reply, message }) => {
     it(`schrijft een melding in de console als de lettertypes ${name} (punt 2)`, () => {
-      // Het icoon laadt zijn lettertype zelf nog eens en vangt die fout niet op (T3). Dat test je hier niet.
-      cy.on('uncaught:exception', () => false);
+      // Het icoon laadt zijn lettertype zelf nog eens en vangt die fout niet op (T3). Elke andere fout laat de test falen.
+      cy.on('uncaught:exception', (error) => !ICON_FONT_ERROR.test(error.message));
       cy.intercept(FONT_FILES, reply);
       cy.visit('/login', { onBeforeLoad: (win) => cy.stub(win.console, 'error').as('consoleError') });
       cy.get('@consoleError').should('have.been.calledWithMatch', message);

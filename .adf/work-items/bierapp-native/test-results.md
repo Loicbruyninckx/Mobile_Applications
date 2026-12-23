@@ -368,4 +368,70 @@ Gebruik voor test 39 en 42 de preview-build.
 
 **Advies:** een development build haalt de code van je computer, dus die kan nu al. Los punt 1 en 2 op voor je een preview-build maakt, want daar zit de code vast in. Beslis over punt 5 en 8 voor je eender welke build start.
 
-**Klaar om te builden.**
+**Eindzin van toen:** klaar om te builden. De huidige eindzin staat onderaan bij de hercontrole.
+
+## Hercontrole van punt 1, punt 2, N12 en N13
+
+- **Datum:** 23 december 2026, code van commit `fc74bdb`, op een verse webbuild
+- **Kort:** punt 1, punt 2 en N12 zijn opgelost op web. N13 is opgelost in de code, maar alleen een gsm kan het bewijzen. Geen blokkerende of belangrijke nieuwe punten, wel twee kleine.
+
+| Punt | Oordeel | Bewijs |
+| --- | --- | --- |
+| Punt 1 groepen laden | **Opgelost op web**, op één zeldzaam geval na (punt 12) | Nagebootst: traag laden, geen internet, en serverfouten 400, 401, 500 en 503. "Geen groep" verscheen nooit. Eerst "Je groepen laden…", dan de fout met "Opnieuw proberen". Met internet komen de groepen vanzelf |
+| Punt 2 lettertypes | **Opgelost op web**, op Android nog te testen | Mislukt: meteen een melding in de console. Te traag: een melding na 5 seconden. Lukt het, dan geen melding. In een webbuild die net als Android op de lettertypes wacht, start de app nog altijd: meteen na een fout, en na 5 seconden als het traag gaat |
+| N12 groepen tijdens het posten | **Opgelost op web** | Klik, spatie en Enter doen niets tijdens het posten. De verstuurde groepen zijn die van het scherm. Mislukt het posten, dan werkt de keuze weer en is ze bewaard |
+| N13 eerste tik | **Opgelost in de code, nog te testen op toestel** | `Screen` geeft `handled` door. In de broncode van React Native 0.76.9 gaat de tik dan naar de knop, en sluit een tik ernaast het toetsenbord |
+
+### Wat apart is nagekeken
+
+- **De aangepaste test in `offline.cy.ts` is niet verzwakt.** De oude eiste de foute tekst "Je zit nog in geen groep". De nieuwe eist "Je groepen laden…" en dat de foute tekst er niet staat. De rest is gelijk. Hij faalt op het oude gedrag.
+- **De lettertypetests negeerden te veel.** Ze lieten elke onafgehandelde fout door, niet alleen T3. In de praktijk kwam er telkens precies één, die van T3. De tests laten nu alleen de twee bekende meldingen van T3 door.
+- **De blokkering botst niet met de stories.** Story_007 AC4 en AC5 blijven gelden: er komt een duidelijke fout, alles blijft staan en opnieuw posten lukt. BR-23 gaat over de balk, niet over posten. Wie in geen groep zit of alle groepen uitvinkt, kan gewoon posten, en er wordt niets gedeeld. Alleen wie de groepen niet geladen krijgt, kan ook niet voor zichzelf posten.
+- **Geen nieuwe fout in de andere schermen.** De vijf tabs geven geen fout in de console. Op web werkt de eerste klik, en een klik ernaast haalt de focus uit het veld. Het filter op Home gebruikt dezelfde keuzeknop en werkt nog. Een ander account ziet geen oude groepen.
+
+### Testresultaten
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `node --test`, alle bestanden in `tests/` | 46 van 46 |
+| Cypress, alle 14 bestanden samen | **85 van 85**, ook met de echte database |
+| Tegenproef: `fonts`, `offline` en `location` op een build met het oude gedrag teruggezet | 6 tests falen, zoals verwacht: 2 voor punt 2, 3 voor punt 1 en 1 voor N12 |
+| Tijdelijke tests, niet in de repo | 11 voor punt 1, N12 en de schermen, 8 voor de lettertypes. Alle geslaagd |
+| `npx expo export` voor web en Android | Geslaagd |
+
+- **Nieuw:** 1 test in `offline.cy.ts`: wie in geen groep zit, kan posten.
+- **T3 bestaat nog.** De oude lettertypetest slaagde deze keer, maar kan nog wisselvallig zijn.
+
+### Nieuwe punten
+
+| # | Punt | Ernst | Voorstel |
+| --- | --- | --- | --- |
+| 12 | **"Geen groep" kan nog verouderd zijn.** Open je Toevoegen zonder groep, word je daarna lid, en mislukt het laden dan, dan staat er nog "Je zit nog in geen groep". Post je dan, dan wordt de rating met niemand gedeeld. Nagebootst. Hetzelfde kan tijdens het herladen, en een nieuwe groep naast je oude ontbreekt dan zonder melding (dat laatste alleen gelezen in de code) | Klein, want zeldzaam, maar niet te herstellen | Behandel een lege lijst na een mislukte of lopende lading als "niet geladen". Liefst vóór de preview-build |
+| 13 | De melding "Je groepen zijn nog niet geladen" blijft staan als de groepen er intussen wel zijn. Opnieuw posten werkt en haalt ze weg | Klein | De melding wissen zodra de groepen geladen zijn |
+
+Van de vorige lijst zijn punt 1, 2 en 4 afgehandeld. Punt 3 en 5 tot 11 blijven open. De vier oplossingen zelf hebben nog geen code review.
+
+### Zelf te testen op toestel
+
+| # | Test | Verwacht | Resultaat |
+| --- | --- | --- | --- |
+| 43 | Typ "Duvel" op Toevoegen en tik één keer op het resultaat. Doe hetzelfde met "Inloggen", "Join" en "Opslaan" op Profiel | De eerste tik werkt meteen (N13) | Niet getest |
+| 44 | Tik met het toetsenbord open naast een veld, en scroll. Log ook in met een fout wachtwoord | Een tik ernaast sluit het toetsenbord. De foutmelding is zichtbaar of je kan ernaartoe scrollen | Niet getest |
+| 45 | Post een rating met foto en tik tijdens het posten op een groep | De groepen zijn gedimd en veranderen niet (N12) | Niet getest |
+| 46 | **Preview-build.** Open de app met internet, ga in vliegtuigmodus en open pas dan Toevoegen. Zet internet weer aan | Laden, na enkele seconden een fout met "Opnieuw proberen", en daarna vanzelf je groepen (punt 1) | Niet getest |
+| 47 | Bekijk bij het opstarten de console van een development build | Geen melding "De lettertypes", en de iconen zijn zichtbaar (punt 2) | Niet getest |
+
+Test 1 tot 20 en 29 tot 42 staan ook nog open.
+
+### Niet getest
+
+- Niets op een gsm, en geen EAS-build. Het toetsenbord en de lettertypes op Android zijn dus niet bewezen.
+- Een echte fout van de server. Die is nagebootst.
+
+**Aannames:** het oude gedrag voor de tegenproef is teruggezet in een kopie van de webbuild, niet door de oude commit te bouwen. De blokkering bij het posten blijft een keuze voor Loïc. Achteraf gecontroleerd: de namen en het lidmaatschap van de testaccounts zijn zoals voordien, en er bleven geen ratings of foto's achter.
+
+### Eindzin
+
+- **Development build: klaar om te builden.** Hij is ook nodig, want de huidige mist `expo-file-system`. De code komt van je computer, dus latere oplossingen in de code vragen geen nieuwe build. Beslis wel eerst over punt 5 en 8, want die zijn native.
+- **Preview-build: klaar om te builden.** Punt 1 en 2 hielden hem tegen en zijn opgelost. Beslis ook hier eerst over punt 8. Advies: test eerst 43 tot 45 en 47 met de development build en los punt 12 op, want in een preview-build zit de code vast.

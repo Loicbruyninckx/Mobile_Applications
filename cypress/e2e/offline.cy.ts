@@ -195,6 +195,24 @@ describe('Melding zonder internet (Story_007)', () => {
     cy.get('[data-testid="share-groups-loading"]').should('not.exist');
   });
 
+  it('Wie in geen groep zit, kan gewoon posten, en de rating wordt met niemand gedeeld', () => {
+    let shared = 0;
+    openApp();
+    cy.intercept('GET', '**/rest/v1/groups*', { body: [] });
+    cy.intercept({ method: 'POST', url: '**/rest/v1/rating_shares*', middleware: true }, () => {
+      shared += 1;
+    });
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.contains(NO_GROUP).should('exist');
+    cy.get('[data-testid="beer-search"]').type('Testbier');
+    cy.get('[data-testid="beer-result"]').first().click();
+    cy.get('[data-testid="star-4"]').click();
+    cy.get('[data-testid="save-rating-button"]').click();
+    cy.wait('@save').its('request.body').should('include', { score: 4 });
+    cy.get('[data-testid="rating-toast"]').should('contain.text', 'opgeslagen');
+    cy.then(() => expect(shared, 'niets gedeeld').to.equal(0));
+  });
+
   it('AC4, AC5, AC6: posten mislukt zonder internet, alles blijft staan en opnieuw posten bewaart één rating', () => {
     let saved = 0;
     openApp();
