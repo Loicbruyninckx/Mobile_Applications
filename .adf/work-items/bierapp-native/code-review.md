@@ -176,3 +176,164 @@ N8 tot N11 vielen buiten deze hercontrole en blijven open, net als N3 en N6.
 | `npx expo export -p web` | Geslaagd |
 | `login.cy.ts`, `rate-beer.cy.ts` en `join-group.cy.ts` | Niet uitgevoerd, want ze gebruiken de echte database |
 | Android-build en toestel | Niet uitgevoerd |
+
+## Review van Story_002, 005, 006, 007 en 008 samen
+
+- **Datum:** 23 december 2026
+- **Bekeken:** alle commits van deze vijf stories, beoordeeld zoals de code nu op `b4bbcc1` staat. Vergeleken met de stories, `design.md`, `architecture.md`, de ADR's en `CLAUDE.md`
+- **Klopt:** geen van deze stories had al een review
+- **Kort:** geen blokkerende bevindingen. "Punt" verwijst naar de tabel "Punten" bij de Tussencontrole in `test-results.md`
+
+**Belangrijk, op te lossen in de code:** N12, N13, punt 1 en punt 2. Geen ervan vraagt SQL of een native wijziging.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `node --test`, elk bestand in `tests/` | 44 van 44 |
+| Broncode van de gebruikte pakketten (React Native, `expo-network`, `expo-location`, `auth-js`, `postgrest-js`) | Gelezen waar een bevinding ervan afhangt |
+| Cypress en webbuild | Niet herhaald. Volgens de Tussencontrole geslaagd op `cd632b5`, en sindsdien wijzigden alleen tests en verslagen |
+| Android-build en toestel | Niet uitgevoerd. De nieuwe bevindingen zijn gelezen in de code, niet nagebootst |
+
+## Story_002: veilige zones, toetsenbord en lettertypes (taak 2)
+
+- **Bekeken:** `c4a1af6` en `2b912cb`
+- **Advies:** **geslaagd met opmerkingen**
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N13 | Belangrijk | **Op Android doet de eerste tik niets als het toetsenbord open is.** `Screen` stelt `keyboardShouldPersistTaps` niet in. Een `ScrollView` van React Native gebruikt dan "never": de eerste tik sluit alleen het toetsenbord. Voorbeeld: typ "Duvel" op Toevoegen en tik op het resultaat, dan wordt er niets gekozen. Hetzelfde bij "Inloggen", "Join" en "Opslaan" op Profiel. "Post rating" staat buiten de scrollinhoud en werkt wel. Op web bestaat dit niet, dus Cypress ziet het niet | `src/components/primitives/Screen.tsx:51` | `keyboardShouldPersistTaps="handled"` op de `ScrollView`. Daarna testen op de gsm |
+
+- **Punt 2** (lettertypes mislukken zonder spoor, `src/hooks/useAppFonts.ts:39`): bevestigd, **belangrijk**. De gebruiker merkt het aan lege iconen, en deze fout is al eens onopgemerkt gebleven. Log ook de time-out van 5 seconden.
+- **Punt 6** (icoon-lettertype geeft een onafgehandelde fout): bevestigd, **klein**.
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel |
+| --- | --- |
+| AC1, AC2, AC5 | In orde in de code en op web. AC1 en AC2 nog te testen op toestel |
+| AC3 toetsenbord | In orde in de code: `adjustResize` is de standaard en de app richt zich op Android 14 (target 34), dus het scherm krimpt. Nog te testen op toestel. Zie N13 |
+| AC4 terugknop | In orde in de code, nog te testen op toestel |
+
+## Story_005: locatie bij een foto (taak 4)
+
+- **Bekeken:** `20a8d8a`, `8a77608` en migratie 003
+- **Advies:** **geslaagd met opmerkingen**
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N12 | Belangrijk | **Nog open, en zwaarder door deze story.** De groepen blijven aantikbaar tijdens het posten. Vink je tijdens de upload een groep uit, dan toont het scherm ze als uitgevinkt, maar die groep krijgt toch je rating, je foto en nu ook je exacte locatie. De app kan dat niet ongedaan maken | `app/(app)/toevoegen.tsx:506-512` (keuze) en `:264` (vastgelegd bij de tik), `src/components/ChoiceChip.tsx` | Een optionele `disabled` op `ChoiceChip`, aan zolang `isSaving` waar is |
+| N14 | Klein | **Na een weigering helpt de instellingen openen niet meteen.** De melding zegt "Sta locatie toe in je instellingen". Doe je dat en kom je terug, dan blijft de weigering staan, zonder knop. Pas met een nieuwe foto probeert de app opnieuw | `src/components/LocationField.tsx:37-41` | Toon ook bij `denied` de knop "Locatie toevoegen". Pas dan `design.md` mee aan, want die voorziet daar geen knop |
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel |
+| --- | --- |
+| AC1 tot AC7, AC9 | In orde. De foto-teller negeert een locatie die te laat komt, en zonder foto gaat er geen mee |
+| AC8 database weigert | In orde. Vijf checks, herhaalbaar, alles in één transactie |
+
+- **RLS:** in orde. De locatie staat op `ratings`, en `ratings_select_own_or_shared` geldt voor de hele rij.
+- **Toestemmingen:** in orde. Pas na een tik, nooit op de achtergrond. `ACCESS_BACKGROUND_LOCATION` is geblokkeerd.
+
+## Story_006: groep joinen met een QR-code (taak 5)
+
+- **Bekeken:** `ad39ead`
+- **Advies:** **geslaagd met opmerkingen**
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N15 | Klein | **De scanner merkt een toestemming uit de instellingen niet op.** De app vraagt de toestemming alleen bij het openen. Na twee weigeringen is er geen knop "Camera toestaan" meer. Zet je de camera aan in de instellingen en keer je terug, dan staat er nog altijd "Geen toegang tot je camera". Sluiten en opnieuw openen lost het op | `app/(app)/groepen/scan.tsx:62` en `:120` | Lees de toestemming opnieuw zodra de app weer actief wordt |
+| N16 | Klein | **De Android-terugknop werkt tijdens het joinen.** "Sluiten" en "Annuleren" zijn dan uit, maar de terugknop van het toestel niet. Je komt op Groepen terwijl het joinen doorgaat. De melding komt nooit, en de groep staat pas in de lijst als die opnieuw laadt | `app/(app)/groepen/scan.tsx:82-91` | Hou de terugknop tegen zolang `phase.kind` "joining" is, zoals op het groepsdetail |
+| N17 | Klein | **"Joinen mislukt" terwijl je wel lid bent.** Valt de verbinding weg tussen het joinen en het ophalen van de naam, dan gooit `getGroup` een fout. Dit bestond al bij het intypen. Opnieuw proberen geeft "Je bent al lid" | `src/services/groupService.ts:136` | Vang die fout apart op met een melding dat het joinen gelukt is |
+| N18 | Klein | **TalkBack leest een `Toast` niet vanzelf voor.** Op Android geeft de rol `alert` alleen een omschrijving, geen aankondiging. "Je bent lid van ..." en "Je gebruikersnaam is aangepast." worden dus niet gemeld, terwijl `design.md` hoofdstuk 2 dat vraagt | `src/components/primitives/Toast.tsx:17` | `accessibilityLiveRegion="polite"`, zoals in `OfflineBanner`. Neem N6 mee |
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel |
+| --- | --- |
+| AC1, AC2, AC4, AC5, AC7, AC8, AC9 | In orde in de code, camera nog te testen op toestel |
+| AC3 melding en lijst | In orde, behalve bij N16 |
+| AC6 onbekend of al lid | In orde. Zie N17 voor een weggevallen verbinding |
+
+- **ADR004:** gevolgd. `parseGroupQrText` controleert de tekst vóór `normalizeInviteCode`.
+- **RLS:** ongewijzigd. Joinen gaat alleen via `join_group_by_code`.
+- **Web:** geen scanknop, en `/groepen/scan` stuurt door naar Groepen.
+
+## Story_007: melding zonder internet (taak 6a)
+
+- **Bekeken:** `232fb5b` en `866ffa6`
+- **Advies:** **geslaagd met opmerkingen**
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N19 | Klein | **Posten heeft geen tijdslimiet.** React Native zet op Android geen time-out op een aanvraag, en de app ook niet. Op wifi zonder echt internet is er ook geen balk. "Post rating" kan dan lang blijven draaien, met de fotoknoppen en "Sluiten" uit. Sluit je de app, dan is het formulier weg. Hoe lang het duurt, is niet gemeten | `src/services/supabaseClient.ts:21`, `src/services/ratingService.ts:253` | Loïc beslist. Een limiet op de upload van de foto is veilig. Op het opslaan zelf niet: de rating kan dan toch bewaard zijn, en opnieuw posten geeft een dubbele |
+| N20 | Klein | **Het groepsdetail laadt niet opnieuw als de verbinding terug is.** Open je een groep zonder internet, dan staat er "Groep niet gevonden", ook nadat de balk weg is. "Opnieuw proberen" werkt wel. De story vraagt dit scherm niet | `app/(app)/groepen/[id].tsx:65` | `useLoadOnFocus(load)`, zoals op de andere schermen |
+
+- **Punt 1** (groepen niet geladen toont "Je zit nog in geen groep", `app/(app)/toevoegen.tsx:92`, `:105` en `:498`): bevestigd, **belangrijk**. Niet blokkerend, want de app zegt vóór het posten dat alleen jij de rating ziet. Het gebeurt ook **tijdens het laden**, niet alleen na een fout. Zonder verbinding probeert Supabase een leesactie eerst 3 keer opnieuw, samen 7 seconden wachten. Los beide op. Een rating is achteraf niet meer te delen in de app.
+- **N9 is opgelost voor het posten:** zonder internet geeft `toPostError` nu altijd de offline melding, ook bij een verlopen sessie.
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel |
+| --- | --- |
+| AC1 tot AC4 | In orde op web en in de code, nog te testen op toestel |
+| AC5, AC6 één rating, niets vanzelf | In orde. Supabase probeert alleen leesacties opnieuw, nooit het opslaan |
+| AC7 schermlezer | In orde in de code, nog te testen met TalkBack |
+
+## Story_008: gebruikersnaam aanpassen (taak 6b)
+
+- **Bekeken:** `cd632b5`
+- **Advies:** **geslaagd met opmerkingen**
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N21 | Klein | **Een fout terwijl de naam wel gewijzigd is.** Na `profiles` volgt `updateUser`, dat ook de sessie bewaart. Mislukt SecureStore daar, dan geeft Supabase die fout niet terug maar gooit het ze. De gebruiker ziet "Je login kon niet veilig bewaard worden" en de oude naam, terwijl zijn vrienden de nieuwe zien. Het commentaar bij de functie belooft dat er dan geen fout komt. Kleine kans | `src/services/authService.ts:127` | Zet `updateUser` in een `try/catch` |
+
+- **N6, nog half open:** `logout-error` heeft nog altijd geen `announce` (`app/(app)/profiel.tsx:116`), hoewel deze story het bestand wijzigde. **Klein.**
+- **Punt 7** (lang laadscherm als de database onbereikbaar is, `src/services/authService.ts:34-38`): bevestigd, **klein**. De oorzaak zijn dezelfde 3 nieuwe pogingen van Supabase. `.retry(false)` op deze ene leesactie haalt die 7 seconden weg, en de naam komt dan uit de sessie.
+- **Punt 9** (uitloggen beëindigt elke sessie, `src/services/authService.ts:132`): bevestigd, **klein**. Loïc beslist.
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel |
+| --- | --- |
+| AC1 tot AC5 | In orde. Zie N21 voor een uitzondering bij AC1 |
+| AC6 naam van een ander | In orde. `profiles_update_self` controleert de rij voor en na de wijziging |
+
+## Stand van de open opmerkingen
+
+- **Andere punten van de Tussencontrole:** eens met de ernst van 3, 5, 8, 10 en 11. Punt 4 is met deze review afgehandeld.
+- **Vroegere opmerkingen die open blijven:** N3 (zelfde als punt 8), N8, N10 en N11. Niet opnieuw beoordeeld.
+- **Schoolregels:** gevolgd in de vijf stories. Supabase-calls staan alleen in `src/services`, er is geen nieuwe `never` of `as`, en `null` komt alleen voor in een vergelijking met `expo-font` (`useAppFonts.ts:39`). De mappenstructuur is gelijk.
+- **Aanname:** de webbuild en Cypress zijn niet herhaald, omdat de app-code sinds de Tussencontrole niet gewijzigd is.
