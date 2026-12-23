@@ -21,6 +21,8 @@ const outFile = join(outDir, 'app.cjs');
 
 let app;
 let tables;
+let hasSession;
+let requests;
 
 /** Eén voorwaarde uit `or=(...)`: kolom, `ilike` en een waarde, met of zonder aanhalingstekens. */
 const CONDITION = /(\w+)\.ilike\.(?:"((?:[^"\\]|\\.)*)"|([^,()"]*))(?:,|$)/y;
@@ -52,6 +54,7 @@ const answer = (status, body) => new Response(JSON.stringify(body), { status, he
 
 /** De nagebootste server: zoeken, en weigeren wat al bestaat, zoals de unieke index. */
 async function fakeFetch(input, init) {
+  requests += 1;
   const url = new URL(input);
   const table = url.pathname.split('/').pop();
   const second = table === 'beers' ? 'brewery' : 'city';
@@ -68,7 +71,12 @@ async function fakeFetch(input, init) {
 }
 
 const mocks = {
-  './authService': {},
+  './authService': {
+    getCurrentUserId: async () => {
+      if (!hasSession) throw new Error('Je bent niet ingelogd.');
+      return 'user-1';
+    },
+  },
   './networkService': {},
   './photoService': {},
   './supabaseClient': {
@@ -107,6 +115,8 @@ before(async () => {
 });
 
 beforeEach(() => {
+  hasSession = true;
+  requests = 0;
   tables = {
     beers: [
       { id: 'gewoon', name: 'Duvel', brewery: 'Moortgat' },
@@ -158,4 +168,12 @@ test('te korte tekst en alleen sterretjes zoeken niets', async () => {
 test('een bier dat nog niet bestaat, wordt gewoon toegevoegd', async () => {
   const beer = await app.createBeer({ name: ' Nieuw, bier ' });
   assert.deepEqual([beer.id, beer.name], ['nieuw', 'Nieuw, bier']);
+});
+
+test('review N35: zonder sessie geeft zoeken een fout en geen lege lijst, en er vertrekt geen aanvraag', async () => {
+  hasSession = false;
+  const error = { message: 'Zoeken mislukt. Controleer je internetverbinding.' };
+  await assert.rejects(app.searchBeers('duvel'), error);
+  await assert.rejects(app.searchCafes('kroeg'), error);
+  assert.equal(requests, 0);
 });

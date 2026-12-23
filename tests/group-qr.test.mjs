@@ -36,7 +36,12 @@ function selectGroups(columns) {
       fake.groupRequests += 1;
       return fake.groupsResult;
     },
-    maybeSingle: async () => ({ data: columns.includes('group_members') && !fake.isMember ? null : GROUP_ROW, error: null }),
+    maybeSingle: async () => {
+      fake.groupRequests += 1;
+      // Zonder login verbergt de database elke groep, zonder fout.
+      const isVisible = fake.hasSession && fake.groupExists && (!columns.includes('group_members') || fake.isMember);
+      return { data: isVisible ? GROUP_ROW : null, error: null };
+    },
   };
   return query;
 }
@@ -90,6 +95,7 @@ beforeEach(() => {
   fake = {
     isMember: false,
     hasSession: true,
+    groupExists: true,
     groupRequests: 0,
     groupsResult: { data: [{ ...GROUP_ROW, group_members: [{ count: 2 }] }], error: null },
     rpcCalls: [],
@@ -169,5 +175,17 @@ test('review N22: zonder sessie volgt een fout en geen lege lijst, en er vertrek
   fake.hasSession = false;
   fake.groupsResult = { data: [], error: null };
   await assert.rejects(app.getMyGroups(), { message: 'Je groepen konden niet geladen worden.' });
+  assert.equal(fake.groupRequests, 0);
+});
+
+test('review N35: een groep openen met een sessie, en een groep die niet bestaat', async () => {
+  assert.equal((await app.getGroup('groep-a')).name, 'Alfa');
+  fake.groupExists = false;
+  await assert.rejects(app.getGroup('groep-b'), { message: 'Deze groep bestaat niet of je bent er geen lid van.' });
+});
+
+test('review N35: zonder sessie zegt een groep openen niet dat ze niet bestaat, en er vertrekt geen aanvraag', async () => {
+  fake.hasSession = false;
+  await assert.rejects(app.getGroup('groep-a'), { message: 'De groep kon niet geladen worden.' });
   assert.equal(fake.groupRequests, 0);
 });

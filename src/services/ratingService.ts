@@ -23,6 +23,7 @@ import type { FeedRating, MyRating, NewRatingInput, Rating } from '../types/Rati
 
 const SEARCH_LIMIT = 8;
 const SEARCH_MIN_LENGTH = 2;
+const SEARCH_ERROR = 'Zoeken mislukt. Controleer je internetverbinding.';
 const UNIQUE_VIOLATION = '23505';
 const OFFLINE_POST_ERROR =
   'Geen internet. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je weer verbinding hebt.';
@@ -51,10 +52,21 @@ function isSameText(a: string, b: string): boolean {
   return a.toLowerCase() === b.toLowerCase();
 }
 
+/**
+ * Controleert voor het zoeken of er een sessie is. Zonder sessie geeft de database een lege lijst in plaats van een
+ * fout, en dat lijkt op "niets gevonden" (Story_007, review N35).
+ */
+async function requireSearchSession(): Promise<void> {
+  await getCurrentUserId().catch(() => {
+    throw new Error(SEARCH_ERROR);
+  });
+}
+
 /** Zoekt bieren op naam of brouwerij, ook met leestekens zoals in "Duvel 6,66" (punt 15 van de volledige test). */
 export async function searchBeers(term: string): Promise<Beer[]> {
   const text = term.trim();
   if (!isSearchable(text)) return [];
+  await requireSearchSession();
 
   const { data, error } = await supabase
     .from('beers')
@@ -63,7 +75,7 @@ export async function searchBeers(term: string): Promise<Beer[]> {
     .order('name')
     .limit(SEARCH_LIMIT);
   if (error) {
-    throw new Error('Zoeken mislukt. Controleer je internetverbinding.');
+    throw new Error(SEARCH_ERROR);
   }
   return data.map(toBeer);
 }
@@ -72,6 +84,7 @@ export async function searchBeers(term: string): Promise<Beer[]> {
 export async function searchCafes(term: string): Promise<Cafe[]> {
   const text = term.trim();
   if (!isSearchable(text)) return [];
+  await requireSearchSession();
 
   const { data, error } = await supabase
     .from('cafes')
@@ -80,7 +93,7 @@ export async function searchCafes(term: string): Promise<Cafe[]> {
     .order('name')
     .limit(SEARCH_LIMIT);
   if (error) {
-    throw new Error('Zoeken mislukt. Controleer je internetverbinding.');
+    throw new Error(SEARCH_ERROR);
   }
   return data.map(toCafe);
 }

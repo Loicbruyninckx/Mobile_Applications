@@ -7,6 +7,7 @@ import type { GroupMemberWithProfile } from '../types/GroupMember';
 export const GROUP_NAME_MAX = 50;
 export const INVITE_CODE_LENGTH = 6;
 const GROUPS_LOAD_ERROR = 'Je groepen konden niet geladen worden.';
+const GROUP_LOAD_ERROR = 'De groep kon niet geladen worden.';
 
 const QR_PREFIX = 'BIERAPP:';
 const GROUP_QR_PATTERN = /^BIERAPP:([A-Z0-9]{6})$/;
@@ -40,10 +41,19 @@ export async function getMyGroups(): Promise<GroupWithMemberCount[]> {
   return data.map((row: Row) => ({ ...toGroup(row), memberCount: readMemberCount(row) }));
 }
 
+/**
+ * Haalt één groep op. Controleert eerst of er een sessie is, zoals `getMyGroups`. Anders lijkt een verlopen sessie
+ * op een groep die niet bestaat (Story_007, review N35).
+ * Gooit een Nederlandse fout als er geen sessie is, als het laden mislukt of als je de groep niet mag zien.
+ */
 export async function getGroup(groupId: string): Promise<Group> {
+  await getCurrentUserId().catch(() => {
+    throw new Error(GROUP_LOAD_ERROR);
+  });
+
   const { data, error } = await supabase.from('groups').select(GROUP_COLUMNS).eq('id', groupId).maybeSingle();
   if (error) {
-    throw new Error('De groep kon niet geladen worden.');
+    throw new Error(GROUP_LOAD_ERROR);
   }
   if (!data) {
     throw new Error('Deze groep bestaat niet of je bent er geen lid van.');
