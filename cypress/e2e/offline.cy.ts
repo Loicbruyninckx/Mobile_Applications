@@ -10,8 +10,14 @@ const AFTER_RECHECK_MS = 3000;
 
 let online = true;
 
-/** Vervangt de status van de browser door een die de test zelf kiest, en geeft een vaste locatie. */
+/**
+ * Vervangt de status van de browser door een die de test zelf kiest, en geeft een vaste locatie.
+ * Zonder `no-store` houdt Chrome een tweede, gelijke aanvraag tegen tot de eerste klaar is. Dan komt een antwoord nooit
+ * echt te laat, en op Android kan dat wel (Story_007).
+ */
 function prepareWindow(win: Window) {
+  const browserFetch = win.fetch.bind(win);
+  win.fetch = (input, init) => browserFetch(input, { ...init, cache: 'no-store' });
   Object.defineProperty(win.navigator, 'onLine', { configurable: true, get: () => online });
   cy.stub(win.navigator.permissions, 'query').resolves({ state: 'granted' });
   cy.stub(win.navigator.geolocation, 'getCurrentPosition').callsFake((onFound: (position: object) => void) =>
@@ -53,6 +59,18 @@ function openApp() {
   cy.get('[data-testid="password-input"]').type('wachtwoord');
   cy.get('[data-testid="login-button"]').click();
   cy.get('[data-testid="home-hotspot"]').should('exist');
+}
+
+/** Opent Toevoegen met een antwoord dat pas na 3 seconden komt, en gaat weg als de aanvraag echt vertrokken is. */
+function startSlowAttempt(answer: { statusCode?: number; body: object }) {
+  let received = false;
+  cy.intercept('GET', '**/rest/v1/groups*', (req) => {
+    received = true;
+    req.reply({ ...answer, delay: 3000 });
+  }).as('oldAttempt');
+  cy.get('[data-testid="tab-toevoegen"]').click();
+  cy.get('[data-testid="share-groups-loading"]').should(() => expect(received, 'aanvraag ontvangen').to.equal(true));
+  cy.get('[data-testid="tab-profiel"]').click();
 }
 
 const banner = () => cy.get('[data-testid="offline-banner"]');
@@ -253,10 +271,7 @@ describe('Melding zonder internet (Story_007)', () => {
 
   it('Een laat antwoord "geen groep" van een vorige poging verbergt de fout van de laatste poging niet', () => {
     openApp();
-    cy.intercept('GET', '**/rest/v1/groups*', { body: [], delay: 3000 }).as('oldAttempt');
-    cy.get('[data-testid="tab-toevoegen"]').click();
-    cy.get('[data-testid="share-groups-loading"]').should('exist');
-    cy.get('[data-testid="tab-profiel"]').click();
+    startSlowAttempt({ body: [] });
     cy.intercept('GET', '**/rest/v1/groups*', { statusCode: 400, body: { message: 'fout' } });
     cy.get('[data-testid="tab-toevoegen"]').click();
     cy.get('[data-testid="share-groups-error"]').should('exist');
@@ -265,6 +280,55 @@ describe('Melding zonder internet (Story_007)', () => {
     cy.wait(500);
     cy.contains(NO_GROUP).should('not.exist');
     cy.get('[data-testid="share-groups-error"]').should('exist');
+  });
+
+  it('Een laat "geen groep" of een late fout van een vorige poging vervangt de groepen van de laatste poging niet', () => {
+    [{ body: [] }, { statusCode: 400, body: { message: 'fout' } }].forEach((oldAnswer) => {
+      openApp();
+      startSlowAttempt(oldAnswer);
+      stubRequests();
+      cy.get('[data-testid="tab-toevoegen"]').click();
+      cy.get(`[data-testid="group-chip-${FAKE_GROUPS[0].id}"]`).should('exist');
+      cy.wait('@oldAttempt');
+      // Geeft het scherm tijd om het late antwoord te verwerken.
+      cy.wait(500);
+      FAKE_GROUPS.forEach((group) => cy.get(`[data-testid="group-chip-${group.id}"]`).should('exist'));
+      cy.contains(NO_GROUP).should('not.exist');
+      cy.get('[data-testid="share-groups-error"]').should('not.exist');
+      cy.clearLocalStorage();
+    });
+  });
+
+  it('Zonder groep, en herladen zonder internet: de groepen komen vanzelf als de verbinding terug is', () => {
+    openApp();
+    cy.intercept('GET', '**/rest/v1/groups*', { body: [] });
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.contains(NO_GROUP).should('exist');
+    cy.get('[data-testid="review-input"]').type('Lekker fris');
+    cy.get('[data-testid="tab-profiel"]').click();
+    setOnline(false);
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    // Supabase probeert het eerst zelf nog enkele keren.
+    cy.get('[data-testid="share-groups-error"]', { timeout: 20000 }).should('exist');
+    cy.contains(NO_GROUP).should('not.exist');
+    setOnline(true);
+    FAKE_GROUPS.forEach((group) => cy.get(`[data-testid="group-chip-${group.id}"]`).should('exist'));
+    cy.get('[data-testid="share-groups-error"]').should('not.exist');
+    cy.get('[data-testid="review-input"]').should('have.value', 'Lekker fris');
+  });
+
+  it('Wie in geen groep zit, kan ook na het wisselen van tab gewoon posten', () => {
+    openApp();
+    cy.intercept('GET', '**/rest/v1/groups*', { body: [] });
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.get('[data-testid="beer-search"]').type('Testbier');
+    cy.get('[data-testid="beer-result"]').first().click();
+    cy.get('[data-testid="star-4"]').click();
+    ['profiel', 'toevoegen', 'groepen', 'toevoegen'].forEach((tab) => cy.get(`[data-testid="tab-${tab}"]`).click());
+    cy.contains(NO_GROUP).should('exist');
+    cy.get('[data-testid="save-rating-button"]').click();
+    cy.wait('@save').its('request.body').should('include', { score: 4 });
+    cy.get('[data-testid="rating-toast"]').should('contain.text', 'opgeslagen');
   });
 
   it('AC4: staan er al groepen en mislukt het herladen, dan blijven de groepen en de keuze staan', () => {

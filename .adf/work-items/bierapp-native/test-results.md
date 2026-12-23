@@ -368,7 +368,7 @@ Gebruik voor test 39 en 42 de preview-build.
 
 **Advies:** een development build haalt de code van je computer, dus die kan nu al. Los punt 1 en 2 op voor je een preview-build maakt, want daar zit de code vast in. Beslis over punt 5 en 8 voor je eender welke build start.
 
-**Eindzin van toen:** klaar om te builden. De huidige eindzin staat onderaan bij de hercontrole.
+**Eindzin van toen:** klaar om te builden. De huidige eindzin staat onderaan bij de hercontrole van punt 12.
 
 ## Hercontrole van punt 1, punt 2, N12 en N13
 
@@ -431,7 +431,70 @@ Test 1 tot 20 en 29 tot 42 staan ook nog open.
 
 **Aannames:** het oude gedrag voor de tegenproef is teruggezet in een kopie van de webbuild, niet door de oude commit te bouwen. De blokkering bij het posten blijft een keuze voor Loïc. Achteraf gecontroleerd: de namen en het lidmaatschap van de testaccounts zijn zoals voordien, en er bleven geen ratings of foto's achter.
 
-### Eindzin
+### Eindzin van toen
+
+De huidige eindzin staat onderaan bij de hercontrole van punt 12.
 
 - **Development build: klaar om te builden.** Hij is ook nodig, want de huidige mist `expo-file-system`. De code komt van je computer, dus latere oplossingen in de code vragen geen nieuwe build. Beslis wel eerst over punt 5 en 8, want die zijn native.
 - **Preview-build: klaar om te builden.** Punt 1 en 2 hielden hem tegen en zijn opgelost. Beslis ook hier eerst over punt 8. Advies: test eerst 43 tot 45 en 47 met de development build en los punt 12 op, want in een preview-build zit de code vast.
+
+## Hercontrole van punt 12
+
+- **Datum:** 23 december 2026, code van commit `f390c78`, op een verse webbuild
+- **Kort:** punt 12 is opgelost op web, ook met de echte database. Punt 13 komt nu iets vaker voor en blijft klein. Eén nieuw klein punt (14).
+
+| Vraag | Oordeel | Bewijs |
+| --- | --- | --- |
+| Zonder groep, lid worden, herladen mislukt | **Opgelost op web** | De fout met "Opnieuw proberen" komt in de plaats van "geen groep", en posten is geblokkeerd. Na "Opnieuw proberen" is er precies 1 rating, gedeeld met de groep. Zo ook met test2 in de echte Supabase. Alleen de serverfout was nagebootst |
+| Verbinding terug | Geslaagd | De groepen komen vanzelf en de review staat er nog |
+| Laat antwoord van een vorige poging | Geslaagd | Alle 9 combinaties van fout, geen groep en groepen, telkens met het oude antwoord eerst en laatst. Ook 9 pogingen door elkaar. Het scherm eindigt altijd op het antwoord van de laatste poging |
+| Nooit hangen op "Je groepen laden…" | Geslaagd, **behalve als de laatste aanvraag nooit antwoord krijgt** | Zie punt 14 |
+| Echt in geen groep | Geslaagd | Posten lukt, ook na het wisselen van tab en als de verbinding terugkomt tijdens het posten. Telkens 1 rating, met niemand gedeeld |
+| Al groepen, herladen mislukt (AC4) | Geslaagd | Na meerdere mislukte pogingen staan bier, score, review, foto, groepen en keuze er nog. De rating gaat alleen naar de aangevinkte groep |
+
+### Testresultaten van punt 12
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `node --test`, alle bestanden in `tests/` | 46 van 46 |
+| Cypress, alle 14 bestanden samen, één keer | **89 geslaagd, 2 gefaald** van 91. Beide fouten zaten in de test, niet in de app |
+| Daarna, met de verbeterde tests: `location`, `login`, `offline-database` en `offline` samen, 3 keer | Elke keer 32 van 32. De hele suite is niet nog eens gedraaid |
+| Tegenproef: `offline` op een build met het oude gedrag teruggezet | 4 tests falen, zoals verwacht |
+| Tegenproef: `offline` op een build waarin alleen late antwoorden weer meetellen | 2 tests falen, zoals verwacht |
+| Tijdelijke tests, niet in de repo | 16 met een nagebootste database en 1 met de echte. Alle geslaagd |
+
+- **Waarom 2 tests faalden:** de test stelde het tweede antwoord soms al in voor de eerste aanvraag aankwam. De schermafdruk toont dat beide aanvragen het tweede antwoord kregen. De tests wachten nu tot de eerste aanvraag ontvangen is.
+- **De test van de ontwikkelaar voor een laat antwoord is strenger gemaakt.** Chrome hield de tweede aanvraag tegen tot de eerste klaar was. Een antwoord dat na dat van de laatste poging komt, werd dus niet getest. Nu wel. De verwachtingen van de test zijn gelijk gebleven.
+- **Nieuw:** 3 tests in `offline.cy.ts`: een late fout of een laat "geen groep" bij iemand met groepen, vanzelf herstellen met internet, en posten zonder groep na het wisselen van tab.
+
+### Punten na punt 12
+
+| # | Punt | Ernst | Voorstel |
+| --- | --- | --- | --- |
+| 13 | **De blijvende melding komt nu iets vaker voor.** Dat klopt met het vermoeden van de ontwikkelaar. Wie in geen groep zit en post tijdens het herladen, krijgt nu de melding. Op het oude gedrag werd die rating meteen gepost. De melding blijft staan, ook naast "Je zit nog in geen groep". Meestal duurt het laden kort, dus het is zeldzaam. Er gaat niets verloren: opnieuw posten geeft precies 1 rating | Blijft klein | De melding wissen zodra de groepen geladen zijn |
+| 14 | **Krijgt de laatste aanvraag nooit antwoord, dan blijft "Je groepen laden…" staan, zonder "Opnieuw proberen".** Posten kan dan niet. Nagebootst: na 15 seconden stond het er nog. React Native stelt op Android standaard geen tijdslimiet in (gelezen in de code). Van tab wisselen start een nieuwe poging, en het formulier blijft. Dit bestond al bij een eerste bezoek, maar treft nu ook wie in geen groep zit | Klein | Na bijvoorbeeld 15 seconden de fout met "Opnieuw proberen" tonen |
+
+- **Punt 12 is afgehandeld.** Eén deel blijft bewust zo: heb je al groepen en mislukt het herladen, dan ontbreekt een nieuwe groep zonder melding (AC4).
+- Punt 3, 5 tot 11, 13 en 14 blijven open. De oplossing van punt 12 heeft nog geen code review.
+
+### Zelf te testen op toestel (punt 12)
+
+| # | Test | Verwacht | Resultaat |
+| --- | --- | --- | --- |
+| 48 | **Preview-build, account zonder groep.** Open Toevoegen, vul bier en score in en ga naar Groepen. Join een groep, zet vliegtuigmodus aan en open Toevoegen. Zet internet weer aan en post | Eerst laden, dan een fout met "Opnieuw proberen", nooit "geen groep". Daarna komt de groep vanzelf, het formulier staat er nog en de rating is gedeeld | Niet getest |
+| 49 | **Account zonder groep.** Vul Toevoegen in, wissel enkele keren van tab en post | Even laden, dan "geen groep", en de rating wordt gepost | Niet getest |
+
+Test 1 tot 20 en 29 tot 47 staan ook nog open. Test 46 verandert niet.
+
+### Niet getest bij punt 12
+
+- Niets op een gsm, en geen EAS-build.
+- Een echte serverfout, en een echt netwerk dat nooit antwoordt. Die zijn nagebootst.
+
+**Aannames:** het oude gedrag is teruggezet in een kopie van de webbuild, niet door de oude commit te bouwen. Achteraf gecontroleerd in de database: de namen, het lidmaatschap en het aantal ratings van test1 zijn zoals voordien. De testrating van test2 is verwijderd en er bleven geen foto's achter.
+
+### Eindzin
+
+- **Development build: klaar om te builden.** Hij blijft nodig, want de huidige mist `expo-file-system`. De oplossing van punt 12 is geen native wijziging. Beslis wel eerst over punt 5 en 8, want die zijn native.
+- **Preview-build: klaar om te builden.** Punt 12 is opgelost, en punt 13 en 14 houden hem niet tegen. Beslis eerst over punt 8. Advies: test eerst 43 tot 45, 47 en 49 met de development build. Wil je punt 13 en 14 mee, los ze dan voor de build op, want in een preview-build zit de code vast.
