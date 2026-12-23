@@ -92,6 +92,37 @@ describe('Foto bij een rating (Story_003 en Story_004)', () => {
     cy.get('@upload.all').should('have.length', 0);
   });
 
+  [
+    { result: 'lukt', statusCode: 200 },
+    { result: 'mislukt', statusCode: 500 },
+  ].forEach(({ result, statusCode }) => {
+    it(`AC2: tijdens het posten liggen de foto en "Sluiten" vast, ook als de upload ${result}`, () => {
+      const locked = ['photo-remove', 'photo-gallery', 'rating-close'];
+      cy.intercept('POST', '**/storage/v1/object/photos/**', { delay: 3000, statusCode, body: { Id: 'x', Key: 'photos/x' } }).as('slowUpload');
+      fillForm();
+      choosePhoto();
+      post();
+      locked.forEach((id) => {
+        cy.get(`[data-testid="${id}"]`).should('have.attr', 'aria-disabled', 'true').click({ force: true });
+      });
+      cy.get('[data-testid="photo-preview"]').should('exist');
+      cy.get('[data-testid="beer-selected"]').should('exist');
+
+      cy.wait('@slowUpload');
+      if (statusCode === 200) {
+        cy.wait('@save').its('request.body').should('have.property', 'photo_url');
+        cy.get('[data-testid="rating-toast"]').should('contain.text', 'opgeslagen');
+      } else {
+        cy.get('[data-testid="rating-error"]').should('contain.text', 'Je foto kon niet geüpload worden');
+        cy.get('[data-testid="photo-remove"]').should('not.have.attr', 'aria-disabled');
+        cy.get('[data-testid="photo-remove"]').click();
+        cy.get('[data-testid="photo-preview"]').should('not.exist');
+      }
+      cy.get('[data-testid="photo-gallery"]').should('not.have.attr', 'aria-disabled');
+      cy.get('[data-testid="rating-close"]').should('not.have.attr', 'aria-disabled');
+    });
+  });
+
   it('AC7: annuleren verandert niets en geeft geen fout', () => {
     fillForm();
     cy.get('[data-testid="photo-gallery"]').click();

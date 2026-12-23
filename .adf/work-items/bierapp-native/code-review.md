@@ -142,3 +142,37 @@ N3, N4 en N5 vielen buiten deze hercontrole en blijven open.
 | `npx expo export -p web` | Geslaagd |
 | `login.cy.ts`, `rate-beer.cy.ts` en `join-group.cy.ts` | Niet uitgevoerd, want ze gebruiken de echte database |
 | Android-build en toestel | Niet uitgevoerd |
+
+
+## Story_003: hercontrole van B1
+
+- **Datum:** 23 december 2026
+- **Bekeken:** de nog niet gecommitte fix voor B1, bovenop commit `1d5c2f8`
+- **Advies:** **geslaagd met opmerkingen**. B1 is opgelost, Story_003 en Story_004 kunnen naar testing. Niets is op een toestel getest.
+
+| # | Oordeel | Bewijs |
+| --- | --- | --- |
+| B1 | **Opgelost** | Tijdens een upload van 3 seconden reageren "Verwijder foto", "Kies uit galerij" en "Sluiten" niet op een klik of op Enter. Het voorbeeld en het formulier blijven staan. Na het posten werken de knoppen weer, ook als de upload mislukt. Zet je de fix uit in dezelfde webbuild, dan falen de 2 nieuwe tests. "Maak foto" gebruikt dezelfde `disabled`, maar staat niet op web (code gelezen) |
+
+Story_003 AC2 is daarmee in orde op web, en nog te testen op toestel.
+
+### Nieuwe opmerking (niet-blokkerend)
+
+| # | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- |
+| N12 | **Een groep uitvinken tijdens het posten telt niet mee.** De rating en de foto worden toch met die groep gedeeld, en de app kan dat niet ongedaan maken. Nagebootst op web. Ook een late wijziging van bier, score, review of café gaat verloren. Dit bestond al en de summary vermeldt het. Het valt buiten AC2, maar lijkt op B1 | `toevoegen.tsx`, `toggleGroup` en `ChoiceChip.tsx` | Schakel minstens de groepen uit zolang `isSaving` waar is |
+
+N8 tot N11 vielen buiten deze hercontrole en blijven open, net als N3 en N6.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| Cypress `photo.cy.ts`, `safe-area.cy.ts` en `fonts.cy.ts` op een verse webbuild | 10 van 10, 9 van 9 en 2 van 2 |
+| `photo.cy.ts` op dezelfde build met de fix uitgezet | 8 van 10. Alleen de 2 nieuwe tests falen, zoals verwacht |
+| Tijdelijke Cypress-tests voor Enter en N12 | 2 van 2. Staan niet in de repo |
+| `node --test tests/photo-service.test.mjs` | 11 van 11 |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `npx expo export -p web` | Geslaagd |
+| `login.cy.ts`, `rate-beer.cy.ts` en `join-group.cy.ts` | Niet uitgevoerd, want ze gebruiken de echte database |
+| Android-build en toestel | Niet uitgevoerd |

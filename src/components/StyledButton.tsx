@@ -11,6 +11,8 @@ interface StyledButtonProps {
   variant?: ButtonVariant;
   size?: 'md' | 'lg';
   isLoading?: boolean;
+  /** Dimt de knop en negeert tikken. De schermlezer leest "uitgeschakeld" voor (Story_003, review B1). */
+  disabled?: boolean;
   testID?: string;
 }
 
@@ -26,15 +28,17 @@ export function StyledButton({
   variant = 'primary',
   size = 'md',
   isLoading = false,
+  disabled = false,
   testID,
 }: StyledButtonProps) {
   const textColor = TEXT_COLORS[variant];
+  const isDisabled = disabled || isLoading;
 
   return (
     <Pressable
       onPress={onPress}
-      disabled={isLoading}
-      style={[styles.base, styles[size], styles[variant], isLoading && styles.disabled]}
+      disabled={isDisabled}
+      style={[styles.base, styles[size], styles[variant], isDisabled && styles.disabled]}
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}

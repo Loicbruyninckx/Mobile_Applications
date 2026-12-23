@@ -185,6 +185,30 @@ De nieuwe test faalt op de oude code bij de veilige zones en de hotspot. `join-g
 
 `rate-beer.cy.ts` en `join-group.cy.ts` zijn niet uitgevoerd, want die wijzigen de echte database. De test van de SQL staat niet in de repo, want die vraagt een extra pakket.
 
+### Opgelost na de code review (B1)
+
+- **Datum:** 23 december 2026
+- **Probleem:** wie tijdens de upload op "Verwijder foto" of "Sluiten" tikte, postte de rating en de foto toch (Story_003 AC2).
+- **Oplossing:** "Verwijder foto", "Maak foto", "Kies uit galerij" en "Sluiten" zijn uitgeschakeld zolang de rating gepost wordt. Daarna werken ze weer, ook na een fout.
+
+| Bestand | Wijziging |
+| --- | --- |
+| `src/components/StyledButton.tsx` | Optionele `disabled`, zoals in `design.md`. Story_009 kan die hergebruiken |
+| `src/components/BackButton.tsx`, `ScreenHeader.tsx` | `disabled` en `buttonDisabled`, voor "Sluiten" |
+| `src/components/PhotoField.tsx`, `app/(app)/toevoegen.tsx` | Geven `isSaving` door aan de knoppen |
+| `cypress/e2e/photo.cy.ts` | 2 tests met een upload van 3 seconden: een die lukt en een die mislukt |
+
+| Controle | Resultaat |
+| --- | --- |
+| De 2 nieuwe tests op de code van voor de fix | Falen allebei |
+| `photo.cy.ts`, `safe-area.cy.ts` en `fonts.cy.ts` op een verse webbuild | 10 van 10, 9 van 9 en 2 van 2 geslaagd |
+| `node --test tests/photo-service.test.mjs` | 11 van 11 geslaagd |
+| `npx tsc --noEmit`, `npx expo export -p web` | Alleen de 21 bekende TS2307-fouten, export geslaagd |
+
+- **Niet uitgevoerd:** `login.cy.ts`, `rate-beer.cy.ts` en `join-group.cy.ts`, want die gebruiken de echte database.
+- **Nog te testen op toestel:** post met een foto op een trage verbinding. De vier knoppen zijn gedimd en reageren niet.
+- **Niet gewijzigd:** bier, score, review, café en groepen blijven aanpasbaar tijdens het posten. Zo'n late wijziging telt niet mee. Via de tabbalk of de Android-terugknop kan je het scherm nog verlaten, en dan gaat het posten door.
+
 ### Testplan met drie accounts
 
 Voer eerst de SQL uit. **Eigenaar** en **groepsgenoot** zitten samen in groep A, de **buitenstaander** niet.

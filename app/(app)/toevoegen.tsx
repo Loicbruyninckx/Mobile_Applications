@@ -247,7 +247,13 @@ export default function ToevoegenScreen() {
       <Screen padding="lg">
         <Stack gap="lg">
           <Stack gap="md">
-            <ScreenHeader title="Nieuwe rating" onButtonPress={handleClose} buttonLabel="Sluiten" testID="rating-close" />
+            <ScreenHeader
+              title="Nieuwe rating"
+              onButtonPress={handleClose}
+              buttonLabel="Sluiten"
+              buttonDisabled={isSaving}
+              testID="rating-close"
+            />
             <Text size="xxl" weight="bold">
               Wat drink <Text size="xxl" weight="bold" color={colors.accent}>je?</Text>
             </Text>
@@ -358,6 +364,7 @@ export default function ToevoegenScreen() {
             uri={photoUri}
             denial={photoDenial}
             error={photoError}
+            disabled={isSaving}
             onTakePhoto={canTakePhoto ? () => addPhoto(takePhoto) : undefined}
             onPickPhoto={() => addPhoto(pickPhotoFromGallery)}
             onRemove={removePhoto}

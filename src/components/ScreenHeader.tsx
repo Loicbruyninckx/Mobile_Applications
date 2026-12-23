@@ -9,16 +9,25 @@ interface ScreenHeaderProps {
   onButtonPress: () => void;
   buttonLabel: string;
   buttonIcon?: IconName;
+  /** Schakelt de knop links uit, bijvoorbeeld tijdens het opslaan (Story_003, review B1). */
+  buttonDisabled?: boolean;
   testID?: string;
 }
 
-export function ScreenHeader({ title, onButtonPress, buttonLabel, buttonIcon = 'close', testID }: ScreenHeaderProps) {
+export function ScreenHeader({
+  title,
+  onButtonPress,
+  buttonLabel,
+  buttonIcon = 'close',
+  buttonDisabled = false,
+  testID,
+}: ScreenHeaderProps) {
   return (
     <View style={styles.base}>
       <View style={styles.title}>
         <Text color={colors.textSecondary} weight="medium" align="center">{title}</Text>
       </View>
-      <BackButton onPress={onButtonPress} label={buttonLabel} icon={buttonIcon} testID={testID} />
+      <BackButton onPress={onButtonPress} label={buttonLabel} icon={buttonIcon} disabled={buttonDisabled} testID={testID} />
     </View>
   );
 }

@@ -10,6 +10,8 @@ interface PhotoFieldProps {
   uri?: string;
   denial?: PhotoDenial;
   error?: string;
+  /** Zet de foto vast tijdens het posten, zodat de geposte foto gelijk is aan het voorbeeld (Story_003 AC2, review B1). */
+  disabled?: boolean;
   /** Laat dit weg waar geen camera is, zoals op web (Story_004, AC5). */
   onTakePhoto?: () => void;
   onPickPhoto: () => void;
@@ -27,6 +29,7 @@ export function PhotoField({
   uri,
   denial,
   error,
+  disabled = false,
   onTakePhoto,
   onPickPhoto,
   onRemove,
@@ -47,15 +50,33 @@ export function PhotoField({
             onError={onPreviewError}
             testID={`${testID}-preview`}
           />
-          <StyledButton label="Verwijder foto" variant="secondary" onPress={onRemove} testID={`${testID}-remove`} />
+          <StyledButton
+            label="Verwijder foto"
+            variant="secondary"
+            onPress={onRemove}
+            disabled={disabled}
+            testID={`${testID}-remove`}
+          />
           <Text size="sm" color={colors.textSecondary}>Een nieuwe foto vervangt deze.</Text>
         </>
       )}
 
       {onTakePhoto !== undefined && (
-        <StyledButton label="Maak foto" variant="secondary" onPress={onTakePhoto} testID={`${testID}-camera`} />
+        <StyledButton
+          label="Maak foto"
+          variant="secondary"
+          onPress={onTakePhoto}
+          disabled={disabled}
+          testID={`${testID}-camera`}
+        />
       )}
-      <StyledButton label="Kies uit galerij" variant="secondary" onPress={onPickPhoto} testID={`${testID}-gallery`} />
+      <StyledButton
+        label="Kies uit galerij"
+        variant="secondary"
+        onPress={onPickPhoto}
+        disabled={disabled}
+        testID={`${testID}-gallery`}
+      />
 
       {denial !== undefined && (
         <Card testID={`${testID}-denied`}>

@@ -6,14 +6,17 @@ interface BackButtonProps {
   onPress: () => void;
   label?: string;
   icon?: IconName;
+  /** Dimt de knop en negeert tikken (Story_003, review B1). */
+  disabled?: boolean;
   testID?: string;
 }
 
-export function BackButton({ onPress, label = 'Terug', icon = 'chevron-back', testID }: BackButtonProps) {
+export function BackButton({ onPress, label = 'Terug', icon = 'chevron-back', disabled = false, testID }: BackButtonProps) {
   return (
     <Pressable
       onPress={onPress}
-      style={styles.base}
+      disabled={disabled}
+      style={[styles.base, disabled && styles.disabled]}
       accessibilityRole="button"
       accessibilityLabel={label}
       testID={testID}
@@ -32,4 +35,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.surface,
   },
+  disabled: { opacity: 0.7 },
 });
