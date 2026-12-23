@@ -705,7 +705,7 @@ Gezocht naar `any`, `null`, `never`, `as` en `console`, zonder `import ... as` e
 | N28, N29 | `account.cy.ts` en `account.test.mjs` aangepast | Geslaagd, de aangepaste tests in de browser falen op de oude code |
 | 22, 23 | Tijdelijke test die elke story opent, in `storybook dev` en in de gebouwde versie | 54 van 54 zonder fout, in beide |
 | Alles | `node --test`, `npx tsc --noEmit` (ook voor `cypress/`), `npx expo export -p web` | 93 van 93, alleen de 21 bekende TS2307-fouten, export geslaagd |
-| Alles | Volledige Cypress-suite, ook met de echte database | @@CY@@ |
+| Alles | Volledige Cypress-suite, ook met de echte database | 127 van 128. De ene fout kwam door N29: de tekst is langer, waardoor "Annuleren" op een scherm van 360 x 740 onder de rand valt. Scrollen werkt. De test scrollt nu eerst, en `account.cy.ts` slaagde daarna 2 keer (9 van 9). De hele suite is niet nog eens gedraaid |
 
 ### Zelf testen
 
