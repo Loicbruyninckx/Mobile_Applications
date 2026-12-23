@@ -612,3 +612,74 @@ Voor 6a en 6b gelden test 38 tot 42, 46, 48 en 49. Ook 1 tot 20, 29 tot 37, 43 t
 
 - **Development build: klaar om te builden.** Beslis eerst over punt 5 en 8, want die zijn native.
 - **Preview-build: los eerst punt 15, 16 en N22 op.** Ze houden de build technisch niet tegen, maar er kan een rating fout of niet bewaard worden, en in een preview-build zit de code vast.
+
+## Story_011: Code opruimen volgens de schoolregels (taak 6d)
+
+- **Datum:** 23 december 2026, code van commit `0450df8`
+- **Stand:** alle criteria automatisch geslaagd op web. TalkBack op toestel is nog niet getest.
+- **Let op:** voor deze story staat er nog geen review in `code-review.md`.
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| AC1 `/details/<id>` naar Home of login | Geslaagd | Niet van toepassing | `cleanup.cy.ts`, en apart op de productiebuild. De map `details` bestaat nog |
+| AC2 `Row`, `Stack` en `Menu` | Geslaagd | Niet van toepassing | Geen enkele `as` of `null` meer in die bestanden. `primitives.test.mjs` |
+| AC3 labels en rollen | Geslaagd | **Niet getest** | `primitives.test.mjs`, `cleanup.cy.ts`. Zelf nagekeken met de TypeScript-parser: elke `Pressable` en klikbare `Card` in `app/` en `src/` heeft een label en rol, ook de sorteerknoppen en bierkaarten |
+| AC4 zoektocht naar typen en `console.log` | Geslaagd | Niet van toepassing | Zelf herhaald. Er blijven 9 keer `null` en 2 keer `console.error` over, allemaal met reden in de lijst van `development-summary.md` |
+| AC5 API-calls buiten `src/services` | Geslaagd | Niet van toepassing | Zelf herhaald: geen |
+| AC6 zelfde uiterlijk | Geslaagd | Niet getest | Zie hieronder |
+
+**AC6 in detail:** de webbuild van vóór en na de story vergeleken op 25 schermbeelden (13 op 360 breed, 12 op 1024 breed). Tekst, plaats en stijl van elk element zijn gelijk. De foto's zijn per pixel gelijk, op 8 pixels na aan de rand van één blokje in de QR-code, op 1024 breed. Dat is een afronding van de browser, want het getekende pad is gelijk. Deze vergelijking was tijdelijk en staat niet in de repo.
+
+### Testscenario's
+
+| Scenario | Resultaat |
+| --- | --- |
+| `/details/1`, ingelogd en uitgelogd | Geslaagd |
+| TalkBack op Home, Groepen en Toevoegen | **Niet getest**, zie test 56 tot 58 |
+| Alle maten van `gap` en `padding` | Geslaagd |
+| `Menu` open en dicht in Storybook | Geslaagd in de gebouwde Storybook. Het sluiten zelf is getest in `primitives.test.mjs`, want de story doet niets bij een tik |
+| Alle bestaande Cypress-tests | **124 van 125.** De ene fout is T3, zie hieronder |
+
+### Controles (DoD)
+
+| Controle | Resultaat |
+| --- | --- |
+| Cypress, alle 19 bestanden, ook met de echte database | 124 van 125, 1 keer gedraaid |
+| `fonts.cy.ts` apart, 6 keer | 3 keer 5 van 5, **3 keer 4 van 5** (T3) |
+| `node --test tests/*.test.mjs` | 71 van 71 |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `npx tsc --noEmit -p cypress/tsconfig.json` | **Nog altijd de 3 fouten van T2** |
+| `npx expo export` voor web en Android | Geslaagd |
+| `npx storybook build` | Bouwt, maar **12 van de 54 stories crashen** (punt 22) |
+| `npx storybook dev` | **Gefaald** op deze Windows-computer (punt 23) |
+
+### Bevindingen
+
+Geen enkele bevinding komt door de code van Story_011.
+
+| # | Punt | Ernst | Voorstel |
+| --- | --- | --- | --- |
+| 22 | In de gebouwde Storybook tonen alle stories van `Icon`, `InputField`, `Nav` en `NavItem` een fout: `__DEV__ is not defined`. De vorige test keek alleen of het bouwen lukte | Middel | `define: { __DEV__: false }` (of `true` in ontwikkelmodus) in `viteFinal` van `.storybook/main.ts` |
+| 23 | `npm run storybook` stopt met bouwfouten. Zeker een deel van de oorzaak: `REACT_NATIVE_PACKAGE_REGEX` in `.storybook/main.ts` verwacht `/`, maar Windows geeft paden met `\`. Daarnaast wordt een bestand van `react-native-safe-area-context` niet gevonden | Middel | De regex ook `\` laten aanvaarden, en daarna de tweede fout bekijken |
+| T3 | De test "toont de app ook als geen enkel lettertype laadt" faalt vaker dan gedacht: 4 van de 7 keer. Het icoon laadt zijn lettertype zelf opnieuw en vangt de fout niet op. Bestond al voor deze story | Laag | Die ene fout negeren in de test, zoals de twee tests eronder al doen |
+| T2 | De 3 typefouten in `fonts.cy.ts` zouden meegaan in Story_011, maar staan er nog | Laag | Meenemen met T3 |
+
+Punt 15, 16 en N22 van de volledige test staan nog open. Ze horen niet bij deze story.
+
+### Zelf te testen op toestel (taak 6d)
+
+Zet TalkBack aan bij Instellingen, Toegankelijkheid. Veeg naar rechts voor het volgende element, dubbeltik om te openen.
+
+| # | Test | Verwacht | Resultaat |
+| --- | --- | --- | --- |
+| 56 | Veeg op Home over "Mijn top" en de hotspot, en open de hotspot | "Mijn top, link". De hotspot leest café, score, aantal ratings en groep voor, en opent de groep (AC3) | Niet getest |
+| 57 | Veeg op Groepen over een groep, en op Ratings over de sorteerknoppen | Naam en aantal leden. Bij de sorteerknoppen hoor je welke actief is (AC3) | Niet getest |
+| 58 | Zoek op Toevoegen een bier, kies het en veeg over de gekozen kaart. Doe hetzelfde met een café | Je hoort de naam en de details, en bij een gekozen kaart ook "Wijzig" (AC3) | Niet getest |
+| 59 | Zet TalkBack uit en loop door Home, Ratings, Toevoegen, Groepen, een groep en Profiel | Ziet er hetzelfde uit als voorheen (AC6) | Niet getest |
+
+### Niet getest
+
+- Niets op een gsm en geen EAS-build. `Checkbox`, `Radio`, `Menu` en `Tag` staan op geen enkel scherm, dus die zijn ook niet met TalkBack te testen in de app.
+- De live PWA op Vercel.
+
+Na de tests nagekeken in de echte database: geen testratings meer, test2 is geen lid van Testgroep, en de namen van test1 en test2 zijn geen testnamen.
