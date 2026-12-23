@@ -1,0 +1,73 @@
+import { colors } from '../theme/colors';
+import type { PhotoDenial } from '../types/Photo';
+import { PhotoBox } from './PhotoBox';
+import { Card } from './primitives/Card';
+import { Stack } from './primitives/Stack';
+import { Text } from './primitives/Text';
+import { StyledButton } from './StyledButton';
+
+interface PhotoFieldProps {
+  uri?: string;
+  denial?: PhotoDenial;
+  error?: string;
+  /** Laat dit weg waar geen camera is, zoals op web (Story_004, AC5). */
+  onTakePhoto?: () => void;
+  onPickPhoto: () => void;
+  onRemove: () => void;
+  onPreviewError: () => void;
+  onOpenSettings: () => void;
+  testID: string;
+}
+
+/**
+ * Het optionele fotoblok op Toevoegen: knoppen, voorbeeld en meldingen (Story_003 en Story_004, design hoofdstuk 3).
+ * Toont alleen wat het krijgt. Het scherm bewaart de foto en roept de service op.
+ */
+export function PhotoField({
+  uri,
+  denial,
+  error,
+  onTakePhoto,
+  onPickPhoto,
+  onRemove,
+  onPreviewError,
+  onOpenSettings,
+  testID,
+}: PhotoFieldProps) {
+  return (
+    <Stack gap="md">
+      <Text size="lg" weight="medium" color={colors.textSecondary}>Foto (optioneel)</Text>
+
+      {uri !== undefined && (
+        <>
+          <PhotoBox
+            uri={uri}
+            aspectRatio={4 / 3}
+            accessibilityLabel="Voorbeeld van je foto"
+            onError={onPreviewError}
+            testID={`${testID}-preview`}
+          />
+          <StyledButton label="Verwijder foto" variant="secondary" onPress={onRemove} testID={`${testID}-remove`} />
+          <Text size="sm" color={colors.textSecondary}>Een nieuwe foto vervangt deze.</Text>
+        </>
+      )}
+
+      {onTakePhoto !== undefined && (
+        <StyledButton label="Maak foto" variant="secondary" onPress={onTakePhoto} testID={`${testID}-camera`} />
+      )}
+      <StyledButton label="Kies uit galerij" variant="secondary" onPress={onPickPhoto} testID={`${testID}-gallery`} />
+
+      {denial !== undefined && (
+        <Card testID={`${testID}-denied`}>
+          <Stack padding="md" gap="md">
+            <Text announce>{denial.message}</Text>
+            {!denial.canAskAgain && (
+              <StyledButton label="Open instellingen" variant="secondary" onPress={onOpenSettings} testID={`${testID}-settings`} />
+            )}
+          </Stack>
+        </Card>
+      )}
+      {error !== undefined && <Text color={colors.error} announce testID={`${testID}-error`}>{error}</Text>}
+    </Stack>
+  );
+}

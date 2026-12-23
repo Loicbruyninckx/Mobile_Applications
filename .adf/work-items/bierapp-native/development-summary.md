@@ -149,3 +149,77 @@ De nieuwe test faalt op de oude code bij de veilige zones en de hotspot. `join-g
 - **Ook nodig voor taak 3:** `expo-camera` en `expo-image-picker` gebruiken dezelfde tijdelijke map.
 - **Nog te testen op toestel:** lettertypes en iconen op elk scherm, en dat de app na het laadscherm vanzelf opent.
 - **Technische aanname:** 5 seconden is de langste wachttijd.
+
+## Story_003 en Story_004: foto bij een rating (taak 3)
+
+- **Datum:** 23 december 2026
+- **Status:** gebouwd, **nog te testen op toestel en met de echte Supabase**
+- **Eerst doen:** Loïc voert `supabase/migrations/002_photo_privacy.sql` uit, vóór iemand een foto uploadt
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `supabase/migrations/002_photo_privacy.sql` | Drie leesregels vervangen `photos_select_authenticated` | 003: AC3, AC4, BR-08, BR-09 |
+| `src/services/photoService.ts` | Nieuw: kiezen, maken, toestemming, verkleinen, uploaden, opruimen en signed URLs (verhuisd uit `homeService.ts`) | 003 en 004 |
+| `src/services/ratingService.ts` | `addRating` uploadt eerst en ruimt de foto op als de rating mislukt. `getMyRatings` geeft de link naar de foto mee | 003: AC1, AC8, AC9 |
+| `src/services/authService.ts`, `homeService.ts` | `getCurrentUserId` verhuisd naar `authService`, zodat drie services dezelfde functie gebruiken | Geen dubbele code |
+| `src/components/PhotoField.tsx`, `app/(app)/toevoegen.tsx` | Nieuw fotoblok tussen de score en de review | 003: AC2, AC6, AC7. 004: AC1 tot AC5 |
+| `src/components/RatingCard.tsx`, `FeedCard.tsx`, `src/hooks/usePhotoFallback.ts` | Foto in Mijn ratings. Laadt een foto niet, dan toont de kaart zich zonder foto | 003: AC1, AC10 |
+| `src/components/PhotoBox.tsx`, `primitives/Text.tsx` | Optioneel: label, `onError` en `testID`, en `announce` om meldingen te laten voorlezen | Design |
+| `src/types/Photo.ts`, `Rating.ts` | Nieuwe types | 003 en 004 |
+| `cypress/e2e/photo.cy.ts`, `tests/photo-service.test.mjs` | Nieuw: 8 tests op web en 11 tests van de services zoals op Android | 003 en 004 |
+
+### Controle
+
+| Criterium | Hoe nagekeken | Resultaat |
+| --- | --- | --- |
+| 003 AC3, AC4 en de andere leesregels | `001` en `002` (twee keer) in een lokale Postgres (PGlite) met nagebootste `auth` en `storage`: eigenaar, groepsgenoot, buitenstaander en niet ingelogd, met vreemde paden in een eigen rating en avatar | Geslaagd. Zonder 002 zag de buitenstaander alles. **Nog te testen in Supabase** |
+| 003 AC1, AC2, AC7 tot AC10 | `photo.cy.ts` met een nagebootste Supabase | Geslaagd |
+| 003 AC5 geen gps | Op web: een JPEG van 2000 breed met een Exif-blok wordt een JPEG van 1280 breed zonder dat blok | Geslaagd op web, **nog te testen op toestel** |
+| 003 AC6, 004 AC1, AC3, AC4 | `photo-service.test.mjs` met een nagebootste camera. De kaart met uitleg zelf is niet automatisch getest | Service geslaagd, **nog te testen op toestel** |
+| 004 AC2 vervangen | Alleen in de code nagekeken | **Nog te testen op toestel** |
+| 004 AC5 web | `photo.cy.ts` | Geslaagd |
+| DoD-1 | `safe-area.cy.ts`, `fonts.cy.ts` en `login.cy.ts` | 9 van 9, 2 van 2 en 3 van 3 geslaagd |
+| DoD-2 | `npx tsc --noEmit`, `npx expo export` voor web en Android | Alleen de 21 bekende TS2307-fouten, exports geslaagd |
+
+`rate-beer.cy.ts` en `join-group.cy.ts` zijn niet uitgevoerd, want die wijzigen de echte database. De test van de SQL staat niet in de repo, want die vraagt een extra pakket.
+
+### Testplan met drie accounts
+
+Voer eerst de SQL uit. **Eigenaar** en **groepsgenoot** zitten samen in groep A, de **buitenstaander** niet.
+
+| # | Wie | Doe dit | Verwacht |
+| --- | --- | --- | --- |
+| 1 | Eigenaar | Post een rating met foto, gedeeld met A | Foto in Mijn ratings en op Home |
+| 2 | Groepsgenoot | Open Home | Ziet de rating met foto |
+| 3 | Buitenstaander | Open Home | Ziet de rating en de foto niet |
+| 4 | Buitenstaander | Zet het pad van die foto in een eigen rating (Table Editor, kolom `photo_url`) en open Mijn ratings | Eigen rating zonder foto |
+| 5 | Eigenaar | Post een rating met foto, zonder groep | Alleen de eigenaar ziet ze |
+| 6 | Groepsgenoot | Verlaat groep A (verwijder de rij in `group_members`) en open Home opnieuw | Rating en foto zijn weg. Een oude link werkt nog hoogstens 1 uur |
+| 7 | Eigenaar | Post een rating zonder foto | Werkt zoals voorheen |
+| 8 | Eigenaar | Download de foto uit de bucket en bekijk de eigenschappen | JPEG, hoogstens 1280 breed, geen gps |
+
+Op de gsm ook:
+
+1. Maak een foto staand en liggend: het voorbeeld en de geposte foto staan recht.
+2. Vervang een galerijfoto door een camerafoto: er is één foto.
+3. Sluit de camera en de galerij zonder foto: niets verandert en er is geen melding.
+4. Weiger de camera één keer: uitleg, en posten zonder foto lukt. Weiger nog eens: de knop "Open instellingen" verschijnt en werkt.
+5. Post met een foto in vliegtuigmodus: een melding, en het formulier blijft ingevuld.
+
+### Afwijkingen en aandachtspunten
+
+- **Geen toestemming voor de galerij.** De fotokiezer van Android en de browser geven alleen de gekozen foto door. De tekst "Geen toegang tot je foto's" uit `design.md` komt dus nooit voor en is niet gebouwd.
+- **Op web verkleint een canvas de foto.** `expo-image-manipulator` 13 negeert daar het formaat en de kwaliteit en geeft altijd een PNG. Op Android gebruikt de app het pakket wel.
+- **Drie leesregels in plaats van één.** Samen doen ze hetzelfde als één regel met "of", maar ze zijn apart te lezen.
+- **Volgorde:** zoals in `architecture.md` gaat de foto ook vóór een nieuw bier of café. Mislukt dat, dan verdwijnt de foto weer.
+- **Android kan de app afsluiten terwijl de camera open is**, bij weinig geheugen. Het formulier en de foto zijn dan weg. Niet opgelost.
+- **Android 9 of ouder** vraagt voor de camera ook toegang tot opslag. Weigert de gebruiker alleen die, dan staat er "Deze foto kon niet geopend worden".
+- **Review N3 (toestemmingen):** `READ_EXTERNAL_STORAGE` is niet nodig voor de galerij. `WRITE_EXTERNAL_STORAGE` is nodig voor de camera op Android 9 of ouder. `app.json` is niet gewijzigd: Loïc beslist of ze geblokkeerd worden.
+- **"Foto toegevoegd" en "Foto verwijderd"** worden alleen op Android voorgelezen. react-native-web ondersteunt dat niet.
+
+### Technische aannames
+
+- Verkleinen gebeurt bij het posten, zoals in `architecture.md`. Een onleesbaar bestand valt al op bij het voorbeeld.
+- Een foto die smaller is dan 1280 px wordt niet vergroot.

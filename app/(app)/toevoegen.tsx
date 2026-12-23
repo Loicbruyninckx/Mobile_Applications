@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AccessibilityInfo } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { addRating, RatingShareError, searchBeers, searchCafes } from '../../src/services/ratingService';
 import { getMyGroups } from '../../src/services/groupService';
+import { canTakePhoto, openAppSettings, PHOTO_OPEN_ERROR, pickPhotoFromGallery, takePhoto } from '../../src/services/photoService';
 import { useSearch } from '../../src/hooks/useSearch';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
@@ -15,11 +17,13 @@ import { SCORE_LABELS, StarRating } from '../../src/components/StarRating';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { ChoiceCard } from '../../src/components/ChoiceCard';
 import { ChoiceChip } from '../../src/components/ChoiceChip';
+import { PhotoField } from '../../src/components/PhotoField';
 import { SearchPicker } from '../../src/components/SearchPicker';
 import { colors } from '../../src/theme/colors';
 import type { Beer, NewBeer } from '../../src/types/Beer';
 import type { Cafe } from '../../src/types/Cafe';
 import type { Group } from '../../src/types/Group';
+import type { PhotoDenial, PhotoPickResult } from '../../src/types/Photo';
 import type { BeerChoice, CafeChoice, Score } from '../../src/types/Rating';
 
 const REVIEW_MAX = 500;
@@ -66,6 +70,10 @@ export default function ToevoegenScreen() {
 
   const [score, setScore] = useState<Score | undefined>();
   const [review, setReview] = useState('');
+
+  const [photoUri, setPhotoUri] = useState<string | undefined>();
+  const [photoDenial, setPhotoDenial] = useState<PhotoDenial | undefined>();
+  const [photoError, setPhotoError] = useState<string | undefined>();
 
   const [cafeQuery, setCafeQuery] = useState('');
   const [cafeChoice, setCafeChoice] = useState<CafeChoice | undefined>();
@@ -143,12 +151,51 @@ export default function ToevoegenScreen() {
     setCafeFormError(undefined);
   };
 
+  /** Vervangt de foto in het formulier, of haalt ze weg. Oude meldingen over de foto verdwijnen (Story_003 AC2, Story_004 AC2). */
+  const changePhoto = (uri: string | undefined) => {
+    setPhotoUri(uri);
+    setPhotoDenial(undefined);
+    setPhotoError(undefined);
+  };
+
+  /** Kiest of maakt een foto. Bij annuleren blijft het formulier gelijk (Story_003 AC6 en AC7, Story_004 AC1, AC3 en AC4). */
+  const addPhoto = async (pick: () => Promise<PhotoPickResult>) => {
+    setPhotoDenial(undefined);
+    setPhotoError(undefined);
+    try {
+      const result = await pick();
+      if (result.kind === 'denied') setPhotoDenial(result);
+      if (result.kind === 'picked') {
+        changePhoto(result.uri);
+        AccessibilityInfo.announceForAccessibility('Foto toegevoegd');
+      }
+    } catch (e) {
+      setPhotoError(e instanceof Error ? e.message : PHOTO_OPEN_ERROR);
+    }
+  };
+
+  const removePhoto = () => {
+    changePhoto(undefined);
+    AccessibilityInfo.announceForAccessibility('Foto verwijderd');
+  };
+
+  /** Een bestand dat geen leesbare foto is, valt meteen op bij het voorbeeld en niet pas bij het posten (Story_003). */
+  const handlePreviewError = () => {
+    changePhoto(undefined);
+    setPhotoError(PHOTO_OPEN_ERROR);
+  };
+
+  const handleOpenSettings = () => {
+    openAppSettings().catch((e: unknown) => setPhotoError(e instanceof Error ? e.message : undefined));
+  };
+
   const resetForm = () => {
     setBeerQuery('');
     setBeerChoice(undefined);
     setBeerForm(undefined);
     setScore(undefined);
     setReview('');
+    changePhoto(undefined);
     setCafeQuery('');
     setCafeChoice(undefined);
     setCafeForm(undefined);
@@ -178,6 +225,7 @@ export default function ToevoegenScreen() {
         cafe: cafeChoice,
         score,
         review,
+        photoUri,
         groupIds: groups.map((g) => g.id).filter((id) => !unselectedGroupIds.includes(id)),
       });
       resetForm();
@@ -306,6 +354,18 @@ export default function ToevoegenScreen() {
             <StarRating value={score} onChange={setScore} testID="star" />
           </Stack>
 
+          <PhotoField
+            uri={photoUri}
+            denial={photoDenial}
+            error={photoError}
+            onTakePhoto={canTakePhoto ? () => addPhoto(takePhoto) : undefined}
+            onPickPhoto={() => addPhoto(pickPhotoFromGallery)}
+            onRemove={removePhoto}
+            onPreviewError={handlePreviewError}
+            onOpenSettings={handleOpenSettings}
+            testID="photo"
+          />
+
           <InputField
             label="Review (optioneel)"
             showLabel={false}
@@ -406,7 +466,7 @@ export default function ToevoegenScreen() {
 
       <Stack padding="lg" gap="sm">
         {error !== undefined && (
-          <Text color={colors.error} weight="medium" align="center" testID="rating-error">
+          <Text color={colors.error} weight="medium" align="center" announce testID="rating-error">
             {error}
           </Text>
         )}

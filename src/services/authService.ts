@@ -88,6 +88,16 @@ export async function getCurrentUser(): Promise<User | undefined> {
   return toAppUser(data.session.user);
 }
 
+/** Geeft het id van de ingelogde gebruiker, zonder extra aanvraag naar de database. Gooit een fout als niemand ingelogd is. */
+export async function getCurrentUserId(): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  const userId = data.session?.user.id;
+  if (userId === undefined) {
+    throw new Error('Je bent niet ingelogd.');
+  }
+  return userId;
+}
+
 export function onSignedOut(callback: () => void): () => void {
   const { data } = supabase.auth.onAuthStateChange((event) => {
     if (event === 'SIGNED_OUT') {

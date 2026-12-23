@@ -23,6 +23,8 @@ export interface NewRatingInput {
   cafe?: CafeChoice;
   score: Score;
   review?: string;
+  /** Plaats van de gekozen foto op het toestel. Wordt pas bij het posten geüpload (Story_003). */
+  photoUri?: string;
   groupIds: string[];
 }
 
@@ -37,6 +39,11 @@ export interface NewRating {
 export interface RatingWithDetails extends Rating {
   beer: Beer;
   cafe?: Cafe;
+}
+
+/** Een eigen rating met een tijdelijke link naar de foto, als die er is (Story_003). */
+export interface MyRating extends RatingWithDetails {
+  imageUri?: string;
 }
 
 export interface FeedRating extends RatingWithDetails {

@@ -1,5 +1,7 @@
 import { supabase } from './supabaseClient';
+import { getCurrentUserId } from './authService';
 import { getMyGroups } from './groupService';
+import { getSignedPhotoUrls } from './photoService';
 import { getGroupFeed } from './ratingService';
 import {
   BEER_COLUMNS,
@@ -26,7 +28,6 @@ const ACTIVE_WINDOW = 3 * HOUR;
 const WEEK_WINDOW = 7 * DAY;
 const MIN_RATINGS = 2;
 const TOP_BEER_COUNT = 5;
-const SIGNED_URL_SECONDS = 60 * 60;
 
 interface WeekRating extends FeedRating {
   authorAvatarPath?: string;
@@ -36,15 +37,6 @@ interface MyRatingSummary {
   style?: string;
   cafeId?: string;
   createdAt: string;
-}
-
-async function getCurrentUserId(): Promise<string> {
-  const { data } = await supabase.auth.getSession();
-  const userId = data.session?.user.id;
-  if (userId === undefined) {
-    throw new Error('Je bent niet ingelogd.');
-  }
-  return userId;
 }
 
 async function getSharedRatingsSince(groupIds: string[], since: Date): Promise<WeekRating[]> {
@@ -100,22 +92,6 @@ async function getMyRatingSummaries(userId: string): Promise<MyRatingSummary[]> 
 }
 
 type ToUri = (path: string | undefined) => string | undefined;
-
-async function getSignedUrls(paths: string[]): Promise<Map<string, string>> {
-  const unique = [...new Set(paths)];
-  if (unique.length === 0) return new Map();
-
-  const { data, error } = await supabase.storage.from('photos').createSignedUrls(unique, SIGNED_URL_SECONDS);
-  if (error) return new Map();
-
-  const urls = new Map<string, string>();
-  for (const item of data) {
-    if (typeof item.path === 'string' && typeof item.signedUrl === 'string' && !item.error) {
-      urls.set(item.path, item.signedUrl);
-    }
-  }
-  return urls;
-}
 
 function isAfter(iso: string, since: Date): boolean {
   return new Date(iso).getTime() >= since.getTime();
@@ -253,7 +229,7 @@ export async function getHomeData(now: Date = new Date()): Promise<HomeData> {
     ...weekRatings.flatMap((rating) => [rating.photoUrl, rating.authorAvatarPath]),
     ...feed.map((rating) => rating.photoUrl),
   ];
-  const signed = await getSignedUrls(paths.flatMap((path) => (path !== undefined ? [path] : [])));
+  const signed = await getSignedPhotoUrls(paths);
   const toUri: ToUri = (path) => (path !== undefined ? signed.get(path) : undefined);
 
   return {

@@ -12,7 +12,7 @@ import { StyledButton } from '../../src/components/StyledButton';
 import { RatingCard } from '../../src/components/RatingCard';
 import { CardSkeleton } from '../../src/components/CardSkeleton';
 import { SegmentedControl, type SegmentOption } from '../../src/components/SegmentedControl';
-import type { RatingWithDetails } from '../../src/types/Rating';
+import type { MyRating, RatingWithDetails } from '../../src/types/Rating';
 
 type SortOrder = 'score' | 'recent';
 
@@ -47,7 +47,7 @@ function matches(rating: RatingWithDetails, term: string): boolean {
 }
 
 export default function MijnRatingsScreen() {
-  const [ratings, setRatings] = useState<RatingWithDetails[] | undefined>();
+  const [ratings, setRatings] = useState<MyRating[] | undefined>();
   const [error, setError] = useState<string | undefined>();
   const [sortOrder, setSortOrder] = useState<SortOrder>('score');
   const [query, setQuery] = useState('');

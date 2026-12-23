@@ -13,6 +13,8 @@ interface TextProps {
   align?: 'left' | 'center' | 'right';
   underline?: boolean;
   numberOfLines?: number;
+  /** Laat de schermlezer een nieuwe melding vanzelf voorlezen (Story_003, design hoofdstuk 2). */
+  announce?: boolean;
   testID?: string;
 }
 
@@ -32,6 +34,7 @@ export function Text({
   align = 'left',
   underline = false,
   numberOfLines,
+  announce = false,
   testID,
 }: TextProps) {
   const family = font ?? (size === 'xl' || size === 'xxl' ? 'display' : 'body');
@@ -46,6 +49,7 @@ export function Text({
         color !== undefined && { color },
       ]}
       numberOfLines={numberOfLines}
+      accessibilityLiveRegion={announce ? 'polite' : undefined}
       testID={testID}
     >
       {children}

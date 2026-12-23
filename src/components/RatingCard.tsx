@@ -1,17 +1,19 @@
 import { StyleSheet, View } from 'react-native';
+import { usePhotoFallback } from '../hooks/usePhotoFallback';
 import { colors } from '../theme/colors';
 import { formatDate } from '../utils/formatDate';
-import type { RatingWithDetails } from '../types/Rating';
+import type { MyRating, RatingWithDetails } from '../types/Rating';
 import { Card } from './primitives/Card';
 import { Divider } from './primitives/Divider';
 import { Icon } from './primitives/Icon';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
+import { PhotoBox } from './PhotoBox';
 import { StarDisplay } from './StarDisplay';
 
 interface RatingCardProps {
-  rating: RatingWithDetails;
+  rating: MyRating;
   rank?: number;
   variant?: 'hero' | 'row';
   showDate?: boolean;
@@ -26,6 +28,7 @@ function subtitle(rating: RatingWithDetails, showDate: boolean): string {
 
 export function RatingCard({ rating, rank, variant = 'row', showDate = false, testID }: RatingCardProps) {
   const details = subtitle(rating, showDate);
+  const photo = usePhotoFallback(rating.imageUri);
   const childID = (suffix: string) => (testID !== undefined ? `${testID}-${suffix}` : undefined);
 
   const beerName = (
@@ -40,6 +43,13 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, te
     </Text>
   );
 
+  const photoProps = {
+    uri: photo.uri,
+    accessibilityLabel: `Foto van ${rating.beer.name}`,
+    onError: photo.onError,
+    testID: childID('photo'),
+  };
+
   if (variant === 'hero') {
     return (
       <Card variant="raised" testID={testID}>
@@ -48,6 +58,7 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, te
             <Text size="xxl" weight="bold" color={colors.accent}>#{rank ?? 1}</Text>
             <StarDisplay score={rating.score} testID={childID('stars')} />
           </Row>
+          {photo.uri !== undefined && <PhotoBox {...photoProps} aspectRatio={4 / 3} />}
           <Stack>
             {beerName}
             {detailsText}
@@ -67,9 +78,13 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, te
               <Text size="xl" weight="bold" color={colors.textMuted}>{rank}</Text>
             </View>
           )}
-          <View style={styles.thumb}>
-            <Icon name="beer-outline" size={24} color={colors.textSecondary} />
-          </View>
+          {photo.uri !== undefined ? (
+            <PhotoBox {...photoProps} size={52} />
+          ) : (
+            <View style={styles.thumb}>
+              <Icon name="beer-outline" size={24} color={colors.textSecondary} />
+            </View>
+          )}
           <Stack flex={1}>
             {beerName}
             {detailsText}

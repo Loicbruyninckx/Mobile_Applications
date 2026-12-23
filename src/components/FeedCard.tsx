@@ -1,3 +1,4 @@
+import { usePhotoFallback } from '../hooks/usePhotoFallback';
 import { colors } from '../theme/colors';
 import type { FeedRating } from '../types/Rating';
 import { formatTimeAgo } from '../utils/formatDate';
@@ -24,6 +25,7 @@ function details(rating: FeedRating, groupLabel?: string): string {
 
 export function FeedCard({ rating, imageUri, groupLabel, isMine = false, testID }: FeedCardProps) {
   const beerDetails = details(rating, groupLabel);
+  const photo = usePhotoFallback(imageUri);
   const id = (suffix: string) => (testID !== undefined ? `${testID}-${suffix}` : undefined);
 
   const author = (
@@ -42,11 +44,17 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, testID 
     </>
   );
 
-  if (imageUri !== undefined) {
+  if (photo.uri !== undefined) {
     return (
       <Card testID={testID}>
         <Stack padding="sm" gap="sm">
-          <PhotoBox uri={imageUri} aspectRatio={4 / 3}>
+          <PhotoBox
+            uri={photo.uri}
+            aspectRatio={4 / 3}
+            accessibilityLabel={`Foto van ${rating.beer.name}`}
+            onError={photo.onError}
+            testID={id('photo')}
+          >
             <Row justify="flex-end">
               <StarDisplay score={rating.score} testID={id('stars')} />
             </Row>

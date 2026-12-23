@@ -1,4 +1,6 @@
 import type { PostgrestError } from '@supabase/supabase-js';
+import { getCurrentUserId } from './authService';
+import { getSignedPhotoUrls, removeUnusedPhoto, uploadPhoto } from './photoService';
 import { supabase } from './supabaseClient';
 import {
   BEER_COLUMNS,
@@ -15,7 +17,7 @@ import {
 } from './rowParsers';
 import type { Beer, NewBeer } from '../types/Beer';
 import type { Cafe, NewCafe } from '../types/Cafe';
-import type { FeedRating, NewRatingInput, Rating, RatingWithDetails } from '../types/Rating';
+import type { FeedRating, MyRating, NewRatingInput, Rating } from '../types/Rating';
 
 const SEARCH_LIMIT = 8;
 const UNIQUE_VIOLATION = '23505';
@@ -110,12 +112,9 @@ export async function createCafe(cafe: NewCafe): Promise<Cafe> {
   throw saveError(error, 'Café toevoegen');
 }
 
-export async function getMyRatings(): Promise<RatingWithDetails[]> {
-  const { data: sessionData } = await supabase.auth.getSession();
-  const userId = sessionData.session?.user.id;
-  if (userId === undefined) {
-    throw new Error('Je bent niet ingelogd.');
-  }
+/** Haalt de eigen ratings op, met een tijdelijke link naar elke foto (Story_003, AC1 en AC10). */
+export async function getMyRatings(): Promise<MyRating[]> {
+  const userId = await getCurrentUserId();
 
   const { data, error } = await supabase
     .from('ratings')
@@ -126,12 +125,17 @@ export async function getMyRatings(): Promise<RatingWithDetails[]> {
     throw new Error('Je ratings konden niet geladen worden. Controleer je internetverbinding.');
   }
 
-  return data.flatMap((row: Row) => {
+  const ratings = data.flatMap((row: Row) => {
     const beerRow = readNestedRow(row, 'beer');
     if (beerRow === undefined) return [];
     const cafeRow = readNestedRow(row, 'cafe');
     return [{ ...toRating(row), beer: toBeer(beerRow), cafe: cafeRow !== undefined ? toCafe(cafeRow) : undefined }];
   });
+  const signed = await getSignedPhotoUrls(ratings.map((rating) => rating.photoUrl));
+  return ratings.map((rating) => ({
+    ...rating,
+    imageUri: rating.photoUrl !== undefined ? signed.get(rating.photoUrl) : undefined,
+  }));
 }
 
 const FEED_LIMIT = 50;
@@ -168,7 +172,8 @@ export async function getGroupFeed(groupIds: string[]): Promise<FeedRating[]> {
   });
 }
 
-export async function addRating(input: NewRatingInput): Promise<Rating> {
+/** Zoekt of maakt het bier en het café en bewaart daarna de rating, met het pad van de foto (Story_003). */
+async function saveRating(input: NewRatingInput, photoPath?: string): Promise<Rating> {
   const beer = input.beer.kind === 'existing' ? input.beer.beer : await createBeer(input.beer.beer);
 
   let cafeId: string | undefined;
@@ -179,13 +184,31 @@ export async function addRating(input: NewRatingInput): Promise<Rating> {
   const review = input.review?.trim() || undefined;
   const { data, error } = await supabase
     .from('ratings')
-    .insert({ beer_id: beer.id, cafe_id: cafeId, score: input.score, review })
+    .insert({ beer_id: beer.id, cafe_id: cafeId, score: input.score, review, photo_url: photoPath })
     .select(RATING_COLUMNS)
     .single();
   if (error) {
     throw saveError(error, 'Rating opslaan');
   }
-  const rating = toRating(data);
+  return toRating(data);
+}
+
+/**
+ * Post een rating, met of zonder foto (Story_003, architectuur hoofdstuk 5).
+ * De foto gaat eerst. Mislukt de upload, dan wordt er niets bewaard (AC8).
+ * Mislukt daarna het bier, het café of de rating, dan verdwijnt de foto weer (AC9).
+ * Mislukt alleen het delen, dan blijven de rating en de foto bestaan en volgt een RatingShareError.
+ */
+export async function addRating(input: NewRatingInput): Promise<Rating> {
+  const photoPath = input.photoUri !== undefined ? await uploadPhoto(input.photoUri) : undefined;
+
+  let rating: Rating;
+  try {
+    rating = await saveRating(input, photoPath);
+  } catch (e) {
+    if (photoPath !== undefined) await removeUnusedPhoto(photoPath);
+    throw e;
+  }
 
   if (input.groupIds.length > 0) {
     const shares = input.groupIds.map((groupId) => ({ rating_id: rating.id, group_id: groupId }));
