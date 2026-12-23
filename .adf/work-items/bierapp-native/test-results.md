@@ -683,3 +683,10 @@ Zet TalkBack aan bij Instellingen, Toegankelijkheid. Veeg naar rechts voor het v
 - De live PWA op Vercel.
 
 Na de tests nagekeken in de echte database: geen testratings meer, test2 is geen lid van Testgroep, en de namen van test1 en test2 zijn geen testnamen.
+
+### Opgelost na de test: T2 en T3
+
+- **T3:** de test negeert nu alleen de bekende fout van het icoonlettertype, zoals de twee tests eronder. Elke andere fout laat hem nog falen. `fonts.cy.ts` slaagde daarna 12 van de 12 keer (5 van 5 tests). De app zelf is niet gewijzigd: het icoon vangt die fout nog altijd niet op.
+- **T2:** `npx tsc --noEmit -p cypress/tsconfig.json` geeft de 3 fouten niet meer.
+- De volledige Cypress-suite is hierna niet opnieuw gedraaid. Alleen `fonts.cy.ts` is gewijzigd.
+- **Nog open voor de developer:** punt 15, 16, 22, 23 en N22.
