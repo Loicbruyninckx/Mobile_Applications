@@ -127,7 +127,7 @@ Geen enkel criterium gefaald. Wel twee opmerkingen:
 
 | # | Bevinding | Ernst | Voorstel |
 | --- | --- | --- | --- |
-| T1 | **Wie de groep verlaat, kan een foto die hij al gedownload had nog even ophalen.** De cache van Supabase geeft ze terug, hoewel de leesregels ze weigeren. Gemeten tot 75 seconden na het verlaten. De cache-instelling staat op 1 uur. Een nieuwe link wordt wel meteen geweigerd, en de app gebruikt alleen links. Wie de foto nooit mocht zien, krijgt ze niet | Laag | Lijkt op het risico dat ADR002 al aanvaardt voor links. Loïc beslist of dit ook aanvaard is. Kijk bij Story_009 na of een verwijderde foto ook zo lang blijft |
+| T1 | **Wie de groep verlaat, kan een foto die hij al gedownload had nog even ophalen.** De cache van Supabase geeft ze terug, hoewel de leesregels ze weigeren. Gemeten tot 75 seconden na het verlaten. De cache-instelling staat op 1 uur. Een nieuwe link wordt wel meteen geweigerd, en de app gebruikt alleen links. Wie de foto nooit mocht zien, krijgt ze niet | Laag | **Aanvaard door Loïc op 23 december 2026**, net als het risico voor links in ADR002. Kijk bij Story_009 na of een verwijderde foto ook zo lang blijft |
 | T2 | `cypress/e2e/fonts.cy.ts` geeft 3 typefouten met `npx tsc --noEmit -p cypress/tsconfig.json`. De gewone typecheck slaat `cypress/` over. De tests zelf slagen | Laag | Meenemen in Story_011 |
 
 **Risico's:** de camera, het verkleinen op Android en de echte toestemmingen zijn niet bewezen. Uit de review blijven N3, N6 en N8 tot N12 open. N10 (grote foto's) en N12 (groep uitvinken tijdens het posten) zijn hier niet getest.
