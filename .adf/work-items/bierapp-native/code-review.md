@@ -305,6 +305,53 @@ Geen.
 | AC5, AC6 één rating, niets vanzelf | In orde. Supabase probeert alleen leesacties opnieuw, nooit het opslaan |
 | AC7 schermlezer | In orde in de code, nog te testen met TalkBack |
 
+### Review van punt 12: verouderd "geen groep"
+
+- **Datum:** 23 december 2026
+- **Bekeken:** `f390c78` en de tests in `a6c07c0`, beoordeeld op `a6c07c0`. `4a8b2b7` alleen als context
+- **Advies:** **geslaagd met opmerkingen.** De wijziging doet wat ze belooft. N22 is een andere weg naar hetzelfde probleem en bestond al
+
+#### Blokkerend
+
+Geen.
+
+#### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N22 | Belangrijk | **"Geen groep" kan nog altijd fout zijn, na een verlopen sessie.** Voorbeeld: je hebt groepen, de app staat meer dan een uur op de achtergrond en je opent ze zonder internet. Het vernieuwen van de sessie mislukt, en Supabase onthoudt die fout 60 seconden. Komt de verbinding in die tijd terug, dan vraagt de app de groepen op zonder login. De database geeft dan geen fout, maar een lege lijst. Je groepen verdwijnen en er staat "Je zit nog in geen groep". Even later werkt de sessie weer, maar de groepen laden niet opnieuw. Post je dan, dan wordt de rating met niemand gedeeld, en dat is niet te herstellen. Dit bestond al voor `f390c78`. Home en Groepen gebruiken dezelfde functie | `src/services/groupService.ts:36-45`, gevolg in `app/(app)/toevoegen.tsx:118` | Controleer in `getMyGroups` eerst of er een sessie is en gooi anders de bestaande fout. Dan blijven groepen die er al stonden staan, en anders komt "Opnieuw proberen" |
+| N23 | Klein | **Geen test in de repo post tijdens het laden.** De tests posten pas na de fout. Blokkeert iemand later alleen nog bij een fout, dan blijft alles groen, terwijl een rating tijdens het laden met niemand gedeeld wordt | `cypress/e2e/offline.cy.ts:206` en `:257` | Tik in een test op "Post rating" terwijl "Je groepen laden…" er staat, en controleer dat er niets gepost is |
+| N24 | Klein | **TalkBack meldt het laden niet.** Na "Opnieuw proberen" verdwijnt de knop en komt er tekst zonder aankondiging. Alleen een nieuwe fout wordt voorgelezen. Dit komt uit `4a8b2b7`, maar wie in geen groep zit krijgt die laadtekst nu bij elk bezoek | `app/(app)/toevoegen.tsx:319` | Kondig het laden alleen aan na een tik op "Opnieuw proberen", niet bij elk bezoek |
+| N25 | Klein | **Het ontwerp loopt achter.** `design.md` beschrijft het laden, de fout en het geblokkeerde posten bij de groepen niet | `design.md:268-294` | Laat `adf-designer` dit aanvullen |
+
+**Bewijs voor N22:** nagebootst met de Supabase-versie van de app (2.118.0), een verlopen sessie en een nagemaakte server. Het vernieuwen gaf na 25 seconden op. De aanvraag na het herstel vertrok met de anon key en kreeg een lege lijst zonder fout. 61 seconden later werkte de sessie weer. Niet nagebootst in de app zelf of met de echte database. Dat die een lege lijst geeft, volgt uit `001_init.sql:264` (alleen voor ingelogde gebruikers). `location-privacy.cy.ts:93` verwacht hetzelfde bij ratings.
+
+#### Punt 13 en 14
+
+- **Punt 13: klein klopt.** Er gaat niets verloren en opnieuw posten werkt. De tekst is wel verwarrend voor wie in geen groep zit: "Probeer opnieuw als je groepen er staan". Wis bij het oplossen alleen deze melding, niet een andere fout zoals "Kies eerst een bier".
+- **Punt 14: klein klopt.** React Native zet op Android inderdaad geen tijdslimiet. Op zo'n netwerk zou het posten zelf ook blijven hangen (N19), en van tab wisselen start een nieuwe poging. Een limiet hier is veilig, want het is een leesactie. Laat een antwoord dat na de limiet komt wel nog tellen.
+- **Een nieuwe groep naast je oude ontbreekt zonder melding:** klein. Het scherm toont wel juist met welke groepen je deelt.
+
+#### Nagekeken en in orde
+
+| Onderwerp | Oordeel |
+| --- | --- |
+| Tellen van de pogingen | Elke start telt, ook via "Opnieuw proberen" en bij verbinding. Alleen het laatste antwoord of de laatste fout telt |
+| Weggaan, terugkomen en uitloggen | Van tab wisselen houdt het scherm en het formulier. Uitloggen haalt het scherm weg, dus een laat antwoord komt niet bij een ander account terecht |
+| Herladen tijdens het posten | De groepen liggen vast bij de tik. Een lijst die dan wijzigt, verandert de rating niet |
+| AC4 | Groepen en keuze blijven bij een mislukte poging. Zie N22 voor een lege lijst die geen fout is |
+| Schoolregels | Gevolgd: geen `null`, `never` of `as`, de aanvraag staat in `src/services` en de UI gebruikt de primitives |
+| Tests | Ze bewijzen het gedrag van punt 12. De aanpassing met `no-store` is nodig om een laat antwoord echt laat te laten komen, en de tegenproeven in `test-results.md` falen zoals verwacht |
+
+#### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `node --test`, elk bestand in `tests/` | 46 van 46 |
+| Cypress en webbuild | Niet herhaald. De resultaten komen uit `test-results.md` |
+| Toestel | Niet getest |
+
 ## Story_008: gebruikersnaam aanpassen (taak 6b)
 
 - **Bekeken:** `cd632b5`
