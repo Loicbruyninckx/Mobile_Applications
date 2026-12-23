@@ -511,14 +511,14 @@ De huidige eindzin staat onderaan bij de volledige test van de app.
 ## Story_009: Je account en foto's verwijderen (taak 6c)
 
 - **Datum:** 23 december 2026, code van commit `10bc9ee`
-- **Stand:** automatisch geslaagd met een nagebootste Supabase en een lokale Postgres. **Er is geen echt account verwijderd**, dus het geheel is nog niet bewezen in de echte Supabase.
+- **Stand:** automatisch geslaagd met een nagebootste Supabase en een lokale Postgres. Sinds taak 8 is ook een leeg wegwerpaccount echt verwijderd via de app, zie onderaan. Een account met foto's, ratings en groepen is nog niet getest in de echte Supabase.
 - **`004_delete_account.sql` staat al in Supabase.** De functie bestaat en weigert een aanroep zonder login. Of de inhoud gelijk is aan het bestand, is niet nagekeken. De tracker zegt nog dat 004 niet uitgevoerd is.
 
 | Criterium | Automatisch | Echte Supabase | Bewijs |
 | --- | --- | --- | --- |
 | AC1 uitleg, en VERWIJDER typen | Geslaagd | Niet van toepassing | `account.cy.ts`. Zie N28 |
 | AC2 annuleren of iets anders typen | Geslaagd | Niet van toepassing | `account.cy.ts`: geen enkele aanvraag |
-| AC3 loginscherm, sessie gewist | Geslaagd | Niet getest | `account.cy.ts`, `account.test.mjs`. Opnieuw inloggen met dat account is niet getest |
+| AC3 loginscherm, sessie gewist | Geslaagd | **Geslaagd (taak 8)** | `account.cy.ts`, `account.test.mjs`, `register-database.cy.ts`: opnieuw inloggen lukt niet meer |
 | AC4 alles weg, ook meer dan 100 foto's | Geslaagd | Niet getest | 250 nagebootste foto's in `account.test.mjs`, de rijen in Postgres |
 | AC5 de groep blijft, oudste lid wordt maker | Geslaagd, **behalve N26** | Niet getest | Postgres. N26 is niet opnieuw nagebootst, maar de SQL is niet gewijzigd |
 | AC6 groep zonder andere leden is weg | Geslaagd | Niet getest | Postgres |
@@ -690,3 +690,72 @@ Na de tests nagekeken in de echte database: geen testratings meer, test2 is geen
 - **T2:** `npx tsc --noEmit -p cypress/tsconfig.json` geeft de 3 fouten niet meer.
 - De volledige Cypress-suite is hierna niet opnieuw gedraaid. Alleen `fonts.cy.ts` is gewijzigd.
 - **Nog open voor de developer:** punt 15, 16, 22, 23 en N22.
+
+## Unit tests en extra Cypress-tests (taak 8)
+
+- **Datum:** 23 december 2026, app-code van commit `35b9cbf`. De code van de app is niet gewijzigd.
+- **Stand:** alles geslaagd, geen nieuwe fouten in de app gevonden. Eén beperking, bij het nieuwe bier (zie hieronder).
+
+### Unit tests met Vitest 3.2.7 (`npm run test:unit`)
+
+| Bestand in `tests/unit/` | Resultaat | Wat |
+| --- | --- | --- |
+| `rowParsers.test.ts` | 15 van 15 | Lege en foute waarden, omzetten van rijen, zoekpatronen |
+| `groupService.test.ts` | 19 van 19 | `normalizeInviteCode` en de QR-controle |
+| `format.test.ts` | 24 van 24 | `formatDate`, `formatTimeAgo`, `formatDayPart` en `formatScore`, met een vaste datum |
+| `username.test.ts` | 21 van 21 | Lengte van de gebruikersnaam, bij registreren en bij wijzigen |
+| `secureSessionStorage.test.ts` | 16 van 16 | Splitsen, samenvoegen, kortere waarde, ontbrekend stuk, verwijderen |
+| **Totaal** | **95 van 95** | |
+
+- `supabaseClient` en `expo-secure-store` zijn nagebootst. Elke echte aanvraag laat een test falen.
+- **Vinden de tests echte fouten?** In een kopie van de code zijn 11 fouten gezet, een per keer. De tests vonden ze alle 11.
+- `toRating` maakt van een ongeldige score een 1. De test legt dat bestaande gedrag vast. De database weigert zo'n score al.
+
+### Cypress (`npm run cypress:run`, met `npm run web` ernaast)
+
+De volledige suite is 1 keer gedraaid: **137 van 137** in 23 bestanden.
+
+| Bestand | Resultaat | Bestand | Resultaat |
+| --- | --- | --- | --- |
+| `access-database` | 3 van 3 | `offline-database` | 2 van 2 |
+| `account-database` | 1 van 1 | `offline` | 21 van 21 |
+| `account` | 9 van 9 | `photo-privacy` | 6 van 6 |
+| `cleanup` | 3 van 3 | `photo` | 12 van 12 |
+| `create-group` (nieuw) | 1 van 1 | `rate-beer` | 2 van 2 |
+| `fonts` | 5 van 5 | `register-database` (nieuw) | 1 van 1 |
+| `group-qr` | 3 van 3 | `regression` | 18 van 18 |
+| `join-group` | 3 van 3 | `safe-area` | 10 van 10 |
+| `location-privacy` | 7 van 7 | `tabs` (nieuw) | 5 van 5 |
+| `location` | 9 van 9 | `username-database` (1 test erbij) | 7 van 7 |
+| `login` | 3 van 3 | `username` | 5 van 5 |
+| `new-beer` (nieuw) | 1 van 1 | | |
+
+De nieuwe tests gebruiken de echte database:
+
+| Gevraagd | Test | Opruimen |
+| --- | --- | --- |
+| Elke tab laadt | `tabs.cy.ts` | De testrating |
+| Groep maken, code en QR-code zien | `create-group.cy.ts`. De code op het scherm is die uit de database. De inhoud van de QR-afbeelding is niet gescand | De groep |
+| Rating met een nieuw bier | `new-beer.cy.ts`, met een beperking | De rating |
+| Naam wijzigen en terugzetten | `username-database.cy.ts`, allebei via de app | De naam, ook als de test faalt |
+| Registreren en verwijderen | `register-database.cy.ts`. Daarna lukt inloggen niet meer | Het account, ook als de test halfweg stopt |
+
+- **Beperking bij het nieuwe bier:** niemand mag een bier verwijderen, dus een echt testbier zou voor altijd in ieders zoeklijst staan. De test beantwoordt daarom zelf het toevoegen van het bier, met het id van Testbier. De rating is wel echt. Dat de echte database een nieuw bier aanvaardt, is dus **niet getest**.
+- **E-mailbevestiging staat uit** in Supabase. Staat ze ooit aan, dan faalt de registratietest vooraf met een duidelijke melding, en vertrekt er geen mail.
+- **Geen service role key.** Een taak kan alleen een account verwijderen met een adres als `e2e-wegwerp-<nummer>@test.be`.
+
+### Andere controles
+
+| Controle | Resultaat |
+| --- | --- |
+| `node --test tests/*.test.mjs` (de oudere tests) | 93 van 93 |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `npx tsc --noEmit -p cypress/tsconfig.json` | Geen fouten |
+
+`cypress.env.example.json` is nieuw, met de vier namen `TEST1_EMAIL`, `TEST1_PASSWORD`, `TEST2_EMAIL` en `TEST2_PASSWORD` en lege waarden.
+
+### Niet getest
+
+- Niets op een gsm. De open toesteltests hierboven blijven gelden.
+- Een echt account verwijderen dat foto's, ratings of groepen heeft (test 51 tot 54).
+- Of `005_delete_account_lock.sql` al in Supabase staat.
