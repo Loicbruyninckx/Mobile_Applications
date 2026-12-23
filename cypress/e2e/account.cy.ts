@@ -117,7 +117,8 @@ describe('Account verwijderen (Story_009)', () => {
     get('tab-index').click();
     get('tab-profiel').click();
     get('delete-error').should('have.text', ACCOUNT_ERROR);
-    get('delete-cancel').should('be.visible');
+    // Door de lange fout staat de knop op een klein scherm onder de rand, dus eerst scrollen.
+    get('delete-cancel').scrollIntoView().should('be.visible');
     stubDelete();
     get('delete-confirm-button').click();
     get('login-button').should('be.visible');
