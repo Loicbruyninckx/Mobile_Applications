@@ -298,7 +298,7 @@ Op de gsm ook:
 - **Uitleg met een knop.** De taak zegt dat de app de locatie ophaalt zodra er een foto is. Zonder toestemming staat er eerst uitleg met "Locatie toevoegen" (keuze K2 in `design.md`). Is er al toestemming, dan start het ophalen vanzelf.
 - **Twee extra checks in de database**, volgens ADR003: geen locatie zonder foto, en geen plaatsnaam zonder coördinaten.
 - **Op web is er nooit een plaatsnaam.** `expo-location` heeft daar geen plaatsnaamdienst. In de lijst staat dan "Locatie", met de kaartknop.
-- **De plaatsnaam is de stad of gemeente**, bijvoorbeeld "Leuven", niet de straat. De kaart toont wel de exacte plek. Loïc kan dat nog anders kiezen.
+- **De plaatsnaam is de stad of gemeente**, bijvoorbeeld "Leuven", niet de straat. De kaart toont wel de exacte plek. Beslist door Loïc op 23 december 2026.
 - **"Open in kaart" gebruikt een link naar Google Maps.** Android opent die in de kaartapp of in de browser.
 - **Komt de locatie binnen terwijl de rating gepost wordt**, dan toont het formulier ze even, maar ze gaat niet mee (K1).
 
