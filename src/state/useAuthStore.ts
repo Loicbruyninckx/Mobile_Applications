@@ -6,6 +6,7 @@ import {
   onSessionRefreshed,
   onSignedOut,
   register as registerService,
+  updateUsername as updateUsernameService,
 } from '../services/authService';
 import type { User } from '../types/User';
 
@@ -17,6 +18,7 @@ interface AuthState {
   init: () => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string, username: string) => Promise<void>;
+  updateUsername: (username: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -81,6 +83,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } finally {
       set({ isLoading: false });
     }
+  },
+
+  /** Bewaart de nieuwe naam en toont ze meteen in de hele app. Bij een fout blijft de oude naam (Story_008, AC1, AC3 en AC4). */
+  updateUsername: async (username) => {
+    const savedUsername = await updateUsernameService(username);
+    set(({ user }) => ({ user: user !== undefined ? { ...user, username: savedUsername } : undefined }));
   },
 
   logout: async () => {

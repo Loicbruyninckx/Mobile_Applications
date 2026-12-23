@@ -81,7 +81,7 @@ export function InputField({
           </Pressable>
         )}
       </View>
-      {error !== undefined && <Text size="sm" color={colors.error}>{error}</Text>}
+      {error !== undefined && <Text size="sm" color={colors.error} announce>{error}</Text>}
     </View>
   );
 }

@@ -423,3 +423,50 @@ Op de gsm ook:
 - **Verbonden zonder echt internet**, bijvoorbeeld wifi met een loginpagina, geeft geen balk: `expo-network` ziet alleen of er een netwerk is. Posten geeft dan de gewone fout.
 - **Toevoegen laadt de groepen ook opnieuw bij verbinding.** De story noemt alleen Home, Mijn ratings en Groepen. Anders werd een rating met niemand gedeeld als je Toevoegen voor het eerst zonder internet opende. Beslist door Loïc op 23 december 2026.
 - **Posten met een verlopen login** kan zonder internet langer duren voor de fout komt, want Supabase probeert eerst de login te vernieuwen.
+
+## Story_008: gebruikersnaam aanpassen (taak 6b)
+
+- **Datum:** 23 december 2026
+- **Status:** gebouwd, **nog te testen op toestel en met de echte Supabase**
+- **Database:** geen wijziging, `profiles_update_self` bestaat al
+- **Pakketten:** geen nieuwe
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `src/services/authService.ts` | `updateUsername`, en één lengtecontrole voor registreren en wijzigen | AC1, AC3, AC4, AC6, BR-27 |
+| `src/state/useAuthStore.ts` | `updateUsername` zet de nieuwe naam in de store | AC1 |
+| `app/(app)/profiel.tsx` | Knop "Wijzig", kaart met het veld, en de melding na het opslaan | AC1, AC3 tot AC5 |
+| `src/components/StyledButton.tsx` | Optioneel `accessibilityLabel` | Design |
+| `src/components/primitives/InputField.tsx` | Een fout onder een veld wordt voorgelezen. Geldt voor elk veld in de app | Design |
+| `tests/username.test.mjs`, `cypress/e2e/username.cy.ts` | Nieuw: 6 unit tests en 5 tests in de browser | Alle |
+
+### Controle
+
+| Criterium | Hoe nagekeken | Resultaat |
+| --- | --- | --- |
+| AC1, AC3, AC4, AC5 | `username.cy.ts` en `username.test.mjs`, met een nagebootste Supabase | Geslaagd, **nog te testen met de echte Supabase** |
+| AC2 | Niet getest. Groepen en Home halen de namen telkens uit `profiles` | **Nog te testen met twee accounts** |
+| AC6 | Alleen nagekeken dat de app het eigen id gebruikt | **De RLS-regel zelf is nog te testen** |
+| DoD-1 | `safe-area`, `offline`, `photo`, `location` en `group-qr` in Cypress, en alle 44 unit tests | Geslaagd |
+| DoD-2 | `npx tsc --noEmit` en `npx expo export -p web` | Alleen de bekende TS2307-fouten, export geslaagd |
+
+- **Niet uitgevoerd:** de Cypress-tests die de echte database gebruiken.
+
+### Zelf testen
+
+| # | Doe dit | Verwacht |
+| --- | --- | --- |
+| 1 | Wijzig je naam op Profiel en ga naar Home | Melding, en overal de nieuwe naam |
+| 2 | Sluit de app af en open ze in vliegtuigmodus (preview-build) | Nog altijd de nieuwe naam |
+| 3 | Bekijk een gedeelde groep met een ander account | De nieuwe naam bij de leden |
+| 4 | Wijzig alleen de hoofdletters van je naam | Lukt |
+| 5 | Kies de naam van je andere account, met andere hoofdletters | "Deze gebruikersnaam is al in gebruik." |
+| 6 | Probeer 2 tekens, 31 tekens en alleen spaties | Melding over de lengte |
+| 7 | Typ een naam en tik op "Annuleren" | De oude naam blijft |
+
+### Afwijkingen en aandachtspunten
+
+- **De naam komt ook in de metadata van Supabase Auth**, na `profiles`. De app gebruikt die metadata als ze zonder internet start. Anders stond daar na een herstart de oude naam. Mislukt alleen dat deel, dan komt er geen fout.
+- **Een emoji telt nu als één teken**, ook bij registreren. Zo telt de database ook. Vroeger kreeg je bij twee emoji's ten onrechte "al in gebruik".

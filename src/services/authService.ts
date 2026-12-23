@@ -1,7 +1,34 @@
 import { Platform } from 'react-native';
-import type { AuthError, User as SupabaseUser } from '@supabase/supabase-js';
+import type { AuthError, PostgrestError, User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase } from './supabaseClient';
 import type { User } from '../types/User';
+
+const USERNAME_MIN = 3;
+const USERNAME_MAX = 30;
+const USERNAME_LENGTH_ERROR = `Je gebruikersnaam moet ${USERNAME_MIN} tot ${USERNAME_MAX} tekens lang zijn.`;
+const USERNAME_TAKEN_ERROR = 'Deze gebruikersnaam is al in gebruik.';
+const USERNAME_UPDATE_ERROR =
+  'Je gebruikersnaam kon niet aangepast worden. Controleer je internet en probeer opnieuw.';
+
+/**
+ * Haalt de spaties rond een gebruikersnaam weg en controleert de lengte (Story_008, BR-27).
+ * Gebruikt bij registreren en bij wijzigen. Telt een emoji als één teken, net als de database.
+ */
+function cleanUsername(username: string): string {
+  const clean = username.trim();
+  const length = [...clean].length;
+  if (length < USERNAME_MIN || length > USERNAME_MAX) {
+    throw new Error(USERNAME_LENGTH_ERROR);
+  }
+  return clean;
+}
+
+/** Vertaalt een databasefout bij het wijzigen van de naam (Story_008, AC3 en AC4). */
+function toUsernameError(error: PostgrestError): Error {
+  if (error.code === '23505') return new Error(USERNAME_TAKEN_ERROR);
+  if (error.code === '23514') return new Error(USERNAME_LENGTH_ERROR);
+  return new Error(USERNAME_UPDATE_ERROR);
+}
 
 async function toAppUser(authUser: SupabaseUser): Promise<User> {
   const { data, error } = await supabase
@@ -36,7 +63,7 @@ function toFriendlyError(error: AuthError): Error {
     case 'over_email_send_rate_limit':
       return new Error('Te veel pogingen. Wacht even en probeer opnieuw.');
     case 'unexpected_failure':
-      return new Error('Deze gebruikersnaam is al in gebruik.');
+      return new Error(USERNAME_TAKEN_ERROR);
     default:
       return new Error('Er ging iets mis. Controleer je internetverbinding en probeer opnieuw.');
   }
@@ -54,15 +81,12 @@ export async function login(email: string, password: string): Promise<User> {
 }
 
 export async function register(email: string, password: string, username: string): Promise<User> {
-  const cleanUsername = username.trim();
-  if (cleanUsername.length < 3 || cleanUsername.length > 30) {
-    throw new Error('Je gebruikersnaam moet 3 tot 30 tekens lang zijn.');
-  }
+  const validUsername = cleanUsername(username);
 
   const { data, error } = await supabase.auth.signUp({
     email: email.trim(),
     password,
-    options: { data: { username: cleanUsername } },
+    options: { data: { username: validUsername } },
   });
   if (error) {
     throw toFriendlyError(error);
@@ -71,6 +95,37 @@ export async function register(email: string, password: string, username: string
     throw new Error('Bevestig eerst je e-mailadres via de mail die je kreeg en log dan in.');
   }
   return toAppUser(data.user);
+}
+
+/**
+ * Wijzigt de naam van de ingelogde gebruiker en geeft de bewaarde naam terug (Story_008, AC1, AC3, AC4 en AC6).
+ *
+ * `profiles` is de bron. Pas als dat lukt, volgt de metadata van Supabase Auth: die gebruikt de app
+ * als ze zonder internet start. Mislukt alleen de metadata, dan is de naam toch gewijzigd en komt er geen fout.
+ * Gooit een Nederlandse fout als de naam ongeldig of bezet is, of als het bewaren mislukt.
+ */
+export async function updateUsername(username: string): Promise<string> {
+  const validUsername = cleanUsername(username);
+
+  const { data: sessionData } = await supabase.auth.getSession();
+  const userId = sessionData.session?.user.id;
+  if (userId === undefined) {
+    throw new Error(USERNAME_UPDATE_ERROR);
+  }
+
+  // Met single() is het ook een fout als er geen rij gewijzigd is.
+  const { error } = await supabase
+    .from('profiles')
+    .update({ username: validUsername })
+    .eq('id', userId)
+    .select('username')
+    .single();
+  if (error) {
+    throw toUsernameError(error);
+  }
+
+  await supabase.auth.updateUser({ data: { username: validUsername } });
+  return validUsername;
 }
 
 export async function logout(): Promise<void> {
