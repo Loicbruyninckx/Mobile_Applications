@@ -728,3 +728,45 @@ Gezocht naar `any`, `null`, `never`, `as` en `console`, zonder `import ... as` e
 - **De tekst van punt 16 is nieuw en staat niet in `design.md`:** "Je nieuwe café is nog niet toegevoegd. Tik op "Gebruik dit café" of op "Annuleren" en post dan opnieuw." `adf-designer` kan ze aanvullen.
 - **Een `*` in een zoekterm betekent voor Supabase "eender wat".** De lijst kan dan te ruim zijn. Bij het toevoegen vergelijkt de app de naam nog eens zelf.
 - **Na een verlopen sessie zonder internet** duurt het ongeveer 25 seconden voor de fout bij de groepen komt. Zo lang probeert Supabase de sessie te vernieuwen.
+
+## Opgelost na de laatste code review: N33 tot N36
+
+- **Datum:** 23 december 2026
+- **Status:** gebouwd, **nog te testen op toestel**
+- **Database, pakketten, toestemmingen:** niets gewijzigd
+
+### Wat is er gewijzigd
+
+| Punt | Commit | Bestand | Wijziging |
+| --- | --- | --- | --- |
+| N33 | `1ba4736` | `app/(app)/toevoegen.tsx` | Staat er tekst in het zoekveld van het café zonder gekozen café, dan wordt er niet gepost. Er komt een melding en alles blijft staan. "Annuleren" bij "Nieuw café" maakt het zoekveld leeg |
+| N34 | `728add0` | `photoService.ts` | "Je account bestaat nog." is weg uit de fout bij de foto's |
+| N35 | `6fe6b65` | `groupService.ts`, `ratingService.ts` | `getGroup`, `searchBeers` en `searchCafes` controleren eerst of er een sessie is, en geven anders de bestaande fout |
+| N36 | `9b08e95` | `app/(app)/toevoegen.tsx` | De meldingen van punt 16 en N33 verdwijnen zodra ze niet meer kloppen: na kiezen, bevestigen, annuleren, het formulier openen of het veld leegmaken. Andere meldingen blijven staan |
+
+### Controle
+
+Elke nieuwe test faalde eerst op de oude code.
+
+| Punt | Test | Resultaat |
+| --- | --- | --- |
+| N33 | Nieuw in `regression.cy.ts`: kiezen, "Wijzig", leegmaken en alleen spaties. De test van punt 16 kijkt nu ook of het veld leeg is na "Annuleren" | Geslaagd op web |
+| N34 | Nieuw in `account.test.mjs`: eerst geen antwoord, daarna geen internet. De verwachte tekst is aangepast in `account.test.mjs` en `account.cy.ts` | Geslaagd |
+| N35 | 1 nieuwe test in `beer-search.test.mjs` en 2 in `group-qr.test.mjs`, met een nagebootste Supabase. Niet nagebootst in de browser | Geslaagd |
+| N36 | Nieuw in `regression.cy.ts` | Geslaagd op web |
+| Alles | `node --test`, `npm run test:unit`, `npx tsc --noEmit` (ook voor `cypress/`) | 97 van 97, 95 van 95, alleen de 21 bekende TS2307-fouten |
+| Alles | Volledige Cypress-suite, ook met de echte database | 139 van 139 in 23 bestanden, 1 keer gedraaid |
+
+### Zelf testen
+
+1. Kies een bier en een score, typ "De Kroeg" bij het café, kies niets en post. Er komt een melding en er is niets gepost.
+2. Kies het café in de lijst. De melding verdwijnt en posten lukt, met het café erbij.
+
+### Aannames en aandachtspunten
+
+- **De tekst van N33 is nieuw en staat nog niet in `design.md`:** "Je hebt nog geen café gekozen. Kies er een uit de lijst, voeg het toe of maak het zoekveld leeg, en post dan opnieuw."
+- **`design.md` bevat nog de oude tekst van N34.** `adf-designer` past die aan.
+- **Na "Wijzig" bij een gekozen café** staat de zoektekst er nog. Wie dan zonder café wil posten, maakt het veld eerst leeg.
+- **De titel op het groepsdetail blijft "Groep niet gevonden"**, ook als het laden mislukt. Dat was al zo bij een gewone fout. De uitleg eronder klopt nu wel.
+- **Het commentaar in `accountService.ts` noemt nog alleen migratie 004** (N37). Dat is code, dus voor `adf-development`. Het viel buiten deze opdracht.
+- Punt 13 staat nog open. N36 wist alleen de meldingen over het café.

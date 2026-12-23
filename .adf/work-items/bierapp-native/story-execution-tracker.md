@@ -30,3 +30,4 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Story_011: gebouwd op 23 december 2026, nog te testen met TalkBack op toestel. Geen databasewijziging. Punt 22 en 23 (Storybook) zijn opgelost. Zie `development-summary.md`.
 - Punt 15 (leestekens in bier en café) en punt 16 (café niet bevestigd) van de volledige test: opgelost op 23 december 2026, nog te testen op toestel.
 - Aanvaard door Loïc op 23 december 2026: N27, N31, en punt 5 en 8 van de Tussencontrole.
+- N33, N35 en N36 (Story_007) en N34 (Story_009) uit de laatste review: opgelost op 23 december 2026, nog te testen op toestel.
