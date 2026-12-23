@@ -14,7 +14,7 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 | 8 | Story_008 | Je gebruikersnaam aanpassen | Account en privacy | Doing | 6b |
 | 9 | Story_009 | Je account en foto's verwijderen | Account en privacy | Doing | 6c |
 | 10 | Story_010 | De privacyverklaring lezen zonder account | Account en privacy | Doing | 6c |
-| 11 | Story_011 | Code opruimen volgens de schoolregels | Codekwaliteit | ToDo | 6d |
+| 11 | Story_011 | Code opruimen volgens de schoolregels | Codekwaliteit | Doing | 6d |
 
 ## Opmerkingen
 
@@ -27,3 +27,4 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Story_008: gebouwd op 23 december 2026, nog te testen op toestel en met de echte Supabase. Geen databasewijziging. Zie `development-summary.md`.
 - Story_009: gebouwd op 23 december 2026, nog te testen met een wegwerpaccount. `004_delete_account.sql` is nog niet uitgevoerd in Supabase. Zie `development-summary.md`.
 - Story_010: gebouwd op 23 december 2026, nog te testen op toestel. Geen databasewijziging. Zie `development-summary.md`.
+- Story_011: gebouwd op 23 december 2026, nog te testen met TalkBack op toestel. Geen databasewijziging. Zie `development-summary.md`.

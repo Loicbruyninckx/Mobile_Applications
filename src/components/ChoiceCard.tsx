@@ -17,6 +17,7 @@ interface ChoiceCardProps {
   testID?: string;
 }
 
+/** Een klikbare kaart om iets te kiezen, zoals een bier of café. De schermlezer leest alle tekst voor (Story_011, AC3). */
 export function ChoiceCard({
   title,
   subtitle,
@@ -27,8 +28,10 @@ export function ChoiceCard({
   onPress,
   testID,
 }: ChoiceCardProps) {
+  const accessibilityLabel = [title, subtitle, actionLabel].filter((part) => part !== undefined).join(', ');
+
   return (
-    <Card onPress={onPress} highlighted={selected} testID={testID}>
+    <Card onPress={onPress} accessibilityLabel={accessibilityLabel} highlighted={selected} testID={testID}>
       <View style={styles.inner}>
         <Row gap="md">
           {icon !== undefined && (

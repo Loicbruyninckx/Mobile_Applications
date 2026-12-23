@@ -4,17 +4,33 @@ import { colors } from '../../theme/colors';
 interface CardProps {
   children: React.ReactNode;
   onPress?: () => void;
+  /** Wat de schermlezer voorleest bij een klikbare kaart, in plaats van de inhoud. Geef dit altijd mee met `onPress` (Story_011). */
+  accessibilityLabel?: string;
   variant?: 'default' | 'raised' | 'accent' | 'dashed';
   highlighted?: boolean;
   testID?: string;
 }
 
-export function Card({ children, onPress, variant = 'default', highlighted = false, testID }: CardProps) {
+/** Een vlak met ronde hoeken. Met `onPress` is de hele kaart een knop (Story_011, AC3). */
+export function Card({
+  children,
+  onPress,
+  accessibilityLabel,
+  variant = 'default',
+  highlighted = false,
+  testID,
+}: CardProps) {
   const style = [styles.base, styles[variant], highlighted && styles.highlighted];
 
   if (onPress !== undefined) {
     return (
-      <Pressable onPress={onPress} style={style} testID={testID} accessibilityRole="button">
+      <Pressable
+        onPress={onPress}
+        style={style}
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+      >
         {children}
       </Pressable>
     );

@@ -611,3 +611,65 @@ Optioneel, met een tweede wegwerpaccount: zet meer dan 100 bestanden in zijn map
 - **Restrisico:** een foto die op hetzelfde moment nog geüpload wordt, bijvoorbeeld op een ander toestel, kan in Storage achterblijven.
 - **Wisselvallige test:** "toont de app ook als geen enkel lettertype laadt" in `fonts.cy.ts` mislukte in 2 van de 4 runs met deze wijziging, en slaagde in 1 run zonder. De fout is een lettertype dat bewust niet laadt en dat de test niet opvangt. De andere lettertypetests doen dat wel (T3). Niet aangepast, want dit valt buiten taak 6c.
 - **De focus van de schermlezer** op de titel is alleen op web getest, nog niet met TalkBack.
+
+## Story_011: code opruimen volgens de schoolregels (taak 6d)
+
+- **Datum:** 23 december 2026
+- **Status:** gebouwd, **nog te testen met TalkBack op toestel**
+- **Database:** geen wijziging
+- **Pakketten:** geen nieuwe
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `app/(app)/details/[id].tsx` | Stuurt door naar Home. Voorbeeldtekst en `console.log` zijn weg | AC1 |
+| `primitives/Row.tsx`, `primitives/Stack.tsx` | Getypte opzoektabellen in plaats van `as keyof typeof styles` | AC2 |
+| `primitives/Menu.tsx` | Geeft `undefined` terug in plaats van `null`. Labels en rollen | AC2, AC3 |
+| `primitives/Checkbox.tsx`, `primitives/Radio.tsx` | Label, rol en stand (aan of uit) | AC3 |
+| `primitives/Card.tsx` | Nieuwe optionele prop `accessibilityLabel` | AC3 |
+| `ChoiceCard`, `GroupCard`, `HotspotCard`, `ItemCard`, `WeekStats` | Geven een label mee met alle tekst van de kaart of link | AC3 |
+| `SegmentedControl.tsx`, `primitives/Tag.tsx` | Ontbrekend label en ontbrekende rol | Regel over klikbare elementen |
+| `src/hooks/useAppFonts.ts` | Alleen commentaar: de reden van `null` | AC4 |
+| `tests/primitives.test.mjs`, `cypress/e2e/cleanup.cy.ts` | Nieuw: 14 unit tests en 3 tests in de browser | AC1, AC2, AC3, AC6 |
+
+### Wat overblijft in `app/` en `src/`
+
+Gezocht naar `any`, `null`, `never`, `as` en `console`, zonder `import ... as` en `as const`. `any`, `never`, `console.log` en een type-omzetting met `as` komen niet meer voor.
+
+| Plaats | Wat | Reden |
+| --- | --- | --- |
+| `src/hooks/useAppFonts.ts` | `error !== null` (2 keer) | `useFonts` van Expo geeft `null` als er geen fout is |
+| `src/hooks/useAppFonts.ts` | `console.error` (2 keer) | Bewust, uit Story_002: op het scherm zie je niet waarom een lettertype niet laadt. Er staan geen persoonlijke gegevens in |
+| `src/hooks/useScreenReaderFocus.ts` | `useRef<Text>(null)` | React verplicht `null` als beginwaarde van een ref |
+| `src/services/secureSessionStorage.ts` | Vergelijken met `null` (3 keer) | SecureStore geeft `null` als er niets bewaard is |
+| `src/services/secureSessionStorage.ts` | `null` in het type en als antwoord van `getItem` | Supabase verplicht `null` voor "niets gevonden" |
+| `src/state/useAuthStore.ts` | `as` (4 keer) | Is een `import ... as` over meerdere regels |
+
+**API-calls buiten `src/services`:** geen. Gezocht naar `supabase`, `fetch`, `axios`, `.rpc`, `.from`, `XMLHttpRequest`, `WebSocket` en webadressen.
+
+### Controle
+
+| Criterium | Hoe nagekeken | Resultaat |
+| --- | --- | --- |
+| AC1 | `cleanup.cy.ts`, ingelogd en uitgelogd | Geslaagd op web |
+| AC2 | `primitives.test.mjs`: elke `gap` en `padding`, `Menu` open en dicht | Geslaagd |
+| AC3 | Beide nieuwe tests. Op Home, Mijn ratings, Toevoegen, Groepen en Profiel heeft elke zichtbare knop, link en tab een label | Geslaagd op web, **nog te testen met TalkBack** |
+| AC4, AC5 | Zoektocht hierboven | Geslaagd |
+| AC6 | Webversie van voor en na de wijziging vergeleken: 8 schermen, foto's van 360 x 720 per pixel, en plaats en stijl van elk element | Geen enkel verschil |
+| DoD-1 | Alle 71 unit tests en alle 92 Cypress-tests met een nagebootste Supabase | Geslaagd |
+| DoD-2 | `npx tsc --noEmit`, `npx expo export -p web` en `-p android`, `npx storybook build` | Alleen de 21 bekende TS2307-fouten, de rest geslaagd |
+
+- **Niet uitgevoerd:** de 9 Cypress-bestanden die de echte database gebruiken. `Menu` is niet met de hand bediend in Storybook.
+- De vergelijking van de schermen was een tijdelijke test en staat niet in de repo.
+
+### Zelf testen op de gsm
+
+1. Zet TalkBack aan en veeg over Home: de hotspot en "Mijn top" hebben een duidelijke naam.
+2. Doe hetzelfde op Groepen (naam en aantal leden) en op Toevoegen (bier en café).
+
+### Aandachtspunten
+
+- **`SegmentedControl` en `Tag` staan niet in AC3**, maar wel onder de regel "Alles wat klikbaar is" van de story. Daarom zijn ze mee aangevuld.
+- **Het label van een kaart is niet verplicht in het type.** Wie later een klikbare `Card` toevoegt, moet zelf `accessibilityLabel` meegeven.
+- **Restanten van de starter die blijven staan**, want ongebruikte onderdelen verwijderen valt buiten de story: `ItemCard.tsx`, `types/Item.ts` en `itemService.ts`. Die service gooit alleen een Engelse fout en wordt nergens gebruikt.

@@ -8,9 +8,10 @@ interface ItemCardProps {
   onPress: () => void;
 }
 
+/** Restant van de starter, nergens gebruikt. Blijft staan volgens de schoolregels (Story_011). */
 export function ItemCard({ item, onPress }: ItemCardProps) {
   return (
-    <Card onPress={onPress}>
+    <Card onPress={onPress} accessibilityLabel={`${item.title}, ${item.category}, ${item.description}`}>
       <Stack gap="sm" padding="md">
         <Text size="lg" weight="bold">{item.title}</Text>
         <Text size="sm">{item.category}</Text>

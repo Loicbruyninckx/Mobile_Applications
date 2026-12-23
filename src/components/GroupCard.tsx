@@ -13,9 +13,12 @@ interface GroupCardProps {
   testID?: string;
 }
 
+/** Een klikbare kaart van een groep, met naam en aantal leden (Story_011, AC3). */
 export function GroupCard({ name, memberCount, onPress, testID }: GroupCardProps) {
+  const members = memberCount === 1 ? '1 lid' : `${memberCount} leden`;
+
   return (
-    <Card onPress={onPress} testID={testID}>
+    <Card onPress={onPress} accessibilityLabel={`${name}, ${members}`} testID={testID}>
       <View style={styles.inner}>
         <Row gap="md">
           <View style={styles.thumb}>
@@ -25,7 +28,7 @@ export function GroupCard({ name, memberCount, onPress, testID }: GroupCardProps
             <Text size="lg" weight="bold" font="display" numberOfLines={2}>{name}</Text>
             <Row gap="sm">
               <Icon name="person-outline" size={16} color={colors.textSecondary} />
-              <Text color={colors.textSecondary}>{memberCount === 1 ? '1 lid' : `${memberCount} leden`}</Text>
+              <Text color={colors.textSecondary}>{members}</Text>
             </Row>
           </Stack>
           <Icon name="chevron-forward" size={22} color={colors.textSecondary} />

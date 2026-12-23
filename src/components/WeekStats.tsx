@@ -21,13 +21,20 @@ function Stat({ value, label, testID }: { value: number; label: string; testID?:
   );
 }
 
+/** De cijfers van je week, met een link naar je eigen ratings (Story_011, AC3). */
 export function WeekStats({ stats, onTopPress, testID }: WeekStatsProps) {
   return (
     <Card variant="accent" testID={testID}>
       <Stack padding="lg" gap="sm">
         <Row justify="space-between">
           <Text size="lg" weight="bold" font="display" color={colors.onAccent}>Jouw week</Text>
-          <Pressable onPress={onTopPress} style={styles.link} accessibilityRole="link" testID="home-week-top">
+          <Pressable
+            onPress={onTopPress}
+            style={styles.link}
+            accessibilityRole="link"
+            accessibilityLabel="Mijn top"
+            testID="home-week-top"
+          >
             <Text weight="bold" color={colors.onAccent} underline>Mijn top ›</Text>
           </Pressable>
         </Row>

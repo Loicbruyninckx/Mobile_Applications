@@ -14,6 +14,7 @@ interface SegmentedControlProps<T extends string> {
   testID?: string;
 }
 
+/** Een rij keuzes waarvan er één actief is, zoals de sortering van Mijn ratings (Story_011). */
 export function SegmentedControl<T extends string>({ options, value, onChange, testID }: SegmentedControlProps<T>) {
   return (
     <View style={styles.base} role="tablist" testID={testID}>
@@ -26,6 +27,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange, t
             style={[styles.segment, active && styles.active]}
             role="tab"
             aria-selected={active}
+            accessibilityLabel={option.label}
             testID={testID !== undefined ? `${testID}-${option.value}` : undefined}
           >
             <Text size="lg" weight="bold" font="display" color={active ? colors.onAccent : colors.textSecondary}>

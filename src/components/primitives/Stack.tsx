@@ -1,15 +1,19 @@
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, type ViewStyle } from 'react-native';
+
+type Gap = 'none' | 'sm' | 'md' | 'lg';
+type Padding = 'none' | 'sm' | 'md' | 'lg';
 
 interface StackProps {
   children: React.ReactNode;
-  gap?: 'none' | 'sm' | 'md' | 'lg';
+  gap?: Gap;
   align?: 'flex-start' | 'center' | 'flex-end' | 'stretch';
   justify?: 'flex-start' | 'center' | 'flex-end' | 'space-between';
-  padding?: 'none' | 'sm' | 'md' | 'lg';
+  padding?: Padding;
   flex?: number;
   testID?: string;
 }
 
+/** Zet kinderen onder elkaar (Story_011). */
 export function Stack({
   children,
   gap = 'none',
@@ -23,8 +27,8 @@ export function Stack({
     <View
       style={[
         styles.base,
-        styles[`gap_${gap}` as keyof typeof styles],
-        styles[`padding_${padding}` as keyof typeof styles],
+        gapStyles[gap],
+        paddingStyles[padding],
         { alignItems: align, justifyContent: justify },
         flex !== undefined && { flex },
       ]}
@@ -37,12 +41,20 @@ export function Stack({
 
 const styles = StyleSheet.create({
   base: { flexDirection: 'column' },
-  gap_none: {},
-  gap_sm: { gap: 8 },
-  gap_md: { gap: 16 },
-  gap_lg: { gap: 24 },
-  padding_none: {},
-  padding_sm: { padding: 8 },
-  padding_md: { padding: 16 },
-  padding_lg: { padding: 20 },
+});
+
+/** De stijl per waarde van `gap`. Door het type kan er geen waarde ontbreken (Story_011, AC2). */
+const gapStyles: Record<Gap, ViewStyle> = StyleSheet.create({
+  none: {},
+  sm: { gap: 8 },
+  md: { gap: 16 },
+  lg: { gap: 24 },
+});
+
+/** De stijl per waarde van `padding` (Story_011, AC2). */
+const paddingStyles: Record<Padding, ViewStyle> = StyleSheet.create({
+  none: {},
+  sm: { padding: 8 },
+  md: { padding: 16 },
+  lg: { padding: 20 },
 });

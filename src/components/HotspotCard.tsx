@@ -14,11 +14,14 @@ interface HotspotCardProps {
   testID?: string;
 }
 
+/** Het populairste café van de week. Een tik opent de groep (Story_011, AC3). */
 export function HotspotCard({ hotspot, onPress, testID }: HotspotCardProps) {
   const ratings = hotspot.groupRatingCount === 1 ? 'rating' : 'ratings';
+  const score = formatScore(hotspot.averageScore);
+  const accessibilityLabel = `Hotspot van de week: ${hotspot.cafe.name}, gemiddeld ${score} van 5 sterren, ${hotspot.groupRatingCount} ${ratings} in ${hotspot.groupName}`;
 
   return (
-    <Card onPress={onPress} testID={testID}>
+    <Card onPress={onPress} accessibilityLabel={accessibilityLabel} testID={testID}>
       <Stack padding="md">
         <Row gap="md">
           <PhotoBox size={72} placeholderIcon="location-outline" />
@@ -28,7 +31,7 @@ export function HotspotCard({ hotspot, onPress, testID }: HotspotCardProps) {
               {hotspot.cafe.name}
             </Text>
             <Text size="sm" color={colors.textSecondary}>
-              ★ {formatScore(hotspot.averageScore)} gemiddeld · {hotspot.groupRatingCount} {ratings} in {hotspot.groupName}
+              ★ {score} gemiddeld · {hotspot.groupRatingCount} {ratings} in {hotspot.groupName}
             </Text>
           </Stack>
           <Icon name="chevron-forward" size={20} color={colors.textSecondary} />

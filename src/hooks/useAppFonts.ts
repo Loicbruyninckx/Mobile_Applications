@@ -32,6 +32,7 @@ export function useAppFonts(): boolean {
   });
   const [timedOut, setTimedOut] = useState(false);
 
+  // `useFonts` van Expo geeft `null` als er geen fout is, dus de vergelijking met `null` kan niet anders (Story_011).
   const isFinished = loaded || error !== null;
 
   useEffect(() => {

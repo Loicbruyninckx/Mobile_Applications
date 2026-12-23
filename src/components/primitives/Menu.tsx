@@ -12,13 +12,22 @@ interface MenuProps {
   onClose: () => void;
 }
 
+/**
+ * Een lijst met acties boven de inhoud. Een actie kiezen of ernaast tikken sluit het menu.
+ * Toont niets zolang `visible` uit staat (Story_011, AC2 en AC3).
+ */
 export function Menu({ items, visible, onClose }: MenuProps) {
-  if (!visible) return null;
+  if (!visible) return undefined;
 
   return (
     <>
-      <Pressable onPress={onClose} style={styles.overlay} />
-      <View style={styles.menu}>
+      <Pressable
+        onPress={onClose}
+        style={styles.overlay}
+        accessibilityRole="button"
+        accessibilityLabel="Menu sluiten"
+      />
+      <View style={styles.menu} accessibilityRole="menu">
         {items.map((item) => (
           <Pressable
             key={item.label}
@@ -27,6 +36,8 @@ export function Menu({ items, visible, onClose }: MenuProps) {
               onClose();
             }}
             style={styles.menuItem}
+            accessibilityRole="menuitem"
+            accessibilityLabel={item.label}
           >
             <Text size="md">{item.label}</Text>
           </Pressable>
