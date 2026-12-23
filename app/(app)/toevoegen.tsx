@@ -10,6 +10,7 @@ import { useSearch } from '../../src/hooks/useSearch';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Row } from '../../src/components/primitives/Row';
+import { Spinner } from '../../src/components/primitives/Spinner';
 import { Text } from '../../src/components/primitives/Text';
 import { Card } from '../../src/components/primitives/Card';
 import { InputField } from '../../src/components/primitives/InputField';
@@ -31,6 +32,8 @@ import type { PhotoDenial, PhotoPickResult } from '../../src/types/Photo';
 import type { BeerChoice, CafeChoice, Score } from '../../src/types/Rating';
 
 const REVIEW_MAX = 500;
+const GROUPS_NOT_LOADED =
+  'Je groepen zijn nog niet geladen. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je groepen er staan.';
 
 interface BeerForm {
   name: string;
@@ -89,22 +92,28 @@ export default function ToevoegenScreen() {
   const [cafeFormError, setCafeFormError] = useState<string | undefined>();
   const cafeSearch = useSearch<Cafe>(cafeQuery, searchCafes);
 
-  const [groups, setGroups] = useState<Group[]>([]);
+  /** Undefined zolang de groepen niet geladen zijn. Dat is iets anders dan "geen groep" (Story_007). */
+  const [groups, setGroups] = useState<Group[] | undefined>();
+  const [groupsError, setGroupsError] = useState<string | undefined>();
   const [unselectedGroupIds, setUnselectedGroupIds] = useState<string[]>([]);
 
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const [toast, setToast] = useState<ToastState | undefined>();
 
+  /**
+   * Laadt de groepen om mee te delen. Mislukt het, dan blijven de groepen die er al stonden staan, zodat de keuze
+   * niet verdwijnt zonder internet (Story_007, AC4). Stonden er nog geen, dan toont het scherm de fout.
+   */
+  const loadGroups = useCallback(() => {
+    setGroupsError(undefined);
+    getMyGroups()
+      .then(setGroups)
+      .catch((e: unknown) => setGroupsError(e instanceof Error ? e.message : 'Je groepen konden niet geladen worden.'));
+  }, []);
+
   // Ook als de verbinding terug is, anders wordt een rating met niemand gedeeld (Story_007).
-  useLoadOnFocus(
-    useCallback(() => {
-      getMyGroups()
-        .then(setGroups)
-        // De groepen die er al stonden blijven staan, zodat de keuze niet verdwijnt zonder internet (Story_007, AC4).
-        .catch(() => undefined);
-    }, []),
-  );
+  useLoadOnFocus(loadGroups);
 
   useEffect(() => {
     if (toast === undefined) return;
@@ -250,6 +259,11 @@ export default function ToevoegenScreen() {
       setError('Geef een score van 1 tot 5 sterren.');
       return;
     }
+    // Zonder de groepen zou de rating met niemand gedeeld worden, en dat is achteraf niet te herstellen (Story_007).
+    if (groups === undefined) {
+      setError(GROUPS_NOT_LOADED);
+      return;
+    }
 
     setIsSaving(true);
     try {
@@ -275,6 +289,47 @@ export default function ToevoegenScreen() {
     } finally {
       setIsSaving(false);
     }
+  };
+
+  /** Toont de groepen om mee te delen. "Geen groep" komt alleen als dat zeker is, niet bij het laden of een fout (Story_007). */
+  const renderGroups = () => {
+    if (groups === undefined && groupsError !== undefined) {
+      return (
+        <Stack gap="sm">
+          <Text color={colors.error} announce testID="share-groups-error">{groupsError}</Text>
+          <StyledButton label="Opnieuw proberen" variant="secondary" onPress={loadGroups} testID="share-groups-retry" />
+        </Stack>
+      );
+    }
+    if (groups === undefined) {
+      return (
+        <Row gap="sm">
+          <Spinner color={colors.accent} />
+          <Text color={colors.textSecondary} testID="share-groups-loading">Je groepen laden…</Text>
+        </Row>
+      );
+    }
+    if (groups.length === 0) {
+      return (
+        <Text color={colors.textSecondary}>
+          Je zit nog in geen groep. Deze rating is alleen voor jou zichtbaar.
+        </Text>
+      );
+    }
+    return (
+      <Row gap="sm" wrap>
+        <Text size="lg" weight="medium" color={colors.textSecondary}>Deel met</Text>
+        {groups.map((group) => (
+          <ChoiceChip
+            key={group.id}
+            label={group.name}
+            selected={!unselectedGroupIds.includes(group.id)}
+            onPress={() => toggleGroup(group.id)}
+            testID={`group-chip-${group.id}`}
+          />
+        ))}
+      </Row>
+    );
   };
 
   return (
@@ -495,24 +550,7 @@ export default function ToevoegenScreen() {
             />
           )}
 
-          {groups.length === 0 ? (
-            <Text color={colors.textSecondary}>
-              Je zit nog in geen groep. Deze rating is alleen voor jou zichtbaar.
-            </Text>
-          ) : (
-            <Row gap="sm" wrap>
-              <Text size="lg" weight="medium" color={colors.textSecondary}>Deel met</Text>
-              {groups.map((group) => (
-                <ChoiceChip
-                  key={group.id}
-                  label={group.name}
-                  selected={!unselectedGroupIds.includes(group.id)}
-                  onPress={() => toggleGroup(group.id)}
-                  testID={`group-chip-${group.id}`}
-                />
-              ))}
-            </Row>
-          )}
+          {renderGroups()}
         </Stack>
       </Screen>
 

@@ -4,6 +4,7 @@ import { choosePhoto } from '../support/photo';
 const USER_ID = '00000000-0000-4000-8000-000000000001';
 const MESSAGE = 'Geen internet. Je ziet misschien oude gegevens.';
 const PLACE = { latitude: 50.8798, longitude: 4.7005 };
+const NO_GROUP = 'Je zit nog in geen groep. Deze rating';
 /** Langer dan de extra controle van de app na een wijziging (2 seconden). */
 const AFTER_RECHECK_MS = 3000;
 
@@ -142,11 +143,56 @@ describe('Melding zonder internet (Story_007)', () => {
     openApp();
     setOnline(false);
     cy.get('[data-testid="tab-toevoegen"]').click();
-    cy.contains('Je zit nog in geen groep. Deze rating').scrollIntoView().should('be.visible');
+    cy.get('[data-testid="share-groups-loading"]').scrollIntoView().should('be.visible');
+    cy.contains(NO_GROUP).should('not.exist');
     cy.get('[data-testid="review-input"]').type('Lekker fris');
     setOnline(true);
     FAKE_GROUPS.forEach((group) => cy.get(`[data-testid="group-chip-${group.id}"]`).should('exist'));
     cy.get('[data-testid="review-input"]').should('have.value', 'Lekker fris');
+  });
+
+  it('Toevoegen zegt niet "geen groep" als het laden mislukt, post dan niet, en laadt opnieuw met de knop', () => {
+    let saved = 0;
+    openApp();
+    // Een 400 probeert Supabase niet vanzelf opnieuw, dus de fout komt meteen.
+    cy.intercept('GET', '**/rest/v1/groups*', { statusCode: 400, body: { message: 'fout' } });
+    cy.intercept({ method: 'POST', url: '**/rest/v1/ratings*', middleware: true }, () => {
+      saved += 1;
+    });
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.get('[data-testid="share-groups-error"]').should('contain.text', 'Je groepen konden niet geladen worden.');
+    cy.contains(NO_GROUP).should('not.exist');
+    cy.get('[data-testid="share-groups-retry"]')
+      .should('have.attr', 'role', 'button')
+      .and('have.attr', 'aria-label', 'Opnieuw proberen')
+      .invoke('outerHeight')
+      .should('be.gte', 48);
+
+    cy.get('[data-testid="beer-search"]').type('Testbier');
+    cy.get('[data-testid="beer-result"]').first().click();
+    cy.get('[data-testid="star-4"]').click();
+    cy.get('[data-testid="save-rating-button"]').click();
+    cy.get('[data-testid="rating-error"]').should('contain.text', 'Je groepen zijn nog niet geladen.');
+    cy.get('[data-testid="beer-selected"]').should('contain.text', 'Testbier');
+    cy.then(() => expect(saved, 'niets gepost').to.equal(0));
+
+    stubRequests();
+    cy.get('[data-testid="share-groups-retry"]').click();
+    FAKE_GROUPS.forEach((group) => cy.get(`[data-testid="group-chip-${group.id}"]`).should('exist'));
+    cy.get('[data-testid="save-rating-button"]').click();
+    cy.wait('@share')
+      .its('request.body')
+      .should('deep.equal', FAKE_GROUPS.map((group) => ({ rating_id: 'nieuw', group_id: group.id })));
+  });
+
+  it('Toevoegen zegt niet "geen groep" tijdens het laden, en wel als je echt in geen groep zit', () => {
+    openApp();
+    cy.intercept('GET', '**/rest/v1/groups*', { body: [], delay: 2000 });
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.get('[data-testid="share-groups-loading"]').should('exist');
+    cy.contains(NO_GROUP).should('not.exist');
+    cy.contains(NO_GROUP).should('exist');
+    cy.get('[data-testid="share-groups-loading"]').should('not.exist');
   });
 
   it('AC4, AC5, AC6: posten mislukt zonder internet, alles blijft staan en opnieuw posten bewaart één rating', () => {

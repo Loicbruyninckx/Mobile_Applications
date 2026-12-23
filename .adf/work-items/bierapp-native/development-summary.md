@@ -424,6 +424,20 @@ Op de gsm ook:
 - **Toevoegen laadt de groepen ook opnieuw bij verbinding.** De story noemt alleen Home, Mijn ratings en Groepen. Anders werd een rating met niemand gedeeld als je Toevoegen voor het eerst zonder internet opende. Beslist door Loïc op 23 december 2026.
 - **Posten met een verlopen login** kan zonder internet langer duren voor de fout komt, want Supabase probeert eerst de login te vernieuwen.
 
+### Opgelost na de Tussencontrole (punt 1)
+
+- **Datum:** 23 december 2026
+- **Probleem:** Toevoegen zei "Je zit nog in geen groep" zolang de groepen niet geladen waren, ook na een fout. Een rating werd dan met niemand gedeeld, en dat is achteraf niet te herstellen.
+
+| Bestand | Wijziging |
+| --- | --- |
+| `app/(app)/toevoegen.tsx` | Tijdens het laden staat er "Je groepen laden…". Na een fout staan er de melding en "Opnieuw proberen". "Geen groep" komt alleen als dat zeker is. Posten kan pas als de groepen geladen zijn, anders komt er een melding en blijft alles staan |
+| `cypress/e2e/offline.cy.ts` | 2 nieuwe tests: een fout van de server en traag laden. De test "voor het eerst geopend zonder internet" verwachtte de foute tekst en controleert nu dat die er niet staat |
+
+- **Controle:** de 2 nieuwe tests en de aangepaste test falen op de code van voordien en slagen nu.
+- **Aanname, Loïc beslist:** posten is geblokkeerd zolang de groepen niet geladen zijn. Dat stond niet in het voorstel, maar is de veiligste keuze. Wie de groepen niet geladen krijgt, kan dus ook niet alleen voor zichzelf posten.
+- **Onveranderd:** staan er al groepen en mislukt het herladen, dan blijven die staan zonder melding (AC4).
+
 ## Story_008: gebruikersnaam aanpassen (taak 6b)
 
 - **Datum:** 23 december 2026
