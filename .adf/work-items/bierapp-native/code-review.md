@@ -79,3 +79,66 @@ N3, N4 en N5 vielen buiten deze hercontrole en blijven open.
 | Script met de echte adapter, Supabase-client en store, en een nagebootste SecureStore en netwerk | Geslaagd. Staat niet in de repo |
 | `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
 | Cypress, webbuild en toestel | Niet herhaald. Volgens de summary slagen `login.cy.ts` en de webbuild |
+
+## Story_003 en Story_004: foto bij een rating (taak 3)
+
+- **Datum:** 23 december 2026
+- **Bekeken:** commits `44b6283` en `4d51c3b`, vergeleken met beide stories, `design.md`, `architecture.md`, ADR002 en `CLAUDE.md`
+- **Advies:** **eerst herwerken**. Los B1 op vóór testing. De afscherming van de foto's (RLS) is in orde. Niets is op een toestel of in de echte Supabase getest.
+
+### Blokkerend
+
+| # | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- |
+| B1 | **Een verwijderde foto wordt toch gedeeld.** Tijdens het posten blijven de fotoknoppen en "Sluiten" actief. Tikt de gebruiker tijdens de upload op "Verwijder foto", dan verdwijnt het voorbeeld, maar de rating wordt met de foto gepost. Met "Sluiten" is het formulier leeg en wordt de rating toch gepost. De app kan een geposte rating of foto niet verwijderen. Op een trage verbinding duurt de upload enkele seconden. Nagebootst op web met een upload van 3 seconden. Strijdig met Story_003 AC2. "Sluiten" deed dit al, maar door de upload is de kans nu groter | `toevoegen.tsx`, `handleSave`, `removePhoto` en `handleClose`. `PhotoField.tsx` | Schakel de fotoknoppen en "Sluiten" uit zolang `isSaving` waar is. `design.md` voorziet al een optionele `disabled` op `StyledButton`. Voeg een Cypress-test met een trage upload toe |
+
+### Niet-blokkerend
+
+| # | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- |
+| N8 | **Dezelfde foto wordt telkens opnieuw gedownload.** Elk bezoek aan Home of Mijn ratings maakt nieuwe signed URLs, en een nieuwe URL zit niet in de cache. Nagebootst op web: 4 downloads van één foto bij 4 schermbezoeken. Dat kost mobiele data | `photoService.ts`, `getSignedPhotoUrls` | Hergebruik een link in het geheugen tot kort voor hij vervalt. Wis die lijst bij uitloggen |
+| N9 | **Onduidelijke fout bij een verlopen sessie zonder internet.** `getCurrentUserId` negeert de fout van Supabase en geeft "Je bent niet ingelogd.", niet de tekst uit `design.md`. Het formulier blijft wel staan. Alleen in de code gezien | `authService.ts`, `getCurrentUserId` en `photoService.ts`, `uploadPhoto` | Geef bij een netwerkfout de melding over de internetverbinding. Kan samen met Story_007 |
+| N10 | **Grote foto's vragen veel geheugen.** Het pakket laadt de foto eerst op volle grootte. Een foto van 50 megapixel neemt zo ongeveer 200 MB in. Op een zwakkere gsm kan de app stoppen en is het formulier weg. Niet nagebootst | `photoService.ts`, `createJpegOnNative` | Test op de gsm met de hoogste resolutie van de camera |
+| N11 | Er is geen index op `ratings.photo_url`. De leesregel zoekt per foto van iemand anders in alle ratings. Bij weinig ratings merk je dat niet | `002_photo_privacy.sql` | Eventueel een index in een volgende migratie |
+
+**Vroegere opmerkingen**
+
+- **N3, nog open:** Loïc beslist over de opslagtoestemmingen. Het klopt dat `WRITE_EXTERNAL_STORAGE` nodig is voor de camera op Android 9 of ouder (nagekeken in `expo-image-picker`). Blokkeer die dus alleen als je die versies niet ondersteunt.
+- **N6, half opgelost:** `Text` heeft nu `announce`, maar `logout-error` in `profiel.tsx` gebruikt het nog niet.
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel | Bewijs |
+| --- | --- | --- |
+| 003 AC1 posten en tonen | In orde op web | `photo.cy.ts` |
+| 003 AC2 verwijderen | **Niet in orde tijdens het posten** | `photo.cy.ts` slaagt vóór het posten. Zie B1 |
+| 003 AC3, AC4 afscherming | In orde, nog te testen in Supabase | Eigen SQL-test, zie hieronder |
+| 003 AC5 geen gps | In orde op web, nog te testen op toestel | `photo.cy.ts`. Op Android wordt de foto opnieuw als JPEG bewaard (code gelezen) |
+| 003 AC6, 004 AC3 weigeren | In orde in de code, nog te testen op toestel | Servicetest. De kaart met uitleg is alleen gelezen |
+| 003 AC7, 004 AC4 annuleren | In orde, camera nog te testen op toestel | `photo.cy.ts` en servicetest |
+| 003 AC8, AC9 fouten | In orde | `photo.cy.ts` en servicetest |
+| 003 AC10 foto niet te laden | In orde op web | `photo.cy.ts` |
+| 004 AC1, AC2 maken en vervangen | In orde in de code, nog te testen op toestel | Servicetest voor AC1, code gelezen voor AC2 |
+| 004 AC5 web | In orde | `photo.cy.ts` |
+
+### Aandachtspunten uit de opdracht
+
+- **RLS:** in orde. Zonder 002 zag de buitenstaander alle foto's, met 002 geen enkele. Vreemde paden in een eigen rating of avatar geven geen toegang. Uploaden in of verwijderen uit een vreemde map lukt niet. Na het verlaten van de groep ziet de groepsgenoot de foto's niet meer. 002 is herhaalbaar.
+- **Toestemmingen:** de camera wordt pas gevraagd na een tik. De galerij vraagt niets.
+- **Foutafhandeling:** Nederlandse meldingen en opruimen na een fout. Zie B1 en N9.
+- **Webversie:** alleen "Kies uit galerij". De service worker bewaart geen foto's van Supabase.
+- **Schoolregels:** gevolgd. Geen `null`, `never` of `as` in de nieuwe code, op de naam in `import * as` na. Supabase-calls staan alleen in `src/services`. De mappenstructuur is gelijk.
+- **Design:** gevolgd. De afwijking bij "Galerij geweigerd" is terecht, want er is geen toestemming nodig.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| 001 en 002 (twee keer) in een lokale Postgres (PGlite), met nagebootste `auth` en `storage` en drie accounts | Geslaagd. Staat niet in de repo |
+| `node --test tests/photo-service.test.mjs` | 11 van 11 |
+| Cypress `photo.cy.ts`, `safe-area.cy.ts` en `fonts.cy.ts` op een verse webbuild | 8 van 8, 9 van 9 en 2 van 2 |
+| Tijdelijke Cypress-tests voor B1 en N8 | Tonen beide problemen aan. Staan niet in de repo |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `npx expo export -p web` | Geslaagd |
+| `login.cy.ts`, `rate-beer.cy.ts` en `join-group.cy.ts` | Niet uitgevoerd, want ze gebruiken de echte database |
+| Android-build en toestel | Niet uitgevoerd |
