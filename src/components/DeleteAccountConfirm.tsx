@@ -32,6 +32,7 @@ interface DeleteAccountConfirmProps {
 /**
  * Vraagt bevestiging voor het verwijderen van het account (Story_009, AC1 en AC2, BR-30).
  * Vervangt de hele inhoud van Profiel. De rode knop werkt pas als er precies VERWIJDER staat.
+ * Spaties ervoor of erachter tellen niet mee, want sommige toetsenborden zetten die zelf (review N28).
  * Het scherm verwijdert zelf niets: dat doet `onConfirm`. Bij een fout blijft het woord staan, zodat opnieuw proberen één tik is.
  */
 export function DeleteAccountConfirm({ onConfirm, onCancel, isDeleting, error }: DeleteAccountConfirmProps) {
@@ -71,7 +72,7 @@ export function DeleteAccountConfirm({ onConfirm, onCancel, isDeleting, error }:
           label="Verwijder mijn account"
           variant="danger"
           onPress={onConfirm}
-          disabled={typedWord !== CONFIRM_WORD}
+          disabled={typedWord.trim() !== CONFIRM_WORD}
           isLoading={isDeleting}
           testID="delete-confirm-button"
         />

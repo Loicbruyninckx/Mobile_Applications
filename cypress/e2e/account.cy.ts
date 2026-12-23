@@ -56,12 +56,15 @@ describe('Account verwijderen (Story_009)', () => {
     get('logout-button').should('not.exist');
     cy.focused().should('have.text', 'Account verwijderen?').and('have.attr', 'role', 'heading');
     get('delete-confirm-button').should('have.attr', 'aria-disabled', 'true');
-    ['verwijder', 'VERWIJDE', 'VERWIJDER!'].forEach((word) => {
+    ['verwijder', 'VERWIJDE', 'VERWIJDER!', 'VER WIJDER'].forEach((word) => {
       typeWord(word);
       get('delete-confirm-button').should('have.attr', 'aria-disabled', 'true').click({ force: true });
     });
-    typeWord('VERWIJDER');
-    get('delete-confirm-button').should('not.have.attr', 'aria-disabled', 'true');
+    // Sommige toetsenborden zetten zelf een spatie na een suggestie (review N28).
+    ['VERWIJDER ', ' VERWIJDER', 'VERWIJDER'].forEach((word) => {
+      typeWord(word);
+      get('delete-confirm-button').should('not.have.attr', 'aria-disabled', 'true');
+    });
     get('delete-confirm-button').invoke('outerHeight').should('be.gte', 48);
     cy.get('@list.all').should('have.length', 0);
     cy.get('@deleteAccount.all').should('have.length', 0);
