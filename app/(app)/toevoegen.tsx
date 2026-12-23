@@ -34,6 +34,8 @@ import type { BeerChoice, CafeChoice, Score } from '../../src/types/Rating';
 const REVIEW_MAX = 500;
 const GROUPS_NOT_LOADED =
   'Je groepen zijn nog niet geladen. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je groepen er staan.';
+const CAFE_NOT_CONFIRMED =
+  'Je nieuwe café is nog niet toegevoegd. Tik op "Gebruik dit café" of op "Annuleren" en post dan opnieuw.';
 
 interface BeerForm {
   name: string;
@@ -268,6 +270,11 @@ export default function ToevoegenScreen() {
     }
     if (score === undefined) {
       setError('Geef een score van 1 tot 5 sterren.');
+      return;
+    }
+    // Anders wordt de rating zonder het ingevulde café bewaard, en dat is achteraf niet te herstellen (punt 16 van de volledige test).
+    if (cafeForm !== undefined) {
+      setError(CAFE_NOT_CONFIRMED);
       return;
     }
     // Zonder de groepen zou de rating met niemand gedeeld worden, en dat is achteraf niet te herstellen (Story_007).

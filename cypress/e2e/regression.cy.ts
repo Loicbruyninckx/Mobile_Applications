@@ -137,6 +137,39 @@ describe('Bier en café toevoegen', () => {
     cy.wait('@save').its('request.body').should('include', { beer_id: 'nieuw-bier', cafe_id: 'nieuw-cafe', score: 5 });
   });
 
+  it('een ingevuld maar niet bevestigd café houdt het posten tegen, en gaat daarna mee of niet (punt 16)', () => {
+    const fillForm = () => {
+      get('beer-search').type('Nieuwbier');
+      get('beer-add').click();
+      get('new-beer-confirm').click();
+      get('star-5').click();
+      get('cafe-search').type('Nieuwcafe');
+      get('cafe-add').click();
+      get('new-cafe-city').type('Leuven');
+      get('save-rating-button').click();
+      get('rating-error').should('contain.text', 'Je nieuwe café is nog niet toegevoegd.');
+      get('new-cafe-name').should('have.value', 'Nieuwcafe');
+      get('new-cafe-city').should('have.value', 'Leuven');
+      get('beer-selected').should('contain.text', 'Nieuwbier');
+    };
+
+    fillForm();
+    cy.get('@beer.all').should('have.length', 0);
+    cy.get('@save.all').should('have.length', 0);
+    get('new-cafe-confirm').click();
+    get('save-rating-button').click();
+    cy.wait('@save').its('request.body').should('include', { cafe_id: 'nieuw-cafe' });
+    get('rating-toast').should('contain.text', 'opgeslagen');
+    get('rating-error').should('not.exist');
+
+    // Annuleren mag ook: dan post je bewust zonder café.
+    fillForm();
+    cy.contains('Annuleren').click();
+    get('save-rating-button').click();
+    cy.wait('@save').its('request.body').should('not.have.property', 'cafe_id');
+    cy.get('@cafe.all').should('have.length', 1);
+  });
+
   it('dubbel tikken op "Post rating" bewaart één rating', () => {
     cy.intercept('GET', '**/rest/v1/beers*', { body: [{ id: 'bier', name: 'Testbier', created_at: CREATED_AT }] });
     get('beer-search').type('Testbier');
