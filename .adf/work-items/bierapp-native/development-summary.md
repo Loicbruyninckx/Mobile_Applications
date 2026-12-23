@@ -154,7 +154,7 @@ De nieuwe test faalt op de oude code bij de veilige zones en de hotspot. `join-g
 
 - **Datum:** 23 december 2026
 - **Status:** gebouwd, **nog te testen op toestel en met de echte Supabase**
-- **Eerst doen:** Loïc voert `supabase/migrations/002_photo_privacy.sql` uit, vóór iemand een foto uploadt
+- **Database:** Loïc voerde `supabase/migrations/002_photo_privacy.sql` uit. Een controlequery op de regels, de bucket en RLS gaf 8 keer `ok` (gemeld door Loïc). De test met drie accounts moet nog
 
 ### Wat is er gewijzigd
 
