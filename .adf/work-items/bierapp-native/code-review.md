@@ -460,3 +460,88 @@ Geen.
 | Cypress op die webbuild: `account.cy.ts` en `username.cy.ts`, met een nagebootste Supabase | 14 van 14 |
 | Migraties 001 tot 004 in een tijdelijke lokale Postgres, met nagebootste `auth` en `storage`. 004 twee keer uitgevoerd | Geslaagd, behalve N26. Staat niet in de repo |
 | Andere Cypress-tests, de echte Supabase en een toestel | Niet uitgevoerd |
+
+## Story_011: code opruimen volgens de schoolregels (taak 6d)
+
+- **Datum:** 23 december 2026
+- **Bekeken:** `0450df8`, en `600fc10` en `ab3dbeb` voor punt 22, 23, T2 en T3. Vergeleken met de story, `design.md`, `architecture.md` en `CLAUDE.md`
+- **Advies:** **geslaagd met opmerkingen**. TalkBack op toestel is nog te testen (test 56 tot 59)
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N32 | Klein | **Vier basiscomponenten halen de 48 hoogte niet.** `Checkbox`, `Radio`, de acties in `Menu` en het kruisje van `Tag` hebben geen minimumhoogte. Ze komen van de starter en staan op geen enkel scherm. De story verbiedt een ander uiterlijk, dus dit is geen fout van taak 6d | `Checkbox.tsx:29`, `Radio.tsx:30`, `Menu.tsx:53`, `Tag.tsx:40` | Aanvaarden, of `minHeight: 48` toevoegen zodra een scherm ze gebruikt |
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel | Bewijs |
+| --- | --- | --- |
+| AC1 `details` naar Home of login | In orde | Code gelezen, `cleanup.cy.ts`. De map bestaat nog |
+| AC2 `Row`, `Stack`, `Menu` | In orde | De maten zijn gelijk aan vroeger. `undefined` teruggeven mag in deze versie van React |
+| AC3 labels en rollen | In orde in de code | Elke klikbare `Card` geeft een label mee met alle tekst van de kaart. TalkBack nog te testen |
+| AC4 zoektocht naar typen | In orde | Zelf herhaald: 9 keer `null` en 2 keer `console.error`, allemaal in de lijst |
+| AC5 API-calls | In orde | Zelf herhaald: geen buiten `src/services` |
+| AC6 zelfde uiterlijk | In orde op web | Uit `test-results.md`, niet herhaald |
+
+- **Punt 22 en 23 (Storybook):** in orde. De bouw slaagt en `__DEV__` komt niet meer voor in het resultaat. Dat elke story opent, komt uit de summary.
+- **T2 en T3:** in orde. De test negeert alleen de bekende fout van het icoonlettertype. De app vangt die fout nog altijd niet op.
+
+## Laatste oplossingen: punt 15, punt 16, N22, N26, N28 en N29
+
+- **Datum:** 23 december 2026
+- **Bekeken:** `ea667d3`, `35034e4`, `1411031`, `b437309`, `cc1e3ba` en `27ed913`
+- **Advies:** **geslaagd met opmerkingen**. Los N33 liefst op vóór de preview-build
+
+### Blokkerend
+
+Geen.
+
+### Oordeel per oplossing
+
+| Punt | Oordeel |
+| --- | --- |
+| 15 leestekens | **Opgelost.** De tekens zijn juist beveiligd, dus een zoekterm kan de filter niet veranderen. Een `*` geeft hoogstens te veel resultaten |
+| 16 café niet bevestigd | **Opgelost voor het open formulier.** Zie N33 voor hetzelfde verlies langs een andere weg |
+| N22 lege groepen | **Opgelost** voor Toevoegen, Home en Groepen. Zie N35 voor andere schermen |
+| N26 groep verdwijnt | **Opgelost in de code.** 005 verschilt alleen in de vergrendeling van 004, en de rechten zijn gelijk. Werkt pas als Loïc 005 uitvoert |
+| N28 spatie | **Opgelost** |
+| N29 onzekere fout | **Half opgelost.** Zie N34 |
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N33 | Belangrijk | **Een getypt café gaat nog altijd stil verloren als je niets kiest.** Typ "De Kroeg" bij het café, tik geen resultaat aan en post. De rating wordt zonder café bewaard, je ziet "Rating opgeslagen!" en het veld is leeg. Dat is hetzelfde verlies als punt 16, en achteraf niet te herstellen. Bestond al. Gelezen in de code: `handleSave` kijkt niet naar `cafeQuery` | `app/(app)/toevoegen.tsx`, `handleSave` | Ook niet posten als er tekst in het zoekveld staat zonder gekozen café, met een melding. Maak het zoekveld dan leeg bij "Annuleren" in het caféformulier, anders blijft het posten geblokkeerd |
+| N34 | Klein | **De app zegt soms toch nog "Je account bestaat nog" terwijl het weg is.** Valt het internet weg net na het verwijderen, dan komt eerst de nieuwe, eerlijke fout. Probeer je opnieuw zonder internet, dan mislukt de stap van de foto's en komt de oude zekerheid terug. Nagebootst met de echte `accountService` en `photoService`. Opnieuw proberen met internet blijft veilig | `src/services/photoService.ts:20`, `PHOTOS_DELETE_ERROR` | Laat "Je account bestaat nog." weg uit die tekst, ook in `design.md:383` en de tests |
+| N35 | Klein | **Na een verlopen sessie die niet vernieuwd raakt, geven twee andere plaatsen nog een fout antwoord.** Het groepsdetail zegt "Deze groep bestaat niet of je bent er geen lid van", en zoeken vindt geen enkel bier of café. Er gaat niets verloren. Afgeleid uit de code en de RLS, niet nagebootst | `src/services/groupService.ts` (`getGroup`), `src/services/ratingService.ts` (`searchBeers`, `searchCafes`) | Dezelfde controle met `getCurrentUserId` als in `getMyGroups` |
+| N36 | Klein | **De melding van punt 16 blijft staan na "Gebruik dit café" of "Annuleren".** Er staat dan "nog niet toegevoegd" terwijl het café wel gekozen is. Ze verdwijnt bij het posten. Zelfde soort als punt 13 | `app/(app)/toevoegen.tsx`, `confirmNewCafe` en "Annuleren" | Wis alleen deze melding, samen met punt 13 |
+| N37 | Klein | **De documenten lopen achter.** De melding van punt 16 staat niet in `design.md`. `architecture.md:54` en het commentaar in `accountService.ts:8` noemen alleen migratie 004 | Zie links | `adf-designer`, `adf-architecture` en `adf-development` |
+
+### Aandachtspunten uit de opdracht
+
+- **RLS:** in orde, geen regels gewijzigd. 005 werkt nog altijd alleen met `auth.uid()` en is niet uitvoerbaar voor `anon`.
+- **Toestemmingen:** geen nieuwe.
+- **Foutafhandeling:** beter dan voorheen. Zie N33 tot N36.
+- **Webversie:** zelfde code en gedrag als op Android. De webbuild is niet herhaald.
+- **Schoolregels:** gevolgd in `app/` en `src/`. Geen nieuwe `null`, `never` of `as`. De `null` en `any` in `.storybook/main.ts` komen van de starter.
+
+### Nog open uit vroegere reviews
+
+- Nagekeken en nog open: N6 (`logout-error` zonder `announce`), N19, N20, N21, N30 en punt 13, 14 en 17. Allemaal klein.
+- N3, N27, N31 en punt 5 en 8 zijn aanvaard door Loïc.
+
+### Uitgevoerde controles voor Story_011 en de laatste oplossingen
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit`, ook voor `cypress/` | Alleen de 21 bekende TS2307-fouten |
+| `node --test`, elk bestand in `tests/` | 93 van 93 |
+| `npx storybook build`, naar een tijdelijke map | Geslaagd |
+| Verschil tussen 004 en 005 | Alleen de vergrendeling en commentaar |
+| Volledige Cypress-suite | **Niet uitgevoerd in deze review.** Ze liep nog in een andere chat. In `development-summary.md:708` staat daarom nog `@@CY@@` in plaats van een resultaat |
+| Webbuild, 005 in een echte Postgres, en een toestel | Niet uitgevoerd |
