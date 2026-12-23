@@ -19,4 +19,4 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 ## Opmerkingen
 
 - Story_001: gebouwd op 22 december 2026, nog te testen op toestel. Zie `development-summary.md`.
-- Story_002: gebouwd op 23 december 2026, nog te testen op toestel. Zie `development-summary.md`.
+- Story_002: gebouwd op 23 december 2026, nog te testen op toestel. De lettertypes en iconen op Android zijn opgelost, maar vragen een nieuwe build. Zie `development-summary.md`.

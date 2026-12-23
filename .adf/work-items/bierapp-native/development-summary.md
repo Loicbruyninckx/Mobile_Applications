@@ -123,3 +123,29 @@ De nieuwe test faalt op de oude code bij de veilige zones en de hotspot. `join-g
 - **Toetsenbord op Toevoegen:** de tabbalk en "Post rating" blijven boven het toetsenbord staan. Op een kleine gsm blijft er minder plaats over voor het veld.
 - **Storybook:** 12 stories met iconen (`Icon`, `InputField`, `Nav` en `NavItem`) tonen een fout. Dat was al zo voor deze story.
 - `.adf/project-context.md` noemt de veilige zone en het toetsenbord nog als open punten. Bijwerken hoort bij de rol `adf-context`.
+
+### Opgelost: geen lettertypes en iconen op Android
+
+- **Datum:** 23 december 2026
+- **Status:** gebouwd, **nog te testen op toestel met een nieuwe build**
+- **Oorzaak:** `expo-asset` downloadt elk lettertype naar een tijdelijke map en heeft daarvoor de native module `expo-file-system` nodig. Dat pakket stond in `node_modules/expo/node_modules`, waar Expo niet naar native modules zoekt. Het zat dus niet in de Android-build. Melding op de gsm: `Module 'expo.modules.interfaces.filesystem.AppDirectories' not found`.
+
+| Bestand | Wijziging |
+| --- | --- |
+| `package.json`, `package-lock.json` | `expo-file-system` rechtstreeks toegevoegd, dezelfde versie als voordien (18.0.12) |
+| `src/hooks/useAppFonts.ts` | Nieuw: laadt Inter, Space Grotesk en Ionicons. Op Android wacht de app tot ze klaar zijn, het laden mislukt of er 5 seconden voorbij zijn |
+| `app/_layout.tsx` | Toont tijdens het wachten hetzelfde laadscherm als na het inloggen |
+| `cypress/e2e/fonts.cy.ts` | Nieuw: 2 tests op web |
+
+| Controle | Resultaat |
+| --- | --- |
+| `expo-modules-autolinking resolve` voor Android | `expo-file-system` staat nu in de lijst, voordien niet |
+| Tijdelijke webexport die wacht zoals Android: laden lukt, mislukt en blijft hangen | Geslaagd. Bij hangen verschijnt de app na 5 seconden |
+| Cypress `fonts.cy.ts` en `safe-area.cy.ts` | 2 van 2 en 9 van 9 geslaagd |
+| `npx tsc --noEmit`, `npx expo export` voor web en Android | Alleen de 21 bekende TS2307-fouten, exports geslaagd |
+| `npx expo install --check`, `npx expo-doctor` | Versies kloppen. Doctor meldt alleen het bestaande conflict met `storybook` |
+
+- **Nieuwe build nodig:** `expo-file-system` bevat Android-code. Tot dan start de bestaande build met het standaardlettertype en zonder iconen.
+- **Ook nodig voor taak 3:** `expo-camera` en `expo-image-picker` gebruiken dezelfde tijdelijke map.
+- **Nog te testen op toestel:** lettertypes en iconen op elk scherm, en dat de app na het laadscherm vanzelf opent.
+- **Technische aanname:** 5 seconden is de langste wachttijd.
