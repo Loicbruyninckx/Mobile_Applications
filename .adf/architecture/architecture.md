@@ -51,7 +51,7 @@ Twee toestelfuncties bestaan alleen als React-code en staan daarom niet in een s
 | R5 | `groupService.ts`, `groepen/[id].tsx`, nieuw scanscherm in `app/(app)/groepen/` | Geen |
 | R6 | Nieuwe hook, balk in `app/_layout.tsx`, herladen in Home, Mijn ratings en Groepen | Geen |
 | R7 | `authService.ts`, `useAuthStore.ts`, `profiel.tsx` | Geen, de policy bestaat al |
-| R8 | `authService.ts`, `photoService.ts`, `profiel.tsx` | `004_delete_account.sql` |
+| R8 | `authService.ts`, `photoService.ts`, `profiel.tsx` | `004_delete_account.sql`, daarna `005_delete_account_lock.sql` |
 | R9 | Nieuw scherm in `app/`, buiten `(app)`, anders is het zonder login niet bereikbaar | Geen |
 
 Het scanscherm hoort in `groepen/`, want die map heeft al een `Stack`. Zo wordt het geen tab.
@@ -71,7 +71,7 @@ Het scanscherm hoort in `groepen/`, want die map heeft al een `Stack`. Zo wordt 
 
 **Migraties**
 
-- Volgorde: 002, 003, 004. Elk script is herhaalbaar en vult alleen aan.
+- Volgorde: 002, 003, 004, 005. Elk script is herhaalbaar. 005 vervangt de functie uit 004, zodat verwijderingen van accounts op elkaar wachten (ADR005). Voer je 004 later opnieuw uit, voer dan ook 005 opnieuw uit, anders is die vergrendeling weg.
 - Loïc voert een migratie uit **vóór** de code die ze nodig heeft, gestart of gepubliceerd wordt. De live PWA blijft intussen werken met de oude code.
 - 002 moet actief zijn vóór iemand een foto kan uploaden.
 
