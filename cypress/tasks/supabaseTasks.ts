@@ -13,6 +13,7 @@ import {
   TESTGROEP_CODE,
   type LocationColumns,
   type PhotoAccess,
+  type StoredUsername,
   type TestContext,
 } from '../support/testData';
 
@@ -245,6 +246,48 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
         .eq('review', review);
       if (error) throw new Error(`Locatie lezen als ${user} mislukt: ${error.message}`);
       return data;
+    },
+
+    /** Logt de testaccounts hierna opnieuw in. Nodig na login.cy.ts: uitloggen in de app beëindigt elke sessie van dat account. */
+    forgetSessions(): boolean {
+      sessions.clear();
+      return true;
+    },
+
+    /** Leest de eigen naam van een testaccount, uit `profiles` en uit de metadata (Story_008). */
+    async readUsername(user: TestUser): Promise<StoredUsername> {
+      const { client, userId } = await signIn(user);
+      const { data, error } = await client.from('profiles').select('username').eq('id', userId).single();
+      if (error) throw new Error(`Naam van ${user} lezen mislukt: ${error.message}`);
+      const { data: auth, error: authError } = await client.auth.getUser();
+      if (authError) throw new Error(`Metadata van ${user} lezen mislukt: ${authError.message}`);
+      const metadata: unknown = auth.user.user_metadata.username;
+      return { profile: requireValue(data, 'username', 'profiles'), metadata: typeof metadata === 'string' ? metadata : '' };
+    },
+
+    /** Zet de naam van een testaccount terug zoals ze was, zonder langs de app te gaan (Story_008). */
+    async restoreUsername({ user, stored }: { user: TestUser; stored: StoredUsername }): Promise<boolean> {
+      const { client, userId } = await signIn(user);
+      const { error } = await client.from('profiles').update({ username: stored.profile }).eq('id', userId).select('id').single();
+      if (error) throw new Error(`Naam van ${user} herstellen mislukt: ${error.message}`);
+      const { error: authError } = await client.auth.updateUser({ data: { username: stored.metadata } });
+      if (authError) throw new Error(`Metadata van ${user} herstellen mislukt: ${authError.message}`);
+      return true;
+    },
+
+    /** Geeft de foutcode als test1 deze naam rechtstreeks in de database zet, zonder de controle van de app, of "aanvaard" (Story_008). */
+    async tryOwnUsername(username: string): Promise<string> {
+      const { client, userId } = await signIn('test1');
+      const { error } = await client.from('profiles').update({ username }).eq('id', userId).select('id').single();
+      return error ? error.code : 'aanvaard';
+    },
+
+    /** Probeert de naam van test1 te wijzigen als een ander. Geeft het aantal gewijzigde rijen terug (Story_008, AC6). */
+    async renameTest1As(user: 'test2' | 'anon'): Promise<number> {
+      const { userId } = await signIn('test1');
+      const client = await photoClient(user);
+      const { data } = await client.from('profiles').update({ username: 'E2E-indringer' }).eq('id', userId).select('id');
+      return data?.length ?? 0;
     },
 
     async getTestContext(): Promise<TestContext> {

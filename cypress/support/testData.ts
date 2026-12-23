@@ -10,7 +10,8 @@ export const E2E_REVIEWS = [RATE_REVIEW, FEED_REVIEW];
 export const SHARED_PHOTO_REVIEW = 'E2E-foto gedeeld';
 export const PRIVATE_PHOTO_REVIEW = 'E2E-foto zonder groep';
 export const PLANTED_PHOTO_REVIEW = 'E2E-foto van iemand anders';
-export const PHOTO_REVIEWS = [SHARED_PHOTO_REVIEW, PRIVATE_PHOTO_REVIEW, PLANTED_PHOTO_REVIEW];
+export const OFFLINE_REVIEW = 'E2E-foto zonder internet';
+export const PHOTO_REVIEWS = [SHARED_PHOTO_REVIEW, PRIVATE_PHOTO_REVIEW, PLANTED_PHOTO_REVIEW, OFFLINE_REVIEW];
 
 export const LOCATION_FORM_REVIEW = 'E2E-locatie via formulier';
 export const LOCATION_SHARED_REVIEW = 'E2E-locatie gedeeld';
@@ -37,6 +38,12 @@ export interface LocationColumns {
 export interface PhotoAccess {
   signedUrl: boolean;
   download: boolean;
+}
+
+/** De naam van een testaccount in `profiles` en in de metadata van Supabase Auth (Story_008). */
+export interface StoredUsername {
+  profile: string;
+  metadata: string;
 }
 
 export interface TestContext {
