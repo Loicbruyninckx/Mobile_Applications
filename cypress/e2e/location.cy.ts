@@ -53,6 +53,15 @@ const waitForRequests = (count: number) => cy.wrap({}).should(() => expect(reque
 const answer = (index: number, value: Answer) => cy.then(() => requests[index](value));
 const post = () => cy.get('[data-testid="save-rating-button"]').click();
 
+/** Knoppen zijn minstens 48 hoog en hebben een rol en een label (DoD-3). */
+function isTouchFriendly(testId: string, label: string) {
+  cy.get(`[data-testid="${testId}"]`)
+    .should('have.attr', 'role', 'button')
+    .and('have.attr', 'aria-label', label)
+    .invoke('outerHeight')
+    .should('be.gte', 48);
+}
+
 function expectSavedWithoutLocation() {
   cy.wait('@save').its('request.body').should((body) => {
     expect(body).to.have.property('photo_url');
@@ -68,6 +77,7 @@ describe('Locatie bij een foto (Story_005)', () => {
     status().should('contain.text', 'Je groep ziet waar je bent.');
     waitForRequests(0);
 
+    isTouchFriendly('location-add', 'Locatie toevoegen');
     cy.get('[data-testid="location-add"]').click();
     status().should('contain.text', 'Locatie ophalen…');
     waitForRequests(1);
@@ -84,6 +94,7 @@ describe('Locatie bij een foto (Story_005)', () => {
     choosePhoto();
     waitForRequests(1);
     answer(0, { place: PLACE });
+    isTouchFriendly('location-remove', 'Verwijder locatie');
     cy.get('[data-testid="location-remove"]').click();
     status().should('contain.text', 'Geen locatie bij deze foto.');
     cy.get('[data-testid="photo-preview"]').should('exist');

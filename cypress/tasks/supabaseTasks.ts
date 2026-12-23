@@ -5,10 +5,13 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import {
   E2E_REVIEWS,
   FEED_REVIEW,
+  LOCATION_CHECK_REVIEW,
+  LOCATION_REVIEWS,
   PHOTO_REVIEWS,
   PLANTED_PHOTO_REVIEW,
   TEST_BEER_NAME,
   TESTGROEP_CODE,
+  type LocationColumns,
   type PhotoAccess,
   type TestContext,
 } from '../support/testData';
@@ -190,7 +193,7 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
           .from('ratings')
           .select('id, photo_url')
           .eq('user_id', userId)
-          .in('review', PHOTO_REVIEWS);
+          .in('review', [...PHOTO_REVIEWS, ...LOCATION_REVIEWS]);
         if (error) throw new Error(`Fotoratings zoeken mislukt: ${error.message}`);
 
         const ownPaths = data.map((row) => String(row.photo_url)).filter((path) => path.startsWith(`${userId}/`));
@@ -203,6 +206,45 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
         deleted += data.length;
       }
       return deleted;
+    },
+
+    /** Maakt als test1 een rating met deze locatiekolommen, gedeeld met Testgroep of met niemand (Story_005). */
+    async createLocationRating({ review, columns, shared }: { review: string; columns: LocationColumns; shared: boolean }): Promise<boolean> {
+      const { client } = await signIn('test1');
+      const { data, error } = await client
+        .from('ratings')
+        .insert({ beer_id: await getTestBeerId(client), score: 4, review, ...columns })
+        .select('id')
+        .single();
+      if (error) throw new Error(`Rating met locatie maken mislukt: ${error.message}`);
+      if (!shared) return true;
+      const { error: shareError } = await client
+        .from('rating_shares')
+        .insert({ rating_id: readId(data), group_id: await getTestgroepId() });
+      if (shareError) throw new Error(`Rating met locatie delen mislukt: ${shareError.message}`);
+      return true;
+    },
+
+    /** Geeft de foutcode en de naam van de check die een rating weigert, of "aanvaard" (Story_005, AC8). */
+    async tryLocationColumns(columns: LocationColumns): Promise<string> {
+      const { client } = await signIn('test1');
+      const { error } = await client
+        .from('ratings')
+        .insert({ beer_id: await getTestBeerId(client), score: 1, review: LOCATION_CHECK_REVIEW, ...columns });
+      return error ? `${error.code} ${error.message}` : 'aanvaard';
+    },
+
+    /** Leest de locatie van een rating van test1 rechtstreeks uit de database, als dit account (Story_005, BR-16). */
+    async readLocations({ user, review }: { user: TestUser | 'anon'; review: string }): Promise<unknown[]> {
+      const { userId } = await signIn('test1');
+      const client = await photoClient(user);
+      const { data, error } = await client
+        .from('ratings')
+        .select('latitude, longitude, location_label')
+        .eq('user_id', userId)
+        .eq('review', review);
+      if (error) throw new Error(`Locatie lezen als ${user} mislukt: ${error.message}`);
+      return data;
     },
 
     async getTestContext(): Promise<TestContext> {

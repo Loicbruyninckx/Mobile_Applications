@@ -144,3 +144,64 @@ Geen enkel criterium gefaald. Wel twee opmerkingen:
 | 18 | Zet locatie aan in de camera-app, maak daar een foto, post ze via de galerij en download ze uit de bucket `photos` in Supabase | JPEG, hoogstens 1280 breed, geen locatie in de eigenschappen (S3 AC5) | Niet getest |
 | 19 | Maak een foto op de hoogste resolutie van je camera-app en post ze via de galerij | De app stopt niet en de foto verschijnt (N10) | Niet getest |
 | 20 | Bekijk Home met een tweede account in dezelfde groep | De foto is zichtbaar (S3 AC1) | Niet getest |
+
+## Story_005: Je locatie bij een foto delen of verwijderen (taak 4)
+
+- **Datum:** 23 december 2026, code van commit `8a77608`
+- **Stand:** automatisch alles geslaagd, ook de checks en de afscherming in de **echte Supabase**. Op toestel nog niets getest. De story is nog niet volledig aangetoond.
+- **Database:** `003_rating_location.sql` is uitgevoerd in Supabase. Dat blijkt uit de test: de kolommen en de vijf checks werken.
+- **Let op:** `code-review.md` bevat nog geen review van deze story.
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| AC1 eerst uitleg, dan de vraag | Geslaagd, nagebootst | Niet getest | `location.cy.ts`: vóór de tik op "Locatie toevoegen" vraagt de app niets aan de browser |
+| AC2 locatie zichtbaar, met verwijderknop | Geslaagd, nagebootst | Niet getest | `location.cy.ts`, `location-service.test.mjs` |
+| AC3 locatie verwijderen | Geslaagd, nagebootst | Niet getest | `location.cy.ts`: de foto gaat mee, de locatie niet |
+| AC4 foto verwijderen of vervangen | Geslaagd, nagebootst | Niet getest | `location.cy.ts`, ook als de oude locatie te laat binnenkomt |
+| AC5 weigering, gps uit, time-out | Geslaagd, nagebootst | Niet getest | `location.cy.ts` (weigering, time-out), `location-service.test.mjs` (alle drie) |
+| AC6 plaatsnaam en juiste plek | Geslaagd | Niet getest | `location-privacy.cy.ts`: eigenaar en groepsgenoot zien "Leuven", en de link bevat de juiste coördinaten. De kaart zelf is niet geopend |
+| AC7 geen plaatsnaam | Geslaagd | Niet getest | `location-privacy.cy.ts`: gepost via het formulier, coördinaten bewaard, kaartlink klopt |
+| AC8 database weigert | Geslaagd | Niet van toepassing | `location-privacy.cy.ts`: 9 ongeldige ratings geweigerd door de juiste check, 5 geldige aanvaard (ook de grenswaarden) |
+| AC9 ratings zonder locatie | Geslaagd | Niet getest | `location-privacy.cy.ts`, `location.cy.ts` |
+
+Ook geslaagd in de echte Supabase (BR-16): een buitenstaander en iemand zonder login krijgen geen rating en geen locatie. Een groepsgenoot krijgt ze niet als de rating niet gedeeld is.
+
+- **Nieuw:** `location-privacy.cy.ts` (7 tests), en in `location.cy.ts` een controle van hoogte, rol en label van de twee locatieknoppen.
+- `location-privacy.cy.ts` gebruikt alleen test1 en test2 en ruimt zijn eigen ratings en foto's op. De plek van de browser is nagebootst. De plaatsnaam "Leuven" is rechtstreeks in de database gezet, want op web is er nooit een plaatsnaam.
+
+### Controles voor Story_005 (DoD)
+
+| Controle | Resultaat |
+| --- | --- |
+| Cypress op een verse webbuild | **51 van 52 geslaagd, 1 gefaald.** Gefaald: de tweede test van `fonts.cy.ts`, zie T3. Daarna 5 keer opnieuw gedraaid en 5 keer geslaagd |
+| `node --test` | `location-service` 10 van 10, `photo-service` 11 van 11, `secure-session` 7 van 7 |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten. In `cypress/` alleen de 3 fouten van T2 |
+| `npx expo export` voor web en Android | Geslaagd. Geen EAS-build uitgevoerd |
+| Geen achtergrondlocatie | Staat op "remove" in het berekende Android-manifest |
+
+De groepsgenoottest van AC6 faalde bij de eerste run: hij logde twee keer in binnen één test. Dat was een fout in de test. Na het opsplitsen slaagt hij.
+
+### Bevindingen bij Story_005
+
+Geen enkel criterium gefaald. Wel één opmerking, die niet over de locatie gaat:
+
+| # | Bevinding | Ernst | Voorstel |
+| --- | --- | --- | --- |
+| T3 | De test "toont de app ook als geen enkel lettertype laadt" (Story_002) faalde 1 keer op 6, met een onafgehandelde "NetworkError" uit de app. De oorzaak is niet onderzocht. Mogelijk vangt de app een mislukt lettertype niet altijd op | Laag | Laten nakijken door `adf-development`, bijvoorbeeld bij Story_011 |
+
+**Risico's:** de vraag van Android, de echte gps, de plaatsnaam en het openen van de kaartapp zijn niet bewezen.
+
+### Zelf te testen op toestel (taak 4)
+
+Gebruik een groep met een tweede account. Zet de locatietoestemming van de app vóór test 21 op "Vragen".
+
+| # | Test | Verwacht | Resultaat |
+| --- | --- | --- | --- |
+| 21 | Kies een foto uit de galerij en tik op "Locatie toevoegen" | Eerst "Je groep ziet waar je bent.", pas na de tik vraagt Android iets (AC1) | Niet getest |
+| 22 | Sta toe, post, en bekijk Home en Mijn ratings. Open de kaart, ook met het tweede account | Je stad of gemeente staat erbij en de kaart toont de juiste plek (AC2, AC6) | Niet getest |
+| 23 | Maak een foto met de camera, tik op "Verwijder locatie" en post | De locatie wordt meteen opgehaald. De rating heeft een foto, geen locatie (AC3) | Niet getest |
+| 24 | Voeg een foto met locatie toe en tik op "Verwijder foto" | Ook het locatieblok verdwijnt (AC4) | Niet getest |
+| 25 | Zet de toestemming terug op "Vragen", weiger, en post | Een melding, en posten lukt zonder locatie (AC5) | Niet getest |
+| 26 | Zet gps uit, kies een foto en post | Binnen ongeveer 10 seconden een melding, geen venster van Google, en posten lukt (AC5) | Niet getest |
+| 27 | Sta locatie toe, zet internet uit en kies een foto. Met een development build: open eerst het scherm | "Locatie toegevoegd" zonder plaatsnaam, of "We vinden je locatie niet." Post met internet aan: "Open in kaart" werkt als er een locatie was (AC7) | Niet getest |
+| 28 | Bekijk je oude ratings | Zoals voorheen, zonder locatieregel (AC9) | Niet getest |

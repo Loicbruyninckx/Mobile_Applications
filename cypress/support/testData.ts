@@ -12,6 +12,27 @@ export const PRIVATE_PHOTO_REVIEW = 'E2E-foto zonder groep';
 export const PLANTED_PHOTO_REVIEW = 'E2E-foto van iemand anders';
 export const PHOTO_REVIEWS = [SHARED_PHOTO_REVIEW, PRIVATE_PHOTO_REVIEW, PLANTED_PHOTO_REVIEW];
 
+export const LOCATION_FORM_REVIEW = 'E2E-locatie via formulier';
+export const LOCATION_SHARED_REVIEW = 'E2E-locatie gedeeld';
+export const LOCATION_PRIVATE_REVIEW = 'E2E-locatie zonder groep';
+export const LOCATION_OLD_REVIEW = 'E2E-locatie leeg';
+export const LOCATION_CHECK_REVIEW = 'E2E-locatie check';
+export const LOCATION_REVIEWS = [
+  LOCATION_FORM_REVIEW,
+  LOCATION_SHARED_REVIEW,
+  LOCATION_PRIVATE_REVIEW,
+  LOCATION_OLD_REVIEW,
+  LOCATION_CHECK_REVIEW,
+];
+
+/** De kolommen van 003_rating_location.sql, zoals een test ze zelf invult (Story_005). */
+export interface LocationColumns {
+  photo_url?: string;
+  latitude?: number;
+  longitude?: number;
+  location_label?: string;
+}
+
 /** Wat Supabase antwoordt als een account een foto met het juiste pad opvraagt (Story_003, AC3 en AC4). */
 export interface PhotoAccess {
   signedUrl: boolean;
