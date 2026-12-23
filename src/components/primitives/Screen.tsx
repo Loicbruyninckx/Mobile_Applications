@@ -1,4 +1,5 @@
 import { ScrollView, View, StyleSheet, RefreshControl } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../theme/colors';
 import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { Spinner } from './Spinner';
@@ -7,25 +8,38 @@ interface ScreenProps {
   children: React.ReactNode;
   padding?: 'none' | 'sm' | 'md' | 'lg';
   scrollable?: boolean;
+  /** Zet dit aan op schermen zonder tabbalk. De tabbalk houdt de ruimte onderaan anders zelf vrij. */
+  safeAreaBottom?: boolean;
   onRefresh?: () => void;
   refreshing?: boolean;
   testID?: string;
 }
 
+/**
+ * Basis van elk scherm: achtergrond, padding, scrollen en de veilige zones (Story_002, BR-04 en BR-06).
+ *
+ * De veilige zone zit in een kader rond de inhoud en niet in de scrollinhoud. Zo schuift er bij het
+ * scrollen ook niets onder de statusbalk of notch. Zonder veilige zone, zoals meestal op web, is ze 0.
+ */
 export function Screen({
   children,
   padding = 'md',
   scrollable = true,
+  safeAreaBottom = false,
   onRefresh,
   refreshing = false,
   testID,
 }: ScreenProps) {
   const pull = usePullToRefresh(onRefresh);
+  const insets = useSafeAreaInsets();
+  const safeArea = { paddingTop: insets.top, paddingBottom: safeAreaBottom ? insets.bottom : 0 };
 
   if (!scrollable) {
     return (
-      <View style={[styles.container, styles[padding]]} testID={testID}>
-        {children}
+      <View style={[styles.container, safeArea]}>
+        <View style={[styles.container, styles[padding]]} testID={testID}>
+          {children}
+        </View>
       </View>
     );
   }
@@ -33,24 +47,26 @@ export function Screen({
   const webIndicatorHeight = refreshing ? 48 : pull.pullDistance;
 
   return (
-    <ScrollView
-      style={styles.scroll}
-      contentContainerStyle={[styles.content, styles[padding]]}
-      testID={testID}
-      refreshControl={
-        onRefresh !== undefined && !pull.enabled ? (
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} colors={[colors.accent]} />
-        ) : undefined
-      }
-      {...(pull.enabled ? pull.handlers : {})}
-    >
-      {pull.enabled && webIndicatorHeight > 0 && (
-        <View style={[styles.indicator, { height: webIndicatorHeight }]}>
-          <Spinner color={colors.accent} />
-        </View>
-      )}
-      {children}
-    </ScrollView>
+    <View style={[styles.container, safeArea]}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={[styles.content, styles[padding]]}
+        testID={testID}
+        refreshControl={
+          onRefresh !== undefined && !pull.enabled ? (
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} colors={[colors.accent]} />
+          ) : undefined
+        }
+        {...(pull.enabled ? pull.handlers : {})}
+      >
+        {pull.enabled && webIndicatorHeight > 0 && (
+          <View style={[styles.indicator, { height: webIndicatorHeight }]}>
+            <Spinner color={colors.accent} />
+          </View>
+        )}
+        {children}
+      </ScrollView>
+    </View>
   );
 }
 

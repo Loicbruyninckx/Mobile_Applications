@@ -57,7 +57,7 @@ export default function AppLayout() {
 
   if (!isInitialized) {
     return (
-      <Screen padding="lg">
+      <Screen padding="lg" safeAreaBottom>
         <Spinner color={colors.accent} />
       </Screen>
     );

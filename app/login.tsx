@@ -51,7 +51,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <Screen padding="lg">
+    <Screen padding="lg" safeAreaBottom>
       <Stack flex={1} gap="lg" justify="space-between">
         <Stack gap="lg">
           {isRegister ? (

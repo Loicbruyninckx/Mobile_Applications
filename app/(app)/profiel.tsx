@@ -23,7 +23,7 @@ export default function ProfielScreen() {
   };
 
   return (
-    <Screen padding="lg">
+    <Screen padding="lg" testID="profile-screen">
       <Stack gap="lg">
         {user !== undefined && (
           <Stack gap="md" align="center">

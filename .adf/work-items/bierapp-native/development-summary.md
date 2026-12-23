@@ -72,3 +72,54 @@ Het script gebruikte een nagebootste SecureStore en een nagebootst netwerk. Het 
 
 - De adapter voert opslagacties één voor één uit. Supabase gebruikt op native geen eigen lock en zou anders kunnen lezen tijdens het schrijven.
 - `environment` in `eas.json` is toegevoegd, zodat een build de variabelen gebruikt die op expo.dev bij die omgeving staan.
+
+## Story_002: Alles zichtbaar naast notch, statusbalk en toetsenbord (taak 2)
+
+- **Datum:** 23 december 2026
+- **Status:** gebouwd, **nog te testen op toestel**
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `src/components/primitives/Screen.tsx` | Houdt de veilige zone bovenaan vrij, scrollend en niet-scrollend. Met `safeAreaBottom` ook onderaan | AC1, AC2, BR-04, BR-06 |
+| `app/login.tsx`, `app/(app)/_layout.tsx` | `safeAreaBottom` op login en het laadscherm, want die hebben geen tabbalk | AC1 |
+| `app/(app)/groepen/[id].tsx` | De terugknop op het scherm en die van Android gaan altijd naar Groepen | AC4 |
+| `app/(app)/profiel.tsx` | Een `testID` voor de test | AC1 |
+| `cypress/e2e/safe-area.cy.ts`, `cypress/support/fakeBackend.ts` | Nieuw: 6 tests met een nagebootste Supabase, dus zonder account of wijzigingen in de database | AC1, AC2, AC4, AC5 |
+| `src/components/primitives/Screen.stories.tsx`, `.storybook/main.ts` | Story voor `safeAreaBottom`. Storybook kiest nu de webversie van bestanden, anders bouwt het niet meer | Storybook |
+
+- **Ruimte boven de scrollinhoud:** de veilige zone zit rond de `ScrollView`, niet erin. Zo schuift er bij het scrollen ook niets onder de statusbalk.
+- **Terugknop:** een groep openen via de hotspot op Home en teruggaan bracht je naar Home, of naar een groep die nog openstond. Dat is opgelost, ook op web.
+- **Toetsenbord:** geen code nodig. Expo SDK 52 gebruikt op Android standaard `adjustResize`: het scherm krimpt als het toetsenbord opent. "Post rating" staat buiten de scrollinhoud en blijft dus boven het toetsenbord staan.
+
+### Controle
+
+| Criterium | Hoe nagekeken | Resultaat |
+| --- | --- | --- |
+| AC1, AC2 veilige zones | `safe-area.cy.ts` met een nagebootste zone van 40 boven en 24 onder, op de zeven schermen | Geslaagd, **nog te testen op toestel** |
+| AC3 toetsenbord | Alleen nagekeken in de Android-template van SDK 52 en de code | **Nog te testen op toestel** |
+| AC4 terugknop | `safe-area.cy.ts` met de knop op het scherm: vanaf Groepen, vanaf de hotspot, met een andere groep open en via een link | Geslaagd. De Android-knop roept dezelfde functie op, **nog te testen op toestel** |
+| AC5 web | Schermafbeeldingen van voor en na op 360 px: login, registreren en de zes schermen na het inloggen | Pixel voor pixel gelijk |
+| DoD-1 | Cypress `login.cy.ts` | 3 van 3 geslaagd |
+| DoD-2 | `npx tsc --noEmit`, `npx expo export -p web` en `-p android` | Alleen de 21 bekende TS2307-fouten, exports geslaagd |
+| Storybook | Build, en alle stories voor en na vergeleken | Geen nieuwe fouten |
+
+De nieuwe test faalt op de oude code bij de veilige zones en de hotspot. `join-group.cy.ts` en `rate-beer.cy.ts` zijn niet uitgevoerd, want die wijzigen de echte database.
+
+### Nog te testen op toestel
+
+1. Login, Home, Toevoegen, Mijn ratings, Groepen, groepsdetail en Profiel: niets onder de statusbalk of notch, en geen dubbele lege strook boven of onder.
+2. Scrollen op Home en Mijn ratings: niets schuift onder de statusbalk, en de laatste kaart is volledig zichtbaar.
+3. Inloggen en registreren met het toetsenbord open: elk veld en de knop zijn bereikbaar.
+4. Toevoegen: typ een review en een nieuw café. Het veld blijft zichtbaar en "Post rating" staat boven het toetsenbord.
+5. Android-terugknop op een groep, geopend vanaf Groepen en vanaf de hotspot op Home: je komt op Groepen.
+6. Navigatie met gebaren en met drie knoppen: de tabbalk en de onderste knoppen op login blijven vrij.
+
+### Aandachtspunten
+
+- **Nieuw scherm zonder tabbalk?** Zet `safeAreaBottom` op `Screen`. Dat geldt voor de privacyverklaring (Story_010).
+- **Offline balk (Story_007):** `design.md` vraagt dat `Screen` bovenaan geen ruimte houdt als de balk zichtbaar is. Dat kan `Screen` nog niet.
+- **Toetsenbord op Toevoegen:** de tabbalk en "Post rating" blijven boven het toetsenbord staan. Op een kleine gsm blijft er minder plaats over voor het veld.
+- **Storybook:** 12 stories met iconen (`Icon`, `InputField`, `Nav` en `NavItem`) tonen een fout. Dat was al zo voor deze story.
+- `.adf/project-context.md` noemt de veilige zone en het toetsenbord nog als open punten. Bijwerken hoort bij de rol `adf-context`.

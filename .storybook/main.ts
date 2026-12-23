@@ -53,6 +53,8 @@ const config: StorybookConfig = {
         alias: {
           'react-native': 'react-native-web',
         },
+        // Kies zoals Expo eerst de webversie van een bestand. Nodig voor react-native-safe-area-context in Screen (Story_002).
+        extensions: ['.web.tsx', '.web.ts', '.web.js', '.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'],
       },
       plugins: [reactNativeVitePlugin],
       esbuild: {

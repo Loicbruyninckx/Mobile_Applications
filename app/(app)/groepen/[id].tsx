@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { BackHandler } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { getGroup, getGroupMembers } from '../../../src/services/groupService';
 import { copyToClipboard } from '../../../src/services/clipboardService';
@@ -27,12 +28,18 @@ interface ToastState {
   variant: 'success' | 'error';
 }
 
+/** Gaat altijd naar Groepen, ook als je de groep via de hotspot op Home of via een link opende (Story_002, AC4). */
 function goBack() {
-  if (router.canGoBack()) {
-    router.back();
-  } else {
-    router.replace('/groepen');
-  }
+  router.dismissTo('/groepen');
+}
+
+/** Laat de Android-terugknop hetzelfde doen als de knop op het scherm. Op web doet dit niets (Story_002, AC4). */
+function handleAndroidBack() {
+  const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+    goBack();
+    return true;
+  });
+  return () => subscription.remove();
 }
 
 export default function GroepsdetailScreen() {
@@ -55,6 +62,7 @@ export default function GroepsdetailScreen() {
   }, [id]);
 
   useFocusEffect(load);
+  useFocusEffect(useCallback(handleAndroidBack, []));
 
   useEffect(() => {
     if (toast === undefined) return;
