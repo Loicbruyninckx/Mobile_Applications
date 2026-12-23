@@ -148,7 +148,7 @@ Geen enkel criterium gefaald. Wel twee opmerkingen:
 ## Story_005: Je locatie bij een foto delen of verwijderen (taak 4)
 
 - **Datum:** 23 december 2026, code van commit `8a77608`
-- **Stand:** automatisch alles geslaagd, ook de checks en de afscherming in de **echte Supabase**. Op toestel zijn test 21 tot 28 geslaagd, gemeld door Loïc op 23 december 2026. Twee details zijn op toestel niet apart aangetoond, zie Risico's.
+- **Stand:** automatisch alles geslaagd, ook de checks en de afscherming in de **echte Supabase**. Op toestel zijn test 21 tot 28 geslaagd, gemeld door Loïc op 23 december 2026 (OnePlus Nord 3 5G, Android 16). Twee details zijn op toestel niet apart aangetoond, zie Risico's.
 - **Database:** `003_rating_location.sql` is uitgevoerd in Supabase. Dat blijkt uit de test: de kolommen en de vijf checks werken.
 - **Let op:** `code-review.md` bevat nog geen review van deze story.
 
@@ -189,7 +189,7 @@ Geen enkel criterium gefaald. Wel één opmerking, die niet over de locatie gaat
 | --- | --- | --- | --- |
 | T3 | De test "toont de app ook als geen enkel lettertype laadt" (Story_002) faalde 1 keer op 6, met een onafgehandelde "NetworkError" uit de app. De oorzaak is niet onderzocht. Mogelijk vangt de app een mislukt lettertype niet altijd op | Laag | Laten nakijken door `adf-development`, bijvoorbeeld bij Story_011 |
 
-**Risico's:** op toestel niet apart aangetoond: een foto vervangen terwijl de locatie nog laadt (AC4) en een locatie zonder plaatsnaam (AC7). Bij test 27 waren twee uitkomsten goed, en er is niet gemeld welke het was. Beide zijn wel automatisch geslaagd. Het toestel en de Android-versie zijn niet genoteerd.
+**Risico's:** op toestel niet apart aangetoond: een foto vervangen terwijl de locatie nog laadt (AC4) en een locatie zonder plaatsnaam (AC7). Bij test 27 waren twee uitkomsten goed, en er is niet gemeld welke het was. Beide zijn wel automatisch geslaagd.
 
 ### Getest op toestel door Loïc (taak 4)
 
