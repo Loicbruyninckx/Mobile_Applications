@@ -167,9 +167,13 @@ describe('Privacyverklaring (Story_010)', () => {
     open();
     login();
     get('profile-username').should('be.visible');
+    cy.intercept('GET', '**/rest/v1/profiles*', { body: [{ username: 'test' }] }).as('profile');
     cy.visit('/privacy');
     cy.waitForHydration();
     get('privacy-screen').should('be.visible');
+    // De app weet pas na deze aanvraag dat je ingelogd bent. Wie eerder op terug tikt, komt op Home.
+    cy.wait('@profile');
+    cy.wait(500);
     get('privacy-back').click();
     get('profile-username').should('be.visible');
   });

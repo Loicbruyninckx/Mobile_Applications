@@ -213,6 +213,24 @@ describe('Melding zonder internet (Story_007)', () => {
     cy.get('[data-testid="share-groups-loading"]').should('not.exist');
   });
 
+  it('Posten tijdens het laden van de groepen bewaart niets en houdt het formulier (review N23)', () => {
+    let saved = 0;
+    openApp();
+    cy.intercept('GET', '**/rest/v1/groups*', { body: [], delay: 8000 });
+    cy.intercept({ method: 'POST', url: '**/rest/v1/ratings*', middleware: true }, () => {
+      saved += 1;
+    });
+    cy.get('[data-testid="tab-toevoegen"]').click();
+    cy.get('[data-testid="beer-search"]').type('Testbier');
+    cy.get('[data-testid="beer-result"]').first().click();
+    cy.get('[data-testid="star-4"]').click();
+    cy.get('[data-testid="save-rating-button"]').click();
+    cy.get('[data-testid="rating-error"]').should('contain.text', 'Je groepen zijn nog niet geladen.');
+    cy.get('[data-testid="share-groups-loading"]').should('exist');
+    cy.get('[data-testid="beer-selected"]').should('contain.text', 'Testbier');
+    cy.then(() => expect(saved, 'niets gepost').to.equal(0));
+  });
+
   it('Wie in geen groep zit, kan gewoon posten, en de rating wordt met niemand gedeeld', () => {
     let shared = 0;
     openApp();

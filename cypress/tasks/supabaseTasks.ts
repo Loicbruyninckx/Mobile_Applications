@@ -290,6 +290,57 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
       return data?.length ?? 0;
     },
 
+    /**
+     * Roept de functie van 004_delete_account.sql aan zonder login en geeft de foutcode terug, of "aanvaard" (Story_009, AC9).
+     * Doe dit nooit met een ingelogde client: dat verwijdert het account definitief.
+     */
+    async tryDeleteAccountAsAnon(): Promise<string> {
+      const client = await photoClient('anon');
+      const { error } = await client.rpc('delete_own_account');
+      return error ? error.code : 'aanvaard';
+    },
+
+    /** Geeft het aantal rijen dat een bezoeker zonder login in een tabel ziet. Een geweigerde aanvraag telt als 0 (BR-16). */
+    async countRowsAsAnon(table: string): Promise<number> {
+      const client = await photoClient('anon');
+      const { data } = await client.from(table).select('*').limit(1);
+      return data?.length ?? 0;
+    },
+
+    /** Geeft per tabel het aantal rijen van Testgroep dat test2 ziet, en of hij de ratings van test1 ziet. */
+    async readTestgroepAsTest2(): Promise<Record<string, number>> {
+      const groupId = await getTestgroepId();
+      const { client } = await signIn('test2');
+      const [groups, members, shares] = await Promise.all([
+        client.from('groups').select('id').eq('id', groupId),
+        client.from('group_members').select('user_id').eq('group_id', groupId),
+        client.from('rating_shares').select('rating_id').eq('group_id', groupId),
+      ]);
+      return { groups: groups.data?.length ?? 0, members: members.data?.length ?? 0, shares: shares.data?.length ?? 0 };
+    },
+
+    /**
+     * test2, geen lid van Testgroep, probeert te schrijven waar dat niet mag. Geeft per poging de foutcode of "aanvaard".
+     * Lukt het toch, dan ruimen `leaveTestgroep` en `deleteE2eRatings` de rijen op.
+     */
+    async tryForbiddenWritesAsTest2(): Promise<Record<string, string>> {
+      const [groupId, { userId: test1Id }, { client, userId }] = await Promise.all([getTestgroepId(), signIn('test1'), signIn('test2')]);
+      const beerId = await getTestBeerId(client);
+      const join = await client.from('group_members').insert({ group_id: groupId, user_id: userId });
+      const forged = await client.from('ratings').insert({ user_id: test1Id, beer_id: beerId, score: 1, review: FEED_REVIEW });
+      const own = await client.from('ratings').insert({ beer_id: beerId, score: 1, review: PLANTED_PHOTO_REVIEW }).select('id').single();
+      if (own.error) throw new Error(`Eigen rating van test2 maken mislukt: ${own.error.message}`);
+      const share = await client.from('rating_shares').insert({ rating_id: readId(own.data), group_id: groupId });
+      await client.from('ratings').delete().eq('id', readId(own.data));
+      const renamed = await client.from('groups').update({ name: 'E2E-indringer' }).eq('id', groupId).select('id');
+      return {
+        join: join.error?.code ?? 'aanvaard',
+        forgedRating: forged.error?.code ?? 'aanvaard',
+        shareToOtherGroup: share.error?.code ?? 'aanvaard',
+        renameGroup: (renamed.data?.length ?? 0) === 0 ? 'niets gewijzigd' : 'aanvaard',
+      };
+    },
+
     async getTestContext(): Promise<TestContext> {
       const [groupId, test1, test2] = await Promise.all([getTestgroepId(), signIn('test1'), signIn('test2')]);
       return { groupId, test1Id: test1.userId, test2Id: test2.userId };

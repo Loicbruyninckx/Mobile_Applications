@@ -494,7 +494,121 @@ Test 1 tot 20 en 29 tot 47 staan ook nog open. Test 46 verandert niet.
 
 **Aannames:** het oude gedrag is teruggezet in een kopie van de webbuild, niet door de oude commit te bouwen. Achteraf gecontroleerd in de database: de namen, het lidmaatschap en het aantal ratings van test1 zijn zoals voordien. De testrating van test2 is verwijderd en er bleven geen foto's achter.
 
-### Eindzin
+### Eindzin van toen
+
+De huidige eindzin staat onderaan bij de volledige test van de app.
 
 - **Development build: klaar om te builden.** Hij blijft nodig, want de huidige mist `expo-file-system`. De oplossing van punt 12 is geen native wijziging. Beslis wel eerst over punt 5 en 8, want die zijn native.
 - **Preview-build: klaar om te builden.** Punt 12 is opgelost, en punt 13 en 14 houden hem niet tegen. Beslis eerst over punt 8. Advies: test eerst 43 tot 45, 47 en 49 met de development build. Wil je punt 13 en 14 mee, los ze dan voor de build op, want in een preview-build zit de code vast.
+
+## Hertest van Story_007 en Story_008 (taak 6a en 6b)
+
+- **Datum:** 23 december 2026, code van commit `10bc9ee`, op een verse webbuild
+- **Stand:** de resultaten per criterium in de tabellen hierboven blijven gelden. Alle tests van beide stories zijn opnieuw uitgevoerd en geslaagd, ook met de echte database. S7 AC7 blijft "deels": er draaide geen schermlezer. Op toestel nog niets getest.
+- **Nieuw:** een test die post terwijl de groepen laden (review N23). Er wordt niets bewaard en het formulier blijft.
+- **N22 bestaat nog.** Nagebootst: geeft de database na een verlopen sessie een lege lijst, dan staat er "geen groep" en wordt de rating met niemand gedeeld.
+
+## Story_009: Je account en foto's verwijderen (taak 6c)
+
+- **Datum:** 23 december 2026, code van commit `10bc9ee`
+- **Stand:** automatisch geslaagd met een nagebootste Supabase en een lokale Postgres. **Er is geen echt account verwijderd**, dus het geheel is nog niet bewezen in de echte Supabase.
+- **`004_delete_account.sql` staat al in Supabase.** De functie bestaat en weigert een aanroep zonder login. Of de inhoud gelijk is aan het bestand, is niet nagekeken. De tracker zegt nog dat 004 niet uitgevoerd is.
+
+| Criterium | Automatisch | Echte Supabase | Bewijs |
+| --- | --- | --- | --- |
+| AC1 uitleg, en VERWIJDER typen | Geslaagd | Niet van toepassing | `account.cy.ts`. Zie N28 |
+| AC2 annuleren of iets anders typen | Geslaagd | Niet van toepassing | `account.cy.ts`: geen enkele aanvraag |
+| AC3 loginscherm, sessie gewist | Geslaagd | Niet getest | `account.cy.ts`, `account.test.mjs`. Opnieuw inloggen met dat account is niet getest |
+| AC4 alles weg, ook meer dan 100 foto's | Geslaagd | Niet getest | 250 nagebootste foto's in `account.test.mjs`, de rijen in Postgres |
+| AC5 de groep blijft, oudste lid wordt maker | Geslaagd, **behalve N26** | Niet getest | Postgres. N26 is niet opnieuw nagebootst, maar de SQL is niet gewijzigd |
+| AC6 groep zonder andere leden is weg | Geslaagd | Niet getest | Postgres |
+| AC7 fout bij de foto's | Geslaagd | Niet getest | `account.cy.ts`, `account.test.mjs` |
+| AC8 fout bij het account | Geslaagd | Niet getest | Idem |
+| AC9 niet zonder login, niet voor een ander | Geslaagd | **Zonder login: geslaagd.** Rest niet getest | `account-database.cy.ts` (nieuw), Postgres |
+| AC10 bieren en cafés blijven | Geslaagd | Niet getest | Postgres, nu ook voor cafés |
+
+De Postgres-test (15 van 15) voerde migraties 001 tot 004 uit met nagebootste `auth` en `storage`. Hij staat niet in de repo.
+
+## Story_010: De privacyverklaring lezen zonder account (taak 6c)
+
+- **Datum:** 23 december 2026, code van commit `10bc9ee`
+- **Stand:** automatisch geslaagd op web. Op toestel nog niets getest.
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| AC1 vanaf registreren en terug | Geslaagd | Niet getest | `account.cy.ts`. De ingevulde velden zijn daarna leeg (N31, bevestigd) |
+| AC2 vanaf Profiel en terug | Geslaagd | Niet getest | `account.cy.ts`. Zie punt 18 voor een rechtstreekse link |
+| AC3, AC4 inhoud | Geslaagd | Niet van toepassing | `account.cy.ts` |
+| AC5 klopt met de code | Geslaagd | Niet van toepassing | Tekst gelezen naast de services en de migraties. Zie N30 voor wat ontbreekt |
+| AC6 Frankfurt en contactadres | Geslaagd | Niet van toepassing | Beide staan erin |
+
+## Volledige test van de app
+
+- **Datum:** 23 december 2026, code van commit `10bc9ee`
+- **Kort:** alle bestaande functies werken op web. Er zijn vier nieuwe fouten gevonden, waarvan twee belangrijk. Geen enkele blokkeert de app.
+
+| Controle | Resultaat |
+| --- | --- |
+| Cypress, de 16 bestanden van vóór de volledige test | 102 van 102 |
+| Cypress, alle 18 bestanden samen, 3 keer | 121, 122 en 122 van 122. De ene fout is punt 18 |
+| Daarna `account.cy.ts`, met de test die nu wacht op de login | 5 keer 9 van 9. De hele suite is niet nog eens gedraaid |
+| `node --test`, alle bestanden in `tests/` | 57 van 57 |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten. In `cypress/` alleen de 3 van T2 |
+| `npx expo export` voor web en Android, `npx expo install --check` | Geslaagd |
+| Storybook bouwen | Geslaagd. De stories zelf zijn niet bekeken |
+| Schermafdrukken van 8 schermen op 360 breed, lange namen en vreemde tekens | In orde |
+
+**Nieuw in de repo:**
+
+- `regression.cy.ts` (17 tests): registreren, nieuw bier en café, dubbel tikken, zoeken en sorteren, de berekeningen en filter op Home, groepen maken, en foutschermen. Hier was nog geen test voor.
+- `access-database.cy.ts` (3 tests, echte database): zonder login is geen tabel te lezen. Een buitenstaander ziet een groep niet, en kan er niet in schrijven of posten als een ander.
+- `account-database.cy.ts` (1 test) en 1 test in `offline.cy.ts`.
+
+### Nieuwe punten
+
+| # | Punt | Ernst | Voorstel |
+| --- | --- | --- | --- |
+| 15 | **Een bestaand bier met een komma, haakje of ander leesteken in de naam is niet te raten.** Zoek "Duvel 6,66": niets gevonden. Voeg het toe en post: "Bier toevoegen mislukt. Controleer je internetverbinding". Zoeken op alleen "Duvel" werkt wel. De app vervangt die tekens door een spatie. Een café gebruikt dezelfde code, maar is niet getest. Nagebootst, en het zoeken bevestigd in Postgres | Belangrijk | Zoek het bestaande bier op de echte naam (`cleanSearchTerm` in `rowParsers.ts`, `createBeer` en `createCafe` in `ratingService.ts`) |
+| 16 | **Een ingevuld nieuw café gaat stil verloren.** Vul naam en stad in, vergeet "Gebruik dit café" en post. De rating wordt zonder café bewaard, je ziet "Rating opgeslagen!" en het formulier is leeg. Achteraf is dat niet te herstellen | Belangrijk | Niet posten zolang het caféformulier openstaat, met een melding (`handleSave` in `toevoegen.tsx`) |
+| 17 | Een oude fout in het formulier voor een nieuw bier blijft staan na "Sluiten". Voor een nieuw café gelezen in de code, niet getest | Klein | Ook die fouten wissen in `resetForm` |
+| 18 | Alleen web: open `/privacy` rechtstreeks terwijl je ingelogd bent en tik meteen op terug. Je komt op Home in plaats van Profiel, want de app weet nog niet dat je ingelogd bent | Klein | Aanvaarden, of wachten op `isInitialized` |
+| 19 | Een onbekende URL op web toont een Engelse pagina van Expo ("Unmatched Route") | Klein | Een eigen `app/+not-found.tsx` in het Nederlands |
+| 20 | Joinen zonder netwerk geeft pas na ongeveer 12 seconden een fout | Klein | Zelfde oorzaak als punt 7 |
+| 21 | "8 bieren" telt ratings: 8 keer hetzelfde bier geeft ook 8 | Klein | Loïc beslist of dat zo bedoeld is |
+
+**Bevestigd en nog open:** N22, N28 (een spatie na VERWIJDER houdt de knop uit) en N31.
+
+**Voor taak 6d (Story_011):**
+
+- `/details/1` toont nog voorbeeldtekst.
+- Geen `accessibilityLabel` op de link "Mijn top", de sorteerknoppen, en elke klikbare kaart (hotspot, groepen, bieren). De sorteerknoppen, bierkaarten en groepskaarten staan niet met naam in AC3 van die story.
+
+**Let op bij N26:** 004 is al uitgevoerd. De oplossing vraagt dus een nieuwe migratie `005`, geen aanpassing van 004.
+
+### Zelf te testen op toestel (taak 6a, 6b en 6c)
+
+Gebruik voor test 50 tot 54 **een nieuw wegwerpaccount W**, nooit je eigen, demo- of testaccounts. A en B zijn gewone leden, die verwijder je niet. Noteer eerst het id van W in Supabase.
+
+| # | Test | Verwacht | Resultaat |
+| --- | --- | --- | --- |
+| 50 | Open de privacyverklaring vanaf registreren en vanaf Profiel. Ga terug met de pijl en met de Android-terugknop | Terug op registreren, en terug op Profiel (S10 AC1, AC2) | Niet getest |
+| 51 | W maakt groep "Samen" (A joint, daarna B) en groep "Alleen". W post in "Samen" een rating met foto, locatie, nieuw bier en nieuw café. A post er ook een. Typ daarna als W `verwijder`, dan VERWIJDER, en annuleer | De knop werkt alleen bij VERWIJDER, en er is niets weg (S9 AC1, AC2) | Niet getest |
+| 52 | Bevestig als W in vliegtuigmodus, en daarna met internet | Eerst een fout en het account bestaat nog, daarna het loginscherm (S9 AC3, AC7) | Niet getest |
+| 53 | Herstart de app en log in als W. Bekijk "Samen" als A en zoek het bier en het café van W | Inloggen lukt niet. "Samen" bestaat nog met A en B, zonder de rating van W. Bier en café bestaan nog (S9 AC3, AC4, AC5, AC10) | Niet getest |
+| 54 | Kijk in Supabase bij Authentication, `groups` en Storage, map `photos/<id van W>` | W is weg, A is maker van "Samen", "Alleen" is weg, de map is leeg (S9 AC4, AC5, AC6) | Niet getest |
+| 55 | Kies VERWIJDER uit de suggesties van je toetsenbord | De knop werkt (N28). Bevestig niet met een echt account | Niet getest |
+
+Voor 6a en 6b gelden test 38 tot 42, 46, 48 en 49. Ook 1 tot 20, 29 tot 37, 43 tot 45 en 47 staan nog open.
+
+### Niet getest
+
+- Niets op een gsm en geen EAS-build: camera, scannen, toetsenbord, echte lettertypes, vliegtuigmodus en TalkBack.
+- Echt registreren en een echt account verwijderen, want dat maakt of wist accounts in je database.
+- De live PWA op Vercel, en andere browsers dan die van Cypress.
+
+**Aannames:** de tests gebruikten alleen test1, test2 en Testgroep in de echte database. Achteraf gecontroleerd: de namen zijn geen testnamen meer, test2 is geen lid van Testgroep, en er bleven geen testratings of testfoto's achter.
+
+### Eindzin
+
+- **Development build: klaar om te builden.** Beslis eerst over punt 5 en 8, want die zijn native.
+- **Preview-build: los eerst punt 15, 16 en N22 op.** Ze houden de build technisch niet tegen, maar er kan een rating fout of niet bewaard worden, en in een preview-build zit de code vast.
