@@ -205,3 +205,60 @@ Gebruik een groep met een tweede account. Zet de locatietoestemming van de app v
 | 26 | Zet gps uit, kies een foto en post | Binnen ongeveer 10 seconden een melding, geen venster van Google, en posten lukt (AC5) | Geslaagd |
 | 27 | Sta locatie toe, zet internet uit en kies een foto. Met een development build: open eerst het scherm | "Locatie toegevoegd" zonder plaatsnaam, of "We vinden je locatie niet." Post met internet aan: "Open in kaart" werkt als er een locatie was (AC7) | Geslaagd |
 | 28 | Bekijk je oude ratings | Zoals voorheen, zonder locatieregel (AC9) | Geslaagd |
+
+## Story_006: Een groep joinen met een QR-code (taak 5)
+
+- **Datum:** 23 december 2026, code van commit `ad39ead`
+- **Stand:** automatisch alles geslaagd, ook het joinen in de **echte Supabase**. De camera was nagebootst. Op toestel nog niets getest. De story is nog niet volledig aangetoond.
+- **Let op:** `code-review.md` bevat nog geen review van deze story.
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| AC1 QR-code op het groepsdetail | Geslaagd op web | Niet getest | `group-qr.cy.ts`. Een QR-lezer (`jsqr`) las `BIERAPP:TEST01` uit een schermafbeelding van Testgroep |
+| AC2 pas lid na bevestiging | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test: na de scan staat test2 nog niet in de database, na "Join groep" wel |
+| AC3 melding en groep in de lijst | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test: "Je bent lid van Testgroep!", de groep staat er één keer |
+| AC4 annuleren | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test: terug op Groepen, geen lid in de database, geen poging |
+| AC5 andere QR-code | Geslaagd, camera nagebootst | Niet getest | `group-qr.test.mjs` (15 teksten). Tijdelijke test met 5 teksten: melding, geen poging |
+| AC6 onbekende code of al lid | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test en `join-group.cy.ts` (3b, 3c): juiste melding, lidmaatschap ongewijzigd |
+| AC7 één bevestiging | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test: 50 meldingen na elkaar en een dubbele tik geven één bevestiging en één poging |
+| AC8 cameratoestemming | Geslaagd, nagebootst | Niet getest | Tijdelijke test en `group-qr.test.mjs`: geen vraag op Groepen, wel bij het openen. Weigeren geeft uitleg en intypen werkt |
+| AC9 camera uit, geen tab | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test: het camerabeeld verdwijnt op een andere tab en komt terug, de tabbalk houdt 5 knoppen. De app op de achtergrond is niet getest |
+
+Ook geslaagd: een gewoon lid ziet de QR-code (BR-18, `join-group.cy.ts`), geen scanner op web (BR-22, `group-qr.cy.ts`), en in de tijdelijke test een camera die niet start en van tab wisselen tijdens het joinen.
+
+- **De tijdelijke test (10 van 10) staat niet in de repo.** Hij draaide op een kopie van de webbuild waarin het scanscherm aan stond en de camera en de toestemming nagebootst waren. Vijf tests gebruikten de echte Supabase, met test2 en Testgroep. test2 is daarna uit de groep gehaald.
+- **Aangepast:** test 3a in `join-group.cy.ts`, zie hieronder.
+
+### Controles voor Story_006 (DoD)
+
+| Controle | Resultaat |
+| --- | --- |
+| Cypress op een verse webbuild | **53 van 55 geslaagd, 2 gefaald:** test 3a van `join-group.cy.ts` en de tweede test van `fonts.cy.ts` (T3). Na de aanpassing slaagt `join-group.cy.ts` 3 van 3. De hele suite is daarna niet opnieuw gedraaid |
+| `node --test` | 34 van 34: `group-qr` 6, `location-service` 10, `photo-service` 11, `secure-session` 7 |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten. In `cypress/` alleen de 3 fouten van T2 |
+| `npx expo export` voor web en Android | Geslaagd. Geen EAS-build uitgevoerd |
+| Knoppen op het scanscherm en "Scan QR-code" (DoD-3) | Minstens 48 hoog, met label en rol. Niet nagemeten: "Camera toestaan" |
+
+Test 3a faalde omdat de ledenlijst nu onder de QR-code staat, buiten beeld. De leden waren wel geladen. Dat was een verouderde test, geen fout in de app. De test scrolt nu naar de leden en kijkt ook of de QR-code zichtbaar is.
+
+### Bevindingen bij Story_006
+
+Geen enkel criterium gefaald en geen nieuwe defecten. **T3 kwam terug:** `fonts.cy.ts` faalde opnieuw 1 keer op 6, weer in de volledige run en niet in de 5 losse runs erna. De oorzaak is nog niet onderzocht.
+
+**Risico's:** het echte scannen, de toestemmingsvraag van Android, de camera op de achtergrond en TalkBack zijn niet bewezen.
+
+### Zelf te testen op toestel (taak 5)
+
+Open een groep op je laptop. Log op je gsm in met een ander account, dat nog geen lid is.
+
+| # | Test | Verwacht | Resultaat |
+| --- | --- | --- | --- |
+| 29 | Trek de cameratoestemming in, open Groepen, tik op "Scan QR-code" en weiger. Tik op "Camera toestaan" en weiger nog eens | De vraag komt pas na de tik. Uitleg, en "Code intypen" werkt. Na de tweede weigering verwijst de uitleg naar je instellingen (AC8) | Niet getest |
+| 30 | Sta de camera toe, scan de code van je laptop en tik op "Annuleren" | "Code herkend" met de juiste code, daarna Groepen zonder die groep (AC1, AC4) | Niet getest |
+| 31 | Scan opnieuw, hou de camera op de code en tik op "Join groep" | Eén bevestiging, dan "Je bent lid van ..." en de groep in je lijst (AC2, AC3, AC7) | Niet getest |
+| 32 | Scan dezelfde code nog eens en bevestig | "Je bent al lid van ...", de groep staat er één keer (AC6) | Niet getest |
+| 33 | Scan de QR-code van een website | "Geen QR-code van Bierapp", zonder knop om te joinen (AC5) | Niet getest |
+| 34 | Maak een QR-code met de tekst `BIERAPP:XXXXXX`, scan ze en bevestig | "Joinen mislukt" en "Deze code bestaat niet." (AC6) | Niet getest |
+| 35 | Open de scanner, ga naar een andere tab en kom terug. Zet daarna de app op de achtergrond | Het groene cameralampje gaat telkens uit. Terug op de scanner werkt de camera weer (AC9) | Niet getest |
+| 36 | Toon de QR-code op je gsm en scan ze met een tweede Android-toestel, als je er een hebt | De code wordt herkend (AC1 op Android) | Niet getest |
+| 37 | Zet TalkBack aan en scan een code | Het resultaat wordt vanzelf voorgelezen | Niet getest |
