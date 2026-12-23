@@ -21,7 +21,7 @@ const SESSION_KEY = 'sb-voorbeeld-auth-token';
 const PHOTO_ERROR = {
   message: "Niet al je foto's konden verwijderd worden. Je account bestaat nog. Controleer je internet en probeer opnieuw.",
 };
-const ACCOUNT_ERROR = { message: "Je foto's zijn verwijderd, maar je account bestaat nog. Probeer opnieuw." };
+const ACCOUNT_ERROR = { message: "Je foto's zijn verwijderd, maar we weten niet zeker of je account weg is. Probeer opnieuw." };
 
 let app;
 let fake;

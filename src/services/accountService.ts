@@ -2,7 +2,8 @@ import { clearSession } from './authService';
 import { deleteAllMyPhotos } from './photoService';
 import { supabase } from './supabaseClient';
 
-const ACCOUNT_DELETE_ERROR = "Je foto's zijn verwijderd, maar je account bestaat nog. Probeer opnieuw.";
+/** Zegt niet dat het account nog bestaat: valt het antwoord weg, dan kan het al verwijderd zijn (Story_009, review N29). */
+const ACCOUNT_DELETE_ERROR = "Je foto's zijn verwijderd, maar we weten niet zeker of je account weg is. Probeer opnieuw.";
 
 /** Verwijdert de login en alle gegevens in de database, met de functie uit 004_delete_account.sql (Story_009, BR-31 tot BR-35). */
 async function deleteAccountData(): Promise<void> {

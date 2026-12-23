@@ -381,7 +381,7 @@ Beperk het veld niet tot 30 tekens. Anders wordt een te lange naam stil afgeknip
 | --- | --- |
 | Bezig | "Je account wordt verwijderd. Sluit de app niet." |
 | Foto's verwijderen mislukt | "Niet al je foto's konden verwijderd worden. Je account bestaat nog. Controleer je internet en probeer opnieuw." |
-| Account verwijderen mislukt na de foto's | "Je foto's zijn verwijderd, maar je account bestaat nog. Probeer opnieuw." |
+| Account verwijderen mislukt na de foto's | "Je foto's zijn verwijderd, maar we weten niet zeker of je account weg is. Probeer opnieuw." |
 
 **Toestanden**
 
