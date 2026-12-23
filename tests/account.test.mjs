@@ -19,7 +19,7 @@ const outDir = mkdtempSync(join(tmpdir(), 'bierapp-account-'));
 const outFile = join(outDir, 'app.cjs');
 const SESSION_KEY = 'sb-voorbeeld-auth-token';
 const PHOTO_ERROR = {
-  message: "Niet al je foto's konden verwijderd worden. Je account bestaat nog. Controleer je internet en probeer opnieuw.",
+  message: "Niet al je foto's konden verwijderd worden. Controleer je internet en probeer opnieuw.",
 };
 const ACCOUNT_ERROR = { message: "Je foto's zijn verwijderd, maar we weten niet zeker of je account weg is. Probeer opnieuw." };
 
@@ -196,6 +196,19 @@ test('AC8: mislukt het account, dan blijft de sessie en lukt de tweede poging', 
   fake.fail = undefined;
   await app.deleteAccount();
   assert.equal(fake.store.size, 0);
+});
+
+test('is het account weg maar bleef het antwoord uit, dan beweert geen enkele fout dat het nog bestaat (review N34)', async () => {
+  fake.fail = 'rpc';
+  await assert.rejects(app.deleteAccount(), ACCOUNT_ERROR);
+  // Opnieuw proberen zonder internet: nu mislukt de stap van de foto's.
+  fake.fail = 'list';
+  await assert.rejects(app.deleteAccount(), (error) => {
+    assert.equal(error.message, PHOTO_ERROR.message);
+    assert.doesNotMatch(error.message, /account bestaat/);
+    return true;
+  });
+  assert.equal(accountCalls().length, 1);
 });
 
 test('BR-02: de opslag wordt gewist, ook als Supabase het uitloggen weigert', async () => {

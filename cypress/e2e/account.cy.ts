@@ -1,7 +1,7 @@
 import { stubBackend } from '../support/fakeBackend';
 
 const PHOTO_ERROR =
-  "Niet al je foto's konden verwijderd worden. Je account bestaat nog. Controleer je internet en probeer opnieuw.";
+  "Niet al je foto's konden verwijderd worden. Controleer je internet en probeer opnieuw.";
 const ACCOUNT_ERROR = "Je foto's zijn verwijderd, maar we weten niet zeker of je account weg is. Probeer opnieuw.";
 
 /** Foto's in de nagebootste opslag. */

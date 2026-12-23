@@ -16,8 +16,9 @@ const DELETE_PAGE_SIZE = 100;
 export const PHOTO_OPEN_ERROR = 'Deze foto kon niet geopend worden. Kies een andere foto.';
 const PHOTO_UPLOAD_ERROR =
   'Je foto kon niet geüpload worden. Je rating is nog niet gepost. Controleer je internet en probeer opnieuw.';
+/** Zegt niets over het account: na een poging zonder antwoord kan dat al weg zijn (Story_009, review N34). */
 const PHOTOS_DELETE_ERROR =
-  'Niet al je foto\'s konden verwijderd worden. Je account bestaat nog. Controleer je internet en probeer opnieuw.';
+  'Niet al je foto\'s konden verwijderd worden. Controleer je internet en probeer opnieuw.';
 const CAMERA_DENIED = 'Geen toegang tot je camera. Kies een foto uit je galerij of post zonder foto.';
 
 /** Op web bestaat de knop "Maak foto" niet (Story_004, AC5, BR-40). */
