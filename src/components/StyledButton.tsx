@@ -3,7 +3,7 @@ import { colors } from '../theme/colors';
 import { Spinner } from './primitives/Spinner';
 import { Text } from './primitives/Text';
 
-type ButtonVariant = 'primary' | 'secondary' | 'dark';
+type ButtonVariant = 'primary' | 'secondary' | 'dark' | 'danger';
 
 interface StyledButtonProps {
   label: string;
@@ -22,6 +22,7 @@ const TEXT_COLORS: Record<ButtonVariant, string> = {
   primary: colors.onAccent,
   secondary: colors.text,
   dark: colors.accent,
+  danger: colors.onAccent,
 };
 
 export function StyledButton({
@@ -67,5 +68,6 @@ const styles = StyleSheet.create({
   primary: { backgroundColor: colors.accent },
   secondary: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.text },
   dark: { backgroundColor: colors.onAccent },
+  danger: { backgroundColor: colors.error },
   disabled: { opacity: 0.7 },
 });

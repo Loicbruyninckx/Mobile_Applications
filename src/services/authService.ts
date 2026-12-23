@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import type { AuthError, PostgrestError, User as SupabaseUser } from '@supabase/supabase-js';
-import { supabase } from './supabaseClient';
+import { removeStoredSession, supabase } from './supabaseClient';
 import type { User } from '../types/User';
 
 const USERNAME_MIN = 3;
@@ -133,6 +133,16 @@ export async function logout(): Promise<void> {
   if (error) {
     throw toFriendlyError(error);
   }
+}
+
+/**
+ * Logt uit op dit toestel nadat het account verwijderd is, en wist de bewaarde sessie (Story_009, AC3, BR-02).
+ * Supabase kan het uitloggen weigeren of niet bereikbaar zijn. Daarom wist de app de opslag daarna altijd zelf.
+ * Gooit nooit een fout: het account bestaat niet meer, dus de gebruiker kan er niets mee.
+ */
+export async function clearSession(): Promise<void> {
+  await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+  await removeStoredSession().catch(() => undefined);
 }
 
 export async function getCurrentUser(): Promise<User | undefined> {

@@ -1,19 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { deleteAccount } from '../../src/services';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { Avatar } from '../../src/components/primitives/Avatar';
 import { Card } from '../../src/components/primitives/Card';
+import { Divider } from '../../src/components/primitives/Divider';
 import { InputField } from '../../src/components/primitives/InputField';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { Toast } from '../../src/components/primitives/Toast';
+import { DeleteAccountConfirm } from '../../src/components/DeleteAccountConfirm';
 import { MenuRow } from '../../src/components/MenuRow';
 import { StyledButton } from '../../src/components/StyledButton';
 import { colors } from '../../src/theme/colors';
 
-/** Toont de eigen gegevens, met de naam wijzigen (Story_008) en uitloggen. */
+/** Toont de eigen gegevens, met de naam wijzigen (Story_008), de privacyverklaring (Story_010), uitloggen en het account verwijderen (Story_009). */
 export default function ProfielScreen() {
-  const { user, logout, updateUsername, isLoading } = useAuthStore();
+  const { user, logout, updateUsername, clearUser, isLoading } = useAuthStore();
   const [logoutError, setLogoutError] = useState<string | undefined>();
 
   /** De naam in het veld. `undefined` betekent dat het veld dicht is. */
@@ -21,6 +25,28 @@ export default function ProfielScreen() {
   const [usernameError, setUsernameError] = useState<string | undefined>();
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState<string | undefined>();
+
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | undefined>();
+  const [isDeleting, setIsDeleting] = useState(false);
+  /** Hetzelfde als `isDeleting`, maar ook te lezen op het moment dat de gebruiker van tab wisselt. */
+  const isDeletingRef = useRef(false);
+
+  /** Sluit de bevestiging zonder iets te verwijderen (Story_009, AC2). */
+  const closeDelete = useCallback(() => {
+    setIsConfirmingDelete(false);
+    setDeleteError(undefined);
+  }, []);
+
+  // Een andere tab openen annuleert ook. Tijdens het verwijderen niet, anders ziet de gebruiker een fout nooit.
+  useFocusEffect(
+    useCallback(
+      () => () => {
+        if (!isDeletingRef.current) closeDelete();
+      },
+      [closeDelete],
+    ),
+  );
 
   useEffect(() => {
     if (toast === undefined) return;
@@ -59,6 +85,29 @@ export default function ProfielScreen() {
       setLogoutError(e instanceof Error ? e.message : 'Uitloggen is mislukt. Probeer opnieuw.');
     }
   };
+
+  /** Verwijdert het account. Lukt het, dan volgt het loginscherm. Bij een fout blijft de bevestiging open (Story_009, AC3, AC7 en AC8). */
+  const handleDelete = async () => {
+    if (isDeletingRef.current) return;
+    isDeletingRef.current = true;
+    setIsDeleting(true);
+    setDeleteError(undefined);
+    try {
+      await deleteAccount();
+      clearUser();
+    } catch (e) {
+      setDeleteError(e instanceof Error ? e.message : 'Verwijderen is mislukt. Probeer opnieuw.');
+    } finally {
+      isDeletingRef.current = false;
+      setIsDeleting(false);
+    }
+  };
+
+  if (isConfirmingDelete) {
+    return (
+      <DeleteAccountConfirm onConfirm={handleDelete} onCancel={closeDelete} isDeleting={isDeleting} error={deleteError} />
+    );
+  }
 
   return (
     <Stack flex={1}>
@@ -110,12 +159,22 @@ export default function ProfielScreen() {
           )}
           <Stack gap="sm">
             <Card>
+              <MenuRow label="Privacyverklaring" onPress={() => router.push('/privacy')} testID="privacy-row" />
+              <Divider />
               <MenuRow label="Uitloggen" onPress={handleLogout} isLoading={isLoading} danger testID="logout-button" />
             </Card>
             {logoutError !== undefined && (
               <Text color={colors.error} testID="logout-error">{logoutError}</Text>
             )}
           </Stack>
+          <Card>
+            <MenuRow
+              label="Account verwijderen"
+              onPress={() => setIsConfirmingDelete(true)}
+              danger
+              testID="delete-account-button"
+            />
+          </Card>
         </Stack>
       </Screen>
 

@@ -10,10 +10,14 @@ const BUCKET = 'photos';
 const MAX_WIDTH = 1280;
 const JPEG_QUALITY = 0.7;
 const SIGNED_URL_SECONDS = 60 * 60;
+/** Zoveel foto's per keer opvragen en verwijderen. Verwijderen kan met hoogstens 1000 tegelijk (ADR005). */
+const DELETE_PAGE_SIZE = 100;
 
 export const PHOTO_OPEN_ERROR = 'Deze foto kon niet geopend worden. Kies een andere foto.';
 const PHOTO_UPLOAD_ERROR =
   'Je foto kon niet geüpload worden. Je rating is nog niet gepost. Controleer je internet en probeer opnieuw.';
+const PHOTOS_DELETE_ERROR =
+  'Niet al je foto\'s konden verwijderd worden. Je account bestaat nog. Controleer je internet en probeer opnieuw.';
 const CAMERA_DENIED = 'Geen toegang tot je camera. Kies een foto uit je galerij of post zonder foto.';
 
 /** Op web bestaat de knop "Maak foto" niet (Story_004, AC5, BR-40). */
@@ -121,6 +125,42 @@ export async function uploadPhoto(uri: string): Promise<string> {
  */
 export async function removeUnusedPhoto(path: string): Promise<void> {
   await supabase.storage.from(BUCKET).remove([path]);
+}
+
+/**
+ * Geeft de paden van de eerste foto's in de eigen map (Story_009).
+ * Zonder geldige sessie geeft Supabase een lege lijst in plaats van een fout. Dan lijkt het alsof er geen foto's
+ * meer zijn. Daarom moet er voor en na het opvragen iemand ingelogd zijn, en nog altijd dezelfde gebruiker.
+ */
+async function listMyPhotoPaths(userId: string): Promise<string[]> {
+  const idBefore = await getCurrentUserId();
+  const { data, error } = await supabase.storage.from(BUCKET).list(userId, { limit: DELETE_PAGE_SIZE });
+  const idAfter = await getCurrentUserId();
+  if (error || idBefore !== userId || idAfter !== userId) {
+    throw new Error(PHOTOS_DELETE_ERROR);
+  }
+  return data.map((file) => `${userId}/${file.name}`);
+}
+
+/**
+ * Verwijdert alle foto's van de ingelogde gebruiker, ook als het er meer dan 100 zijn (Story_009, AC4 en AC7).
+ * Vraagt telkens opnieuw de eerste bladzijde op, want de lijst wordt korter. Stopt als de map leeg is.
+ * Gooit een Nederlandse fout als iets mislukt, of als Supabase zonder fout niets verwijdert. Anders blijft de lus draaien.
+ */
+export async function deleteAllMyPhotos(): Promise<void> {
+  try {
+    const userId = await getCurrentUserId();
+    let paths = await listMyPhotoPaths(userId);
+    while (paths.length > 0) {
+      const { data, error } = await supabase.storage.from(BUCKET).remove(paths);
+      if (error || data.length === 0) {
+        throw new Error(PHOTOS_DELETE_ERROR);
+      }
+      paths = await listMyPhotoPaths(userId);
+    }
+  } catch {
+    throw new Error(PHOTOS_DELETE_ERROR);
+  }
 }
 
 /**

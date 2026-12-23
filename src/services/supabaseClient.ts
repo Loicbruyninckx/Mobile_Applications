@@ -13,6 +13,9 @@ if (supabaseUrl === undefined || supabaseAnonKey === undefined) {
 
 const isNative = Platform.OS !== 'web';
 
+/** De naam waaronder de sessie bewaard wordt. Dit is de standaardnaam van Supabase, zodat bestaande logins blijven werken. */
+const SESSION_KEY = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
+
 /**
  * De gedeelde Supabase-client.
  * Op native staat de sessie in SecureStore en is er geen URL om een sessie uit te lezen (Story_001, ADR001).
@@ -20,11 +23,24 @@ const isNative = Platform.OS !== 'web';
  */
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
+    storageKey: SESSION_KEY,
     persistSession: true,
     autoRefreshToken: true,
     ...(isNative ? { storage: secureSessionStorage, detectSessionInUrl: false } : {}),
   },
 });
+
+/**
+ * Wist de bewaarde sessie rechtstreeks van het toestel, zonder Supabase (Story_009, BR-02).
+ * Op native uit SecureStore, op web uit localStorage. Gooit een fout als het toestel dat weigert.
+ */
+export async function removeStoredSession(): Promise<void> {
+  if (isNative) {
+    await secureSessionStorage.removeItem(SESSION_KEY);
+  } else {
+    localStorage.removeItem(SESSION_KEY);
+  }
+}
 
 // Native kent geen zichtbare of verborgen tab. Daarom vernieuwt Supabase het token alleen als de app open is (Story_001).
 if (isNative) {

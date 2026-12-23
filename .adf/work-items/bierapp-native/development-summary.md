@@ -541,3 +541,73 @@ Op de gsm ook:
 
 - **De naam komt ook in de metadata van Supabase Auth**, na `profiles`. De app gebruikt die metadata als ze zonder internet start. Anders stond daar na een herstart de oude naam. Mislukt alleen dat deel, dan komt er geen fout.
 - **Een emoji telt nu als één teken**, ook bij registreren. Zo telt de database ook. Vroeger kreeg je bij twee emoji's ten onrechte "al in gebruik".
+
+## Story_009 en Story_010: account verwijderen en privacyverklaring (taak 6c)
+
+- **Datum:** 23 december 2026
+- **Status:** gebouwd, **nog te testen met een wegwerpaccount, de echte Supabase en op toestel**
+- **Database:** `supabase/migrations/004_delete_account.sql`, **nog uit te voeren door Loïc**, vóór de app dit gebruikt
+- **Pakketten:** geen nieuwe
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `supabase/migrations/004_delete_account.sql` | Functie `delete_own_account()`: groepen overdragen, daarna de login verwijderen | 009: AC4 tot AC6, AC9, AC10 |
+| `src/services/accountService.ts` | Nieuw: de vaste volgorde foto's, account, sessie | 009: AC3, AC7, AC8 |
+| `src/services/photoService.ts` | `deleteAllMyPhotos`, per 100 tot de map leeg is | 009: AC4, AC7 |
+| `src/services/authService.ts`, `supabaseClient.ts`, `useAuthStore.ts` | Sessie altijd wissen, ook als Supabase het uitloggen weigert | 009: AC3, BR-02 |
+| `src/components/DeleteAccountConfirm.tsx`, `app/(app)/profiel.tsx` | Rode knop, uitleg en VERWIJDER typen | 009: AC1, AC2 |
+| `app/privacy.tsx`, `app/login.tsx`, `app/(app)/profiel.tsx` | De verklaring, met links op registreren en Profiel | 010: alle |
+| `BulletList.tsx`, `useScreenReaderFocus.ts`, `StyledButton.tsx`, `primitives/Text.tsx` | Lijst, focus voor de schermlezer, variant `danger`, rol van een kop | Design |
+| `tests/account.test.mjs`, `cypress/e2e/account.cy.ts` | Nieuw: unit tests en tests in de browser | Alle |
+
+### Controle
+
+| Criterium | Hoe nagekeken | Resultaat |
+| --- | --- | --- |
+| 009: AC1, AC2, AC3, AC7, AC8 | `account.cy.ts` en `account.test.mjs`, met een nagebootste Supabase | Geslaagd, **nog te testen met de echte Supabase** |
+| 009: AC4 | 250 nagebootste foto's in `account.test.mjs`, de cascade in een lokale Postgres | Geslaagd, **idem** |
+| 009: AC5, AC6, AC9, AC10 | 001 tot 004 in een lokale Postgres (PGlite), met nagebootste `auth` en `storage`. 004 is twee keer uitgevoerd. Staat niet in de repo | Geslaagd, **idem** |
+| 010: AC1 tot AC4, AC6 | `account.cy.ts` | Geslaagd op web, **de Android-terugknop is nog te testen** |
+| 010: AC5 | Elke zin vergeleken met de code | Enkele zinnen aangepast, zie hieronder |
+| DoD-1 | De andere nagebootste Cypress-tests en alle 57 unit tests | Geslaagd, op één wisselvallige test in `fonts.cy.ts` na |
+| DoD-2 | `npx tsc --noEmit` en `npx expo export -p web` | Alleen de bekende TS2307-fouten, export geslaagd |
+
+- **Niet uitgevoerd:** de Cypress-tests met de echte database. Er is geen echt account verwijderd.
+
+### Testplan met een nieuw wegwerpaccount
+
+**Nooit met je eigen, demo- of testaccounts: verwijderen is definitief.** Voer eerst `004_delete_account.sql` uit. Maak het wegwerpaccount W via registreren. Gebruik A en B alleen als leden, en verwijder ze niet.
+
+| # | Doe dit | Verwacht |
+| --- | --- | --- |
+| 1 | Open de privacyverklaring vanaf registreren en vanaf Profiel. Ga terug met de pijl en met de Android-terugknop | Terug op registreren, en terug op Profiel |
+| 2 | W maakt groep "Samen". A joint eerst, daarna B. W maakt ook groep "Alleen" | |
+| 3 | W post in "Samen" een rating met foto, locatie, een nieuw bier en een nieuw café. A post er ook een | Beide in de feed |
+| 4 | Tik als W op "Account verwijderen", typ `verwijder` en daarna VERWIJDER. Tik op "Annuleren" | De rode knop werkt alleen bij VERWIJDER, en er is niets weg |
+| 5 | Zet vliegtuigmodus aan en bevestig | Fout over de foto's, het account bestaat nog |
+| 6 | Zet internet aan en bevestig opnieuw | Loginscherm |
+| 7 | Sluit de app af, open ze opnieuw en log in als W | Loginscherm, daarna "E-mail of wachtwoord klopt niet." |
+| 8 | Bekijk "Samen" als A | De groep, A, B en de rating van A bestaan nog. W en zijn rating zijn weg |
+| 9 | Zoek als A het bier en het café van W | Nog te vinden |
+| 10 | Kijk in Supabase: Authentication, `groups` en Storage, map `photos/<id van W>` | W is weg, A is maker van "Samen", "Alleen" is weg, de map is leeg |
+
+Noteer het id van W vóór stap 6.
+
+Optioneel, met een tweede wegwerpaccount: zet meer dan 100 bestanden in zijn map via het dashboard van Supabase en verwijder het account. De map moet leeg zijn.
+
+### Afwijkingen en aandachtspunten
+
+- **De regio en het contactadres staan ingevuld**, geen invulvelden. `stories.md` (OQ-01) en `design.md` (OQ-02) zeggen dat jouw beslissing de invulvelden uit de taak vervangt.
+- **Enkele zinnen wijken af van `design.md`**, want ze klopten niet helemaal:
+  - Wachtwoord: een "onleesbare code" in plaats van "versleuteld".
+  - E-mail en ratings: "andere gebruikers zien ze niet" in plaats van "alleen jij", want de beheerder kan ze in Supabase bekijken.
+  - Locatie: "per foto één keer", want bij een nieuwe foto haalt de app ze opnieuw op.
+  - Kaart: Google Maps in plaats van "je kaartapp". De plaatsnaamdienst werkt alleen op Android.
+- **Nieuw bestand `accountService.ts`.** De architectuur noemt `authService` en `photoService`. Een apart bestand voorkomt dat die twee elkaar importeren.
+- **Een lege fotolijst telt alleen met een geldige sessie.** Anders zou een verlopen sessie (review N22) lijken op "geen foto's" en bleven foto's achter.
+- **Wie de verklaring opent, verliest een half ingevuld formulier** op registreren of Toevoegen. De schermen worden daarna opnieuw opgebouwd (`Slot`).
+- **Restrisico:** een foto die op hetzelfde moment nog geüpload wordt, bijvoorbeeld op een ander toestel, kan in Storage achterblijven.
+- **Wisselvallige test:** "toont de app ook als geen enkel lettertype laadt" in `fonts.cy.ts` mislukte in 2 van de 4 runs met deze wijziging, en slaagde in 1 run zonder. De fout is een lettertype dat bewust niet laadt en dat de test niet opvangt. De andere lettertypetests doen dat wel (T3). Niet aangepast, want dit valt buiten taak 6c.
+- **De focus van de schermlezer** op de titel is alleen op web getest, nog niet met TalkBack.

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useAuthStore } from '../src/state/useAuthStore';
 import { Badge } from '../src/components/primitives/Badge';
 import { InputField } from '../src/components/primitives/InputField';
@@ -15,8 +15,10 @@ import { colors } from '../src/theme/colors';
 
 type Mode = 'login' | 'register';
 
+/** Inloggen en registreren. Met `?mode=register` begint het scherm bij registreren (Story_010, AC1). */
 export default function LoginScreen() {
-  const [mode, setMode] = useState<Mode>('login');
+  const params = useLocalSearchParams<{ mode?: string }>();
+  const [mode, setMode] = useState<Mode>(params.mode === 'register' ? 'register' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState('');
@@ -30,6 +32,15 @@ export default function LoginScreen() {
   const switchMode = () => {
     setError('');
     setMode(isRegister ? 'login' : 'register');
+  };
+
+  /**
+   * Opent de privacyverklaring (Story_010, AC1). Dit scherm wordt daarna opnieuw opgebouwd.
+   * Daarom onthoudt de URL dat we bij registreren waren. Zo klopt ook de terugknop van Android.
+   */
+  const openPrivacy = () => {
+    router.setParams({ mode: 'register' });
+    router.push('/privacy');
   };
 
   const handleSubmit = async () => {
@@ -117,6 +128,9 @@ export default function LoginScreen() {
             size="lg"
             testID={isRegister ? 'register-button' : 'login-button'}
           />
+          {isRegister && (
+            <TextLink prefix="Lees onze" label="privacyverklaring" onPress={openPrivacy} testID="privacy-link" />
+          )}
           <TextLink
             prefix={isRegister ? 'Al een account?' : 'Nieuw hier?'}
             label={isRegister ? 'Inloggen' : 'Maak een account'}

@@ -1,4 +1,5 @@
 export * from './authService';
+export * from './accountService';
 export * from './itemService';
 export * from './groupService';
 export * from './ratingService';

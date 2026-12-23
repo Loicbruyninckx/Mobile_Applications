@@ -20,6 +20,7 @@ interface AuthState {
   register: (email: string, password: string, username: string) => Promise<void>;
   updateUsername: (username: string) => Promise<void>;
   logout: () => Promise<void>;
+  clearUser: () => void;
 }
 
 let stopListening: (() => void) | undefined;
@@ -100,4 +101,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       set({ isLoading: false });
     }
   },
+
+  /** Toont het loginscherm nadat het account verwijderd is, ook als Supabase het uitloggen niet meldde (Story_009, AC3). */
+  clearUser: () => set({ user: undefined, isAuthenticated: false }),
 }));

@@ -1,4 +1,5 @@
 import { Text as RNText, StyleSheet } from 'react-native';
+import { useScreenReaderFocus } from '../../hooks/useScreenReaderFocus';
 import { colors, fonts } from '../../theme/colors';
 
 type TextSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
@@ -15,6 +16,10 @@ interface TextProps {
   numberOfLines?: number;
   /** Laat de schermlezer een nieuwe melding vanzelf voorlezen (Story_003, design hoofdstuk 2). */
   announce?: boolean;
+  /** Duidt een titel aan als kop, zodat een schermlezer erheen kan springen (Story_010). */
+  accessibilityRole?: 'header';
+  /** Zet de schermlezer op deze tekst zodra ze verschijnt, bijvoorbeeld bij een bevestiging (Story_009). */
+  focusOnMount?: boolean;
   testID?: string;
 }
 
@@ -35,12 +40,16 @@ export function Text({
   underline = false,
   numberOfLines,
   announce = false,
+  accessibilityRole,
+  focusOnMount = false,
   testID,
 }: TextProps) {
+  const ref = useScreenReaderFocus(focusOnMount);
   const family = font ?? (size === 'xl' || size === 'xxl' ? 'display' : 'body');
 
   return (
     <RNText
+      ref={ref}
       style={[
         styles.base,
         styles[size],
@@ -49,6 +58,7 @@ export function Text({
         color !== undefined && { color },
       ]}
       numberOfLines={numberOfLines}
+      accessibilityRole={accessibilityRole}
       accessibilityLiveRegion={announce ? 'polite' : undefined}
       testID={testID}
     >
