@@ -150,6 +150,19 @@ De nieuwe test faalt op de oude code bij de veilige zones en de hotspot. `join-g
 - **Nog te testen op toestel:** lettertypes en iconen op elk scherm, en dat de app na het laadscherm vanzelf opent.
 - **Technische aanname:** 5 seconden is de langste wachttijd.
 
+### Opgelost na de Tussencontrole (punt 2)
+
+- **Datum:** 23 december 2026
+- **Probleem:** mislukten de lettertypes, dan startte de app zonder enig spoor.
+
+| Bestand | Wijziging |
+| --- | --- |
+| `src/hooks/useAppFonts.ts` | Schrijft een fout naar de console als het laden mislukt, en ook als het na 5 seconden nog niet klaar is. De app start zoals voordien |
+| `cypress/e2e/fonts.cy.ts` | 3 nieuwe tests: mislukt, te traag, en geen melding als het laden lukt |
+
+- **Controle:** de tests voor mislukt en te traag falen op de code van voordien en slagen nu, op web. De melding op Android is **nog te testen op toestel**.
+- **Niet opgelost:** punt 6 (T3). De nieuwe tests negeren die onafgehandelde fout van het icoon bewust.
+
 ## Story_003 en Story_004: foto bij een rating (taak 3)
 
 - **Datum:** 23 december 2026

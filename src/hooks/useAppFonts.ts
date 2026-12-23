@@ -16,7 +16,8 @@ const MAX_WAIT_MS = 5000;
  *
  * Android tekent tekst niet opnieuw als een lettertype later binnenkomt, dus daar wacht de app.
  * Mislukt het laden of duurt het langer dan `MAX_WAIT_MS`, dan start de app toch, met het
- * standaardlettertype. Op web wacht de app niet: de browser past de tekst zelf aan.
+ * standaardlettertype. Beide komen in de console, want op het scherm valt de oorzaak niet te zien.
+ * Op web wacht de app niet: de browser past de tekst zelf aan.
  *
  * @returns `true` zodra de app getoond mag worden.
  */
@@ -31,10 +32,20 @@ export function useAppFonts(): boolean {
   });
   const [timedOut, setTimedOut] = useState(false);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setTimedOut(true), MAX_WAIT_MS);
-    return () => clearTimeout(timer);
-  }, []);
+  const isFinished = loaded || error !== null;
 
-  return Platform.OS === 'web' || loaded || error !== null || timedOut;
+  useEffect(() => {
+    if (error !== null) console.error('De lettertypes konden niet geladen worden.', error);
+  }, [error]);
+
+  useEffect(() => {
+    if (isFinished) return;
+    const timer = setTimeout(() => {
+      console.error(`De lettertypes zijn na ${MAX_WAIT_MS / 1000} seconden nog niet geladen.`);
+      setTimedOut(true);
+    }, MAX_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [isFinished]);
+
+  return Platform.OS === 'web' || isFinished || timedOut;
 }
