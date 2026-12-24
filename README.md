@@ -4,22 +4,25 @@ Bierapp is een app voor studenten die met vrienden op café gaan. Je rate de spe
 
 - **Live PWA:** https://bierapp-loic.vercel.app
 
+- **Android-app (versie 2.0.0):** [LINK NAAR PREVIEW-BUILD]
+
+De PWA is opdracht 1 en staat live vanaf `main`. De native app is opdracht 2 en staat op de branch `opdracht-2-native`. Beide gebruiken dezelfde code en dezelfde database. De live PWA heeft de nieuwe functies van versie 2.0.0 nog niet.
+
 ### Schermen
 
 | Scherm | Wat je er doet |
 | --- | --- |
-| Inloggen / registreren | Een account maken of inloggen |
+| Inloggen / registreren | Een account maken of inloggen, en de privacyverklaring lezen |
 | Home | De groepsfeed: recente ratings van je vrienden, je week in cijfers, je topbier en het populairste café |
-| Toevoegen | Een bier zoeken of toevoegen en het een score (1–5), een review en een café geven |
+| Toevoegen | Een bier zoeken of toevoegen en het een score (1–5), een review en een café geven. Met een foto en je locatie als je dat wil |
 | Mijn ratings | Al je ratings, sorteerbaar op score of datum |
-| Groepen | Een groep maken, je uitnodigingscode delen of een groep joinen met een code |
-| Groepsdetail | De leden van een groep, en de uitnodigingscode die je met één tik kopieert |
-| Profiel | Je profiel bekijken en uitloggen |
-
+| Groepen | Een groep maken, of joinen met een code of (op Android) een QR-code |
+| Groepsdetail | De leden van een groep, de uitnodigingscode en de QR-code |
+| Profiel | Je gebruikersnaam wijzigen, de privacyverklaring lezen, uitloggen of je account verwijderen |
 
 ## Inloggen voor de lector
 
-Gebruik dit demo-account op de live PWA:
+Gebruik dit demo-account op de live PWA of in de Android-app:
 
 | |                |
 | --- |----------------|
@@ -28,6 +31,15 @@ Gebruik dit demo-account op de live PWA:
 
 Het account zit in een groep met een paar ratings, zodat de feed meteen gevuld is. Je kan ook zelf een account aanmaken via *Registreren*.
 
+> **Let op: verwijder het demo-account niet.** "Account verwijderen" op Profiel verwijdert het account definitief, met al zijn ratings en foto's, ook voor de live PWA. Niemand kan er dan nog mee inloggen. Wil je die functie testen, maak dan eerst een eigen testaccount via *Registreren*.
+
+## De Android-app installeren
+
+1. Open op je Android-gsm [LINK NAAR PREVIEW-BUILD] en download het `.apk`-bestand.
+2. Open het bestand. Vraagt Android of je apps uit deze bron wil toestaan, sta dat dan toe.
+3. Open Bierapp en log in met het demo-account of een eigen account.
+
+De app staat niet in de Play Store. Een iOS-versie is er niet.
 
 ## Het idee
 
@@ -46,10 +58,10 @@ Studenten proeven op café veel verschillende speciaalbieren, maar vergeten welk
 
 ### Wat ik bouw
 
-1. **Account:** registreren, inloggen en uitloggen.
-2. **Bier raten:** naam, brouwerij, stijl, score van 1 tot 5, een korte review en het café.
+1. **Account:** registreren, inloggen, uitloggen, je naam wijzigen en je account verwijderen.
+2. **Bier raten:** naam, brouwerij, stijl, score van 1 tot 5, een korte review en het café, met een foto en locatie als je dat wil.
 3. **Mijn ratings:** je persoonlijke lijst en top, sorteerbaar.
-4. **Vriendengroepen:** een groep maken en joinen met een uitnodigingscode van 6 tekens.
+4. **Vriendengroepen:** een groep maken en joinen met een uitnodigingscode van 6 tekens of een QR-code.
 5. **Groepsfeed:** de ratings van je groepsleden op het startscherm.
 
 ### Concurrenten
@@ -62,14 +74,180 @@ Studenten proeven op café veel verschillende speciaalbieren, maar vergeten welk
 **Verschil:** Untappd is een publiek netwerk voor bierfanaten. Bierapp is privé en draait rond je eigen vriendengroep en de cafés waar jullie samen komen.
 
 ## Roadmap
-**Opdracht 1 – PWA:** account, bier raten, mijn ratings, groepen, groepsfeed 
 
-**Opdracht 2 – native app:** foto van je bier met locatie, groep joinen via QR-code, meldingen
+**Opdracht 1, de PWA (1.0.0):** live. Account, bier raten, mijn ratings, groepen en groepsfeed.
 
+**Opdracht 2, de native app (2.0.0):** alles hieronder is gebouwd, maar nog niet afgewerkt. Alle stories staan in de tracker op `Doing`, omdat er nog tests op een gsm openstaan.
+
+| Onderdeel | Automatische tests (computer) | Test op een Android-gsm |
+| --- | --- | --- |
+| Ingelogd blijven na een herstart | Geslaagd | Nog te doen |
+| Alles zichtbaar naast notch en toetsenbord | Geslaagd voor de veilige zones, het toetsenbord is niet getest | Nog te doen |
+| Foto uit de galerij, alleen zichtbaar voor je groepen | Geslaagd | Nog te doen |
+| Foto maken met de camera | Gedeeltelijk: de camera zelf werkt niet in deze tests | Nog te doen |
+| Locatie bij een foto | Geslaagd | **Geslaagd** |
+| Groep joinen met een QR-code | Gedeeltelijk: scannen kan niet in deze tests | Nog te doen |
+| Melding zonder internet, je formulier blijft staan | Geslaagd | Nog te doen |
+| Gebruikersnaam wijzigen | Geslaagd | Nog te doen |
+| Account verwijderen | Geslaagd, in de echte database alleen met een leeg account | Nog te doen |
+| Privacyverklaring | Geslaagd | Nog te doen |
+| Code en labels volgens de schoolregels | Geslaagd | Nog te doen (TalkBack) |
+
+**Nog te doen:** de open tests op een gsm en de gebruikerstest.
+
+**Niet in deze versie:** pushmeldingen, publicatie in de stores, ratings bewaren zonder internet, e-mail of wachtwoord wijzigen, en iOS.
+
+## Zelf installeren
+
+### Vereisten
+
+- Node.js 22 of hoger, met npm
+- Een eigen Supabase-project
+- Voor de native app: een Android-gsm of een Android-emulator (Android 7 of hoger), en een Expo-account om een build te maken
+
+### Installatie
+
+```sh
+git clone https://github.com/Loicbruyninckx/Mobile_Applications.git
+cd Mobile_Applications
+git checkout opdracht-2-native
+npm install
+```
+
+Maak in de hoofdmap een bestand `.env` met deze twee variabelen. De waarden staan in je Supabase-project. Gebruik de publieke `anon`-sleutel, nooit de `service_role`-sleutel.
+
+```sh
+EXPO_PUBLIC_SUPABASE_URL=
+EXPO_PUBLIC_SUPABASE_ANON_KEY=
+```
+
+`.env` staat niet in git. Herstart Expo als je het bestand wijzigt.
+
+### Database
+
+Voer in de SQL Editor van Supabase de bestanden uit `supabase/migrations/` uit, één voor één en in deze volgorde:
+
+| Bestand | Wat het doet |
+| --- | --- |
+| `001_init.sql` | Tabellen, toegangsregels en de opslag voor foto's. Alleen op een lege database, één keer |
+| `002_photo_privacy.sql` | Een foto is alleen zichtbaar voor wie de rating of het profiel mag zien |
+| `003_rating_location.sql` | De locatie bij een rating |
+| `004_delete_account.sql` | De functie om je account te verwijderen |
+| `005_delete_account_lock.sql` | Vervangt de functie uit 004, zodat een groep niet verdwijnt als twee leden tegelijk hun account verwijderen |
+
+002 tot 005 mag je opnieuw uitvoeren. **Voer je 004 opnieuw uit, voer dan daarna ook 005 opnieuw uit**, anders staat de oude functie terug.
+
+`supabase/seed.sql` is alleen nodig voor de Cypress-tests. Het maakt een testbier, een testcafé en de groep "Testgroep" (code `TEST01`). Maak eerst de accounts `test1@test.be` en `test2@test.be` aan in Supabase bij Authentication, anders stopt het script.
 
 ## Starten
+
+**Op web**, daarna te openen op http://localhost:8081:
 
 ```sh
 npm run web
 ```
 
+**Op Android, met de development build.** De app gebruikt native onderdelen, dus Expo Go volstaat niet.
+
+1. Maak één keer een build en installeer die op je gsm of emulator:
+
+   ```sh
+   npx eas-cli build --platform android --profile development
+   ```
+
+   Het project is gekoppeld aan het Expo-account van Loïc. Met een ander account moet je eerst `owner` en `extra.eas.projectId` in `app.json` vervangen door die van jezelf.
+
+2. Start de server en open de app:
+
+   ```sh
+   npm run start -- --dev-client
+   ```
+
+   Zitten je gsm en computer niet op hetzelfde netwerk, gebruik dan `npm run tunnel -- --dev-client`.
+
+**De preview-build** (een `.apk` die zonder computer werkt) maak je met `npx eas-cli build --platform android --profile preview`. Zet de twee variabelen uit `.env` dan ook op expo.dev, bij de omgeving `preview`.
+
+**De basiscomponenten bekijken** kan in Storybook met `npm run storybook`.
+
+## Tests
+
+| Commando | Wat het test |
+| --- | --- |
+| `npm run test:unit` | Unit tests met Vitest |
+| `node --test tests/*.test.mjs` | De oudere tests van services en componenten |
+| `npm run cypress:run` | Alle Cypress-tests in de browser |
+| `npm run cypress:open` | Cypress met een venster, om één test te kiezen |
+| `npx tsc --noEmit` | De types. De fouten TS2307 in `*.stories.tsx` zijn bekend |
+
+Voor Cypress:
+
+1. Voer `supabase/seed.sql` uit, zie [Database](#database). Zet e-mailbevestiging uit in Supabase, anders faalt de registratietest.
+2. Kopieer `cypress.env.example.json` naar `cypress.env.json` en vul de gegevens van de twee testaccounts in. Dat bestand staat niet in git.
+3. Start `npm run web` en laat het draaien. Start Cypress in een tweede terminal.
+
+Een deel van de Cypress-tests schrijft in de database uit je `.env` en ruimt daarna op. Gebruik dus alleen testaccounts.
+
+De resultaten staan in `.adf/work-items/bierapp-native/test-results.md`.
+
+## Mappenstructuur
+
+| Map | Inhoud |
+| --- | --- |
+| `app/` | Schermen en navigatie. `app/(app)/` is het deel na het inloggen |
+| `src/components/primitives/` | Basiscomponenten, met Storybook-stories |
+| `src/components/` | Componenten opgebouwd uit de basiscomponenten |
+| `src/services/` | Alle aanvragen naar Supabase, en camera, locatie en netwerk |
+| `src/state/`, `src/hooks/`, `src/types/`, `src/utils/`, `src/theme/` | Login, hooks, types, hulpfuncties, kleuren en fonts |
+| `supabase/` | Migraties en testdata |
+| `tests/`, `cypress/` | Unit tests en tests in de browser |
+| `public/` | Iconen en bestanden voor de PWA |
+| `.adf/` | Documenten van het Augmented Delivery Framework |
+
+## Werken met het Augmented Delivery Framework
+
+De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework (ADF) v1.3, uit de gastlezing. Elke rol schrijft een document dat de volgende rol gebruikt. Er is **één rol per chat**. Start een rol in Claude Code met `claude --agent <naam>`.
+
+| # | Rol | Taak |
+| --- | --- | --- |
+| 1 | `adf-context` | De projectcontext bijhouden |
+| 2 | `adf-analysis` | Wensen omzetten in requirements |
+| 3 | `adf-architecture` | Technische keuzes vastleggen |
+| 4 | `adf-story-writer` | Kleine, testbare stories schrijven |
+| 5 | `adf-designer` | De schermen ontwerpen |
+| 6 | `adf-development` | Bouwen |
+| 7 | `adf-code-reviewer` | De code nakijken |
+| 8 | `adf-testing` | Testen |
+| 9 | `adf-documenter` | Documenteren |
+
+- `adf-designer` zit niet in het framework. Die rol voegde ik zelf toe, zodat het ontwerp vastligt voor het bouwen.
+- De rollen staan in `.github/agents/`, de startbestanden voor Claude Code in `.claude/agents/`.
+- De documenten staan in `.adf/`, die van de native app in `.adf/work-items/bierapp-native/`.
+- Jira en Confluence gebruik ik niet. De invoer gebeurt met de hand.
+
+## Bekende beperkingen
+
+**Nog niet bewezen**
+
+- **Op een gsm is alleen de locatie bij een foto getest** (OnePlus Nord 3 5G, Android 16). Of de camera, het scannen, ingelogd blijven, het toetsenbord, vliegtuigmodus en TalkBack op Android goed werken, is nog niet nagekeken.
+- Een account met foto's, ratings en groepen verwijderen is nog niet getest in de echte database.
+
+**In de app**
+
+- Je hebt internet nodig om ratings te zien en te posten. De app bewaart ze niet zonder internet.
+- Je formulier blijft staan na een fout, maar niet als je de app afsluit of de privacyverklaring opent.
+- Een geposte rating, foto of locatie kan je in de app niet aanpassen of apart verwijderen.
+- Op een heel trage verbinding kan posten of het laden van je groepen lang blijven draaien, want er is geen tijdslimiet.
+- Zonder internet starten met een verlopen login duurt ongeveer 25 seconden. Daarna zie je het loginscherm, tot de verbinding terug is.
+- Uitloggen op één toestel logt je ook uit op je andere toestellen.
+- Typ je een café terwijl je rating gepost wordt, dan gaat die tekst verloren.
+- Enkele meldingen zijn onduidelijk of blijven te lang staan. Zo staat er "Groep niet gevonden" als een groep door een fout niet geladen is.
+- Een schermlezer leest niet elke foutmelding vanzelf voor.
+
+**Privacy en beveiliging**
+
+- Een groepscode vervalt niet, en er is geen eigen limiet op het raden van codes.
+- Een link naar een foto blijft tot 1 uur werken, ook voor wie intussen geen toegang meer heeft.
+- Verwijder je je account terwijl er nog een foto geüpload wordt, dan kan dat bestand in de opslag achterblijven. Andere gebruikers zien het niet.
+- De database beperkt de grootte en het type van foto's niet. De app verkleint ze wel eerst.
+- Met een eigen aanvraag buiten de app om kan een gebruiker zijn profiel rechtstreeks verwijderen. Zijn groepen verdwijnen dan ook voor de andere leden.
+- `npm audit` meldt 57 kwetsbaarheden in pakketten (24 december 2026). De kritieke zitten in ontwikkel- en bouwtools. Draai Storybook daarom niet op een openbaar netwerk.
