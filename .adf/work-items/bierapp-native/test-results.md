@@ -759,3 +759,100 @@ De nieuwe tests gebruiken de echte database:
 - Niets op een gsm. De open toesteltests hierboven blijven gelden.
 - Een echt account verwijderen dat foto's, ratings of groepen heeft (test 51 tot 54).
 - Of `005_delete_account_lock.sql` al in Supabase staat.
+
+## Eindrapport
+
+- **Datum:** 24 december 2026, code van commit `3e286b1` (taak 9)
+- **Kort:** alle automatische tests slagen. Geen blokkerende punten in de code gevonden. Drie belangrijke punten vragen iets van Loïc, geen van de drie is een codefout. **Op toestel is alleen Story_005 getest**, de andere stories nog niet.
+
+### Punten
+
+E1 tot E11 zijn nieuw in dit rapport, of samengevat uit eerdere open punten. "Gelezen" betekent: gezien in de code, niet uitgeprobeerd.
+
+| # | Punt | Ernst | Bestand | Voorstel |
+| --- | --- | --- | --- | --- |
+| E1 | **Bijna niets is op een gsm getest.** Alleen test 21 tot 28 (Story_005) zijn gedaan. Camera, QR scannen, ingelogd blijven, notch, toetsenbord, vliegtuigmodus en TalkBack zijn op Android onbewezen | Belangrijk | `gsm-tests.md`, en de toesteltabellen hierboven | Loïc: voer de open toesteltests uit met de build, te beginnen met 1, 4, 5, 13, 30, 31 en 39 |
+| E2 | **Onbekend of migratie 005 in Supabase staat.** Zonder 005 kan een groep verdwijnen als de maker en zijn opvolger tegelijk hun account verwijderen (N26). De kans is heel klein. De app werkt ook met alleen 004 | Belangrijk | `supabase/migrations/005_delete_account_lock.sql` | Loïc: voer 005 uit. Het script is herhaalbaar, dus twee keer uitvoeren kan geen kwaad |
+| E3 | **Wie het demo-account uit de README gebruikt, kan het definitief verwijderen.** Dat kan sinds Story_009 via Profiel. Een lector die die functie test, sluit daarmee de demo voor iedereen af. Het wachtwoord in de README is een bewuste keuze, dit gevolg is nergens genoteerd. Gelezen, niet uitgeprobeerd | Belangrijk | `README.md`, `app/(app)/profiel.tsx` | Zet in de README dat je daarvoor een nieuw account maakt (`adf-documenter`), en kijk voor het indienen na of de demo-login nog werkt |
+| E4 | `npm audit` meldt 57 kwetsbaarheden, waarvan 7 kritiek. De kritieke zitten in ontwikkel- en bouwtools (`storybook`, `vite`, `vitest`, `tinypool`, `tar`, `shell-quote`, `cross-spawn`). In de webbundel van de app is `decode-uri-component` teruggevonden: een kwaadaardige link kan de app laten vastlopen. Er lekken geen gegevens door | Klein | `package-lock.json` | Niet meer wijzigen vlak voor de build. Draai Storybook niet op een openbaar netwerk. Bekijk `npm audit fix` zonder `--force` na het indienen, met alle tests erna |
+| E5 | **Een gebruiker mag zijn eigen profielrij rechtstreeks verwijderen.** De app doet dat nergens, maar met een eigen aanvraag aan de API kan het. Zijn groepen verdwijnen dan ook voor de andere leden, tegen BR-33 in, en zijn login blijft bestaan. Gelezen | Klein | `001_init.sql`, `profiles_delete_self` | Aanvaarden, of die policy later weghalen in een nieuwe migratie. `delete_own_account` heeft ze niet nodig |
+| E6 | De migratie stelt voor de bucket `photos` geen maximumgrootte en geen bestandstype in. Wie ingelogd is, kan buiten de app om grote of andere bestanden in zijn eigen map zetten. Of er in Supabase zelf een limiet staat, is niet nagekeken | Klein | `001_init.sql`, `storage.buckets` | Loïc: zet in Supabase bij de bucket een limiet, bijvoorbeeld 5 MB en alleen `image/jpeg` |
+| E7 | Er is geen eigen limiet op het raden van groepscodes, en een code vervalt niet. Raden is onwaarschijnlijk: er zijn bijna 900 miljoen codes. Gelezen | Klein | `001_init.sql`, `join_group_by_code` | Aanvaarden voor dit schoolproject |
+| E8 | **Documenten lopen achter.** `project-context.md` zegt nog dat er geen native code en geen unit tests zijn, en dat elke gebruiker alle foto's kan lezen. `architecture.md` (hoofdstuk 7) en `stories.md` noemen beantwoorde vragen nog open, zoals het contactadres | Klein | `.adf/project-context.md`, `.adf/architecture/architecture.md`, `stories.md` | `adf-context`, `adf-architecture` en `adf-story-writer` |
+| E9 | De tracker zegt dat Story_005 nog op toestel te testen is, maar test 21 tot 28 zijn geslaagd. Ook "nog te testen met de echte Supabase" bij Story_008 klopt niet meer | Klein | `story-execution-tracker.md` | `adf-development` werkt de opmerkingen bij |
+| E10 | De README beschrijft alleen de PWA: geen foto, locatie, QR-code of account verwijderen, en niets over de Android-build of de tests | Klein | `README.md` | `adf-documenter` |
+| E11 | `npx expo-doctor` haalt 17 van 18: de scriptnaam `storybook` is gelijk aan het programma. Bekend en zonder gevolg voor de build | Klein | `package.json` | Aanvaarden |
+
+**Al eerder genoteerd en nog open, allemaal klein:**
+
+- In `code-review.md`: N38 tot N42, de rest van N37, N6, N19, N20, N21 en N30.
+- In dit bestand: punt 7, 9, 13, 14 en 17 tot 21.
+- Aanvaard door Loïc: N3, N27, N31, en punt 5 en 8 van de Tussencontrole.
+
+### Uitgevoerde controles
+
+| Commando | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | 21 fouten, allemaal de bekende TS2307 in `*.stories.tsx`. Met `-p cypress/tsconfig.json`: geen fouten |
+| `npm run test:unit` | 95 van 95 |
+| `node --test tests/*.test.mjs` | 97 van 97 |
+| `npm run cypress:run`, met `npm run web` ernaast | **139 van 139** in 23 bestanden, 1 keer gedraaid in 8 min 26 s, zonder hapering |
+| `npx expo export -p web` | Geslaagd |
+| `npx expo-doctor` | **Gefaald op 1 van 18**, zie E11 |
+| `npx expo install --check` | Versies in orde |
+| `npm audit` | **57 kwetsbaarheden:** 7 kritiek, 20 hoog, 30 matig. Zonder devDependencies 47: 3 kritiek, 18 hoog, 26 matig. `npm audit fix` is niet uitgevoerd |
+
+**Testdata na de suite:** nagekeken met een tijdelijke Cypress-test, die niet in de repo staat. Er waren geen testratings en geen testgroepen meer, test2 is geen lid van Testgroep, en de namen van test1 en test2 zijn die uit `seed.sql`. In de eerste versie van die controle faalden 2 van de 6 tests door een foute verwachting van mij: ik dacht dat de naam in de login gelijk moest zijn aan die in het profiel, maar bij deze accounts is die leeg. Losse foto's zonder rating zijn niet te controleren met de bestaande taken.
+
+### Beveiliging
+
+| Controle | Oordeel | Bewijs |
+| --- | --- | --- |
+| Geen geheimen in code of git | In orde | Gezocht op sleutels, tokens en `service_role` in de bestanden en de volledige geschiedenis van alle branches. Alleen de bewuste demo-login in de README. Ook de webbundel bevat geen geheime sleutel |
+| `.env` en `cypress.env.json` | In orde | Beide genegeerd en in geen enkele commit. Niet geopend |
+| RLS op elke tabel | In orde | Staat aan op alle 7 tabellen. `access-database.cy.ts` bewijst dat een bezoeker zonder login niets ziet |
+| Migraties 002 tot 005 | In orde, geen te ruime rechten | Gelezen. `delete_own_account` werkt alleen voor `auth.uid()`, heeft een leeg `search_path` en is niet uitvoerbaar zonder login. Zie E5 tot E7 voor 001 |
+| Foto's en locatie alleen voor eigenaar en gekozen groepen | In orde | `photo-privacy.cy.ts` en `location-privacy.cy.ts` met de echte database, ook met een vreemd fotopad. Een link werkt tot 1 uur, dat is aanvaard (ADR002) |
+| Sessie in SecureStore op native | In orde in de code | `supabaseClient.ts`, en 16 unit tests met een nagebootste opslag. Niet op toestel bewezen |
+| Alleen gebruikte toestemmingen | In orde, op de aanvaarde N3 na | Berekend manifest: camera en locatie. Microfoon en achtergrondlocatie worden verwijderd. Opslag en `SYSTEM_ALERT_WINDOW` zijn aanvaard. Ook `VIBRATE` staat erin, uit de basis van Expo |
+| Geen e-mails, tokens of locaties in logs | In orde | Alleen 2 keer `console.error`, over lettertypes (`useAppFonts.ts`) |
+
+### Schoolregels
+
+| Regel | Oordeel |
+| --- | --- |
+| Mappenstructuur | In orde: vergeleken met `main` zijn er alleen mappen bijgekomen |
+| UI uit primitives | In orde, op enkele rechtstreekse `View`- en `Pressable`-bouwstenen in eigen componenten na |
+| Geen `null`, `never` of `as` | In orde: geen `as` of `never`. `null` alleen waar Expo, React of Supabase het verplicht, zoals in de lijst van `development-summary.md` |
+| API-calls in `src/services` | In orde: geen daarbuiten |
+| Kleuren en fonts uit `colors.ts` | In orde: geen kleurcodes daarbuiten |
+| Knoppen minstens 48 hoog | In orde op de schermen. Vier ongebruikte basiscomponenten niet (N32) |
+| Label en rol op alles wat klikbaar is | In orde: elke `Pressable` en klikbare `Card` nagekeken met de TypeScript-parser |
+| Nederlandse teksten | In orde, behalve de standaardpagina van Expo bij een onbekende URL (punt 19) |
+
+### Stories naast de code
+
+Alle 11 stories staan op `Doing`. Dat klopt zolang de toesteltests openstaan. Er ontbreekt geen gebouwd onderdeel.
+
+| Story | In de code | Automatisch | Op toestel |
+| --- | --- | --- | --- |
+| 001 Ingelogd blijven | Aanwezig | Geslaagd | Niet getest |
+| 002 Veilige zones en toetsenbord | Aanwezig | Geslaagd op web | Niet getest |
+| 003 Foto uit de galerij | Aanwezig | Geslaagd, met de echte database | Niet getest |
+| 004 Foto maken | Aanwezig | Alleen dat de knop op web ontbreekt, en de unit tests | Niet getest |
+| 005 Locatie | Aanwezig | Geslaagd, met de echte database | **Geslaagd door Loïc** (21 tot 28) |
+| 006 QR-code | Aanwezig | QR tonen en tekst controleren geslaagd. Scannen kan niet op web | Niet getest |
+| 007 Zonder internet | Aanwezig | Geslaagd | Niet getest |
+| 008 Gebruikersnaam | Aanwezig | Geslaagd, met de echte database | Niet getest |
+| 009 Account verwijderen | Aanwezig | Geslaagd. In de echte database alleen met een leeg account | Niet getest |
+| 010 Privacyverklaring | Aanwezig, contactadres ingevuld | Geslaagd | Niet getest |
+| 011 Schoolregels | Aanwezig | Geslaagd | Niet getest (TalkBack) |
+
+### Niet gecontroleerd
+
+- Alles op een gsm behalve Story_005, een EAS-build en het echte manifest daarvan.
+- Welke migraties en instellingen precies in Supabase staan. De tests bewijzen dat 002, 003 en de functie van 004 werken. Voor 005 bestaat geen test.
+- Een account met foto's, ratings en groepen verwijderen in de echte database (test 51 tot 54).
+- De live PWA op Vercel, het demo-account en Storybook.
+
+**Conclusie:** er is niets gevonden dat de preview-build technisch tegenhoudt. Dit is geen goedkeuring: E1 en E2 staan nog open, en Loïc beslist.
