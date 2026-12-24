@@ -856,3 +856,59 @@ Alle 11 stories staan op `Doing`. Dat klopt zolang de toesteltests openstaan. Er
 - De live PWA op Vercel, het demo-account en Storybook.
 
 **Conclusie:** er is niets gevonden dat de preview-build technisch tegenhoudt. Dit is geen goedkeuring: E1 en E2 staan nog open, en Loïc beslist.
+
+## Voorlopige eindcontrole
+
+- **Datum:** 24 december 2026, commit `9b3fd19` (controle 1 tot 5 van taak 13)
+- **Kort:** alle opnieuw gedraaide commando's gaven het verwachte resultaat. **Nog niet klaar om in te dienen:** de link naar de build ontbreekt, en bijna alle tests op een gsm en taak 11 en 12 moeten nog gebeuren. Dit is geen goedkeuring, Loïc beslist.
+
+| # | Controle | Oordeel | Bewijs |
+| --- | --- | --- | --- |
+| 1 | `git status` leeg op `opdracht-2-native` | In orde | Leeg bij de start. De branch stond toen 10 commits voor op de laatst bekende stand van GitHub |
+| 2 | `.adf`, `.github/agents`, `.claude/agents` en `CLAUDE.md` in git | In orde | Alle vier in git, met 9 rollen in elk van de twee agentmappen |
+| 2 | `.env` en `cypress.env.json` niet in git | In orde | Beide genegeerd en in geen enkele commit van alle branches. Niet geopend |
+| 3 | Invulvelden in `README.md` | **Door Loïc te controleren** | `[LINK NAAR PREVIEW-BUILD]` staat er nog 2 keer (regel 7 en 38). Dat blokkeert het indienen |
+| 3 | Invulvelden in `.adf` | In orde | `documentation.md` verwijst naar het veld hierboven. `[CONTACTADRES]` en `[REGIO SUPABASE]` staan alleen nog in uitleg over velden die al beantwoord zijn |
+| 3 | Invulvelden in de privacytekst | In orde | Geen. Contactadres en regio zijn ingevuld |
+| 4 | Commando's | In orde | Zie de tabel hieronder |
+| 5 | Vereisten | Deels in orde, deels door Loïc te controleren | Zie "Vereisten" |
+
+### Commando's
+
+| Commando | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Exitcode 2, met 21 fouten: allemaal de bekende TS2307 van `@storybook/react` in `*.stories.tsx` |
+| `npm run test:unit` | 95 van 95 |
+| `npx expo export -p web` | Geslaagd, naar een tijdelijke map buiten de repo |
+| `node --test tests/*.test.mjs` (extra) | 97 van 97 |
+| `npm run cypress:run` | **Niet opnieuw gedraaid.** De laatste run blijft 139 van 139 op `3e286b1` |
+
+**Waarom Cypress niet opnieuw:** sinds `3e286b1` zijn alleen documenten en het versienummer in `app.json`, `package.json` en `package-lock.json` gewijzigd. Geen enkel bestand in `app/`, `src/`, `cypress/` of `supabase/` is anders, en de code gebruikt het versienummer niet. De JavaScript-bundel van nu is ook byte voor byte gelijk aan die in `dist` van het Eindrapport.
+
+### Vereisten
+
+De lijst komt uit taak 13. De officiële opgave staat niet in de repo en is dus niet nagelezen.
+
+| Vereiste | Oordeel | Reden |
+| --- | --- | --- |
+| Lost een echt probleem op | Door Loïc te controleren | Probleem en doelgroep staan in de README. De gebruikerstest (taak 11) en de verwerking (taak 12) zijn nog niet gedaan |
+| Werkt op Android | Door Loïc te controleren | Alleen Story_005 is op een gsm getest. Er is nog geen preview-build van deze code |
+| Werkt als PWA | In orde op de computer, live door Loïc te controleren | De webbuild lukt en de webtests slaagden op `3e286b1`. De live PWA is niet geopend en draait vanaf `main`, zonder de nieuwe functies |
+| Werkt volledig | Door Loïc te controleren | Alle 11 stories zijn gebouwd en automatisch getest, met de beperkingen uit het Eindrapport. Ze staan op `Doing` tot de gsm-tests gedaan zijn |
+| E2E getest | In orde op web | 139 van 139 op `3e286b1`. Cypress test de Android-app zelf niet |
+| Starter-codebase en richtlijnen gevolgd | In orde | Vergeleken met `main` is geen enkel bestand verwijderd of verplaatst. De schoolregels zijn nagekeken in het Eindrapport, en de code is sindsdien gelijk |
+| ADF en agents gecommit | In orde lokaal | Loïc moet de laatste commits nog pushen, anders ziet de lector ze niet |
+
+### README en documentation.md (steekproef)
+
+In orde. Nagekeken: de testaantallen, de stand per story, toestel en Android-versie, de vijf migraties, de scripts, de poort, de testaccounts, de profielen in `eas.json`, de versie en de bekende beperkingen. Er staan geen onbewezen resultaten op een gsm of van een gebruikerstest in.
+
+Niet nagekeken: of het demo-account nog werkt en in een groep met ratings zit.
+
+### Wat nog openstaat voor Loïc
+
+- **Blokkeert het indienen:** de preview-build en de link in de README, de open gsm-tests, en taak 11 en 12.
+- Migratie 005 uitvoeren in Supabase, als dat nog niet gebeurd is (E2). Doe dat voor test 51 tot 54.
+- De laatste commits pushen, en de live PWA en het demo-account nakijken.
+
+Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
