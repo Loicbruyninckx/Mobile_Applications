@@ -545,3 +545,57 @@ Geen.
 | Verschil tussen 004 en 005 | Alleen de vergrendeling en commentaar |
 | Volledige Cypress-suite | **Niet uitgevoerd in deze review.** Ze liep nog in een andere chat. In `development-summary.md:708` staat daarom nog `@@CY@@` in plaats van een resultaat |
 | Webbuild, 005 in een echte Postgres, en een toestel | Niet uitgevoerd |
+
+## Hercontrole van N25 en N33 tot N37
+
+- **Datum:** 24 december 2026
+- **Bekeken:** `1ba4736` (N33), `728add0` (N34), `6fe6b65` (N35), `9b08e95` (N36) en `b545bad` (samenvatting en tracker). Ook `56762f8` (`design.md`) en `1b38abf` (`architecture.md`)
+- **Advies:** **geslaagd met opmerkingen**. Geen blokkerende of belangrijke punten, wel vijf kleine (N38 tot N42)
+
+### Blokkerend
+
+Geen.
+
+### Status per punt
+
+| Punt | Status | Bewijs |
+| --- | --- | --- |
+| N25 ontwerp groepen | **Opgelost** in `56762f8` | Teksten, toestanden en volgorde vergeleken met `toevoegen.tsx`: gelijk |
+| N33 getypt café | **Opgelost** | Elke weg naar "Post rating" met tekst en zonder gekozen café stopt met een melding, ook na "Wijzig". "Annuleren" maakt het veld leeg. Test in de browser geslaagd. Eén rest: tekst die je tijdens het posten typt (N41) |
+| N34 "account bestaat nog" | **Opgelost** | De zin komt in `app/` en `src/` niet meer voor. Unit tests en `account.cy.ts` geslaagd |
+| N35 verlopen sessie | **Opgelost** | Zelf nagebootst in de browser met een verlopen sessie: zoeken naar een bier en het groepsdetail geven na ongeveer 25 seconden een fout, en er vertrekt geen aanvraag zonder login. Zoeken naar een café: unit test en code gelezen |
+| N36 melding over het café | **Opgelost** | Verdwijnt na kiezen, bevestigen, annuleren, openen en leegmaken. Andere meldingen blijven staan. Test in de browser geslaagd |
+| N37 documenten | **Half opgelost** | `design.md` en `architecture.md` kloppen. Het commentaar in `src/services/accountService.ts:8` noemt nog alleen `004_delete_account.sql`, terwijl 005 die functie vervangt. Klein, geen gevolg voor de gebruiker. Voor `adf-development` |
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N38 | Klein | **Een oude veldfout staat er nog bij een nieuw formulier.** Tik in "Nieuw café" of "Nieuw bier" op "Gebruik dit ..." met een fout, sluit Toevoegen en open het formulier opnieuw. De fout staat er meteen, voor je iets doet. Ze verdwijnt pas na een geldige bevestiging of "Annuleren". Bestond al. **Nagebootst** in de browser, voor beide | `app/(app)/toevoegen.tsx`, `resetForm` | Wis daar ook `beerFormError` en `cafeFormError` |
+| N39 | Klein | **"Groep niet gevonden" staat ook boven een laadfout.** De uitleg eronder klopt ("De groep kon niet geladen worden."), de titel spreekt ze tegen. Bestond al, en `design.md:188` vraagt het zo. **Nagebootst** met een serverfout en met een verlopen sessie | `app/(app)/groepen/[id].tsx:90` | Een neutrale titel bij een laadfout, zoals "Er ging iets mis" op Groepen. Vergelijk daarvoor niet de fouttekst, maar laat de service het verschil aangeven. `adf-designer` past `design.md` mee aan. Kan samen met N20 |
+| N40 | Klein | **Niet elke fout wordt voorgelezen**, terwijl `design.md:30` dat vraagt voor nieuwe meldingen. Zonder `announce`: de veldfouten bij "Nieuw bier" en "Nieuw café" en de zoekfout. Hetzelfde geldt voor `login-error`, `join-error` en de fout bij "Nieuwe groep". `logout-error` staat al in N6. Bestond al. Het ontbreken van `aria-live` is **nagebootst** op web voor de veldfouten en de zoekfout, de rest is **gelezen**. Niet getest met TalkBack | `app/(app)/toevoegen.tsx:458` en `:571`, `src/components/SearchPicker.tsx:65`, `app/login.tsx:117`, `app/(app)/groepen/index.tsx:194` en `:225` | Geef deze teksten `announce`, samen met N6 |
+| N41 | Klein | **Een café dat je tijdens het posten typt, verdwijnt zonder melding.** Het zoekveld blijft bruikbaar terwijl de rating bewaard wordt. Daarna is het leeg, staat er "Rating opgeslagen!" en is er geen café bewaard. Dit is de rest van N12, waarvan alleen de groepen opgelost zijn. Klein, want de gebruiker had al gepost. **Nagebootst** met een antwoord dat 4 seconden duurt | `app/(app)/toevoegen.tsx`, de velden tijdens `isSaving` | Schakel de velden uit tijdens het posten, zoals de groepen en de foto |
+| N42 | Klein | **"Kies eerst een bier." helpt niet als "Nieuw bier" openstaat.** Je vulde een bier in, maar tikte niet op "Gebruik dit bier". Bij het café is er wel een duidelijke uitleg. De melding blijft ook staan nadat het bier gekozen is. Er gaat niets verloren. Bestond al, en `design.md` beschrijft het zo. **Nagebootst** | `app/(app)/toevoegen.tsx`, `handleSave` en `confirmNewBeer` | Een eigen tekst zoals bij het café, en de meldingen over bier en score wissen zodra ze niet meer kloppen. Samen met punt 13, na `adf-designer` |
+
+### Nagekeken en in orde
+
+- **Regressies:** geen gevonden. Zonder café posten kan nog: leeg veld, alleen spaties of "Annuleren".
+- **Hetzelfde als N35 op andere plaatsen:** Home, Groepen, Toevoegen, Mijn ratings en joinen controleren ook eerst de sessie. De leden van een groep laden samen met `getGroup`, dus de fout van `getGroup` wint.
+- **Schoolregels:** gevolgd. Geen nieuwe `null`, `never`, `any` of `as`, geen kleuren buiten `colors.ts`, API-calls alleen in `src/services`, teksten in het Nederlands.
+- **`development-summary.md` en tracker:** kloppen met de code. De aandachtspunten over `design.md` onderaan de samenvatting zijn intussen opgelost door `56762f8`.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit`, ook voor `cypress/` | Alleen de 21 bekende TS2307-fouten |
+| `node --test tests/*.test.mjs` | 97 van 97 |
+| `npm run test:unit` | 95 van 95 |
+| `regression`, `account` en `offline` in Cypress, met een nagebootste Supabase | 50 van 50. Een eerdere run bleef hangen in `regression`, rond het moment dat de pc urenlang stillag, en is gestopt en herhaald |
+| Tijdelijke Cypress-tests voor N35 en N38 tot N42 | 8 van 8. In een eerste poging mislukten er 5 door een foute selector in de test zelf. Ze staan niet in de repo |
+| De andere 20 Cypress-bestanden, de echte database, een webbuild en een toestel | Niet uitgevoerd in deze review |
+| Of de nieuwe tests falen op de oude code | Niet herhaald, komt uit `development-summary.md` |
+
+### Nog open
+
+- N6, N19, N20, N21, N30, de code van N37, N38 tot N42 en punt 13, 14 en 17. Allemaal klein.
