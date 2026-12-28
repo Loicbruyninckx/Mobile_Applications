@@ -21,7 +21,7 @@ export function HomeHeader({ dayPart, username, avatarUri, onAvatarPress }: Home
     <Row justify="space-between" gap="md">
       <Stack flex={1}>
         <Text color={colors.textSecondary}>{dayPart}</Text>
-        <Text size="xl" weight="bold" testID="home-greeting">
+        <Text size="xl" weight="bold" accessibilityRole="header" testID="home-greeting">
           {t('home.greeting', { name: username ?? t('home.greetingFallback') })}
         </Text>
       </Stack>

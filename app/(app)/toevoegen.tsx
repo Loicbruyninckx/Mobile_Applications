@@ -412,7 +412,7 @@ export default function ToevoegenScreen() {
               buttonDisabled={isSaving}
               testID="rating-close"
             />
-            <Text size="xxl" weight="bold">
+            <Text size="xxl" weight="bold" accessibilityRole="header">
               {t('add.titleStart')} <Text size="xxl" weight="bold" color={colors.accent}>{t('add.titleAccent')}</Text>
             </Text>
             <Text size="sm" color={colors.textSecondary}>
@@ -433,7 +433,7 @@ export default function ToevoegenScreen() {
           ) : beerForm !== undefined ? (
             <Card highlighted>
               <Stack gap="md" padding="md">
-                <Text size="lg" weight="bold" font="display">{t('add.newBeer')}</Text>
+                <Text size="lg" weight="bold" font="display" accessibilityRole="header">{t('add.newBeer')}</Text>
                 <InputField
                   label={t('add.name')}
                   required
@@ -566,7 +566,7 @@ export default function ToevoegenScreen() {
           ) : cafeForm !== undefined ? (
             <Card highlighted>
               <Stack gap="md" padding="md">
-                <Text size="lg" weight="bold" font="display">{t('add.newCafe')}</Text>
+                <Text size="lg" weight="bold" font="display" accessibilityRole="header">{t('add.newCafe')}</Text>
                 <InputField
                   label={t('add.name')}
                   required

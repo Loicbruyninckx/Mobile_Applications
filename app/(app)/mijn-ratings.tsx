@@ -162,7 +162,7 @@ export default function MijnRatingsScreen() {
     <Screen padding="lg">
       <Stack gap="lg">
         <Row justify="space-between" gap="md" wrap>
-          <Text size="xl" weight="bold">{t('ratings.title')}</Text>
+          <Text size="xl" weight="bold" accessibilityRole="header">{t('ratings.title')}</Text>
           {ratings !== undefined && ratings.length > 0 && (
             <Tag label={t(countKey('beers', ratings.length), { number: ratings.length })} />
           )}

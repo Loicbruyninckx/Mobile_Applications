@@ -18,7 +18,7 @@ export function HomeSection({ title, aside, children, testID }: HomeSectionProps
   return (
     <Stack gap="md" testID={testID}>
       <View style={[styles.header, isLargeText && styles.headerLarge]}>
-        <Text size="lg" weight="bold" font="display">{title}</Text>
+        <Text size="lg" weight="bold" font="display" accessibilityRole="header">{title}</Text>
         {aside !== undefined && (
           <View style={styles.aside}>
             {typeof aside === 'string' ? <Text size="sm" color={colors.textSecondary}>{aside}</Text> : aside}

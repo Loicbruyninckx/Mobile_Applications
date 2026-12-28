@@ -232,6 +232,7 @@
   },
   "group": {
     "notFound": "Groep niet gevonden",
+    "header": "Groep",
     "inviteWith": "Nodig vrienden uit met",
     "copy": "Kopieer",
     "copied": "Code gekopieerd! Stuur hem naar je vrienden.",

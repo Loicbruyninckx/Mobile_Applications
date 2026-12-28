@@ -190,7 +190,7 @@ export default function GroepenScreen() {
       <Screen padding="lg">
         <Stack gap="lg">
           <Row justify="space-between" gap="md" wrap>
-            <Text size="xl" weight="bold">{t('groups.title')}</Text>
+            <Text size="xl" weight="bold" accessibilityRole="header">{t('groups.title')}</Text>
             {newGroupName === undefined && (
               <StyledButton
                 label={t('groups.new')}
@@ -204,7 +204,7 @@ export default function GroepenScreen() {
           <Card variant="accent">
             <Stack gap="md" padding="lg">
               <Stack>
-                <Text size="xl" weight="bold" color={colors.onAccent}>{t('groups.gotCode')}</Text>
+                <Text size="xl" weight="bold" color={colors.onAccent} accessibilityRole="header">{t('groups.gotCode')}</Text>
                 <Text color={colors.onAccent}>
                   {canScanQrCode ? t('groups.typeOrScan') : t('groups.typeOnly')}
                 </Text>
@@ -237,7 +237,7 @@ export default function GroepenScreen() {
           {newGroupName !== undefined && (
             <Card highlighted>
               <Stack gap="md" padding="lg">
-                <Text size="lg" weight="bold" font="display">{t('groups.newTitle')}</Text>
+                <Text size="lg" weight="bold" font="display" accessibilityRole="header">{t('groups.newTitle')}</Text>
                 <InputField
                   label={t('groups.nameLabel')}
                   value={newGroupName}

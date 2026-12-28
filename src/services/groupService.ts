@@ -4,7 +4,7 @@ import { getPhotoChangeClient } from './photoChangeClient';
 import { supabase } from './supabaseClient';
 import { getSignedPhotoUrls, removeStoredPhoto, replaceStoredPhoto, toSaveError, toStoredPhoto, type PhotoSlot } from './photoService';
 import { addPhotoLinks, getFeedPhotoPaths, readFeedRatings } from './feedService';
-import { GROUP_COLUMNS, readNestedRow, readOptionalNumber, readOptionalString, readString, toGroup, type Row } from './rowParsers';
+import { GROUP_COLUMNS, INVALID_ID, readNestedRow, readOptionalNumber, readOptionalString, readString, toGroup, type Row } from './rowParsers';
 import type { PostgrestError } from '@supabase/supabase-js';
 import type { Group, GroupDetail, GroupListItem, GroupWithMemberCount, JoinGroupResult } from '../types/Group';
 import type { GroupMemberWithProfile } from '../types/GroupMember';
@@ -63,7 +63,7 @@ export async function getGroup(groupId: string): Promise<Group> {
   });
 
   const { data, error } = await supabase.from('groups').select(GROUP_COLUMNS).eq('id', groupId).maybeSingle();
-  if (error) {
+  if (error && error.code !== INVALID_ID) {
     throw new AppError('errors.groupLoad');
   }
   if (!data) {

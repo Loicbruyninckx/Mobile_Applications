@@ -20,7 +20,8 @@ import { EmptyState } from '../../../src/components/primitives/EmptyState';
 import { Skeleton } from '../../../src/components/primitives/Skeleton';
 import { Toast } from '../../../src/components/primitives/Toast';
 import { StyledButton } from '../../../src/components/StyledButton';
-import { BackButton } from '../../../src/components/BackButton';
+import { DetailStatus } from '../../../src/components/DetailStatus';
+import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { GroupQrCode } from '../../../src/components/GroupQrCode';
 import { GroupBanner } from '../../../src/components/GroupBanner';
 import { AvatarStack } from '../../../src/components/AvatarStack';
@@ -57,7 +58,7 @@ function Groepsdetail({ id }: { id: string }) {
   const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
-  /** Bij grote letters staat "Kopieer" onder de code, anders past de tekst niet (review N53). */
+  /** Bij grote letters staat "Kopieer" altijd onder de code, anders past de tekst niet (review N53). */
   const CodeRow = isLargeText ? Stack : Row;
   const myUserId = useAuthStore((state) => state.user?.id);
 
@@ -142,11 +143,14 @@ function Groepsdetail({ id }: { id: string }) {
     return (
       <Screen padding="lg">
         <Stack gap="lg">
-          <BackButton onPress={goBack} testID="group-back" />
-          <EmptyState
-            title={t('group.notFound')}
-            description={t(error)}
-            action={<StyledButton label={t('common.retry')} onPress={load} />}
+          <ScreenHeader title={t('group.header')} onButtonPress={goBack} buttonLabel={t('common.back')} buttonIcon="chevron-back" testID="group-back" />
+          <DetailStatus
+            isMissing={error.key === 'errors.groupMissing'}
+            missingTitle={t('group.notFound')}
+            missingText={t('errors.groupMissing')}
+            error={error}
+            onRetry={load}
+            testID="group"
           />
         </Stack>
       </Screen>
@@ -192,7 +196,7 @@ function Groepsdetail({ id }: { id: string }) {
             <>
               <Row gap="md" justify="space-between">
                 <Stack flex={1}>
-                  <Text size="xl" weight="bold">{group.name}</Text>
+                  <Text size="xl" weight="bold" accessibilityRole="header">{group.name}</Text>
                   <Text color={colors.textSecondary}>{t(countKey('members', memberCount), { number: memberCount })}</Text>
                 </Stack>
                 <AvatarStack members={members.map((member) => ({ name: member.username ?? t('common.unknown'), uri: member.avatarUri }))} />
@@ -200,10 +204,11 @@ function Groepsdetail({ id }: { id: string }) {
 
               <Card variant="dashed">
                 <Stack gap="md" padding="lg">
-                  <CodeRow gap="md">
-                    <Stack flex={isLargeText ? undefined : 1}>
+                  {/* Past de code niet naast "Kopieer", dan staat de knop eronder. Zo breekt de code niet af (Story_027). */}
+                  <CodeRow gap="md" {...(isLargeText ? {} : { justify: 'space-between', wrap: true })}>
+                    <Stack>
                       <Text color={colors.textSecondary}>{t('group.inviteWith')}</Text>
-                      <Text size="xl" weight="bold" color={colors.accent}>
+                      <Text size="xl" weight="bold" color={colors.accent} testID="group-code">
                         {group.inviteCode.split('').join(' ')}
                       </Text>
                     </Stack>
@@ -219,7 +224,7 @@ function Groepsdetail({ id }: { id: string }) {
               </Card>
 
               <Stack gap="sm">
-                <Text size="lg" weight="bold" font="display">{t('group.members')}</Text>
+                <Text size="lg" weight="bold" font="display" accessibilityRole="header">{t('group.members')}</Text>
                 {members.map((member) => (
                   <Stack key={member.userId}>
                     <MemberRow

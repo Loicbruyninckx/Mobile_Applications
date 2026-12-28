@@ -232,6 +232,7 @@
   },
   "group": {
     "notFound": "Group not found",
+    "header": "Group",
     "inviteWith": "Invite friends with",
     "copy": "Copy",
     "copied": "Code copied! Send it to your friends.",
