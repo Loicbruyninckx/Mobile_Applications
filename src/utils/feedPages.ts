@@ -15,6 +15,11 @@ export function mergeRefreshed(current: FeedPage | undefined, fresh: FeedPage): 
   return { ratings: [...fresh.ratings, ...rest], nextCursor: current.nextCursor };
 }
 
+/** Zegt of twee feeds over dezelfde groepen gaan, los van de volgorde (review N69). */
+export function hasSameGroups(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((id) => b.includes(id));
+}
+
 /** Zet het volgende stuk achteraan. Een rating die er al staat, komt er geen tweede keer bij (Story_022, BR-77). */
 export function appendPage(current: FeedPage, next: FeedPage): FeedPage {
   const known = new Set(current.ratings.map((rating) => rating.id));

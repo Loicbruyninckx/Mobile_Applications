@@ -178,6 +178,36 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
     get('home-screen').invoke('scrollTop').should('be.greaterThan', 2500);
   });
 
+  it('BR-77 (review N69): na het joinen van een groep zijn ook al haar oudere ratings te bereiken', () => {
+    // Alfa heeft er 10, Beta 50. De laatste van Alfa staat op de 20ste plaats, dus het nieuwe begin eindigt erop.
+    const joinedRows = Array.from({ length: 60 }, (_, index) => toRow(index, [index < 20 && index % 2 === 1 ? ALFA.id : BETA.id]));
+    const alfaRows = joinedRows.filter((row) => row.rating_shares[0].group_id === ALFA.id);
+    let hasJoined = false;
+    stubFeeds(joinedRows);
+    cy.intercept('GET', '**/rest/v1/groups*', (req) =>
+      req.reply(
+        [ALFA, BETA]
+          .filter((group) => hasJoined || group.id === ALFA.id)
+          .map((group) => ({ ...group, invite_code: 'ABC234', created_by: MY_ID, created_at: CREATED, group_members: [{ count: 1 }] })),
+      ),
+    );
+    openApp();
+    expectNames(alfaRows);
+    get('feed-more').should('not.exist');
+
+    get('tab-groepen').click();
+    cy.then(() => {
+      hasJoined = true;
+    });
+    get('tab-index').click();
+    expectNames(joinedRows.slice(0, 20));
+    loadMore();
+    expectNames(joinedRows.slice(0, 40));
+    loadMore();
+    expectNames(joinedRows);
+    get('feed-more').should('not.exist');
+  });
+
   it('AC2, AC3: het groepsdetail toont onder de leden de volledige feed van alleen die groep', () => {
     stubFeeds();
     openApp();

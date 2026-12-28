@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { formatNumber, translate, type Message, type TranslationKey } from '../../src/i18n';
 import { toMessage } from '../../src/i18n/AppError';
 import { useLanguage } from '../../src/hooks/useLanguage';
@@ -10,6 +10,7 @@ import { hasLocationPermission, requestLocation } from '../../src/services/locat
 import { canTakePhoto, openAppSettings, pickPhotoFromGallery, takePhoto } from '../../src/services/photoService';
 import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
 import { useSearch } from '../../src/hooks/useSearch';
+import { useAuthStore } from '../../src/state/useAuthStore';
 import { useRatingToastStore, type RatingToast } from '../../src/state/useRatingToastStore';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
@@ -107,6 +108,7 @@ export default function ToevoegenScreen() {
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<Message | undefined>();
   const showToast = useRatingToastStore((state) => state.show);
+  const navigation = useNavigation();
   /** Een nieuw nummer bouwt het scherm opnieuw op, zodat een leeg formulier ook weer bovenaan staat (Story_019, AC3). */
   const [formNumber, setFormNumber] = useState(0);
 
@@ -286,11 +288,16 @@ export default function ToevoegenScreen() {
     setFormNumber((current) => current + 1);
   };
 
-  /** Na het bewaren: een leeg formulier, en naar Home met de melding. Ook als alleen het delen mislukte (Story_019, BR-71). */
+  /**
+   * Na het bewaren: een leeg formulier, en naar Home met de melding. Ook als alleen het delen mislukte (Story_019, BR-71).
+   * Ging de gebruiker intussen naar een ander scherm, dan blijft hij daar en wacht de melding op Home.
+   * Is hij intussen uitgelogd, dan gebeurt er niets meer (review N70).
+   */
   const finish = (toast: RatingToast) => {
+    if (useAuthStore.getState().user?.id !== toast.userId) return;
     resetForm();
     showToast(toast);
-    router.navigate('/');
+    if (navigation.isFocused()) router.navigate('/');
   };
 
   const handleClose = () => {
@@ -324,6 +331,9 @@ export default function ToevoegenScreen() {
       return;
     }
 
+    const userId = useAuthStore.getState().user?.id;
+    if (userId === undefined) return;
+
     setIsSaving(true);
     try {
       await addRating({
@@ -336,10 +346,10 @@ export default function ToevoegenScreen() {
         location: locationStatus?.kind === 'found' ? locationStatus.location : undefined,
         groupIds: groups.map((g) => g.id).filter((id) => !unselectedGroupIds.includes(id)),
       });
-      finish({ message: { key: 'add.saved' }, emoji: '🍺', variant: 'success' });
+      finish({ userId, message: { key: 'add.saved' }, emoji: '🍺', variant: 'success' });
     } catch (e) {
       if (e instanceof RatingShareError) {
-        finish({ message: e.text, variant: 'error' });
+        finish({ userId, message: e.text, variant: 'error' });
       } else {
         setError(toMessage(e, 'errors.saveFailed'));
       }

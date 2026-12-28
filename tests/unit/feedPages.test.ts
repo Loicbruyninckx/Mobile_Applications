@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { FeedPage, HomeFeedRating } from '../../src/types/Feed';
-import { appendPage, mergeRefreshed } from '../../src/utils/feedPages';
+import { appendPage, hasSameGroups, mergeRefreshed } from '../../src/utils/feedPages';
 
 const rating = (id: string, authorName = 'oud'): HomeFeedRating => ({
   id, authorName, userId: 'u', beerId: 'b', score: 4, createdAt: '2026-01-01', groupIds: [], beer: { id: 'b', name: 'Bier', createdAt: '' },
@@ -38,6 +38,15 @@ describe('Een ververst begin samenvoegen (Story_022, BR-77 en AC7)', () => {
 
   it('meer nieuwe ratings dan er in het begin passen: geen gat, dus alleen het begin', () => {
     expect(mergeRefreshed(page('xyz', 'z'), page('abc', 'c'))).toEqual(page('abc', 'c'));
+  });
+});
+
+describe('Horen twee feeds bij dezelfde groepen (review N69)', () => {
+  it('de volgorde telt niet, een groep meer of minder wel', () => {
+    expect(hasSameGroups(['a', 'b'], ['b', 'a'])).toBe(true);
+    expect(hasSameGroups(['a'], ['a', 'b'])).toBe(false);
+    expect(hasSameGroups(['a', 'b'], ['a'])).toBe(false);
+    expect(hasSameGroups(['a'], ['b'])).toBe(false);
   });
 });
 

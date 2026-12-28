@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import type { Message } from '../i18n';
 import { toMessage } from '../i18n/AppError';
 import type { FeedCursor, FeedPage } from '../types/Feed';
-import { appendPage, mergeRefreshed } from '../utils/feedPages';
+import { appendPage, hasSameGroups, mergeRefreshed } from '../utils/feedPages';
 
 export interface RatingFeedState {
   /** Undefined zolang er nog niets geladen is. */
@@ -16,8 +16,11 @@ export interface RatingFeedState {
 export interface RatingFeedControls extends RatingFeedState {
   /** Maakt de feed leeg voor een andere keuze. Late antwoorden van de vorige tellen dan niet meer (AC5). */
   reset: () => void;
-  /** Toont een ververst begin. Met `keepRest` blijft staan wat daarna al geladen was (AC7). */
-  show: (page: FeedPage, options?: { keepRest?: boolean }) => void;
+  /**
+   * Toont een ververst begin van de feed van deze groepen. Wat daarna al geladen was, blijft staan (AC7),
+   * behalve met `keepRest: false` of als de groepen anders zijn: de oude lijst kent de ratings van een nieuwe groep niet (review N69).
+   */
+  show: (page: FeedPage, groupIds: string[], options?: { keepRest?: boolean }) => void;
   /** Meldt dat het begin niet geladen is. Staat er al een lijst, dan blijft die gewoon staan. */
   fail: (error: unknown) => void;
   clearError: () => void;
@@ -39,6 +42,8 @@ export function useRatingFeed(): RatingFeedControls {
   const latest = useRef<RatingFeedState>(EMPTY);
   /** Het nummer van de keuze. `reset` verhoogt het. */
   const choice = useRef(0);
+  /** De groepen achter de lijst die er staat. */
+  const latestGroupIds = useRef<string[]>([]);
 
   const update = useCallback((next: RatingFeedState) => {
     latest.current = next;
@@ -51,7 +56,15 @@ export function useRatingFeed(): RatingFeedControls {
         choice.current += 1;
         update(EMPTY);
       },
-      show: (page: FeedPage, { keepRest = false } = {}) => {
+      show: (page: FeedPage, groupIds: string[], { keepRest = true } = {}) => {
+        const isSameFeed = hasSameGroups(latestGroupIds.current, groupIds);
+        latestGroupIds.current = groupIds;
+        if (!isSameFeed) {
+          // Een volgend stuk dat nog onderweg is, hoort bij de vorige groepen.
+          choice.current += 1;
+          update({ page, isLoadingMore: false });
+          return;
+        }
         const { page: current, isLoadingMore, moreError } = latest.current;
         update({ page: keepRest ? mergeRefreshed(current, page) : page, isLoadingMore, moreError: keepRest ? moreError : undefined });
       },

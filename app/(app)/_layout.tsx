@@ -10,6 +10,7 @@ import { Screen } from '../../src/components/primitives/Screen';
 import { Spinner } from '../../src/components/primitives/Spinner';
 import type { IconName } from '../../src/components/primitives/Icon';
 import { useColors } from '../../src/hooks/useTheme';
+import { TAB_BACK_BEHAVIOR } from '../../src/utils/backNavigation';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -77,8 +78,7 @@ export default function AppLayout() {
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
-      // Terug gaat naar het vorige scherm, en niet altijd naar Home (Story_021, AC5).
-      backBehavior="history"
+      backBehavior={TAB_BACK_BEHAVIOR}
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
     >
       {TABS.map((tab) => (

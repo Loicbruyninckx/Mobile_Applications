@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { useRatingToastStore, type RatingToast } from '../../src/state/useRatingToastStore';
 
-const SAVED: RatingToast = { message: { key: 'add.saved' }, emoji: '🍺', variant: 'success' };
-const NOT_SHARED: RatingToast = { message: { key: 'errors.shareFailed' }, variant: 'error' };
+const SAVED: RatingToast = { userId: 'ik', message: { key: 'add.saved' }, emoji: '🍺', variant: 'success' };
+const NOT_SHARED: RatingToast = { userId: 'ik', message: { key: 'errors.shareFailed' }, variant: 'error' };
 const store = () => useRatingToastStore.getState();
 
 afterEach(() => useRatingToastStore.setState({ toast: undefined }));

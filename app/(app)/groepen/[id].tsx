@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler } from 'react-native';
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { countKey, type Message } from '../../../src/i18n';
 import { toMessage } from '../../../src/i18n/AppError';
+import { useGoBack } from '../../../src/hooks/useGoBack';
 import { useLanguage } from '../../../src/hooks/useLanguage';
 import { getGroupDetail, removeGroupBanner, saveGroupBanner, toGroupQrText } from '../../../src/services/groupService';
 import { canTakePhoto } from '../../../src/services/photoService';
@@ -40,20 +40,6 @@ interface ToastState {
   variant: 'success' | 'error';
 }
 
-/** Gaat altijd naar Groepen, ook als je de groep via de hotspot op Home of via een link opende (Story_002, AC4). */
-function goBack() {
-  router.dismissTo('/groepen');
-}
-
-/** Laat de Android-terugknop hetzelfde doen als de knop op het scherm. Op web doet dit niets (Story_002, AC4). */
-function handleAndroidBack() {
-  const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-    goBack();
-    return true;
-  });
-  return () => subscription.remove();
-}
-
 /** Een andere groep begint met een leeg scherm, zodat er nooit iets van de vorige groep staat (Story_022). */
 export default function GroepsdetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -65,6 +51,8 @@ export default function GroepsdetailScreen() {
  * Alleen de maker ziet de knop om de banner te beheren (Story_017, AC2).
  */
 function Groepsdetail({ id }: { id: string }) {
+  /** Wie een link naar de groep opende, komt op Groepen (Story_002, AC4). */
+  const goBack = useGoBack('/groepen');
   const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
@@ -93,7 +81,7 @@ function Groepsdetail({ id }: { id: string }) {
     getGroupDetail(id, Math.max(FEED_PAGE_SIZE, getCount()))
       .then((loaded) => {
         // De feed telt altijd, ook als er intussen een nieuwe banner is. Anders blijft ze laden.
-        if ('page' in loaded.feed) show(loaded.feed.page, { keepRest: true });
+        if ('page' in loaded.feed) show(loaded.feed.page, [id]);
         else fail(loaded.feed.error);
         if (request !== requestId.current) return;
         const me = loaded.members.find((member) => member.userId === useAuthStore.getState().user?.id);
@@ -108,7 +96,7 @@ function Groepsdetail({ id }: { id: string }) {
   /** Probeert alleen de feed opnieuw, want de rest van de groep staat er al. */
   const retryFeed = () => {
     clearError();
-    getGroupFeed({ groupIds: [id] }).then((page) => show(page, { keepRest: true })).catch(fail);
+    getGroupFeed({ groupIds: [id] }).then((page) => show(page, [id])).catch(fail);
   };
 
   /** Toont de nieuwe banner, of het icoon als hij weg is. Een aanvraag die nog liep, las misschien de oude en telt niet meer. */
@@ -132,7 +120,6 @@ function Groepsdetail({ id }: { id: string }) {
   const members = detail?.members.map((member) => (member.userId === myUserId ? { ...member, avatarUri: myAvatarUri } : member));
 
   useFocusEffect(load);
-  useFocusEffect(useCallback(handleAndroidBack, []));
 
   useEffect(() => {
     if (toast === undefined) return;

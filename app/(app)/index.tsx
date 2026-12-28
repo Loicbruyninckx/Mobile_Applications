@@ -6,6 +6,7 @@ import { useLanguage } from '../../src/hooks/useLanguage';
 import { getHomeData } from '../../src/services/homeService';
 import { openInMap } from '../../src/services/locationService';
 import { FEED_PAGE_SIZE, getGroupFeed } from '../../src/services/feedService';
+import { useLeaveAppOnBack } from '../../src/hooks/useGoBack';
 import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
 import { useRatingFeed } from '../../src/hooks/useRatingFeed';
 import { useRatingToast } from '../../src/hooks/useRatingToast';
@@ -31,6 +32,11 @@ import type { HomeData } from '../../src/types/Home';
 
 type GroupFilter = 'all' | string;
 
+/** De groepen achter de feed van een filterchip. */
+function toSource(home: HomeData, choice: GroupFilter): FeedSource {
+  return { groupIds: choice === 'all' ? home.groups.map((group) => group.id) : [choice] };
+}
+
 /** Home: wat vrienden deze week dronken en de feed van alle groepen, of van één groep via een filterchip (Story_022, AC1). */
 export default function HomeScreen() {
   const { t } = useLanguage();
@@ -42,6 +48,7 @@ export default function HomeScreen() {
   const [error, setError] = useState<Message | undefined>();
   const [refreshing, setRefreshing] = useState(false);
   const requestId = useRef(0);
+  useLeaveAppOnBack();
 
   const feed = useRatingFeed();
   const { reset, show, fail, getCount, clearError, loadMore } = feed;
@@ -79,7 +86,8 @@ export default function HomeScreen() {
         // Koos de gebruiker intussen een andere chip, dan hoort deze feed er niet meer bij.
         if (requested !== latestFilter.current) return;
         selectFilter(result.feedGroupId ?? 'all');
-        show({ ratings: result.feed, nextCursor: result.feedCursor }, { keepRest: !isPull });
+        const { groupIds } = toSource(result, latestFilter.current);
+        show({ ratings: result.feed, nextCursor: result.feedCursor }, groupIds, { keepRest: !isPull });
       })
       .catch((e: unknown) => {
         if (id !== requestId.current) return;
@@ -94,17 +102,14 @@ export default function HomeScreen() {
   useLoadOnFocus(useCallback(() => load(false), [load]));
   const refresh = useCallback(() => load(true), [load]);
 
-  const toSource = (home: HomeData, choice: GroupFilter): FeedSource => ({
-    groupIds: choice === 'all' ? home.groups.map((group) => group.id) : [choice],
-  });
-
   /** Laadt het eerste stuk van de gekozen feed, na een andere chip of na een fout. */
   const loadFeed = (home: HomeData) => {
     const requested = latestFilter.current;
     clearError();
-    getGroupFeed(toSource(home, requested))
+    const source = toSource(home, requested);
+    getGroupFeed(source)
       .then((page) => {
-        if (requested === latestFilter.current) show(page, { keepRest: true });
+        if (requested === latestFilter.current) show(page, source.groupIds);
       })
       .catch((e: unknown) => {
         if (requested === latestFilter.current) fail(e);

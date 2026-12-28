@@ -902,3 +902,38 @@ N63 en N64 zijn gevonden door de code te lezen, ook die van React Native en expo
 ### N67 na de hercontrole
 
 **Opgelost** volgens de aangepaste ADR006. `savePhotoPath` wist de nieuwe upload alleen als de database echt weigert. Zonder duidelijk antwoord blijft het bestand staan. Nagelezen door de coördinator van deze opdracht, niet door de reviewrol. De tests staan in `storedPhoto.test.ts` en `photoTimeout.test.ts`.
+
+## Story_018 tot Story_022: feedback van testers (deel 1)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** `git diff 2dcc572..80f400c`, naast de epic "Feedback van testers" en `design.md` hoofdstuk 9
+- **Advies:** **aanpassen vóór deel 2**. Los N68 en N69 op
+
+### Blokkerend
+
+| # | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- |
+| N68 | **De Android-terugknop zit vast in een lus.** Door `backBehavior="history"` onthoudt de app elk bezocht scherm, maar sommige terugknoppen gaan *vooruit* met `navigate`. (a) Profiel, Instellingen, terug: Profiel. Nog eens terug: weer Instellingen, dan weer Profiel, zonder einde. (b) Hotspot, dan tab Home: terug gaat naar het café, daar is geen vorig scherm meer, dus `useGoBack` navigeert naar Home, en terug opent weer het café. De app verlaten lukt zo nooit. (c) Na het posten of sluiten gaat terug op Home naar het lege formulier in plaats van uit de app. Vroeger verliet terug op Home altijd de app | `app/(app)/_layout.tsx:81`, `app/(app)/instellingen.tsx:25`, `src/hooks/useGoBack.ts:8`, `app/(app)/toevoegen.tsx:293` en `:298` | Instellingen gebruikt `useGoBack` (`router.back()`). Home vangt de Android-knop op en verlaat de app met `BackHandler.exitApp()`. Dat lost (a), (b) en (c) op en houdt `history` voor Story_023. Test de volgorde van schermen met de echte `TabRouter`: Cypress ziet de Android-knop niet |
+| N69 | **Na het joinen van een groep ontbreken ratings in de feed op Home (BR-77).** `mergeRefreshed` plakt de oude lijst achter het nieuwe begin, maar die oude lijst kent de nieuwe groep niet. Scenario: Home toont 10 ratings van Alfa, alles geladen. Je wordt lid van Beta met 50 ratings en gaat terug naar Home. Eindigt het nieuwe begin op een rating van Alfa, dan volgen alleen de oude van Alfa en is `nextCursor` leeg: "Meer laden" verdwijnt en de oudere ratings van Beta zijn onbereikbaar tot je de lijst omlaag trekt. Met meer dan 20 van Alfa ontstaat een gat in het midden. Er staat geen melding bij | `src/utils/feedPages.ts:8`, opgeroepen in `app/(app)/index.tsx` (`load`) en `app/(app)/cafe/[id].tsx` (`load`) | Behoud de rest alleen als de groepen achter de feed dezelfde zijn als bij de vorige lading. Anders `show` zonder `keepRest`. Voeg een test toe: Home laden, een groep erbij, terug naar Home, en alles is te bereiken |
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N70 | Klein | **Een trage post werkt door nadat je weg bent.** Tijdens het bewaren blijven de tabs werken. (a) Ga je naar een groep, dan springt de app bij het antwoord plots naar Home. (b) Log je intussen uit, dan blijft de melding in de store staan. Wie daarna inlogt, ook een ander account, ziet "opgeslagen" | `app/(app)/toevoegen.tsx:290`, `src/state/useRatingToastStore.ts` | Navigeer alleen als Toevoegen nog in beeld is. Zet de melding alleen klaar als dezelfde gebruiker nog ingelogd is |
+| N71 | Klein | **De test voor AC5 bewijst het laatste deel niet.** "Ook Meer laden van de vorige keuze komt er niet meer bij" vertraagt die aanvraag niet. Het antwoord is er wellicht al vóór de tik op de andere chip, dus de test kan slagen zonder de controle op `choice` in `useRatingFeed` | `cypress/e2e/feeds.cy.ts`, test "AC5: wie snel van chip wisselt" | Vertraag de aanvraag met `or` bijvoorbeeld 1 seconde, en wacht daarna langer dan die seconde |
+
+### Nagekeken en in orde
+
+- **Late antwoorden:** `requestId`, `latestFilter` en `choice` houden een vorige chip tegen. Een ander café of een andere groep krijgt een nieuw scherm (`key`).
+- **Cursor:** ruwe tijd plus id, met één rij extra. Een nieuwe of verwijderde rating geeft geen dubbel of gat, behalve bij N69.
+- **Alleen mijn groepen:** feed, café, gemiddelde en aantal filteren zelf op `group_id`, naast RLS. Een eigen, niet gedeelde rating komt er niet in.
+- **Fouten:** wat er stond, blijft staan. Mislukt alleen de feed, dan blijft de groep staan.
+- **`ExpandableText`:** meet met `onLayout`, dat op Android en web werkt. De meetkopie is op beide verborgen voor de schermlezer.
+- **`TopBeerRow`:** breedte, einde en terugscrollen kloppen, ook met één kaart en grote letters.
+- **Schoolregels en vertalingen:** geen `null`, `never` of `as` zonder reden in de nieuwe app-code. API-calls staan in `src/services`. De drie talen zijn volledig. Zwart-wit gebruikt de themakleuren.
+- **Aangepaste tests:** niet verzwakt. Ze volgen Story_019 en Story_021.
+
+### Uitgevoerde controles
+
+N68 en N69 zijn nagespeeld met een los script buiten de repo, met de geïnstalleerde `TabRouter` (7.6.4) en de echte `mergeRefreshed`. N70 en N71 komen uit de code. Niet gedraaid: unit tests, Cypress, tsc, de webexport en een toestel. De tester draait de tests apart.

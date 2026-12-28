@@ -159,6 +159,53 @@ describe('Na het opslaan naar Home (Story_019)', () => {
     expectEmptyForm();
   });
 
+  describe('een trage post (review N70)', () => {
+    /** Post een rating die pas na 2 seconden bewaard is. */
+    const postSlowly = () => {
+      cy.intercept({ method: 'POST', url: '**/rest/v1/ratings*', middleware: true }, (req) => {
+        req.on('response', (res) => {
+          res.setDelay(2000);
+        });
+      });
+      openApp();
+      fillForm();
+      get('save-rating-button').click();
+    };
+
+    it('wie intussen naar een groep gaat, blijft daar en ziet de melding op Home', () => {
+      stubPosting();
+      postSlowly();
+      get('tab-groepen').click();
+      get(`group-card-${BETA.id}`).click();
+      cy.location('pathname').should('equal', `/groepen/${BETA.id}`);
+      cy.wait('@save');
+      cy.wait(1000);
+      cy.location('pathname').should('equal', `/groepen/${BETA.id}`);
+      get('group-qr').should('exist');
+      get('tab-index').click();
+      get('rating-toast').should('be.visible').and('contain.text', nl.add.saved);
+      get('tab-toevoegen').click();
+      expectEmptyForm();
+    });
+
+    it('wie intussen uitlogt, krijgt de melding niet bij het volgende inloggen', () => {
+      stubPosting();
+      cy.intercept('POST', '**/auth/v1/logout*', { statusCode: 204 });
+      postSlowly();
+      get('tab-profiel').click();
+      get('logout-button').click();
+      get('email-input').should('be.visible');
+      cy.wait('@save');
+      cy.wait(1000);
+      get('email-input').type('ander@voorbeeld.be');
+      get('password-input').type('wachtwoord');
+      get('login-button').click();
+      get('home-week').should('exist');
+      cy.wait(500);
+      get('rating-toast').should('not.exist');
+    });
+  });
+
   it('AC4: is de rating niet bewaard, dan blijf je op het formulier met alles erin', () => {
     stubPosting();
     cy.intercept('POST', '**/rest/v1/ratings*', { statusCode: 500, body: { message: 'fout' } });

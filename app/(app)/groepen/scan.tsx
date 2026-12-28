@@ -4,6 +4,7 @@ import { CameraView } from 'expo-camera';
 import { Redirect, router, useFocusEffect } from 'expo-router';
 import type { Message } from '../../../src/i18n';
 import { toMessage } from '../../../src/i18n/AppError';
+import { useGoBack } from '../../../src/hooks/useGoBack';
 import { useLanguage } from '../../../src/hooks/useLanguage';
 import { canScanQrCode, requestCameraAccess } from '../../../src/services/cameraService';
 import { joinGroupByCode, parseGroupQrText } from '../../../src/services/groupService';
@@ -31,7 +32,7 @@ type ScanPhase =
   | { kind: 'joined'; result: JoinGroupResult }
   | { kind: 'failed'; message: Message };
 
-/** Terug naar Groepen, waar je de code kan intypen (Story_006, AC4 en BR-21). */
+/** Opent Groepen, waar je de code kan intypen of het resultaat ziet (Story_006, AC3, AC4 en BR-21). Sluiten gebruikt `useGoBack`. */
 function goToGroepen() {
   router.dismissTo('/groepen');
 }
@@ -51,6 +52,7 @@ function useIsScreenVisible(): boolean {
 /** Scant de QR-code van een groep en maakt je lid na bevestiging (Story_006, design hoofdstuk 4C). */
 function GroupScanner() {
   const { t } = useLanguage();
+  const goBack = useGoBack('/groepen');
   const colors = useColors();
   const styles = useStyles();
   const [access, setAccess] = useState<CameraAccess | undefined>();
@@ -158,7 +160,7 @@ function GroupScanner() {
         <Text announce>{t('scan.question')}</Text>
         <StyledButton label={t('scan.join')} onPress={() => handleConfirm(code)} isLoading={isJoining} testID="scan-confirm" />
         {!isJoining && (
-          <StyledButton label={t('common.cancel')} variant="secondary" onPress={goToGroepen} testID="scan-cancel" />
+          <StyledButton label={t('common.cancel')} variant="secondary" onPress={goBack} testID="scan-cancel" />
         )}
       </Stack>
     </Card>
@@ -213,7 +215,7 @@ function GroupScanner() {
         <ScreenHeader
           title={t('scan.title')}
           buttonLabel={t('common.close')}
-          onButtonPress={goToGroepen}
+          onButtonPress={goBack}
           buttonDisabled={phase.kind === 'joining'}
           testID="scan-close"
         />

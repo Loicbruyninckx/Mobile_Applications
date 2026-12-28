@@ -52,7 +52,7 @@ function CafeInfo({ id }: { id: string }) {
         if (request !== requestId.current) return;
         setIsMissing(loaded === undefined);
         setDetail(loaded);
-        if (loaded !== undefined) show(loaded.feed, { keepRest: true });
+        if (loaded !== undefined) show(loaded.feed, loaded.groups.map((group) => group.id));
       })
       .catch((e: unknown) => {
         if (request === requestId.current) setError(toMessage(e, 'errors.cafeLoad'));

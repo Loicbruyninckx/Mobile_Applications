@@ -1,7 +1,5 @@
-import { useCallback } from 'react';
-import { BackHandler } from 'react-native';
-import { router, useFocusEffect } from 'expo-router';
 import type { TranslationKey } from '../../src/i18n';
+import { useGoBack } from '../../src/hooks/useGoBack';
 import { useLanguage } from '../../src/hooks/useLanguage';
 import { useColors, useDisplayMode } from '../../src/hooks/useTheme';
 import { Card } from '../../src/components/primitives/Card';
@@ -20,28 +18,13 @@ const DISPLAY_OPTIONS: { value: DisplayMode; label: TranslationKey }[] = [
   { value: 'white-on-black', label: 'settings.whiteOnBlack' },
 ];
 
-/** Terug naar Profiel. Zonder dit gaat de Android-terugknop bij tabs naar Home (Story_014, AC1). */
-function goBack() {
-  router.navigate('/profiel');
-}
-
-/** Laat de Android-terugknop hetzelfde doen als de pijl. Op web doet dit niets. */
-function handleAndroidBack() {
-  const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-    goBack();
-    return true;
-  });
-  return () => subscription.remove();
-}
-
 /** Kiest de weergave en de taal. Een keuze gaat meteen in en blijft op het toestel staan, dus er is geen knop "Opslaan" (Story_014, Story_015). */
 export default function InstellingenScreen() {
+  const goBack = useGoBack('/profiel');
   const colors = useColors();
   const { mode, setMode } = useDisplayMode();
   const { language, setLanguage, t } = useLanguage();
   const displayOptions = DISPLAY_OPTIONS.map(({ value, label }) => ({ value, label: t(label), testID: `display-${value}` }));
-
-  useFocusEffect(useCallback(handleAndroidBack, []));
 
   return (
     <Screen padding="lg" testID="settings-screen">

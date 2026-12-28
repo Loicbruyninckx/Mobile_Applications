@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import type { Message } from '../i18n';
 
 export interface RatingToast {
+  /** Wie de rating postte. Een ander account op hetzelfde toestel ziet de melding niet (review N70). */
+  userId: string;
   message: Message;
   emoji?: string;
   variant: 'success' | 'error';
