@@ -599,3 +599,76 @@ Geen.
 ### Nog open
 
 - N6, N19, N20, N21, N30, de code van N37, N38 tot N42 en punt 13, 14 en 17. Allemaal klein.
+
+## Story_012 en Story_013: akkoord bij het registreren en de privacytekst (deel 1)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** de nog niet gecommitte wijzigingen van deel 1, elke zin van `app/privacy.tsx`, alle services, migraties 001 tot 006, `app.json` en `public/sw.js`
+- **Advies:** **herwerken**. De code van Story_012 is in orde. In de privacytekst kloppen twee zinnen niet (N43 en N44) Intussen opgelost, zie de hercontrole hieronder
+
+### Blokkerend
+
+| # | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- |
+| N43 | **De tekst zegt het omgekeerde van wat er gebeurt bij het delen.** Er staat: "zien de groepen die je kiest. Kies je geen groep, dan ziet geen andere gebruiker ze." Maar op Toevoegen staan al je groepen standaard aan. Wie niets kiest, deelt dus met iedereen in al zijn groepen, ook de foto en de locatie. De zin bestond al | `app/privacy.tsx:56`, `app/(app)/toevoegen.tsx:102` en `:329` | "Een rating, met foto en locatie, zie jij en zien de groepen waarmee je ze deelt. Bij het posten staan al je groepen aan. Zet je ze allemaal uit, dan ziet geen andere gebruiker ze." |
+| N44 | **"Bij het registreren vink je aan dat je akkoord gaat" is fout voor bestaande accounts.** Die zagen het vakje nooit, en lezen op Profiel toch dat ze op hun aanmaakdatum akkoord gingen. De live PWA op `main` maakt ook nu nog accounts zonder vakje. Opnieuw akkoord vragen blijft buiten scope, maar de zin mag geen akkoord beweren dat er niet was | `app/privacy.tsx:35` | Voeg toe: "Maakte je je account in een oudere versie van de app, dan heb je dit vakje niet gezien." |
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N45 | Middel | **Google ML Kit ontbreekt.** Op Android leest `expo-camera` de QR-code met `com.google.mlkit:barcode-scanning`. Volgens [Google](https://developers.google.com/ml-kit/android-data-disclosure) verzamelt ML Kit gegevens over het toestel, de app en de werking, voor diagnose en gebruikscijfers. De zin "bewaren we geen beeld" klopt wel | `app/privacy.tsx`, "Camera en QR-code"; `node_modules/expo-camera/android/build.gradle:34` | "Op Android leest software van Google (ML Kit) de QR-code. Google kan daarbij technische gegevens verwerken, zoals je soort toestel." |
+| N46 | Middel | **De spatiebalk doet niets op het vakje (web).** Nagebootst: Enter werkt, spatie niet. Het vakje is dus bruikbaar met het toetsenbord, maar bij de rol `checkbox` hoort net de spatiebalk. Het is een verplicht vakje, dus los het liefst nu op. React Native Web geeft `onKeyDown` op `Pressable` door | `src/components/primitives/Checkbox.tsx:19` | Alleen op web een `onKeyDown` die bij spatie `preventDefault` en `onChange(!checked)` doet, met een Cypress-test. Hergebruik dit voor `Radio` in Story_014 |
+| N47 | Klein | **"Tot je je account verwijdert" is te ruim.** Bieren, cafés en groepen met andere leden blijven bestaan. Dat staat wel juist onder "Alles verwijderen" | `app/privacy.tsx:100` | "Tot je je account verwijdert. Wat dan blijft bestaan, lees je onder \"Alles verwijderen\"." |
+| N48 | Klein | **"Verwerkt en bewaart … in Frankfurt" zegt meer dan er nagekeken is.** Loïc keek de regio van de database na, dus "bewaart" klopt. Dat Supabase ook alles daar verwerkt, is niet nagekeken (BR-47) | `app/privacy.tsx:84` | "Supabase verwerkt je gegevens voor ons. De database staat in Frankfurt, Duitsland (EU)." |
+| N49 | Klein | **Nagaan of iets bestaat, kan ook met een e-mailadres.** Registreren met een bestaand adres geeft "Er bestaat al een account met dit e-mailadres". De tekst noemt alleen de gebruikersnaam | `app/privacy.tsx:55`, `src/services/authService.ts`, `toFriendlyError` | "Iedereen kan nagaan of een gebruikersnaam of e-mailadres al gebruikt wordt." |
+| N50 | Klein | **Alleen de app controleert het vinkje, niet de server.** Wie Supabase rechtstreeks aanspreekt of de live PWA gebruikt, registreert zonder vinkje. Dat volgt uit "geen migratie" (BR-42) | `src/services/authService.ts`, `register` | Aanvaarden en in de samenvatting vermelden |
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel |
+| --- | --- |
+| 012 AC1, AC2, AC3 | In orde. `signUp` wordt op één plaats aangeroepen, en alleen via `handleSubmit`, na de controle. Zonder vinkje vertrekt er geen enkele aanvraag naar Auth |
+| 012 AC4, AC5, AC6 | In orde op web. De terugknop van Android en TalkBack zijn nog te testen op een gsm |
+| BR-43, BR-44 | In orde. De store heeft geen `persist` en er is geen log. De URL krijgt alleen `mode=register`. Gewist na inloggen, na registreren en bij wisselen. Na een mislukte poging blijft alles staan, zoals gevraagd |
+| 013 AC1 | **Niet gehaald** door N43 en N44. N45 ontbreekt in de vergelijking |
+| 013 AC2, AC3, AC4, AC6 | In orde |
+| 013 AC5 | Nog niet van toepassing. Weergave en taal staan er terecht nog niet in (BR-46) |
+
+### Privacytekst: de rest
+
+- **Alle andere zinnen kloppen** met de code, ook die over foto's, plaatsnaam, kaart, foto-link, QR-code, naam wijzigen, offline bestanden, login op het toestel en account verwijderen.
+- **N30 is opgelost.** De zinnen met "kunnen" zijn gedekt. Supabase: `auth.sessions` heeft een kolom `ip`, en het logboek in de database is optioneel. Nuance: het logboek zelf noteert het IP-adres maar bij sommige gebeurtenissen. Vercel: IP-adres en systeemgegevens van bezoekers, en verwerking in de Verenigde Staten. De pagina over Runtime Logs is niet opnieuw nagekeken. OQ-04 blijft open.
+
+### Schoolregels en tests
+
+- **Schoolregels:** gevolgd. Geen `null`, `never` of `as`, kleuren uit `colors.ts`, UI met primitives, API-calls alleen in de services.
+- **Checkbox:** rij van 56 hoog, rol, label en stand aanwezig.
+- **Tests:** niets verzwakt of verwijderd. Bestaande tests vinken alleen het vakje aan. Er is geen test die N43 of N44 kon vinden: dat is inhoud.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
+| `npm run test:unit` en `node --test tests/*.test.mjs` | 111 van 111 en 98 van 98 |
+| `npx expo export -p web`, naar een tijdelijke map | Geslaagd |
+| Cypress op die export: `consent`, `regression`, `account` | 9, 23 en 9, allemaal geslaagd |
+| Tijdelijke test voor N46 | Bevestigd: Enter werkt, spatie niet. Staat niet in de repo |
+| `register-database.cy.ts`, de andere Cypress-tests en een toestel | Niet uitgevoerd |
+
+### Hercontrole van N43 tot N50 (ronde 1)
+
+- **Datum:** 28 december 2026
+- **Advies:** **geslaagd**. Geen blokkerende punten meer. Story_013 AC1 is nu gehaald
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N43 delen met groepen | **Opgelost** | De zin klopt met `unselectedGroupIds` in `toevoegen.tsx`: alles staat aan tot je het uitzet |
+| N44 bestaande accounts | **Opgelost** | De tekst zegt dat het vakje er in een oudere versie niet was |
+| N45 ML Kit | **Opgelost** | Beeld blijft op het toestel, en Google krijgt gegevens over het toestel en de werking: beide staan in de [voorwaarden](https://developers.google.com/ml-kit/terms) en de [uitleg over gegevens](https://developers.google.com/ml-kit/android-data-disclosure) van ML Kit |
+| N46 spatiebalk | **Opgelost** | `src/utils/spacebarPress.ts`: één wissel per druk, ook bij ingedrukt houden. `preventDefault` houdt het scrollen tegen. React Native Web reageert zelf alleen op Enter, dus er is geen dubbele wissel. Op native geeft de functie geen props |
+| N47, N48, N49 teksten | **Opgelost** | De drie zinnen kloppen met migratie 001 en 005, OQ-01 en `toFriendlyError` |
+| N50 geen controle op de server | **Aanvaard** | Staat bij de beperkingen in `README.md` |
+
+**Uitgevoerd:** tsc (alleen de bekende TS2307-fouten), unit tests 111 van 111, `primitives.test.mjs` 15 van 15, webexport, Cypress `consent` 10 en `regression` 23, allemaal geslaagd. Een tijdelijke test bevestigde voor N46: geen scroll, één wissel. Native is gelezen in de code, niet getest op een gsm.

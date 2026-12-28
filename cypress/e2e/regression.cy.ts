@@ -75,6 +75,7 @@ describe('Registreren en inloggen', () => {
     get('username-input').type('  test  ');
     get('email-input').type(' nieuw@voorbeeld.be ');
     get('password-input').type('geheim123');
+    get('consent-checkbox').click();
     get('register-button').click();
     cy.wait('@signup').its('request.body').should('deep.include', { email: 'nieuw@voorbeeld.be', data: { username: 'test' } });
     get('home-greeting').should('have.text', 'Hey test');
@@ -90,6 +91,7 @@ describe('Registreren en inloggen', () => {
       get('username-input').type('test');
       get('email-input').type('nieuw@voorbeeld.be');
       get('password-input').type('geheim123');
+      get('consent-checkbox').click();
       get('register-button').click();
       get('login-error').should('have.text', message);
       get('email-input').should('have.value', 'nieuw@voorbeeld.be');
@@ -113,6 +115,7 @@ describe('Registreren en inloggen', () => {
       get('username-input').type(' Test ');
       get('email-input').type('nieuw@voorbeeld.be');
       get('password-input').type('geheim123');
+      get('consent-checkbox').click();
       get('register-button').click();
       cy.wait('@check').its('request.body').should('deep.equal', { candidate: 'Test' });
       get('login-error').should('have.text', message);

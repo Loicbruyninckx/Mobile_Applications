@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useAuthStore } from '../src/state/useAuthStore';
+import { useRegisterFormStore } from '../src/state/useRegisterFormStore';
 import { Badge } from '../src/components/primitives/Badge';
+import { Checkbox } from '../src/components/primitives/Checkbox';
 import { InputField } from '../src/components/primitives/InputField';
 import { Row } from '../src/components/primitives/Row';
 import { Screen } from '../src/components/primitives/Screen';
@@ -15,38 +17,61 @@ import { colors } from '../src/theme/colors';
 
 type Mode = 'login' | 'register';
 
-/** Inloggen en registreren. Met `?mode=register` begint het scherm bij registreren (Story_010, AC1). */
+const CONSENT_ERROR = 'Ga eerst akkoord met de privacyverklaring om een account te maken.';
+
+/**
+ * Inloggen en registreren. Met `?mode=register` begint het scherm bij registreren (Story_010, AC1).
+ * Registreren kan alleen met een vinkje bij de privacyverklaring (Story_012, BR-41).
+ */
 export default function LoginScreen() {
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<Mode>(params.mode === 'register' ? 'register' : 'login');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [username, setUsername] = useState('');
+  const { email, password, username, hasConsent, setValues, clear } = useRegisterFormStore();
   const [error, setError] = useState('');
+  const [consentError, setConsentError] = useState('');
   const { login, register, isLoading, isAuthenticated } = useAuthStore();
 
   if (isAuthenticated) return <Redirect href="/" />;
 
   const isRegister = mode === 'register';
 
-  const switchMode = () => {
+  const clearErrors = () => {
     setError('');
+    setConsentError('');
+  };
+
+  /** Wisselt tussen inloggen en registreren, en maakt het formulier leeg (Story_012, AC5). */
+  const switchMode = () => {
+    clearErrors();
+    clear();
     setMode(isRegister ? 'login' : 'register');
   };
 
   /**
    * Opent de privacyverklaring (Story_010, AC1). Dit scherm wordt daarna opnieuw opgebouwd.
    * Daarom onthoudt de URL dat we bij registreren waren. Zo klopt ook de terugknop van Android.
+   * De ingevulde waarden staan nooit in de URL: die blijven in `useRegisterFormStore` (Story_012, AC4, BR-43).
    */
   const openPrivacy = () => {
     router.setParams({ mode: 'register' });
     router.push('/privacy');
   };
 
+  /** Zet het vinkje aan of uit. De melding erover klopt dan niet meer (Story_012). */
+  const handleConsent = (checked: boolean) => {
+    setConsentError('');
+    setValues({ hasConsent: checked });
+  };
+
+  /** Controleert het formulier en logt in of registreert. Zonder vinkje vertrekt er geen aanvraag (Story_012, AC2 en AC3). */
   const handleSubmit = async () => {
-    setError('');
+    clearErrors();
     if (email.trim() === '' || password === '' || (isRegister && username.trim() === '')) {
       setError('Vul alle velden in.');
+      return;
+    }
+    if (isRegister && !hasConsent) {
+      setConsentError(CONSENT_ERROR);
       return;
     }
     try {
@@ -92,7 +117,7 @@ export default function LoginScreen() {
             <InputField
               label="Gebruikersnaam"
               value={username}
-              onChangeText={setUsername}
+              onChangeText={(text) => setValues({ username: text })}
               placeholder="bv. loic_b"
               testID="username-input"
             />
@@ -100,7 +125,7 @@ export default function LoginScreen() {
           <InputField
             label="E-mailadres"
             value={email}
-            onChangeText={setEmail}
+            onChangeText={(text) => setValues({ email: text })}
             placeholder="naam@voorbeeld.be"
             keyboardType="email-address"
             testID="email-input"
@@ -108,11 +133,27 @@ export default function LoginScreen() {
           <InputField
             label="Wachtwoord"
             value={password}
-            onChangeText={setPassword}
+            onChangeText={(text) => setValues({ password: text })}
             placeholder={isRegister ? 'minstens 6 tekens' : '••••••••'}
             secureTextEntry
             testID="password-input"
           />
+          {isRegister && (
+            <Stack>
+              <Checkbox
+                label="Ik ga akkoord met de privacyverklaring"
+                checked={hasConsent}
+                onChange={handleConsent}
+                testID="consent-checkbox"
+              />
+              {consentError !== '' && (
+                <Text color={colors.error} announce testID="consent-error">
+                  {consentError}
+                </Text>
+              )}
+              <TextLink prefix="Lees onze" label="privacyverklaring" onPress={openPrivacy} testID="privacy-link" />
+            </Stack>
+          )}
           {error !== '' && (
             <Text color={colors.error} testID="login-error">
               {error}
@@ -128,9 +169,6 @@ export default function LoginScreen() {
             size="lg"
             testID={isRegister ? 'register-button' : 'login-button'}
           />
-          {isRegister && (
-            <TextLink prefix="Lees onze" label="privacyverklaring" onPress={openPrivacy} testID="privacy-link" />
-          )}
           <TextLink
             prefix={isRegister ? 'Al een account?' : 'Nieuw hier?'}
             label={isRegister ? 'Inloggen' : 'Maak een account'}

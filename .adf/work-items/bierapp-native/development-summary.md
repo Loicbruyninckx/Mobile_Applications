@@ -812,3 +812,94 @@ Elke nieuwe test faalde eerst op de oude code.
 - **Iedereen kan nu vragen of een naam bestaat**, ook met een script. Dat hoort bij deze oplossing. Er komen geen andere gegevens mee.
 - **De live PWA op `main`** heeft nog de oude code.
 - `architecture.md` noemt migratie 006 nog niet. Dat is voor `adf-architecture`.
+
+## Story_012 en Story_013: akkoord bij het registreren en een juiste privacyverklaring (deel 1)
+
+- **Datum:** 28 december 2026
+- **Status:** gebouwd, **nog te testen op toestel**
+- **Database en pakketten:** geen wijzigingen
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `app/login.tsx` | Verplicht vakje, melding, en de link vlak eronder. Wisselen maakt alles leeg | 012: AC1 tot AC6 |
+| `src/state/useRegisterFormStore.ts` | Nieuw: bewaart de velden en het vinkje alleen in het geheugen. Wist ze zodra er iemand ingelogd is | 012: AC4, AC5, BR-43, BR-44 |
+| `src/components/primitives/Checkbox.tsx` | Echte maat en stijl, rij van minstens 56 hoog, `testID` | 012: AC6 |
+| `app/privacy.tsx` | Nagekeken tekst en versiedatum | 013: AC1 tot AC4 |
+| `consent.cy.ts`, `registerForm.test.ts` | Nieuw: 9 en 5 tests | Beide |
+| `primitives.test.mjs` | 1 nieuwe test voor `Checkbox`, en een nagebootst icoon | 012: AC6 |
+| `regression.cy.ts`, `register-database.cy.ts` | Vinken nu het vakje aan. Verder niets gewijzigd | BR-41 |
+
+### Privacytekst vergeleken met de code (Story_013, AC1)
+
+| Onderwerp | Bron | Resultaat |
+| --- | --- | --- |
+| Akkoord | `login.tsx`, `profiles.created_at` | Nieuw: de aanmaakdatum geldt als datum van akkoord |
+| Foto's | `photoService.ts`, 002 | Klopte. Nieuw: het toestel of de browser kan kopieën tijdelijk bewaren. De app ruimt die niet op |
+| Locatie | `locationService.ts`, `toevoegen.tsx`, 003 | Nieuw: coördinaten en soms een plaatsnaam, en vanzelf ophalen als toegang al gegeven is. Ook groepsleden kunnen de plek in Google Maps openen |
+| Bieren en cafés | 001 (`created_by`, `beers_select_all`, `cafes_select_all`) | Ontbrak: elke gebruiker kan ze vinden, en de database bewaart wie ze toevoegde |
+| Groepen | `groupService.ts`, `MemberRow.tsx`, 001 | Nieuw: leden zien sinds wanneer je lid bent en wie de maker is |
+| QR-code | `toGroupQrText` | Ontbrak: alleen de groepscode, die niet vervalt |
+| Offline | `public/sw.js`, `supabaseClient.ts` | Ontbrak: de webversie bewaart alleen bestanden van de app zelf. Aanvragen naar Supabase slaat ze over |
+| Login op het toestel | `secureSessionStorage.ts`, `supabaseClient.ts` | Nieuw: versleuteld op Android, in de browser op web |
+| Naam wijzigen | `updateUsername`, 006 | Ontbrak. Ook nieuw: iedereen kan nagaan of een naam bezet is |
+| Account verwijderen | `accountService.ts`, 004, 005 | Klopte. Nieuw: wat er met je groepen gebeurt |
+| Technische gegevens (N30) | Zie hieronder | Nieuw, met "kunnen" |
+
+**Bronnen voor N30**, geraadpleegd op 28 december 2026:
+
+- [Supabase, Auth Audit Logs](https://supabase.com/docs/guides/auth/audit-logs): het logboek heeft velden voor IP-adres en `user_agent`, en `auth.sessions` heeft een kolom `ip`. Bewaren in de database is optioneel.
+- [Vercel, Privacy Policy](https://vercel.com/legal/privacy-policy): Vercel verzamelt van bezoekers het IP-adres en gegevens over hun systeem, en kan gegevens in de Verenigde Staten verwerken.
+- [Vercel, Runtime Logs](https://vercel.com/docs/logs/runtime): logs tonen de browser en hebben een eigen bewaartermijn per abonnement.
+
+**Niet nagekeken in de projecten zelf:** of `auth.audit_log_entries` gevuld is (OQ-04) en welke logs Vercel voor deze site bewaart. Daarom staat er "kunnen".
+
+### Controle
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| `npm run test:unit`, `node --test tests/*.test.mjs` | 111 van 111, 98 van 98 |
+| `npx tsc --noEmit` (ook voor `cypress/`) | Alleen de 21 bekende TS2307-fouten |
+| `npx expo export -p web` | Geslaagd |
+| Cypress op die export: `consent`, `regression`, `account`, `safe-area` | 9, 23, 9 en 10, allemaal geslaagd |
+| Cypress `register-database.cy.ts`, met de echte Supabase | 1 van 1. Het wegwerpaccount is weer verwijderd |
+
+De andere Cypress-tests zijn niet uitgevoerd.
+
+### Zelf testen op de gsm
+
+1. Vul registreren in, zet het vinkje aan, open de verklaring en ga terug met de Android-terugknop. Alles staat er nog.
+2. Luister met TalkBack naar het vakje: naam, "selectievakje" en aan of uit.
+
+### Keuzes en aandachtspunten
+
+- **Inloggen en registreren delen de store.** Ook wie op inloggen iets typte en dan naar registreren gaat, begint leeg. Vroeger bleven e-mail en wachtwoord staan.
+- **Een leeg veld gaat voor op het vinkje.** Er is hoogstens één melding.
+- **De melding is gewone tekst in de foutkleur.** `ErrorText` met icoon hoort bij Story_014.
+- **De tekst is langer dan in `design.md`**, omdat de vergelijking meer hiaten toonde.
+- **Bestaande gebruikers** hebben nooit een vinkje gezet. Hen opnieuw laten akkoord gaan valt buiten Story_012.
+
+### Opgelost na de code review (N43 tot N50)
+
+| Punt | Nagekeken in | Oplossing |
+| --- | --- | --- |
+| N43 | `toevoegen.tsx`: alle groepen staan standaard aan | De tekst zegt nu dat al je groepen aan staan en dat je ze kan uitzetten |
+| N44 | Accounts van voor Story_012, en de live PWA | De tekst zegt dat je het vakje in een oudere versie niet zag |
+| N45 | `expo-camera`, `build.gradle` en `MLKitBarcodeAnalyzer.kt` gebruiken ML Kit op Android | Nieuwe zin bij "Camera en QR-code" |
+| N46 | `Checkbox` op web | De spatiebalk werkt, via `src/utils/spacebarPress.ts`. Herbruikbaar voor `Radio` |
+| N47, N48, N49 | 001, OQ-01, `toFriendlyError` | Drie zinnen verbeterd |
+| N50 | `register` | Niet opgelost. Staat bij de bekende beperkingen in `README.md` |
+
+**Bronnen voor N45**, geraadpleegd op 28 december 2026:
+
+- [ML Kit Terms](https://developers.google.com/ml-kit/terms): beelden worden volledig op het toestel verwerkt en gaan niet naar Google. Google krijgt gegevens over werking en gebruik. De maker van de app moet dat melden.
+- [ML Kit, Android data disclosure](https://developers.google.com/ml-kit/android-data-disclosure): onder meer merk, model, versie van Android en van de app, en een nummer per installatie.
+
+| Controle | Resultaat |
+| --- | --- |
+| `npm run test:unit`, `node --test tests/*.test.mjs` | 111 van 111, 98 van 98 |
+| `npx tsc --noEmit` (ook voor `cypress/`), `npx expo export -p web` | Alleen de 21 bekende TS2307-fouten, export geslaagd |
+| Cypress op die export: `consent`, `regression`, `account` | 10, 23 en 9, allemaal geslaagd. `consent` heeft 1 nieuwe test, voor de spatiebalk en Enter |
+
+Na de laatste kleine tekstwijziging ("standaard aan") zijn de export, `consent` en `account` opnieuw gedraaid.

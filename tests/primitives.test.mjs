@@ -72,6 +72,11 @@ before(async () => {
         name: 'mocks',
         setup(pluginBuild) {
           pluginBuild.onResolve({ filter: /^react-native$/ }, ({ path }) => ({ path, namespace: 'mock' }));
+          // De iconen laden een lettertype, en dat kan niet in Node.
+          pluginBuild.onResolve({ filter: /^@expo\/vector-icons\/Ionicons$/ }, ({ path }) => ({ path, namespace: 'icons' }));
+          pluginBuild.onLoad({ filter: /.*/, namespace: 'icons' }, () => ({
+            contents: 'export default ({ name }) => `[${name}]`;',
+          }));
           pluginBuild.onLoad({ filter: /.*/, namespace: 'mock' }, () => ({
             contents: 'module.exports = globalThis.primitivesTestMocks;',
           }));
@@ -145,6 +150,15 @@ for (const on of [true, false]) {
     assert.deepEqual(calls, [!on, 'a']);
   });
 }
+
+test('Story_012: Checkbox heeft een raakvlak van minstens 48, een testID en alleen een vinkje als hij aan staat', () => {
+  const props = { label: 'Akkoord', onChange: () => {}, testID: 'akkoord' };
+  assert.equal(app.render('Checkbox', { ...props, checked: true }), '[checkmark]Akkoord');
+  assert.equal(app.render('Checkbox', { ...props, checked: false }), 'Akkoord');
+  assert.ok(flatten(pressables[0].style).minHeight >= 48);
+  assert.equal(pressables[0].testID, 'akkoord');
+  assert.ok(flatten(views[0].style).width > 0 && flatten(views[0].style).height > 0);
+});
 
 test('AC3: alleen een klikbare Card is een knop, met een label', () => {
   app.render('Card', { children: 'x' });

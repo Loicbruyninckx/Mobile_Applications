@@ -235,7 +235,7 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 **In de app**
 
 - Je hebt internet nodig om ratings te zien en te posten. De app bewaart ze niet zonder internet.
-- Je formulier blijft staan na een fout, maar niet als je de app afsluit of de privacyverklaring opent.
+- Je formulier blijft staan na een fout, maar niet als je de app afsluit. Op Toevoegen gaat het ook verloren als je de privacyverklaring opent.
 - Een geposte rating, foto of locatie kan je in de app niet aanpassen of apart verwijderen.
 - Op een heel trage verbinding kan posten of het laden van je groepen lang blijven draaien, want er is geen tijdslimiet.
 - Zonder internet starten met een verlopen login duurt ongeveer 25 seconden. Daarna zie je het loginscherm, tot de verbinding terug is.
@@ -246,6 +246,7 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 
 **Privacy en beveiliging**
 
+- Alleen de app controleert het vinkje bij de privacyverklaring, niet de server. Wie registreert via de live PWA of met een eigen aanvraag, ziet het vakje niet.
 - Een groepscode vervalt niet, en er is geen eigen limiet op het raden van codes.
 - Een link naar een foto blijft tot 1 uur werken, ook voor wie intussen geen toegang meer heeft.
 - Verwijder je je account terwijl er nog een foto geüpload wordt, dan kan dat bestand in de opslag achterblijven. Andere gebruikers zien het niet.

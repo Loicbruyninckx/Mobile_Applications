@@ -29,6 +29,7 @@ describe('Registreren en account verwijderen (echte database)', () => {
     get('username-input').type(account.username);
     get('email-input').type(account.email);
     get('password-input').type(account.password, { log: false });
+    get('consent-checkbox').click();
     get('register-button').click();
 
     get('home-greeting').should('have.text', `Hey ${account.username}`);

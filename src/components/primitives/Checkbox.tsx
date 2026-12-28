@@ -1,32 +1,55 @@
 import { Pressable, View, StyleSheet } from 'react-native';
+import { colors } from '../../theme/colors';
+import { spacebarPress } from '../../utils/spacebarPress';
+import { Icon } from './Icon';
 import { Text } from './Text';
 
 interface CheckboxProps {
   label: string;
   checked: boolean;
   onChange: (checked: boolean) => void;
+  testID?: string;
 }
 
-/** Een keuze die je aan- of uitvinkt. De schermlezer leest het label en de stand voor (Story_011, AC3). */
-export function Checkbox({ label, checked, onChange }: CheckboxProps) {
+/**
+ * Een keuze die je aan- of uitvinkt. De schermlezer leest het label en de stand voor (Story_011, AC3).
+ * De hele rij is het raakvlak, minstens 56 hoog. Een lang label loopt over meer regels (Story_012).
+ * Op web werkt hij met Enter en met de spatiebalk.
+ */
+export function Checkbox({ label, checked, onChange, testID }: CheckboxProps) {
+  const toggle = () => onChange(!checked);
+
   return (
     <Pressable
-      onPress={() => onChange(!checked)}
+      onPress={toggle}
+      {...spacebarPress(toggle)}
       style={styles.container}
       accessibilityRole="checkbox"
       aria-checked={checked}
       accessibilityLabel={label}
+      testID={testID}
     >
       <View style={[styles.box, checked && styles.boxChecked]}>
-        {checked && <Text size="sm">✓</Text>}
+        {checked && <Icon name="checkmark" size={18} color={colors.onAccent} />}
       </View>
-      <Text size="md">{label}</Text>
+      <View style={styles.label}>
+        <Text size="md">{label}</Text>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', alignItems: 'center' },
-  box: {},
-  boxChecked: {},
+  container: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
+  box: {
+    width: 24,
+    height: 24,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.textSecondary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  boxChecked: { backgroundColor: colors.accent, borderColor: colors.accent },
+  label: { flex: 1 },
 });
