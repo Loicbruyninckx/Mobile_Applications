@@ -85,6 +85,9 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
     },
   };
 
+  /** Testaccounts waarvan de uitleg al als gezien bewaard is. */
+  const introSeen = new Set<TestUser>();
+
   const sessions = new Map<TestUser, Promise<SignedIn>>();
 
   async function doSignIn(user: TestUser): Promise<SignedIn> {
@@ -592,6 +595,31 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
       if (resetError) throw new Error(`Testgroep herstellen mislukt: ${resetError.message}`);
       console.warn('OVERGESLAGEN: 008_group_banner.sql is nog niet uitgevoerd in Supabase. De bannertests die ze nodig hebben, lopen niet.');
       return false;
+    },
+
+    /**
+     * Bewaart bij test1 en test2 dat ze de uitleg zagen, zodat ze niet over Home komt (Story_026). Eén keer per run.
+     * Met een eigen sessie, want de gedeelde sessies horen pas te starten als een test ze nodig heeft.
+     */
+    async markIntroSeen(): Promise<boolean> {
+      for (const user of ['test1', 'test2'] satisfies TestUser[]) {
+        if (introSeen.has(user)) continue;
+        const { client } = await doSignIn(user);
+        const { error } = await client.auth.updateUser({ data: { seen_intro: true } });
+        if (error) throw new Error(`Uitleg van ${user} als gezien bewaren mislukt: ${error.message}`);
+        await client.auth.signOut({ scope: 'local' });
+        introSeen.add(user);
+      }
+      return true;
+    },
+
+    /** Leest de metadata van een wegwerpaccount, zoals Supabase ze bewaart (Story_026). */
+    async readThrowawayMetadata({ email, password }: ThrowawayAccount): Promise<Record<string, unknown>> {
+      const client = await signInThrowaway(email, password);
+      if (client === undefined) throw new Error('Het wegwerpaccount bestaat niet.');
+      const { data, error } = await client.auth.getUser();
+      if (error) throw new Error(`Metadata lezen mislukt: ${error.message}`);
+      return data.user.user_metadata;
     },
 
     /** Kijkt of 009_likes.sql uitgevoerd is, zonder iets te wijzigen (Story_025). */

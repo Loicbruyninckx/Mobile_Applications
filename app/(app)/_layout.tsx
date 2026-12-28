@@ -38,10 +38,14 @@ const PARENT_TABS: Partial<Record<string, string>> = {
   'topbier/[id]': 'index',
 };
 
+/** Schermen zonder tabbalk: de uitleg heeft haar eigen knoppen (Story_026). */
+const WITHOUT_TAB_BAR = ['uitleg'];
+
 function TabBar({ state, navigation }: TabBarProps) {
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const routeName = state.routes[state.index]?.name ?? '';
+  if (WITHOUT_TAB_BAR.includes(routeName)) return undefined;
   const activeName = PARENT_TABS[routeName] ?? routeName;
 
   return (

@@ -341,6 +341,9 @@ MODES.forEach((mode) => {
       // Sinds Story_015 staat de taalkeuze tussen de weergave en de tabbalk.
       pressKey('Tab');
       expectRing('settings-language-nl');
+      // Sinds Story_026 staat de uitleg er ook nog tussen.
+      pressKey('Tab');
+      expectRing('settings-intro');
       pressKey('Tab');
       expectRing('tab-index');
       get('star-1').should('not.exist');

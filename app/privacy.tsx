@@ -49,6 +49,7 @@ const SECTIONS: PrivacySection[] = [
       'privacy.data.location',
       'privacy.data.groups',
       'privacy.data.beers',
+      'privacy.data.intro',
     ],
   },
   {

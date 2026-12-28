@@ -75,7 +75,8 @@ export function selectRatings<T extends FakeRow>(rows: T[], query: Record<string
 
 /** Bootst Supabase na, zodat een test geen account of internet nodig heeft en de database niet wijzigt (Story_002). */
 export function stubBackend() {
-  const user = { id: USER_ID, aud: 'authenticated', email: 'test@voorbeeld.be', user_metadata: { username: 'test' } };
+  // Dit account zag de uitleg al. Alleen `intro.cy.ts` test de eerste keer (Story_026).
+  const user = { id: USER_ID, aud: 'authenticated', email: 'test@voorbeeld.be', user_metadata: { username: 'test', seen_intro: true } };
   const profile = { id: USER_ID, username: 'test', created_at: '2026-01-01T12:00:00Z' };
 
   cy.intercept('**/rest/v1/**', { body: [] });

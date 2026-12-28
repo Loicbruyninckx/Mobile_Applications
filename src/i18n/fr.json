@@ -279,6 +279,24 @@
     "remove": "Retirer ton j'aime de la note de {{name}} pour {{beer}}",
     "title": "Aimé par"
   },
+  "intro": {
+    "skip": "Passer",
+    "title": "Bienvenue sur Bierapp",
+    "text": "Retiens les bières que tu as aimées et vois ce que boivent tes amis.",
+    "doTitle": "Que peux-tu faire ?",
+    "do1": "Note une bière, avec une photo, un café et ton commentaire si tu veux.",
+    "do2": "Crée un groupe ou rejoins-en un avec le code d'un ami.",
+    "do3": "Vois sur l'accueil ce que tes groupes ont bu. Appuie sur une note pour en savoir plus.",
+    "do4": "Retrouve toutes tes bières dans tes notes.",
+    "symbolsTitle": "Que signifient les symboles ?",
+    "star": "Une note de 1 à 5 étoiles",
+    "heart": "Un j'aime. Appuie sur le nombre pour voir qui.",
+    "add": "Ajouter une note",
+    "location": "Un café ou une position partagée",
+    "groups": "Tes groupes",
+    "settings": "Paramètres, via Profil : affichage, langue et cette présentation",
+    "done": "C'est parti"
+  },
   "scan": {
     "title": "Scanner un code QR",
     "typeCode": "Taper le code",
@@ -343,7 +361,8 @@
     "displayInfo": "Les affichages en noir et blanc aident les personnes malvoyantes. Les photos restent en couleur.",
     "language": "Langue",
     "chooseLanguage": "Choisir la langue, actuellement {{language}}",
-    "saved": "Tes choix restent enregistrés sur cet appareil, même si tu te déconnectes."
+    "saved": "Tes choix restent enregistrés sur cet appareil, même si tu te déconnectes.",
+    "intro": "Présentation de l'app"
   },
   "offline": {
     "banner": "Pas d'internet. Tu vois peut-être d'anciennes données."
@@ -436,7 +455,8 @@
       "banner": "La bannière d'un groupe que tu as créé, si tu en ajoutes une.",
       "location": "Ta position, si tu la partages avec la photo d'une note : les coordonnées GPS et parfois un nom de lieu. Avec ton autorisation, nous la demandons une seule fois par photo, jamais en arrière-plan.",
       "groups": "Tes groupes, la date à laquelle tu en es devenu membre et les groupes que tu as créés.",
-      "beers": "Les bières et les cafés que tu ajoutes, et le compte qui les a ajoutés."
+      "beers": "Les bières et les cafés que tu ajoutes, et le compte qui les a ajoutés.",
+      "intro": "Le fait que tu as vu la présentation de l'app."
     },
     "who": {
       "title": "Qui voit quoi",

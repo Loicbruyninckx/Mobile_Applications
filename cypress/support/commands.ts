@@ -18,6 +18,8 @@ Cypress.Commands.add('waitForHydration', () => {
 });
 
 Cypress.Commands.add('login', (email: string, password: string) => {
+  // De uitleg van een nieuw account zou anders over Home komen (Story_026).
+  cy.task('markIntroSeen');
   cy.visit('/login');
   cy.waitForHydration();
   cy.get('[data-testid="email-input"]').clear().type(email);

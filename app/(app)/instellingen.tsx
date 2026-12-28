@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import type { TranslationKey } from '../../src/i18n';
 import { useGoBack } from '../../src/hooks/useGoBack';
 import { useLanguage } from '../../src/hooks/useLanguage';
@@ -8,6 +9,7 @@ import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { languageOptions } from '../../src/components/LanguagePicker';
+import { MenuRow } from '../../src/components/MenuRow';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import type { DisplayMode } from '../../src/theme/colors';
 
@@ -51,6 +53,9 @@ export default function InstellingenScreen() {
           </Stack>
         </Card>
         <Text size="sm" color={colors.textSecondary}>{t('settings.saved')}</Text>
+        <Card>
+          <MenuRow label={t('settings.intro')} onPress={() => router.navigate({ pathname: '/uitleg', params: { from: 'instellingen' } })} testID="settings-intro" />
+        </Card>
       </Stack>
     </Screen>
   );

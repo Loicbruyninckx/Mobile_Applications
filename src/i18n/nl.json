@@ -279,6 +279,24 @@
     "remove": "Haal je like weg bij de rating van {{name}} voor {{beer}}",
     "title": "Leuk gevonden door"
   },
+  "intro": {
+    "skip": "Overslaan",
+    "title": "Welkom bij Bierapp",
+    "text": "Onthoud welke bieren je lekker vond en zie wat je vrienden drinken.",
+    "doTitle": "Wat kan je doen?",
+    "do1": "Rate een bier, met een foto, een café en je commentaar als je wil.",
+    "do2": "Maak een groep of word lid met een code van een vriend.",
+    "do3": "Zie op Home wat je groepen dronken. Tik op een rating voor meer.",
+    "do4": "Vind al je eigen bieren terug bij je ratings.",
+    "symbolsTitle": "Wat betekenen de symbolen?",
+    "star": "Een score van 1 tot 5 sterren",
+    "heart": "Een like. Tik op het aantal om te zien wie.",
+    "add": "Een nieuwe rating toevoegen",
+    "location": "Een café of een gedeelde locatie",
+    "groups": "Je groepen",
+    "settings": "Instellingen, via Profiel: weergave, taal en deze uitleg",
+    "done": "Aan de slag"
+  },
   "scan": {
     "title": "QR-code scannen",
     "typeCode": "Code intypen",
@@ -343,7 +361,8 @@
     "displayInfo": "De zwart-witte weergaven zijn er voor wie slecht ziet. Foto's blijven in kleur.",
     "language": "Taal",
     "chooseLanguage": "Taal kiezen, nu {{language}}",
-    "saved": "Je keuzes blijven bewaard op dit toestel, ook als je uitlogt."
+    "saved": "Je keuzes blijven bewaard op dit toestel, ook als je uitlogt.",
+    "intro": "Uitleg over de app"
   },
   "offline": {
     "banner": "Geen internet. Je ziet misschien oude gegevens."
@@ -436,7 +455,8 @@
       "banner": "De banner van een groep die je maakte, als je die toevoegt.",
       "location": "Je locatie, als je die bij de foto van een rating deelt: de coördinaten en soms een plaatsnaam. Met je toestemming halen we ze per foto één keer op, nooit op de achtergrond.",
       "groups": "Je groepen, wanneer je lid werd en welke groepen je maakte.",
-      "beers": "Bieren en cafés die je toevoegt, en welk account ze toevoegde."
+      "beers": "Bieren en cafés die je toevoegt, en welk account ze toevoegde.",
+      "intro": "Dat je de uitleg van de app gezien hebt."
     },
     "who": {
       "title": "Wie ziet wat",

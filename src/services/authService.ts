@@ -154,6 +154,22 @@ export async function updateUsername(username: string): Promise<string> {
   return validUsername;
 }
 
+/**
+ * Zegt of dit account de uitleg van de app al zag, ook op een ander toestel (Story_026, BR-88).
+ * Vraagt het vers aan Supabase: de bewaarde login kan ouder zijn. Gooit een fout als dat niet lukt, bijvoorbeeld offline.
+ */
+export async function hasSeenIntro(): Promise<boolean> {
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw toFriendlyError(error);
+  return data.user.user_metadata.seen_intro === true;
+}
+
+/** Bewaart bij het account dat de uitleg gezien is (Story_026, AC2). Supabase voegt samen, dus de gebruikersnaam blijft staan. */
+export async function markIntroSeen(): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ data: { seen_intro: true } });
+  if (error) throw toFriendlyError(error);
+}
+
 export async function logout(): Promise<void> {
   const { error } = await supabase.auth.signOut();
   if (error) {

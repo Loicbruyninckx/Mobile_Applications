@@ -279,6 +279,24 @@
     "remove": "Remove your like from the rating by {{name}} for {{beer}}",
     "title": "Liked by"
   },
+  "intro": {
+    "skip": "Skip",
+    "title": "Welcome to Bierapp",
+    "text": "Remember which beers you liked and see what your friends drink.",
+    "doTitle": "What can you do?",
+    "do1": "Rate a beer, with a photo, a bar and your comment if you like.",
+    "do2": "Create a group or join one with a friend's code.",
+    "do3": "See on Home what your groups drank. Tap a rating for more.",
+    "do4": "Find all your own beers under your ratings.",
+    "symbolsTitle": "What do the symbols mean?",
+    "star": "A score from 1 to 5 stars",
+    "heart": "A like. Tap the number to see who.",
+    "add": "Add a new rating",
+    "location": "A bar or a shared location",
+    "groups": "Your groups",
+    "settings": "Settings, via Profile: display, language and this guide",
+    "done": "Get started"
+  },
   "scan": {
     "title": "Scan QR code",
     "typeCode": "Type the code",
@@ -343,7 +361,8 @@
     "displayInfo": "The black and white displays are for people with low vision. Photos stay in colour.",
     "language": "Language",
     "chooseLanguage": "Choose language, currently {{language}}",
-    "saved": "Your choices stay saved on this device, even if you log out."
+    "saved": "Your choices stay saved on this device, even if you log out.",
+    "intro": "About the app"
   },
   "offline": {
     "banner": "No internet. You may be seeing old data."
@@ -436,7 +455,8 @@
       "banner": "The banner of a group you created, if you add one.",
       "location": "Your location, if you share it with the photo of a rating: the coordinates and sometimes a place name. With your permission we get it once per photo, never in the background.",
       "groups": "Your groups, when you became a member and which groups you created.",
-      "beers": "Beers and bars you add, and which account added them."
+      "beers": "Beers and bars you add, and which account added them.",
+      "intro": "That you have seen the guide to the app."
     },
     "who": {
       "title": "Who sees what",

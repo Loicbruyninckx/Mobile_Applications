@@ -9,6 +9,7 @@ import { FEED_PAGE_SIZE, getGroupFeed } from '../../src/services/feedService';
 import { useLeaveAppOnBack } from '../../src/hooks/useGoBack';
 import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
 import { useRatingFeed } from '../../src/hooks/useRatingFeed';
+import { useShowIntroOnce } from '../../src/hooks/useIntro';
 import { useRatingToast } from '../../src/hooks/useRatingToast';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { Screen } from '../../src/components/primitives/Screen';
@@ -50,6 +51,7 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const requestId = useRef(0);
   useLeaveAppOnBack();
+  useShowIntroOnce();
 
   const feed = useRatingFeed();
   const { reset, show, fail, getCount, clearError, loadMore } = feed;

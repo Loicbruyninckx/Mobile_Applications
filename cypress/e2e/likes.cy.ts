@@ -311,7 +311,7 @@ describe('Likes (Story_025)', () => {
         expectTextFitsWidth('home-screen');
         if (displayMode !== 'normal') expectOnlyBlackAndWhite();
         inFeed('feed-card-like-count').click();
-        get(`liker-${OUTSIDER_ID}`).should('have.text', texts.common.unknown);
+        get(`liker-${OUTSIDER_ID}`).should('have.text', texts.common.unknown).scrollIntoView();
         expectGoodButtons(['detail-like', 'detail-like-count']);
         expectTextFitsWidth('detail-screen');
         if (displayMode !== 'normal') expectOnlyBlackAndWhite();

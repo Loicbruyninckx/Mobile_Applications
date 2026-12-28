@@ -21,10 +21,10 @@ vi.mock('react-native', () => ({
   },
 }));
 
-const SCREENS = ['index', 'mijn-ratings', 'toevoegen', 'groepen', 'profiel', 'cafe/[id]', 'details/[id]', 'instellingen', 'topbier/[id]'];
+const SCREENS = ['index', 'mijn-ratings', 'toevoegen', 'groepen', 'profiel', 'cafe/[id]', 'details/[id]', 'instellingen', 'topbier/[id]', 'uitleg'];
 const HOME = 'index';
 /** Schermen met een eigen terugknop. */
-const WITH_BACK_BUTTON = ['cafe/[id]', 'details/[id]', 'topbier/[id]', 'instellingen'];
+const WITH_BACK_BUTTON = ['cafe/[id]', 'details/[id]', 'topbier/[id]', 'instellingen', 'uitleg'];
 
 /** Zoals expo-router: een ander id in de link is een ander scherm. */
 const getId = ({ params }: { params?: Record<string, unknown> }) => String(params?.id ?? '');
@@ -111,7 +111,7 @@ describe('De Android-terugknop (review N68)', () => {
     expect([app.back(), app.back(), app.back()]).toEqual(['groepen', HOME, 'weg']);
   });
 
-  it.each(['instellingen', 'cafe/[id]', 'details/[id]', 'topbier/[id]'])('een link naar %s: terug gaat naar Home en daarna weg, zonder lus (review N74)', (name) => {
+  it.each(['instellingen', 'cafe/[id]', 'details/[id]', 'topbier/[id]', 'uitleg'])('een link naar %s: terug gaat naar Home en daarna weg, zonder lus (review N74)', (name) => {
     const app = openAppOn(name, 'x');
     expect([app.back(), app.back()]).toEqual([HOME, 'weg']);
   });
@@ -122,6 +122,16 @@ describe('De Android-terugknop (review N68)', () => {
     device.listeners[0]();
     expect(device.router.dismissTo).toHaveBeenCalledWith('/groepen');
     expect(device.router.back).not.toHaveBeenCalled();
+  });
+
+  it('de uitleg gaat de eerste keer terug naar Home, en via Instellingen naar Instellingen (Story_026, AC2 en AC4)', () => {
+    const app = openAppOn(HOME);
+    app.open('uitleg');
+    expect(app.back()).toBe(HOME);
+    app.open('profiel');
+    app.open('instellingen');
+    app.open('uitleg');
+    expect([app.back(), app.back(), app.back(), app.back()]).toEqual(['instellingen', 'profiel', HOME, 'weg']);
   });
 
   it('is het scherm uit beeld, dan luistert het niet meer', () => {
