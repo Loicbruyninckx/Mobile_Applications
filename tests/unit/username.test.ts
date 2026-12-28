@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { register, updateUsername } from '../../src/services/authService';
+import { login, register, updateUsername } from '../../src/services/authService';
 
 const LENGTH_ERROR = 'Je gebruikersnaam moet 3 tot 30 tekens lang zijn.';
 
-const mocks = vi.hoisted(() => ({ update: vi.fn(), updateUser: vi.fn(), signUp: vi.fn() }));
+const mocks = vi.hoisted(() => ({ update: vi.fn(), updateUser: vi.fn(), signUp: vi.fn(), signIn: vi.fn(), rpc: vi.fn() }));
 
 vi.mock('react-native', () => ({ Platform: { OS: 'android' } }));
 vi.mock('../../src/services/supabaseClient', () => ({
@@ -11,9 +11,11 @@ vi.mock('../../src/services/supabaseClient', () => ({
   supabase: {
     auth: {
       getSession: async () => ({ data: { session: { user: { id: 'u1' } } } }),
+      signInWithPassword: mocks.signIn,
       signUp: mocks.signUp,
       updateUser: mocks.updateUser,
     },
+    rpc: mocks.rpc,
     from: () => ({
       update: (values: unknown) => {
         mocks.update(values);
@@ -71,5 +73,50 @@ describe('lengtecontrole van de gebruikersnaam (Story_008, BR-27)', () => {
       password: 'geheim123',
       options: { data: { username: 'abc' } },
     });
+  });
+});
+
+describe('melding na een mislukte registratie (Story_008, BR-28)', () => {
+  const TAKEN_ERROR = 'Deze gebruikersnaam is al in gebruik.';
+  const REGISTER_ERROR = 'Registreren is mislukt. Probeer opnieuw.';
+  const GENERAL_ERROR = 'Er ging iets mis. Controleer je internetverbinding en probeer opnieuw.';
+  const tryRegister = () => register('nieuw@voorbeeld.be', 'geheim123', ' Cataline_BR ');
+
+  // Bij HTTP 500 laat supabase-js de code weg. Beide vormen zijn dezelfde fout van de server.
+  describe.each([
+    ['met de code unexpected_failure', { code: 'unexpected_failure', status: 422 }],
+    ['met status 500 zonder code', { status: 500 }],
+  ])('%s', (_label, error) => {
+    it.each([
+      ['naam bezet', { data: true }, TAKEN_ERROR],
+      ['naam vrij', { data: false }, REGISTER_ERROR],
+      ['controle mislukt', { data: null, error: { message: 'x' } }, REGISTER_ERROR],
+    ])('%s', async (_case, answer, message) => {
+      mocks.signUp.mockResolvedValue({ data: {}, error });
+      mocks.rpc.mockResolvedValue(answer);
+      await expect(tryRegister()).rejects.toThrow(message);
+      expect(mocks.rpc.mock.calls).toEqual([['is_username_taken', { candidate: 'Cataline_BR' }]]);
+    });
+  });
+
+  it.each([
+    ['een bestaand e-mailadres', { code: 'user_already_exists', status: 422 }, 'Er bestaat al een account met dit e-mailadres.'],
+    ['geen verbinding', { status: 0 }, GENERAL_ERROR],
+    ['een onbereikbare server', { status: 503 }, GENERAL_ERROR],
+  ])('controleert de naam niet bij %s', async (_label, error, message) => {
+    mocks.signUp.mockResolvedValue({ data: {}, error });
+    await expect(tryRegister()).rejects.toThrow(message);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it('controleert de naam niet als registreren lukt tot aan de bevestiging', async () => {
+    await expect(tryRegister()).rejects.toThrow('Bevestig eerst je e-mailadres');
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it('heeft het bij inloggen nooit over een bezette naam', async () => {
+    mocks.signIn.mockResolvedValue({ data: {}, error: { code: 'unexpected_failure', status: 422 } });
+    await expect(login('test@voorbeeld.be', 'geheim123')).rejects.toThrow(GENERAL_ERROR);
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });

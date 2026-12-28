@@ -7,6 +7,7 @@ const USERNAME_MIN = 3;
 const USERNAME_MAX = 30;
 const USERNAME_LENGTH_ERROR = `Je gebruikersnaam moet ${USERNAME_MIN} tot ${USERNAME_MAX} tekens lang zijn.`;
 const USERNAME_TAKEN_ERROR = 'Deze gebruikersnaam is al in gebruik.';
+const REGISTER_ERROR = 'Registreren is mislukt. Probeer opnieuw.';
 const USERNAME_UPDATE_ERROR =
   'Je gebruikersnaam kon niet aangepast worden. Controleer je internet en probeer opnieuw.';
 
@@ -62,11 +63,30 @@ function toFriendlyError(error: AuthError): Error {
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
       return new Error('Te veel pogingen. Wacht even en probeer opnieuw.');
-    case 'unexpected_failure':
-      return new Error(USERNAME_TAKEN_ERROR);
     default:
       return new Error('Er ging iets mis. Controleer je internetverbinding en probeer opnieuw.');
   }
+}
+
+/**
+ * Zegt of registreren mislukte door een onverwachte fout op de server (Story_008, BR-28).
+ *
+ * Supabase stuurt `unexpected_failure` met HTTP-status 500, ook als de database een bezette naam weigert.
+ * Bij status 500 geeft supabase-js de code niet door. Daarom telt ook de status zelf.
+ * Geen verbinding (status 0) en een onbereikbare server (502 tot 504) horen hier niet bij.
+ */
+function isUnexpectedFailure(error: AuthError): boolean {
+  return error.code === 'unexpected_failure' || error.status === 500;
+}
+
+/**
+ * Zoekt na een onverwachte serverfout uit of de gebruikersnaam de oorzaak was (Story_008, BR-28).
+ * Vraagt dat aan `is_username_taken` (006_username_taken.sql). Is de naam vrij of mislukt de controle,
+ * dan volgt de algemene fout: de app beweert nooit zonder bewijs dat een naam bezet is.
+ */
+async function toUnexpectedRegisterError(username: string): Promise<Error> {
+  const { data } = await supabase.rpc('is_username_taken', { candidate: username });
+  return new Error(data === true ? USERNAME_TAKEN_ERROR : REGISTER_ERROR);
 }
 
 export async function login(email: string, password: string): Promise<User> {
@@ -80,6 +100,10 @@ export async function login(email: string, password: string): Promise<User> {
   return toAppUser(data.user);
 }
 
+/**
+ * Maakt een account en geeft de ingelogde gebruiker terug (Story_008, BR-27 en BR-28).
+ * Gooit een Nederlandse fout als de naam ongeldig of bezet is, als Supabase weigert, of als de e-mail nog bevestigd moet worden.
+ */
 export async function register(email: string, password: string, username: string): Promise<User> {
   const validUsername = cleanUsername(username);
 
@@ -88,6 +112,9 @@ export async function register(email: string, password: string, username: string
     password,
     options: { data: { username: validUsername } },
   });
+  if (error && isUnexpectedFailure(error)) {
+    throw await toUnexpectedRegisterError(validUsername);
+  }
   if (error) {
     throw toFriendlyError(error);
   }

@@ -770,3 +770,45 @@ Elke nieuwe test faalde eerst op de oude code.
 - **De titel op het groepsdetail blijft "Groep niet gevonden"**, ook als het laden mislukt. Dat was al zo bij een gewone fout. De uitleg eronder klopt nu wel.
 - **Het commentaar in `accountService.ts` noemt nog alleen migratie 004** (N37). Dat is code, dus voor `adf-development`. Het viel buiten deze opdracht.
 - Punt 13 staat nog open. N36 wist alleen de meldingen over het café.
+
+## Opgelost: "al in gebruik" bij een vrije gebruikersnaam (Story_008, BR-28)
+
+- **Datum:** 28 december 2026
+- **Status:** gebouwd, **nog te testen met de echte Supabase**
+- **Database:** `006_username_taken.sql`, **nog uit te voeren door Loïc**. Geen nieuwe pakketten of toestemmingen
+
+### Oorzaak
+
+- `authService.ts` vertaalde elke `unexpected_failure` naar "Deze gebruikersnaam is al in gebruik." Supabase gebruikt die code voor elke interne fout bij het registreren, bijvoorbeeld ook als een bevestigingsmail niet vertrekt. **Bevestigd in de code.**
+- **Extra gevonden:** Supabase Auth stuurt deze fout met HTTP-status 500. Bij status 500 geeft `auth-js` 2.118.0 de code niet door. De app toont dan "Er ging iets mis. Controleer je internetverbinding en probeer opnieuw.", ook als de naam echt bezet is. Alleen op de code controleren zou dus niet volstaan.
+- **Niet bewezen:** waarom de registratie van `cataline_br` mislukte. Volgens de vorige punten verwacht je bij een 500 een andere melding dan de tester zag. De logs van Supabase Auth kunnen dit uitwijzen.
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging |
+| --- | --- |
+| `supabase/migrations/006_username_taken.sql` | Nieuw: `is_username_taken(candidate)` geeft alleen true of false. Zelfde vergelijking als de unieke index (`lower`), vaste `search_path`, ook op te roepen zonder login. De leesregels van `profiles` blijven gelijk |
+| `src/services/authService.ts` | `register` controleert de naam alleen na `unexpected_failure` of status 500. Bezet: "Deze gebruikersnaam is al in gebruik." Vrij of controle mislukt: "Registreren is mislukt. Probeer opnieuw." |
+| `tests/unit/username.test.ts` | 11 nieuwe tests |
+| `cypress/e2e/regression.cy.ts` | 4 nieuwe tests met een antwoord met status 500. De oude test verwachtte de foute melding en is vervangen |
+| `README.md` | Migratie 006 staat in de lijst |
+
+### Controle
+
+| Onderdeel | Resultaat |
+| --- | --- |
+| Naam bezet, naam vrij, controle mislukt: telkens met de code en met status 500 | Geslaagd in Vitest. Met status 500 ook in Cypress |
+| Andere fouten, geen verbinding en status 503 | Zelfde melding als vroeger, zonder controle van de naam |
+| Migraties 001 (zonder Storage) en 006 op een lokale PostgreSQL (PGlite), 006 twee keer | Geslaagd: hoofdletters tellen niet mee, zonder login 0 profielen zichtbaar. Niet uitgevoerd op Supabase |
+| `npm run test:unit`, `node --test` | 106 van 106, 97 van 97 |
+| Cypress `regression.cy.ts` en `username.cy.ts`, met een nagebootste Supabase | 28 van 28. De andere Cypress-tests zijn niet uitgevoerd |
+| `npx tsc --noEmit` (ook voor `cypress/`) | Alleen de 21 bekende TS2307-fouten |
+
+### Aannames en aandachtspunten
+
+- **Technische aanname:** status 500 bij het registreren telt als `unexpected_failure`, omdat Supabase Auth die code daarvoor gebruikt.
+- **Inloggen en uitloggen** gebruikten dezelfde vertaling. Ook daar kon "al in gebruik" verschijnen. Nu volgt daar de bestaande algemene melding.
+- **Zonder migratie 006** toont de app bij deze fout altijd "Registreren is mislukt. Probeer opnieuw."
+- **Iedereen kan nu vragen of een naam bestaat**, ook met een script. Dat hoort bij deze oplossing. Er komen geen andere gegevens mee.
+- **De live PWA op `main`** heeft nog de oude code.
+- `architecture.md` noemt migratie 006 nog niet. Dat is voor `adf-architecture`.

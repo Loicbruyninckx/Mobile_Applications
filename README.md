@@ -134,8 +134,9 @@ Voer in de SQL Editor van Supabase de bestanden uit `supabase/migrations/` uit, 
 | `003_rating_location.sql` | De locatie bij een rating |
 | `004_delete_account.sql` | De functie om je account te verwijderen |
 | `005_delete_account_lock.sql` | Vervangt de functie uit 004, zodat een groep niet verdwijnt als twee leden tegelijk hun account verwijderen |
+| `006_username_taken.sql` | Zegt of een gebruikersnaam bezet is, voor de juiste melding na een mislukte registratie |
 
-002 tot 005 mag je opnieuw uitvoeren. **Voer je 004 opnieuw uit, voer dan daarna ook 005 opnieuw uit**, anders staat de oude functie terug.
+002 tot 006 mag je opnieuw uitvoeren. **Voer je 004 opnieuw uit, voer dan daarna ook 005 opnieuw uit**, anders staat de oude functie terug.
 
 `supabase/seed.sql` is alleen nodig voor de Cypress-tests. Het maakt een testbier, een testcafé en de groep "Testgroep" (code `TEST01`). Maak eerst de accounts `test1@test.be` en `test2@test.be` aan in Supabase bij Authentication, anders stopt het script.
 

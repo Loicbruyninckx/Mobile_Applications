@@ -83,7 +83,6 @@ describe('Registreren en inloggen', () => {
   [
     { code: 'user_already_exists', message: 'Er bestaat al een account met dit e-mailadres.' },
     { code: 'weak_password', message: 'Kies een sterker wachtwoord (minstens 6 tekens).' },
-    { code: 'unexpected_failure', message: 'Deze gebruikersnaam is al in gebruik.' },
   ].forEach(({ code, message }) => {
     it(`registreren toont een Nederlandse fout bij ${code}`, () => {
       cy.intercept('POST', '**/auth/v1/signup*', { statusCode: 422, body: { error_code: code, msg: 'x' } });
@@ -94,6 +93,30 @@ describe('Registreren en inloggen', () => {
       get('register-button').click();
       get('login-error').should('have.text', message);
       get('email-input').should('have.value', 'nieuw@voorbeeld.be');
+    });
+  });
+
+  [
+    { situation: 'de naam bezet is', reply: { body: true }, message: 'Deze gebruikersnaam is al in gebruik.' },
+    { situation: 'de naam vrij is', reply: { body: false }, message: 'Registreren is mislukt. Probeer opnieuw.' },
+    { situation: 'de controle mislukt', reply: { statusCode: 404, body: { code: 'PGRST202', message: 'x' } }, message: 'Registreren is mislukt. Probeer opnieuw.' },
+    { situation: 'de controle geen internet heeft', reply: { forceNetworkError: true }, message: 'Registreren is mislukt. Probeer opnieuw.' },
+  ].forEach(({ situation, reply, message }) => {
+    it(`een serverfout bij registreren toont de juiste melding als ${situation}`, () => {
+      // Zo antwoordt Supabase Auth als de database een nieuw account weigert.
+      cy.intercept('POST', '**/auth/v1/signup*', {
+        statusCode: 500,
+        body: { code: 'unexpected_failure', message: 'Database error saving new user' },
+      });
+      cy.intercept('POST', '**/rest/v1/rpc/is_username_taken*', reply).as('check');
+      open('/login?mode=register');
+      get('username-input').type(' Test ');
+      get('email-input').type('nieuw@voorbeeld.be');
+      get('password-input').type('geheim123');
+      get('register-button').click();
+      cy.wait('@check').its('request.body').should('deep.equal', { candidate: 'Test' });
+      get('login-error').should('have.text', message);
+      get('username-input').should('have.value', ' Test ');
     });
   });
 });
