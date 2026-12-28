@@ -903,3 +903,85 @@ De andere Cypress-tests zijn niet uitgevoerd.
 | Cypress op die export: `consent`, `regression`, `account` | 10, 23 en 9, allemaal geslaagd. `consent` heeft 1 nieuwe test, voor de spatiebalk en Enter |
 
 Na de laatste kleine tekstwijziging ("standaard aan") zijn de export, `consent` en `account` opnieuw gedraaid.
+
+## Story_014: instellingen en weergave in zwart-wit (deel 2)
+
+- **Datum:** 28 december 2026
+- **Status:** gebouwd, **nog te testen op toestel**
+- **Database en pakketten:** geen wijzigingen
+
+### Hoe het werkt
+
+1. `src/theme/colors.ts` heeft drie paletten. Geen enkel ander bestand heeft nog losse kleuren, een unit test bewaakt dat.
+2. `DisplayModeProvider` leest de keuze vóór het eerste scherm en bewaart ze bij elke wijziging.
+3. Componenten vragen hun kleuren aan `useColors` en hun stijlen aan `createThemedStyles`. Bij een andere keuze tekenen ze opnieuw, maar ze houden hun ingevulde velden.
+4. `displayService.ts` is de enige plaats met opslag: `localStorage` op web en `expo-secure-store` op native. Versie 14.0.1 heeft daarvoor de synchrone `getItem` en `setItem`.
+
+Voor de taal (Story_015) kan dezelfde opbouw dienen: een service die synchroon leest, en een tweede `RadioGroup` in Instellingen.
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `app/(app)/instellingen.tsx`, `profiel.tsx`, `(app)/_layout.tsx` | Nieuw scherm, tandwiel, en Profiel blijft de actieve tab. De Android-terugknop gaat naar Profiel | AC1 |
+| `colors.ts`, `useTheme.ts`, `DisplayModeProvider.tsx`, `displayService.ts` | Paletten, keuze en opslag | AC2, AC3, AC9, BR-48, BR-53 |
+| `app/_layout.tsx`, `public/index.html` | Statusbalk, en op web de achtergrond en de themakleur | AC2 |
+| Alle schermen en componenten met kleuren | Kleuren en randen per weergave | AC4, BR-49 |
+| `FocusPressable`, `FocusRing` | Basis van elke knop, met de focusrand en de spatiebalk | AC4, AC8, BR-50 |
+| `ErrorText`, `Toast`, `ChoiceChip`, `ChoiceCard`, `SegmentedControl`, `NavItem` | Een icoon, vinkje of streep naast de kleur | AC5, BR-51 |
+| `Radio`, `RadioGroup`, `radioKeys.ts` | Echte stijl, en de pijltjestoetsen op web. Ook voor de sterren | AC8 |
+| `GroupQrCode` | Altijd zuiver zwart op wit | AC6, BR-52 |
+| `Text` en alle rijen | Geen afgekapte tekst. Vanaf 1,3 keer komt onder elkaar wat naast elkaar stond | AC7 |
+| `privacy.tsx` | De weergave staat op het toestel en blijft na uitloggen of verwijderen | Story_013, AC5 |
+
+### Controle
+
+| Controle | Resultaat op 28 december 2026 |
+| --- | --- |
+| `npm run test:unit` | 133 van 133 |
+| `node --test tests/*.test.mjs` | 104 van 104 |
+| `npx tsc --noEmit` | Alleen de bekende TS2307 (25), en in `cypress/` geen fouten |
+| `npx expo export -p web` | Geslaagd |
+| Cypress, 18 specs op die export (voor ronde 1) | 149 van 149, waarvan 24 in de nieuwe `display.cy.ts` |
+
+Niet gedraaid in dit deel: de zeven specs `*-database` en `*-privacy`. Dat is voor de rol testing.
+
+Een eerdere run gaf 1 fout in `username`: het nieuwe icoon in `Toast` telde mee in de tekst. De app is aangepast (de `testID` staat nu op de tekst), niet de test.
+
+**Schermafdrukken** van login, Home, Ratings, Toevoegen, Groepen, groepsdetail, Profiel, Instellingen en account verwijderen zijn bekeken in de drie weergaven. Het scanscherm werkt alleen op Android en is niet bekeken. Grote letters bestaan niet in een browser. Daarom is één keer een tijdelijke versie met dubbele letters bekeken. Dat gaf drie verbeteringen: `ChoiceCard`, `MemberRow` en `HotspotCard`. Die drie zijn in ronde 1 opnieuw bekeken. De proef bewijst niet hoe Android het toont.
+
+### Zelf testen op de gsm
+
+1. Kies elke weergave en kijk naar de statusbalk, de tabbalk en een foto.
+2. Kies Wit op zwart, sluit de app volledig en open ze opnieuw. Ze mag niet eerst in Normaal flitsen. Log daarna uit.
+3. Druk op Instellingen op de Android-terugknop: je komt op Profiel.
+4. Zet de letters van je gsm op de grootste stand en ga door elk scherm.
+5. Ga met TalkBack door Instellingen: titel, "keuzerondje" en gekozen of niet.
+6. Laat iemand de QR-code scannen in elke weergave.
+
+### Keuzes en aandachtspunten
+
+- **Afwijking van `architecture.md`:** `src/state` bevat volgens hoofdstuk 3 alleen de login. Sinds Story_012 staat ook `useRegisterFormStore` daar. De weergave staat bewust niet in `src/state` maar in een provider in `src/hooks`, zoals `useNetwork`. `architecture.md` is niet aangepast, want dat is de rol `adf-architecture`.
+- **De spinner is in zwart-wit drie stilstaande bolletjes.** Het wiel van de browser is half doorzichtig.
+- **Het nummer van een topper** ("#1") krijgt in zwart-wit ook een vol vlak. Het staat op een foto en viel anders weg. Dat stond niet in `design.md`.
+- **De focusrand komt niet na een klik met de muis**, wel met het toetsenbord. Velden tonen hem altijd. Zo doet de browser het ook.
+- **Het gekozen cijfer bij de score** heeft in zwart-wit geen aparte rand. De score staat erboven in cijfers en woorden.
+- **In Normaal veranderde:** vinkjes en iconen (BR-51), langere namen over meer regels en titels naast de knop (AC7), het tandwiel, en de QR-code in zuiver zwart en wit (K12).
+- **Niet in zwart-wit:** het toetsenbord, vragen van Android en schuifbalken in de browser.
+- **Vier nieuwe stories in Storybook** geven elk de bekende fout TS2307. Het totaal is nu 25 in plaats van 21. `npm run build-storybook` lukt, maar de stories zijn niet bekeken.
+
+### Ronde 1 na de code review (N51 tot N55)
+
+| # | Oplossing |
+| --- | --- |
+| N51 | Naam en café bij "Nu actief" krijgen de volle breedte van het vak en breken af. Nieuwe Cypress-test in de drie weergaven, met een naam van 16 tekens |
+| N52 | `minWidth: 0` op het invoerveld. Bij grote letters staan "Stijl" en "Alcohol %" onder elkaar. Nieuwe Cypress-test |
+| N53 | Bij grote letters staat "Kopieer" onder de code |
+| N54 | De focusrand ligt als cirkel rond de ronde knop. `FocusPressable` kan de rand daarvoor aan het kind doorgeven. Nagekeken in de bestaande focustest |
+| N55 | Bij grote letters is het bierglas op login weg. Het is alleen versiering |
+
+**Controle:** unit 133 van 133, `node --test` 104 van 104, tsc alleen TS2307 (25), export en `build-storybook` geslaagd. Cypress `display` 28, `regression` 23, `tabs` 5 en `new-beer` 1, allemaal geslaagd. Op de oude code falen de tests voor N51 en N52, zoals het hoort.
+
+**Bekeken op 100 en 200 % in de drie weergaven, met lange teksten:** login, "Nu actief", hotspot, ronde knop, "Nieuw bier", code en leden. 200 % is op web nagebootst.
+
+**Niet aangepast:** in Normaal past het voorbeeld "naam@voorbeeld.be" bij 200 % niet helemaal in het veld. Het label erboven is wel volledig.

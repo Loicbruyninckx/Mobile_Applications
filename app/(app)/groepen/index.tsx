@@ -16,17 +16,19 @@ import { Text } from '../../../src/components/primitives/Text';
 import { Card } from '../../../src/components/primitives/Card';
 import { InputField } from '../../../src/components/primitives/InputField';
 import { EmptyState } from '../../../src/components/primitives/EmptyState';
+import { ErrorText } from '../../../src/components/primitives/ErrorText';
 import { Toast } from '../../../src/components/primitives/Toast';
 import { StyledButton } from '../../../src/components/StyledButton';
 import { GroupCard } from '../../../src/components/GroupCard';
 import { CardSkeleton } from '../../../src/components/CardSkeleton';
 import { useJoinResult } from '../../../src/hooks/useJoinResult';
 import { useLoadOnFocus } from '../../../src/hooks/useLoadOnFocus';
-import { colors } from '../../../src/theme/colors';
+import { useColors, useIsLargeText } from '../../../src/hooks/useTheme';
 import type { GroupWithMemberCount, JoinGroupResult } from '../../../src/types/Group';
 
 interface ToastState {
   message: string;
+  emoji?: string;
   variant: 'default' | 'success';
 }
 
@@ -34,7 +36,7 @@ interface ToastState {
 function toJoinToast({ groupName, alreadyMember }: JoinGroupResult): ToastState {
   return alreadyMember
     ? { message: `Je bent al lid van ${groupName}.`, variant: 'default' }
-    : { message: `Je bent lid van ${groupName}! 🍻`, variant: 'success' };
+    : { message: `Je bent lid van ${groupName}!`, emoji: '🍻', variant: 'success' };
 }
 
 function openGroup(id: string) {
@@ -42,6 +44,8 @@ function openGroup(id: string) {
 }
 
 export default function GroepenScreen() {
+  const colors = useColors();
+  const isLargeText = useIsLargeText();
   const { joinResult, setJoinResult } = useJoinResult();
   const [groups, setGroups] = useState<GroupWithMemberCount[] | undefined>();
   const [loadError, setLoadError] = useState<string | undefined>();
@@ -150,11 +154,28 @@ export default function GroepenScreen() {
     );
   };
 
+  const codeField = (
+    <InputField
+      label="Groep joinen met een code"
+      showLabel={false}
+      variant="code"
+      value={joinCode}
+      onChangeText={(text) => setJoinCode(normalizeInviteCode(text))}
+      placeholder="K7P2QX"
+      autoCapitalize="characters"
+      maxLength={INVITE_CODE_LENGTH}
+      testID="join-code-input"
+    />
+  );
+  const joinButton = (
+    <StyledButton label="Join" variant="dark" onPress={handleJoin} isLoading={isJoining} testID="join-button" />
+  );
+
   return (
     <Stack flex={1}>
       <Screen padding="lg">
         <Stack gap="lg">
-          <Row justify="space-between" gap="md">
+          <Row justify="space-between" gap="md" wrap>
             <Text size="xl" weight="bold">Je groepen</Text>
             {newGroupName === undefined && (
               <StyledButton
@@ -174,26 +195,19 @@ export default function GroepenScreen() {
                   {canScanQrCode ? 'Typ hem hier of scan de QR-code.' : 'Typ hem hier en je zit erin.'}
                 </Text>
               </Stack>
-              <Row gap="sm">
-                <Stack flex={1}>
-                  <InputField
-                    label="Groep joinen met een code"
-                    showLabel={false}
-                    variant="code"
-                    value={joinCode}
-                    onChangeText={(text) => setJoinCode(normalizeInviteCode(text))}
-                    placeholder="K7P2QX"
-                    autoCapitalize="characters"
-                    maxLength={INVITE_CODE_LENGTH}
-                    testID="join-code-input"
-                  />
+              {isLargeText ? (
+                <Stack gap="sm">
+                  {codeField}
+                  {joinButton}
                 </Stack>
-                <StyledButton label="Join" variant="dark" onPress={handleJoin} isLoading={isJoining} testID="join-button" />
-              </Row>
+              ) : (
+                <Row gap="sm" align="flex-end">
+                  <Stack flex={1}>{codeField}</Stack>
+                  {joinButton}
+                </Row>
+              )}
               {joinError !== undefined && (
-                <Text weight="bold" color={colors.onAccent} testID="join-error">
-                  ⚠ {joinError}
-                </Text>
+                <ErrorText weight="bold" variant="onAccent" testID="join-error">{joinError}</ErrorText>
               )}
               {canScanQrCode && (
                 <StyledButton
@@ -222,7 +236,7 @@ export default function GroepenScreen() {
                 <Text size="sm" color={colors.textSecondary}>
                   Je groep krijgt automatisch een uitnodigingscode van 6 tekens.
                 </Text>
-                {createError !== undefined && <Text color={colors.error}>{createError}</Text>}
+                {createError !== undefined && <ErrorText>{createError}</ErrorText>}
                 <StyledButton label="Groep aanmaken" onPress={handleCreate} isLoading={isCreating} testID="create-group-button" />
                 <StyledButton
                   label="Annuleren"
@@ -242,7 +256,7 @@ export default function GroepenScreen() {
         </Stack>
       </Screen>
 
-      <Toast visible={toast !== undefined} message={toast?.message ?? ''} variant={toast?.variant} testID="join-toast" />
+      <Toast visible={toast !== undefined} message={toast?.message ?? ''} emoji={toast?.emoji} variant={toast?.variant} testID="join-toast" />
     </Stack>
   );
 }

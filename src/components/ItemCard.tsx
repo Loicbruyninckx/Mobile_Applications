@@ -15,7 +15,7 @@ export function ItemCard({ item, onPress }: ItemCardProps) {
       <Stack gap="sm" padding="md">
         <Text size="lg" weight="bold">{item.title}</Text>
         <Text size="sm">{item.category}</Text>
-        <Text numberOfLines={2}>{item.description}</Text>
+        <Text>{item.description}</Text>
       </Stack>
     </Card>
   );

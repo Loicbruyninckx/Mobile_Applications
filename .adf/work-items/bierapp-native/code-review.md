@@ -672,3 +672,72 @@ Geen.
 | N50 geen controle op de server | **Aanvaard** | Staat bij de beperkingen in `README.md` |
 
 **Uitgevoerd:** tsc (alleen de bekende TS2307-fouten), unit tests 111 van 111, `primitives.test.mjs` 15 van 15, webexport, Cypress `consent` 10 en `regression` 23, allemaal geslaagd. Een tijdelijke test bevestigde voor N46: geen scroll, één wissel. Native is gelezen in de code, niet getest op een gsm.
+
+## Story_014: instellingen en weergave in zwart-wit (deel 2)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** alle nog niet gecommitte wijzigingen van deel 2, naast Story_014 en hoofdstuk 7 van `design.md`. Ook de webexport, met schermafdrukken van elk scherm in de drie weergaven, op 100 en op nagebootste 200 % letters
+- **Advies:** **herwerken**, voor één klein punt (N51). De rest van de story is in orde. Intussen opgelost, zie de hercontrole hieronder
+
+### Blokkerend
+
+| # | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- |
+| N51 | **Een langere naam bij "Nu actief" is op web links afgekapt, in elke weergave en met gewone letters.** "Bartholomeus" wordt "artholomeus" en "Brouwerijcafé" verliest zijn eerste letter. Vroeger stond er een nette "…". Door `numberOfLines` weg te halen is één lang woord breder dan de 72 van het vak. Het steekt dan aan beide kanten uit, en de scrollrij knipt links af. Dat is tegen AC7 en AC10. Op Android breekt het woord waarschijnlijk wel af, maar dat is niet getest | `src/components/ActiveFriends.tsx`, de twee `Text` in `styles.friend` | Geef elke tekst de volle breedte van het vak, bijvoorbeeld in een `View` met `alignSelf: 'stretch'`, zodat het woord afbreekt. Voeg een Cypress-test toe met een naam van 12 tekens of meer |
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N52 | Middel | **Het formulier "Nieuw bier" schuift op web opzij bij "Alcohol %".** Het invoerveld is 224 breed in een vak van 84. Zodra je typt, schuift de kaart en valt het begin van de labels weg ("Naam" wordt "am"). Het gebeurt ook in Normaal en komt uit code die al bestond. Met letters van 200 % past "10,5" ook op een gsm waarschijnlijk niet: er blijft ongeveer 44 over | `src/components/primitives/InputField.tsx`, stijl `input`; `app/(app)/toevoegen.tsx`, rij met "Stijl" en "Alcohol %" | `minWidth: 0` op `input`. Zet de twee velden onder elkaar bij `useIsLargeText` |
+| N53 | Middel | **"Nodig vrienden uit met" is bij 200 % rechts afgekapt** in de nabootsing op web. Het tekstblok mag er niet krimpen. Op Android kan het anders uitvallen | `app/(app)/groepen/[id].tsx`, `flex={isLargeText ? undefined : 1}` | Zet bij grote letters de tekst en "Kopieer" in een `Stack` onder elkaar, zoals bij het codeveld |
+| N54 | Klein | **De focusrand van de ronde knop loopt dwars door de knop.** Hij volgt het vak van de tab, terwijl de knop er bovenuit steekt. De focus is wel te zien | `src/components/primitives/NavItem.tsx`, variant `fab` | Teken de `FocusRing` rond de knop zelf, met ronding 32 |
+| N55 | Klein | **Bij 200 % valt "@ Je stamcafé" over het bierglas** op login. Het is versiering, er gaat geen informatie verloren | `src/components/LoginHero.tsx` | Laat het label onder het glas komen, of toon het glas niet bij grote letters |
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel |
+| --- | --- |
+| AC1 | In orde. Vijf tabs, Profiel blijft actief. De Android-terugknop is alleen in de code gelezen |
+| AC2 | In orde. Meteen zichtbaar, ook in de tabbalk. Dat velden op een ander scherm blijven staan, en de statusbalk, is alleen in de code gelezen |
+| AC3, AC9 | In orde. Een bewaarde keuze geldt bij de start, ook op login. Uitloggen en verwijderen wissen ze niet (code gelezen). Een foute of geweigerde opslag geeft geen crash (unit tests). Op web geen flits: elk beeld bij de start was wit in Zwart op wit |
+| AC4 | In orde. Kleur zat alleen in foto's en camerabeeld. Geen doorzichtigheid, schaduw of onzichtbare tekst. Ook laden, leeg, fout, offline, melding, uitgeschakeld en bezig. De scanfases zijn op web nagebootst |
+| AC5 | In orde |
+| AC6 | In orde. QR-code zwart op wit, foto's in kleur |
+| AC7 | **Niet gehaald** door N51. N52 en N53 horen hier ook bij |
+| AC8 | In orde. Geen enkele knop op de bekeken schermen is kleiner dan 48 bij 48 of zonder naam. TalkBack is niet getest |
+| AC10 | In orde, behalve N51. De andere verschillen staan in `design.md` of in de summary |
+
+- **Grote letters in `ChoiceCard`, `MemberRow` en `HotspotCard`:** opnieuw bekeken bij 200 %. Niets afgekapt.
+- **Privacyzin over de weergave:** klopt met `displayService.ts` en met uitloggen en verwijderen.
+- **Schoolregels:** gevolgd. Geen `null`, `never` of `as`, opslag alleen in de services, kleuren alleen uit `src/theme`. De twee kleuren in `public/index.html` worden door een test bewaakt.
+- **Tests:** geen bestaande test verzwakt of verwijderd. De controle op zwart en wit zoekt niet naar afgekapte tekst, daarom vond ze N51 niet.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de bekende TS2307 (25) |
+| `npm run test:unit` en `node --test tests/*.test.mjs` | 133 van 133 en 104 van 104 |
+| `npx expo export -p web`, naar een tijdelijke map | Geslaagd |
+| Tijdelijke Cypress-proef: 13 scenario's, 3 weergaven, 2 lettergroottes | 78 van 78 zonder fout in zwart-wit. N51, N53 en N55 komen uit de afdrukken |
+| Extra proef voor focus, start en zoekfout | Geslaagd, behalve "Nieuw bier" bij 200 %: daar kon Cypress niet in een veld typen. Dat scherm is dus niet bij 200 % bekeken |
+| De Cypress-tests uit de repo en een toestel | Niet uitgevoerd |
+
+De proef met 200 % gebruikt een tijdelijk aangepaste webexport. Ze bewijst niet hoe Android grote letters toont.
+
+### Hercontrole van N51 tot N55 (ronde 1)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** alleen de wijzigingen van deze ronde
+- **Advies:** **geslaagd**. Geen blokkerende punten meer. AC7 is gehaald op web, op een gsm nog te testen
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N51 "Nu actief" | **Opgelost** | Een naam van 16 tekens en een lang café breken af binnen het vak, op 100 en 200 %. De nieuwe test meet de plaats van de letters zelf, in de drie weergaven |
+| N52 "Nieuw bier" | **Opgelost** | "10,5" past en niets schuift opzij, op 100 en 200 %. Bij grote letters staan de velden onder elkaar. Nieuwe test aanwezig |
+| N53 "Nodig vrienden uit met" | **Opgelost** | Bij 200 % loopt de tekst door en staat "Kopieer" eronder. Er is geen test voor, want een browser kent geen grote letters |
+| N54 focus op de ronde knop | **Opgelost** | Een cirkel rond de knop. De focusrand van de andere knoppen en tabs is dezelfde code gebleven |
+| N55 login | **Opgelost** | Bij grote letters is het glas weg. In Normaal op 100 % is login ongewijzigd |
+
+**Uitgevoerd:** tsc (alleen TS2307), unit tests 133 van 133, `node --test` 104 van 104, webexport, en schermafdrukken in een aparte browser op een eigen poort. Cypress is niet gedraaid, want de tester gebruikt het. De 200 % is nagebootst op web.

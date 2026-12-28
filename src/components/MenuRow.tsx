@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import { StyleSheet, View } from 'react-native';
+import { useColors } from '../hooks/useTheme';
+import { FocusPressable } from './primitives/FocusPressable';
 import { Icon } from './primitives/Icon';
 import { Spinner } from './primitives/Spinner';
 import { Text } from './primitives/Text';
@@ -13,10 +14,12 @@ interface MenuRowProps {
 }
 
 export function MenuRow({ label, onPress, danger = false, isLoading = false, testID }: MenuRowProps) {
+  const colors = useColors();
   const color = danger ? colors.error : colors.text;
 
   return (
-    <Pressable
+    <FocusPressable
+      ringRadius={22}
       onPress={onPress}
       disabled={isLoading}
       style={styles.base}
@@ -24,9 +27,11 @@ export function MenuRow({ label, onPress, danger = false, isLoading = false, tes
       accessibilityLabel={label}
       testID={testID}
     >
-      <Text size="lg" weight="medium" color={color}>{label}</Text>
+      <View style={styles.label}>
+        <Text size="lg" weight="medium" color={color}>{label}</Text>
+      </View>
       {isLoading ? <Spinner color={color} /> : <Icon name="chevron-forward" size={20} color={danger ? color : colors.textSecondary} />}
-    </Pressable>
+    </FocusPressable>
   );
 }
 
@@ -37,5 +42,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
+    paddingVertical: 8,
   },
+  label: { flex: 1 },
 });

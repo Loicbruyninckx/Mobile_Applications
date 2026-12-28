@@ -14,6 +14,7 @@ import { Spinner } from '../../src/components/primitives/Spinner';
 import { Text } from '../../src/components/primitives/Text';
 import { Card } from '../../src/components/primitives/Card';
 import { InputField } from '../../src/components/primitives/InputField';
+import { ErrorText } from '../../src/components/primitives/ErrorText';
 import { Toast } from '../../src/components/primitives/Toast';
 import { StyledButton } from '../../src/components/StyledButton';
 import { SCORE_LABELS, StarRating } from '../../src/components/StarRating';
@@ -23,7 +24,7 @@ import { ChoiceChip } from '../../src/components/ChoiceChip';
 import { LocationField } from '../../src/components/LocationField';
 import { PhotoField } from '../../src/components/PhotoField';
 import { SearchPicker } from '../../src/components/SearchPicker';
-import { colors } from '../../src/theme/colors';
+import { useColors, useIsLargeText } from '../../src/hooks/useTheme';
 import type { Beer, NewBeer } from '../../src/types/Beer';
 import type { Cafe } from '../../src/types/Cafe';
 import type { Group } from '../../src/types/Group';
@@ -53,6 +54,7 @@ interface CafeForm {
 
 interface ToastState {
   message: string;
+  emoji?: string;
   variant: 'success' | 'error';
 }
 
@@ -73,6 +75,10 @@ function parseAbv(text: string): { abv?: number; error?: string } {
 }
 
 export default function ToevoegenScreen() {
+  const colors = useColors();
+  const isLargeText = useIsLargeText();
+  /** Bij grote letters staan de velden onder elkaar, anders is er geen plaats voor een getal (review N52). */
+  const FieldRow = isLargeText ? Stack : Row;
   const [beerQuery, setBeerQuery] = useState('');
   const [beerChoice, setBeerChoice] = useState<BeerChoice | undefined>();
   const [beerForm, setBeerForm] = useState<BeerForm | undefined>();
@@ -329,7 +335,7 @@ export default function ToevoegenScreen() {
         groupIds: groups.map((g) => g.id).filter((id) => !unselectedGroupIds.includes(id)),
       });
       resetForm();
-      setToast({ message: 'Rating opgeslagen! 🍺', variant: 'success' });
+      setToast({ message: 'Rating opgeslagen!', emoji: '🍺', variant: 'success' });
     } catch (e) {
       if (e instanceof RatingShareError) {
         resetForm();
@@ -347,7 +353,7 @@ export default function ToevoegenScreen() {
     if (groups === undefined && groupsError !== undefined) {
       return (
         <Stack gap="sm">
-          <Text color={colors.error} announce testID="share-groups-error">{groupsError}</Text>
+          <ErrorText testID="share-groups-error">{groupsError}</ErrorText>
           <StyledButton label="Opnieuw proberen" variant="secondary" onPress={loadGroups} testID="share-groups-retry" />
         </Stack>
       );
@@ -433,8 +439,8 @@ export default function ToevoegenScreen() {
                   autoCapitalize="words"
                   testID="new-beer-brewery"
                 />
-                <Row gap="md">
-                  <Stack flex={2}>
+                <FieldRow gap="md">
+                  <Stack flex={isLargeText ? undefined : 2}>
                     <InputField
                       label="Stijl (optioneel)"
                       value={beerForm.style}
@@ -444,7 +450,7 @@ export default function ToevoegenScreen() {
                       testID="new-beer-style"
                     />
                   </Stack>
-                  <Stack flex={1}>
+                  <Stack flex={isLargeText ? undefined : 1}>
                     <InputField
                       label="Alcohol %"
                       value={beerForm.abv}
@@ -454,8 +460,8 @@ export default function ToevoegenScreen() {
                       testID="new-beer-abv"
                     />
                   </Stack>
-                </Row>
-                {beerFormError !== undefined && <Text color={colors.error}>{beerFormError}</Text>}
+                </FieldRow>
+                {beerFormError !== undefined && <ErrorText>{beerFormError}</ErrorText>}
                 <StyledButton label="Gebruik dit bier" onPress={confirmNewBeer} testID="new-beer-confirm" />
                 <StyledButton
                   label="Annuleren"
@@ -491,7 +497,7 @@ export default function ToevoegenScreen() {
           )}
 
           <Stack gap="sm">
-            <Row justify="space-between">
+            <Row justify="space-between" wrap>
               <Text size="lg" weight="medium" color={colors.textSecondary}>
                 Jouw score <Text size="lg" weight="bold" color={colors.accent}>*</Text>
               </Text>
@@ -568,7 +574,7 @@ export default function ToevoegenScreen() {
                   autoCapitalize="words"
                   testID="new-cafe-city"
                 />
-                {cafeFormError !== undefined && <Text color={colors.error}>{cafeFormError}</Text>}
+                {cafeFormError !== undefined && <ErrorText>{cafeFormError}</ErrorText>}
                 <StyledButton label="Gebruik dit café" onPress={confirmNewCafe} testID="new-cafe-confirm" />
                 <StyledButton
                   label="Annuleren"
@@ -605,9 +611,7 @@ export default function ToevoegenScreen() {
 
       <Stack padding="lg" gap="sm">
         {error !== undefined && (
-          <Text color={colors.error} weight="medium" align="center" announce testID="rating-error">
-            {error}
-          </Text>
+          <ErrorText weight="medium" align="center" testID="rating-error">{error}</ErrorText>
         )}
         <StyledButton label="Post rating" onPress={handleSave} isLoading={isSaving} size="lg" testID="save-rating-button" />
       </Stack>
@@ -615,6 +619,7 @@ export default function ToevoegenScreen() {
       <Toast
         visible={toast !== undefined}
         message={toast?.message ?? ''}
+        emoji={toast?.emoji}
         variant={toast?.variant}
         testID="rating-toast"
       />

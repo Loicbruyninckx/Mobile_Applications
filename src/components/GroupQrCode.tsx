@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
-import { colors } from '../theme/colors';
+import { useColors } from '../hooks/useTheme';
 
 const SIZE = 240;
 /** Vier van de 21 blokjes is ongeveer 46. Met een smallere lichte rand scant de code slecht. */
@@ -13,8 +13,13 @@ interface GroupQrCodeProps {
   testID?: string;
 }
 
-/** Toont de QR-code van een groep: donkere blokjes op een licht vlak met een lichte rand (Story_006, AC1, BR-18). */
+/**
+ * Toont de QR-code van een groep: zwarte blokjes op een wit vlak met een witte rand (Story_006, AC1, BR-18).
+ * Dat is in elke weergave zo, ook in Wit op zwart, want omgekeerde kleuren scannen slecht (Story_014, BR-52).
+ */
 export function GroupQrCode({ value, groupName, testID }: GroupQrCodeProps) {
+  const colors = useColors();
+
   return (
     <View
       style={styles.base}
@@ -23,7 +28,7 @@ export function GroupQrCode({ value, groupName, testID }: GroupQrCodeProps) {
       accessibilityLabel={`QR-code om lid te worden van ${groupName}`}
       testID={testID}
     >
-      <QRCode value={value} size={SIZE} quietZone={QUIET_ZONE} color={colors.background} backgroundColor={colors.text} />
+      <QRCode value={value} size={SIZE} quietZone={QUIET_ZONE} color={colors.qrDark} backgroundColor={colors.qrLight} />
     </View>
   );
 }

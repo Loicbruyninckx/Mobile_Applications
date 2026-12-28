@@ -34,7 +34,42 @@
       textarea:focus {
         outline: none;
       }
+
+      /* De weergave uit Instellingen (Story_014). De kleuren zijn dezelfde als in src/theme/colors.ts, een unit test bewaakt dat. */
+      html[data-display-mode='black-on-white'] {
+        --page-background: #ffffff;
+        --page-text: #000000;
+      }
+      html[data-display-mode='white-on-black'] {
+        --page-background: #000000;
+        --page-text: #ffffff;
+      }
+      html[data-display-mode='black-on-white'] body,
+      html[data-display-mode='white-on-black'] body {
+        background-color: var(--page-background);
+      }
+      /* In zwart-wit tekent de app zelf een focusrand (FocusRing). */
+      html[data-display-mode='black-on-white'] [role]:focus,
+      html[data-display-mode='white-on-black'] [role]:focus {
+        outline: none;
+      }
+      /* De browser kleurt een vooraf ingevuld veld anders blauw of geel. */
+      html[data-display-mode='black-on-white'] input:-webkit-autofill,
+      html[data-display-mode='white-on-black'] input:-webkit-autofill {
+        -webkit-box-shadow: 0 0 0 1000px var(--page-background) inset;
+        -webkit-text-fill-color: var(--page-text);
+        caret-color: var(--page-text);
+      }
     </style>
+
+    <script>
+      // Leest de weergave vóór de app geladen is, zodat de pagina niet eerst in de verkeerde kleur flitst (Story_014).
+      try {
+        document.documentElement.dataset.displayMode = localStorage.getItem('bierapp.display-mode') || 'normal';
+      } catch (error) {
+        document.documentElement.dataset.displayMode = 'normal';
+      }
+    </script>
 
     <script>
       if ('serviceWorker' in navigator) {

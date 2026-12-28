@@ -12,6 +12,8 @@
 - Wijzig je gebruikersnaam op Profiel.
 - Verwijder je account met al je ratings en foto's. Dat is definitief.
 - Lees de privacyverklaring, ook zonder account.
+- Bij het registreren ga je akkoord met de privacyverklaring. Wat je invulde, blijft staan als je ze leest.
+- Kies in Instellingen een weergave in zuiver zwart-wit: Zwart op wit of Wit op zwart. Je keuze blijft bewaard op je toestel.
 
 **Verbeterd**
 
@@ -19,6 +21,9 @@
 - Bieren en cafés met leestekens in de naam zijn nu te vinden en te raten.
 - Een café dat je nog niet bevestigde, gaat niet meer verloren: je krijgt eerst een melding.
 - Knoppen en kaarten hebben een duidelijke naam voor schermlezers.
+- Fouten, meldingen en gekozen opties hebben een icoon, dus niet alleen een kleur.
+- Lange namen en grote letters worden niet meer afgekapt.
+- De privacyverklaring is nagekeken en heeft een versiedatum.
 
 De camera en het scannen van QR-codes werken alleen in de Android-app. Nog niet alles is op een gsm getest, zie de bekende beperkingen in `README.md`.
 

@@ -23,6 +23,7 @@ const PADDINGS = { none: undefined, sm: 8, md: 16, lg: 20 };
 let app;
 let views;
 let pressables;
+let inputs;
 
 /** Voegt een stijl uit React Native samen, zoals het toestel dat doet: de laatste wint. */
 const flatten = (style) => Object.assign({}, ...[style].flat(Infinity).filter(Boolean));
@@ -39,6 +40,11 @@ before(async () => {
     StyleSheet: { create: (styles) => styles },
     Text: ({ children }) => children,
     View: recordView,
+    TextInput: (props) => {
+      inputs.push(props);
+      return undefined;
+    },
+    ActivityIndicator: () => '[wiel]',
     ScrollView: (props) => recordView({ ...props, style: props.contentContainerStyle }),
     Pressable: (props) => {
       pressables.push(props);
@@ -57,7 +63,18 @@ before(async () => {
         import { Row } from './src/components/primitives/Row';
         import { Stack } from './src/components/primitives/Stack';
         import { Tag } from './src/components/primitives/Tag';
-        const components = { Card, Checkbox, Menu, Radio, Row, Stack, Tag };
+        import { ErrorText } from './src/components/primitives/ErrorText';
+        import { InputField } from './src/components/primitives/InputField';
+        import { RadioGroup } from './src/components/primitives/RadioGroup';
+        import { Spinner } from './src/components/primitives/Spinner';
+        import { Toast } from './src/components/primitives/Toast';
+        import { StyledButton } from './src/components/StyledButton';
+        import { DisplayModeContext } from './src/hooks/useTheme';
+        const components = { Card, Checkbox, ErrorText, InputField, Menu, Radio, RadioGroup, Row, Spinner, Stack, StyledButton, Tag, Toast };
+        export const renderIn = (mode, name, props) =>
+          renderToStaticMarkup(
+            createElement(DisplayModeContext.Provider, { value: { mode, setMode: () => {} } }, createElement(components[name], props)),
+          );
         export const render = (name, props) => renderToStaticMarkup(createElement(components[name], props));`,
       resolveDir: root,
     },
@@ -90,6 +107,7 @@ before(async () => {
 beforeEach(() => {
   views = [];
   pressables = [];
+  inputs = [];
 });
 
 after(() => {
@@ -170,4 +188,66 @@ test('AC3: alleen een klikbare Card is een knop, met een label', () => {
 test('de verwijderknop van een Tag heeft een label en rol', () => {
   app.render('Tag', { label: 'Tripel', onRemove: () => {} });
   assert.deepEqual([pressables[0].accessibilityRole, pressables[0].accessibilityLabel], ['button', 'Tripel verwijderen']);
+});
+
+const HIGH_CONTRAST = [
+  ['black-on-white', '#000000', '#FFFFFF'],
+  ['white-on-black', '#FFFFFF', '#000000'],
+];
+
+test('Story_014: Radio is een rij van minstens 48 hoog met een stip bij de keuze en een testID', () => {
+  app.render('Radio', { label: 'Normaal', value: 'normal', selected: true, onSelect: () => {}, testID: 'keuze' });
+  const [circle, dot] = views.map((view) => flatten(view.style));
+  assert.ok(flatten(pressables[0].style).minHeight >= 48);
+  assert.equal(pressables[0].testID, 'keuze');
+  assert.ok(circle.width === 24 && dot.width === 12);
+  views = [];
+  app.render('Radio', { label: 'Normaal', value: 'normal', selected: false, onSelect: () => {} });
+  assert.equal(views.filter((view) => flatten(view.style).width === 12).length, 0);
+});
+
+test('Story_014: RadioGroup heeft een naam en rol, en geeft de gekozen waarde door', () => {
+  const calls = [];
+  const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
+  app.render('RadioGroup', { label: 'Weergave', options, value: 'a', onChange: (value) => calls.push(value) });
+  assert.deepEqual([views[0].role, views[0]['aria-label']], ['radiogroup', 'Weergave']);
+  assert.deepEqual(pressables.map((item) => item['aria-checked']), [true, false]);
+  pressables[1].onPress();
+  assert.deepEqual(calls, ['b']);
+});
+
+test('Story_014, BR-51: een fout en een melding hebben een icoon', () => {
+  assert.equal(app.render('ErrorText', { children: 'Fout' }), '[alert-circle]Fout');
+  const toast = { message: 'Opgeslagen!', emoji: '🍺', visible: true };
+  assert.equal(app.render('Toast', { ...toast, variant: 'success' }), '[checkmark-circle]Opgeslagen! 🍺');
+  assert.equal(app.render('Toast', { ...toast, variant: 'error' }), '[alert-circle]Opgeslagen! 🍺');
+  assert.equal(app.renderIn('white-on-black', 'Toast', { ...toast, variant: 'success' }), '[checkmark-circle]Opgeslagen!');
+});
+
+for (const [mode, ink, paper] of HIGH_CONTRAST) {
+  test(`Story_014, BR-49 en BR-50: vlakken, knoppen en velden in ${mode}`, () => {
+    app.renderIn(mode, 'Card', { children: 'x' });
+    const card = flatten(views[0].style);
+    assert.deepEqual([card.backgroundColor, card.borderWidth, card.borderColor], [paper, 2, ink]);
+
+    app.renderIn(mode, 'StyledButton', { label: 'Post', onPress: () => {} });
+    app.renderIn(mode, 'StyledButton', { label: 'Post', onPress: () => {}, disabled: true });
+    app.renderIn(mode, 'StyledButton', { label: 'Post', onPress: () => {}, disabled: true, isLoading: true });
+    const [normal, disabled, loading] = pressables.map((item) => flatten(item.style));
+    assert.deepEqual([normal.backgroundColor, normal.borderStyle, normal.opacity], [ink, undefined, undefined]);
+    assert.deepEqual([disabled.backgroundColor, disabled.borderStyle, disabled.opacity], [paper, 'dashed', undefined]);
+    assert.deepEqual([loading.backgroundColor, loading.borderStyle, loading.opacity], [ink, undefined, undefined]);
+    assert.equal(app.renderIn(mode, 'Spinner', {}).includes('[wiel]'), false);
+
+    const field = { label: 'E-mail', value: '', onChangeText: () => {}, placeholder: 'naam@voorbeeld.be' };
+    assert.equal(app.renderIn(mode, 'InputField', field), 'E-mailnaam@voorbeeld.be');
+    assert.equal(app.renderIn(mode, 'InputField', { ...field, placeholder: '••••••••' }), 'E-mail');
+    assert.deepEqual(inputs.map((input) => input.placeholder), [undefined, undefined]);
+  });
+}
+
+test('Story_014, AC10: in Normaal staat de voorbeeldtekst in het veld en draait het wiel', () => {
+  app.render('InputField', { label: 'E-mail', value: '', onChangeText: () => {}, placeholder: 'naam@voorbeeld.be' });
+  assert.equal(inputs[0].placeholder, 'naam@voorbeeld.be');
+  assert.equal(app.render('Spinner', {}), '[wiel]');
 });

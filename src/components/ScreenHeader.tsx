@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { useColors } from '../hooks/useTheme';
 import type { IconName } from './primitives/Icon';
 import { Text } from './primitives/Text';
 import { BackButton } from './BackButton';
@@ -14,6 +14,7 @@ interface ScreenHeaderProps {
   testID?: string;
 }
 
+/** De titel van een scherm met links een knop. Een lange titel loopt door naast de knop (Story_014, AC7). */
 export function ScreenHeader({
   title,
   onButtonPress,
@@ -22,17 +23,22 @@ export function ScreenHeader({
   buttonDisabled = false,
   testID,
 }: ScreenHeaderProps) {
+  const colors = useColors();
+
   return (
     <View style={styles.base}>
+      <BackButton onPress={onButtonPress} label={buttonLabel} icon={buttonIcon} disabled={buttonDisabled} testID={testID} />
       <View style={styles.title}>
         <Text color={colors.textSecondary} weight="medium" align="center">{title}</Text>
       </View>
-      <BackButton onPress={onButtonPress} label={buttonLabel} icon={buttonIcon} disabled={buttonDisabled} testID={testID} />
+      <View style={styles.spacer} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: 48, flexDirection: 'row', alignItems: 'center' },
-  title: { position: 'absolute', left: 56, right: 56, alignItems: 'center', pointerEvents: 'none' },
+  base: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  title: { flex: 1 },
+  // Even breed als de knop, zodat de titel in het midden staat.
+  spacer: { width: 48 },
 });

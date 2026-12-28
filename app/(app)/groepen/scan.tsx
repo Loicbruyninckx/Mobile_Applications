@@ -6,6 +6,7 @@ import { canScanQrCode, requestCameraAccess } from '../../../src/services/camera
 import { joinGroupByCode, parseGroupQrText } from '../../../src/services/groupService';
 import { Card } from '../../../src/components/primitives/Card';
 import { EmptyState } from '../../../src/components/primitives/EmptyState';
+import { ErrorText } from '../../../src/components/primitives/ErrorText';
 import { Screen } from '../../../src/components/primitives/Screen';
 import { Spinner } from '../../../src/components/primitives/Spinner';
 import { Stack } from '../../../src/components/primitives/Stack';
@@ -13,7 +14,7 @@ import { Text } from '../../../src/components/primitives/Text';
 import { useJoinResult } from '../../../src/hooks/useJoinResult';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { StyledButton } from '../../../src/components/StyledButton';
-import { colors } from '../../../src/theme/colors';
+import { createThemedStyles, useColors } from '../../../src/hooks/useTheme';
 import type { CameraAccess } from '../../../src/types/Camera';
 import type { JoinGroupResult } from '../../../src/types/Group';
 
@@ -46,6 +47,8 @@ function useIsScreenVisible(): boolean {
 
 /** Scant de QR-code van een groep en maakt je lid na bevestiging (Story_006, design hoofdstuk 4C). */
 function GroupScanner() {
+  const colors = useColors();
+  const styles = useStyles();
   const [access, setAccess] = useState<CameraAccess | undefined>();
   const [phase, setPhase] = useState<ScanPhase>({ kind: 'scanning' });
   const { setJoinResult } = useJoinResult();
@@ -159,11 +162,11 @@ function GroupScanner() {
     </Card>
   );
 
-  const renderProblem = (title: string, message: string, messageColor: string) => (
+  const renderProblem = (title: string, message: React.ReactNode) => (
     <Card highlighted>
       <Stack gap="md" padding="lg">
         <Text size="lg" weight="bold" font="display" announce>{title}</Text>
-        <Text color={messageColor} announce testID="scan-error">{message}</Text>
+        {message}
         {retryButtons}
       </Stack>
     </Card>
@@ -185,7 +188,10 @@ function GroupScanner() {
           />
         );
       case 'foreign':
-        return renderProblem('Geen QR-code van Bierapp', 'Scan de QR-code die je vriend bij zijn groep ziet.', colors.text);
+        return renderProblem(
+          'Geen QR-code van Bierapp',
+          <Text announce testID="scan-error">Scan de QR-code die je vriend bij zijn groep ziet.</Text>,
+        );
       case 'confirm':
         return renderConfirm(phase.code, false);
       case 'joining':
@@ -193,7 +199,7 @@ function GroupScanner() {
       case 'joined':
         return <Spinner color={colors.accent} />;
       case 'failed':
-        return renderProblem('Joinen mislukt', phase.message, colors.error);
+        return renderProblem('Joinen mislukt', <ErrorText testID="scan-error">{phase.message}</ErrorText>);
     }
   };
 
@@ -220,6 +226,8 @@ export default function ScanScreen() {
   return canScanQrCode ? <GroupScanner /> : <Redirect href="/groepen" />;
 }
 
-const styles = StyleSheet.create({
-  camera: { flex: 1, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.surface },
-});
+const useStyles = createThemedStyles(({ colors, outline }) =>
+  StyleSheet.create({
+    camera: { flex: 1, borderRadius: 24, overflow: 'hidden', backgroundColor: colors.surface, ...outline },
+  }),
+);

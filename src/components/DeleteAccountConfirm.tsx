@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { colors } from '../theme/colors';
+import { useColors } from '../hooks/useTheme';
 import { BulletList } from './BulletList';
 import { Card } from './primitives/Card';
+import { ErrorText } from './primitives/ErrorText';
 import { InputField } from './primitives/InputField';
 import { Screen } from './primitives/Screen';
 import { Stack } from './primitives/Stack';
@@ -36,6 +37,7 @@ interface DeleteAccountConfirmProps {
  * Het scherm verwijdert zelf niets: dat doet `onConfirm`. Bij een fout blijft het woord staan, zodat opnieuw proberen één tik is.
  */
 export function DeleteAccountConfirm({ onConfirm, onCancel, isDeleting, error }: DeleteAccountConfirmProps) {
+  const colors = useColors();
   const [typedWord, setTypedWord] = useState('');
 
   return (
@@ -66,7 +68,7 @@ export function DeleteAccountConfirm({ onConfirm, onCancel, isDeleting, error }:
           autoCapitalize="characters"
           testID="delete-confirm-input"
         />
-        {error !== undefined && <Text color={colors.error} announce testID="delete-error">{error}</Text>}
+        {error !== undefined && <ErrorText testID="delete-error">{error}</ErrorText>}
         {isDeleting && <Text announce testID="delete-busy">Je account wordt verwijderd. Sluit de app niet.</Text>}
         <StyledButton
           label="Verwijder mijn account"

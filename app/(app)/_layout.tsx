@@ -7,7 +7,7 @@ import { NavItem } from '../../src/components/primitives/NavItem';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Spinner } from '../../src/components/primitives/Spinner';
 import type { IconName } from '../../src/components/primitives/Icon';
-import { colors } from '../../src/theme/colors';
+import { useColors } from '../../src/hooks/useTheme';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -27,9 +27,13 @@ const TABS: TabConfig[] = [
   { name: 'profiel', label: 'Profiel', icon: 'person-outline', activeIcon: 'person' },
 ];
 
+/** Schermen die geen tab zijn, met de tab die dan actief blijft (Story_014, AC1). */
+const PARENT_TABS: Partial<Record<string, string>> = { instellingen: 'profiel' };
+
 function TabBar({ state, navigation }: TabBarProps) {
   const insets = useSafeAreaInsets();
-  const activeName = state.routes[state.index]?.name;
+  const routeName = state.routes[state.index]?.name ?? '';
+  const activeName = PARENT_TABS[routeName] ?? routeName;
 
   return (
     <Nav bottomInset={insets.bottom} testID="tab-bar">
@@ -52,6 +56,7 @@ function TabBar({ state, navigation }: TabBarProps) {
 }
 
 export default function AppLayout() {
+  const colors = useColors();
   const isInitialized = useAuthStore((state) => state.isInitialized);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 

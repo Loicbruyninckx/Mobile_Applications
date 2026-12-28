@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { createThemedStyles, useColors } from '../hooks/useTheme';
 import { Avatar } from './primitives/Avatar';
 import { Text } from './primitives/Text';
 
@@ -9,6 +9,8 @@ interface AvatarStackProps {
 }
 
 export function AvatarStack({ names, max = 2 }: AvatarStackProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const shown = names.slice(0, max);
   const rest = names.length - shown.length;
 
@@ -26,16 +28,18 @@ export function AvatarStack({ names, max = 2 }: AvatarStackProps) {
       ))}
       {rest > 0 && (
         <View style={[styles.item, styles.overlap, styles.rest]}>
-          <Text weight="bold" color={colors.onAccent}>+{rest}</Text>
+          <Text weight="bold" color={colors.onAccent} maxScale={1}>+{rest}</Text>
         </View>
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row' },
-  item: { borderRadius: 999, borderWidth: 3, borderColor: colors.background },
-  overlap: { marginLeft: -14 },
-  rest: { width: 50, height: 50, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
-});
+const useStyles = createThemedStyles(({ colors }) =>
+  StyleSheet.create({
+    row: { flexDirection: 'row' },
+    item: { borderRadius: 999, borderWidth: 3, borderColor: colors.background },
+    overlap: { marginLeft: -14 },
+    rest: { width: 50, height: 50, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
+  }),
+);

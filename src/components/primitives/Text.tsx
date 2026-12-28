@@ -1,6 +1,7 @@
 import { Text as RNText, StyleSheet } from 'react-native';
 import { useScreenReaderFocus } from '../../hooks/useScreenReaderFocus';
-import { colors, fonts } from '../../theme/colors';
+import { createThemedStyles } from '../../hooks/useTheme';
+import { fonts } from '../../theme/colors';
 
 type TextSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
 type TextWeight = 'normal' | 'medium' | 'bold';
@@ -20,8 +21,13 @@ interface TextProps {
   accessibilityRole?: 'header';
   /** Zet de schermlezer op deze tekst zodra ze verschijnt, bijvoorbeeld bij een bevestiging (Story_009). */
   focusOnMount?: boolean;
+  /** Hoeveel keer de tekst hoogstens groeit met de lettergrootte van het toestel. Bij 1 groeit ze niet (Story_014, AC7). */
+  maxScale?: number;
   testID?: string;
 }
+
+/** Grote titels groeien beperkt mee, anders breekt een woord in het midden. Gewone tekst heeft geen grens (Story_014, design 7E). */
+const MAX_SCALES: Partial<Record<TextSize, number>> = { xl: 1.6, xxl: 1.3 };
 
 function fontFamily(font: 'body' | 'display', weight: TextWeight): string {
   if (font === 'display') return weight === 'bold' ? fonts.display : fonts.displayMedium;
@@ -42,8 +48,10 @@ export function Text({
   announce = false,
   accessibilityRole,
   focusOnMount = false,
+  maxScale = MAX_SCALES[size],
   testID,
 }: TextProps) {
+  const styles = useStyles();
   const ref = useScreenReaderFocus(focusOnMount);
   const family = font ?? (size === 'xl' || size === 'xxl' ? 'display' : 'body');
 
@@ -58,6 +66,7 @@ export function Text({
         color !== undefined && { color },
       ]}
       numberOfLines={numberOfLines}
+      maxFontSizeMultiplier={maxScale}
       accessibilityRole={accessibilityRole}
       accessibilityLiveRegion={announce ? 'polite' : undefined}
       testID={testID}
@@ -67,14 +76,16 @@ export function Text({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    color: colors.text,
-  },
-  sm: { fontSize: 13, lineHeight: 18 },
-  md: { fontSize: 15, lineHeight: 22 },
-  lg: { fontSize: 18, lineHeight: 24 },
-  xl: { fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
-  xxl: { fontSize: 42, lineHeight: 46, letterSpacing: -1 },
-  underline: { textDecorationLine: 'underline' },
-});
+const useStyles = createThemedStyles(({ colors }) =>
+  StyleSheet.create({
+    base: {
+      color: colors.text,
+    },
+    sm: { fontSize: 13, lineHeight: 18 },
+    md: { fontSize: 15, lineHeight: 22 },
+    lg: { fontSize: 18, lineHeight: 24 },
+    xl: { fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
+    xxl: { fontSize: 42, lineHeight: 46, letterSpacing: -1 },
+    underline: { textDecorationLine: 'underline' },
+  }),
+);

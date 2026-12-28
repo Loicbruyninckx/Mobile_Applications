@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { createThemedStyles, useColors, useIsLargeText } from '../hooks/useTheme';
 import type { ActiveFriend } from '../types/Home';
 import { Avatar } from './primitives/Avatar';
 import { Row } from './primitives/Row';
@@ -11,22 +11,30 @@ interface ActiveFriendsProps {
   testID?: string;
 }
 
+/** De vrienden die net iets dronken. Een lange naam loopt door op een volgende regel (Story_014, AC7). */
 export function ActiveFriends({ friends, testID }: ActiveFriendsProps) {
+  const colors = useColors();
+  const styles = useStyles();
+  const isLargeText = useIsLargeText();
+
   return (
     <Stack gap="md" testID={testID}>
-      <Row gap="sm">
+      <Row gap="sm" wrap>
         <View style={styles.dot} />
         <Text weight="bold">Nu actief</Text>
         <Text size="sm" color={colors.textSecondary}>· rating in de laatste 3 uur</Text>
       </Row>
       <Row gap="md" align="flex-start" scroll>
         {friends.map((friend) => (
-          <View key={friend.userId} style={styles.friend} testID={`active-friend-${friend.userId}`}>
+          <View key={friend.userId} style={[styles.friend, isLargeText && styles.friendLarge]} testID={`active-friend-${friend.userId}`}>
             <Avatar name={friend.username} uri={friend.avatarUri} size="lg" ring />
-            <Text size="sm" weight="bold" align="center" numberOfLines={1}>{friend.username}</Text>
-            {friend.cafeName !== undefined && (
-              <Text size="sm" align="center" color={colors.textSecondary} numberOfLines={1}>{friend.cafeName}</Text>
-            )}
+            {/* De tekst krijgt de breedte van het vak. Anders steekt één lang woord eruit en knipt de scrollrij het af (review N51). */}
+            <View style={styles.names}>
+              <Text size="sm" weight="bold" align="center">{friend.username}</Text>
+              {friend.cafeName !== undefined && (
+                <Text size="sm" align="center" color={colors.textSecondary}>{friend.cafeName}</Text>
+              )}
+            </View>
           </View>
         ))}
       </Row>
@@ -34,7 +42,11 @@ export function ActiveFriends({ friends, testID }: ActiveFriendsProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent },
-  friend: { width: 72, alignItems: 'center', gap: 4 },
-});
+const useStyles = createThemedStyles(({ colors }) =>
+  StyleSheet.create({
+    dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent },
+    friend: { width: 72, alignItems: 'center', gap: 4 },
+    friendLarge: { width: 112 },
+    names: { alignSelf: 'stretch', gap: 4 },
+  }),
+);

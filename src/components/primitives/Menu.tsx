@@ -1,4 +1,6 @@
 import { View, Pressable, StyleSheet } from 'react-native';
+import { createThemedStyles } from '../../hooks/useTheme';
+import { FocusPressable } from './FocusPressable';
 import { Text } from './Text';
 
 interface MenuItem {
@@ -17,6 +19,7 @@ interface MenuProps {
  * Toont niets zolang `visible` uit staat (Story_011, AC2 en AC3).
  */
 export function Menu({ items, visible, onClose }: MenuProps) {
+  const styles = useStyles();
   if (!visible) return undefined;
 
   return (
@@ -29,7 +32,7 @@ export function Menu({ items, visible, onClose }: MenuProps) {
       />
       <View style={styles.menu} accessibilityRole="menu">
         {items.map((item) => (
-          <Pressable
+          <FocusPressable
             key={item.label}
             onPress={() => {
               item.onPress();
@@ -40,15 +43,21 @@ export function Menu({ items, visible, onClose }: MenuProps) {
             accessibilityLabel={item.label}
           >
             <Text size="md">{item.label}</Text>
-          </Pressable>
+          </FocusPressable>
         ))}
       </View>
     </>
   );
 }
 
-const styles = StyleSheet.create({
-  overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
-  menu: { position: 'absolute' },
-  menuItem: {},
-});
+const useStyles = createThemedStyles(({ colors, outline }) =>
+  StyleSheet.create({
+    overlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+    menu: {
+      position: 'absolute',
+      backgroundColor: colors.surface,
+      ...outline,
+    },
+    menuItem: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16 },
+  }),
+);

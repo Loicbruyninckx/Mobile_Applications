@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { createThemedStyles, useColors, useIsHighContrast, useIsLargeText } from '../hooks/useTheme';
 import type { TopBeer } from '../types/Home';
 import { Card } from './primitives/Card';
 import { Row } from './primitives/Row';
@@ -13,26 +13,33 @@ interface TopBeerCardProps {
   testID?: string;
 }
 
+/** Een topper van de week. Bij grote letters is de kaart breder (Story_014, AC7). */
 export function TopBeerCard({ top, testID }: TopBeerCardProps) {
+  const colors = useColors();
+  const styles = useStyles();
+  const isHighContrast = useIsHighContrast();
+  const isLargeText = useIsLargeText();
   const details = [top.beer.style, `${top.ratingCount}× geraten`].filter((part) => part !== undefined).join(' · ');
 
   return (
-    <View style={styles.width}>
+    <View style={isLargeText ? styles.wide : styles.narrow}>
       <Card testID={testID}>
         <Stack padding="sm" gap="sm">
           <PhotoBox uri={top.imageUri}>
             <Stack flex={1} justify="space-between">
-              <Text size="xl" weight="bold" color={colors.accent}>#{top.rank}</Text>
+              <View style={styles.rank}>
+                <Text size="xl" weight="bold" color={isHighContrast ? colors.onAccent : colors.accent}>#{top.rank}</Text>
+              </View>
               <Row justify="flex-end">
                 <StarDisplay score={top.averageScore} testID={testID !== undefined ? `${testID}-score` : undefined} />
               </Row>
             </Stack>
           </PhotoBox>
           <Stack padding="sm" gap="none">
-            <Text weight="bold" font="display" numberOfLines={1} testID={testID !== undefined ? `${testID}-name` : undefined}>
+            <Text weight="bold" font="display" testID={testID !== undefined ? `${testID}-name` : undefined}>
               {top.beer.name}
             </Text>
-            <Text size="sm" color={colors.textSecondary} numberOfLines={1}>{details}</Text>
+            <Text size="sm" color={colors.textSecondary}>{details}</Text>
           </Stack>
         </Stack>
       </Card>
@@ -40,6 +47,16 @@ export function TopBeerCard({ top, testID }: TopBeerCardProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  width: { width: 172 },
-});
+const useStyles = createThemedStyles(({ colors, isHighContrast }) =>
+  StyleSheet.create({
+    narrow: { width: 172 },
+    wide: { width: 240 },
+    // In zwart-wit valt een los cijfer weg op een foto. Daarom staat het op een vol vlak, net als de score.
+    rank: {
+      alignSelf: 'flex-start',
+      ...(isHighContrast
+        ? { paddingHorizontal: 12, borderRadius: 18, borderWidth: 2, borderColor: colors.onAccent, backgroundColor: colors.accent }
+        : {}),
+    },
+  }),
+);

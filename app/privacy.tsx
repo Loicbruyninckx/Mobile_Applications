@@ -7,7 +7,7 @@ import { Stack } from '../src/components/primitives/Stack';
 import { Text } from '../src/components/primitives/Text';
 import { BulletList } from '../src/components/BulletList';
 import { ScreenHeader } from '../src/components/ScreenHeader';
-import { colors } from '../src/theme/colors';
+import { useColors } from '../src/hooks/useTheme';
 
 interface PrivacySection {
   title: string;
@@ -91,6 +91,7 @@ const SECTIONS: PrivacySection[] = [
     title: 'Wat op je toestel staat',
     bullets: [
       'Je login, met je e-mailadres en gebruikersnaam, tot je uitlogt of je account verwijdert. Op Android staat ze versleuteld, op web in je browser.',
+      'De weergave die je kiest bij Instellingen. Die blijft op je toestel staan, ook als je uitlogt of je account verwijdert.',
       'De webversie bewaart bestanden van de app zelf in je browser, zodat ze ook zonder internet opent. Je ratings, foto\'s en locaties zitten daar niet bij.',
       'Je toestel of browser kan kopieën van foto\'s tijdelijk bewaren. De app wist die niet zelf. Dat kan jij doen in de instellingen van je toestel of browser.',
     ],
@@ -120,6 +121,7 @@ const SECTIONS: PrivacySection[] = [
  * Staat buiten `(app)`, zodat ze ook zonder account te lezen is. Werkt ook zonder internet.
  */
 export default function PrivacyScreen() {
+  const colors = useColors();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   /**

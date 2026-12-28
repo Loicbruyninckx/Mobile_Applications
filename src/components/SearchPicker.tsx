@@ -1,9 +1,9 @@
-import { colors } from '../theme/colors';
+import { useColors } from '../hooks/useTheme';
+import { ErrorText } from './primitives/ErrorText';
 import type { IconName } from './primitives/Icon';
 import { InputField } from './primitives/InputField';
 import { Spinner } from './primitives/Spinner';
 import { Stack } from './primitives/Stack';
-import { Text } from './primitives/Text';
 import { ChoiceCard } from './ChoiceCard';
 
 export interface PickerOption {
@@ -45,6 +45,7 @@ export function SearchPicker({
   onAdd,
   testID,
 }: SearchPickerProps) {
+  const colors = useColors();
   const hasQuery = query.trim().length >= 2;
 
   return (
@@ -62,7 +63,7 @@ export function SearchPicker({
         testID={`${testID}-search`}
       />
       {isSearching && <Spinner color={colors.accent} />}
-      {error !== undefined && <Text color={colors.error}>{error}</Text>}
+      {error !== undefined && <ErrorText>{error}</ErrorText>}
       {results.map((option) => (
         <ChoiceCard
           key={option.id}

@@ -4,6 +4,7 @@ import { useAuthStore } from '../src/state/useAuthStore';
 import { useRegisterFormStore } from '../src/state/useRegisterFormStore';
 import { Badge } from '../src/components/primitives/Badge';
 import { Checkbox } from '../src/components/primitives/Checkbox';
+import { ErrorText } from '../src/components/primitives/ErrorText';
 import { InputField } from '../src/components/primitives/InputField';
 import { Row } from '../src/components/primitives/Row';
 import { Screen } from '../src/components/primitives/Screen';
@@ -13,7 +14,7 @@ import { BackButton } from '../src/components/BackButton';
 import { LoginHero } from '../src/components/LoginHero';
 import { StyledButton } from '../src/components/StyledButton';
 import { TextLink } from '../src/components/TextLink';
-import { colors } from '../src/theme/colors';
+import { useColors } from '../src/hooks/useTheme';
 
 type Mode = 'login' | 'register';
 
@@ -24,6 +25,7 @@ const CONSENT_ERROR = 'Ga eerst akkoord met de privacyverklaring om een account 
  * Registreren kan alleen met een vinkje bij de privacyverklaring (Story_012, BR-41).
  */
 export default function LoginScreen() {
+  const colors = useColors();
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<Mode>(params.mode === 'register' ? 'register' : 'login');
   const { email, password, username, hasConsent, setValues, clear } = useRegisterFormStore();
@@ -147,18 +149,12 @@ export default function LoginScreen() {
                 testID="consent-checkbox"
               />
               {consentError !== '' && (
-                <Text color={colors.error} announce testID="consent-error">
-                  {consentError}
-                </Text>
+                <ErrorText testID="consent-error">{consentError}</ErrorText>
               )}
               <TextLink prefix="Lees onze" label="privacyverklaring" onPress={openPrivacy} testID="privacy-link" />
             </Stack>
           )}
-          {error !== '' && (
-            <Text color={colors.error} testID="login-error">
-              {error}
-            </Text>
-          )}
+          {error !== '' && <ErrorText testID="login-error">{error}</ErrorText>}
         </Stack>
 
         <Stack gap="sm">

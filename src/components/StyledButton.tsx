@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import { StyleSheet } from 'react-native';
+import { createThemedStyles, useColors, useIsHighContrast } from '../hooks/useTheme';
+import { FocusPressable } from './primitives/FocusPressable';
 import { Spinner } from './primitives/Spinner';
 import { Text } from './primitives/Text';
 
@@ -18,13 +19,10 @@ interface StyledButtonProps {
   testID?: string;
 }
 
-const TEXT_COLORS: Record<ButtonVariant, string> = {
-  primary: colors.onAccent,
-  secondary: colors.text,
-  dark: colors.accent,
-  danger: colors.onAccent,
-};
-
+/**
+ * De knop van de app. Een lang label loopt door op een volgende regel en de knop groeit mee.
+ * In zwart-wit is een uitgeschakelde knop een leeg vlak met een streepjesrand. Een knop die laadt houdt zijn vlak (Story_014, BR-49).
+ */
 export function StyledButton({
   label,
   onPress,
@@ -35,14 +33,26 @@ export function StyledButton({
   accessibilityLabel = label,
   testID,
 }: StyledButtonProps) {
-  const textColor = TEXT_COLORS[variant];
+  const colors = useColors();
+  const styles = useStyles();
+  const isHighContrast = useIsHighContrast();
   const isDisabled = disabled || isLoading;
+  const isDashed = isHighContrast && disabled && !isLoading;
+
+  const textColors: Record<ButtonVariant, string> = {
+    primary: colors.onAccent,
+    secondary: colors.text,
+    dark: colors.accent,
+    danger: colors.onAccent,
+  };
+  const textColor = isDashed ? colors.text : textColors[variant];
 
   return (
-    <Pressable
+    <FocusPressable
       onPress={onPress}
       disabled={isDisabled}
-      style={[styles.base, styles[size], styles[variant], isDisabled && styles.disabled]}
+      ringRadius={999}
+      style={[styles.base, styles[size], styles[variant], isDisabled && !isHighContrast && styles.dimmed, isDashed && styles.dashed]}
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
@@ -50,24 +60,31 @@ export function StyledButton({
       {isLoading ? (
         <Spinner size="small" color={textColor} />
       ) : (
-        <Text size="lg" weight="bold" font="display" color={textColor}>{label}</Text>
+        <Text size="lg" weight="bold" font="display" color={textColor} align="center">{label}</Text>
       )}
-    </Pressable>
+    </FocusPressable>
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 999,
-    paddingHorizontal: 22,
-  },
-  md: { minHeight: 52 },
-  lg: { minHeight: 60 },
-  primary: { backgroundColor: colors.accent },
-  secondary: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.text },
-  dark: { backgroundColor: colors.onAccent },
-  danger: { backgroundColor: colors.error },
-  disabled: { opacity: 0.7 },
-});
+const useStyles = createThemedStyles(({ colors, isHighContrast }) =>
+  StyleSheet.create({
+    base: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 999,
+      paddingHorizontal: 22,
+      paddingVertical: 8,
+      ...(isHighContrast ? { borderWidth: 2, borderColor: colors.accent } : {}),
+    },
+    md: { minHeight: 52 },
+    lg: { minHeight: 60 },
+    primary: { backgroundColor: colors.accent },
+    secondary: isHighContrast
+      ? { backgroundColor: colors.background }
+      : { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.text },
+    dark: { backgroundColor: colors.onAccent },
+    danger: { backgroundColor: colors.error },
+    dimmed: { opacity: 0.7 },
+    dashed: { backgroundColor: colors.background, borderStyle: 'dashed' },
+  }),
+);

@@ -1,5 +1,6 @@
-import { Pressable, View, StyleSheet } from 'react-native';
-import { colors } from '../../theme/colors';
+import { View, StyleSheet } from 'react-native';
+import { createThemedStyles } from '../../hooks/useTheme';
+import { FocusPressable } from './FocusPressable';
 
 interface CardProps {
   children: React.ReactNode;
@@ -11,7 +12,10 @@ interface CardProps {
   testID?: string;
 }
 
-/** Een vlak met ronde hoeken. Met `onPress` is de hele kaart een knop (Story_011, AC3). */
+/**
+ * Een vlak met ronde hoeken. Met `onPress` is de hele kaart een knop (Story_011, AC3).
+ * In zwart-wit heeft elk vlak een rand, want het valt anders weg tegen de achtergrond (Story_014, BR-50).
+ */
 export function Card({
   children,
   onPress,
@@ -20,19 +24,21 @@ export function Card({
   highlighted = false,
   testID,
 }: CardProps) {
+  const styles = useStyles();
   const style = [styles.base, styles[variant], highlighted && styles.highlighted];
 
   if (onPress !== undefined) {
     return (
-      <Pressable
+      <FocusPressable
         onPress={onPress}
+        ringRadius={22}
         style={style}
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
       >
         {children}
-      </Pressable>
+      </FocusPressable>
     );
   }
 
@@ -43,16 +49,18 @@ export function Card({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    overflow: 'hidden',
-  },
-  default: { backgroundColor: colors.surface },
-  raised: { backgroundColor: colors.surfaceRaised },
-  accent: { backgroundColor: colors.accent },
-  dashed: { backgroundColor: 'transparent', borderColor: colors.accent, borderStyle: 'dashed' },
-  highlighted: { borderColor: colors.accent },
-});
+const useStyles = createThemedStyles(({ colors, isHighContrast }) =>
+  StyleSheet.create({
+    base: {
+      borderRadius: 24,
+      borderWidth: isHighContrast ? 2 : 1,
+      borderColor: isHighContrast ? colors.border : 'transparent',
+      overflow: 'hidden',
+    },
+    default: { backgroundColor: colors.surface },
+    raised: { backgroundColor: colors.surfaceRaised },
+    accent: { backgroundColor: colors.accent },
+    dashed: { backgroundColor: isHighContrast ? colors.background : 'transparent', borderColor: colors.accent, borderStyle: 'dashed' },
+    highlighted: { borderColor: colors.accent, ...(isHighContrast ? { borderWidth: 4 } : {}) },
+  }),
+);

@@ -1,5 +1,5 @@
 import { View, StyleSheet } from 'react-native';
-import { colors } from '../theme/colors';
+import { createThemedStyles, useColors } from '../hooks/useTheme';
 import { Icon } from './primitives/Icon';
 import { Text } from './primitives/Text';
 import { formatScore } from '../utils/formatScore';
@@ -11,7 +11,10 @@ interface StarDisplayProps {
   testID?: string;
 }
 
+/** Toont een score als ster met een cijfer, dus nooit alleen met kleur (Story_014, BR-51). */
 export function StarDisplay({ score, variant = 'pill', size = 'md', testID }: StarDisplayProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const color = variant === 'pill' ? colors.onAccent : colors.accent;
   const text = formatScore(score);
 
@@ -31,8 +34,17 @@ export function StarDisplay({ score, variant = 'pill', size = 'md', testID }: St
   );
 }
 
-const styles = StyleSheet.create({
-  base: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4 },
-  pill: { backgroundColor: colors.accent, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
-  pillLarge: { paddingHorizontal: 18, paddingVertical: 10 },
-});
+const useStyles = createThemedStyles(({ colors, isHighContrast }) =>
+  StyleSheet.create({
+    base: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 4 },
+    pill: {
+      backgroundColor: colors.accent,
+      borderRadius: 999,
+      paddingHorizontal: 14,
+      paddingVertical: 8,
+      // Zo valt de score ook op een foto met dezelfde kleur op (Story_014, design 7C).
+      ...(isHighContrast ? { borderWidth: 2, borderColor: colors.onAccent } : {}),
+    },
+    pillLarge: { paddingHorizontal: 18, paddingVertical: 10 },
+  }),
+);

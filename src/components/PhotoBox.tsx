@@ -1,5 +1,5 @@
 import { Image, StyleSheet, View, type ViewStyle } from 'react-native';
-import { colors } from '../theme/colors';
+import { createThemedStyles, useColors } from '../hooks/useTheme';
 import { Icon, type IconName } from './primitives/Icon';
 
 interface PhotoBoxProps {
@@ -15,6 +15,7 @@ interface PhotoBoxProps {
   testID?: string;
 }
 
+/** Een foto met ronde hoeken, of een vlak met een icoon. Foto's blijven in elke weergave in kleur (Story_014, BR-52). */
 export function PhotoBox({
   uri,
   placeholderIcon = 'image-outline',
@@ -25,10 +26,12 @@ export function PhotoBox({
   onError,
   testID,
 }: PhotoBoxProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const sizeStyle: ViewStyle = size !== undefined ? { width: size, height: size } : { width: '100%', aspectRatio };
 
   return (
-    <View style={[styles.base, sizeStyle]} testID={testID}>
+    <View style={[styles.base, uri === undefined && styles.empty, sizeStyle]} testID={testID}>
       {uri !== undefined ? (
         <Image
           source={{ uri }}
@@ -47,13 +50,16 @@ export function PhotoBox({
   );
 }
 
-const styles = StyleSheet.create({
-  base: {
-    backgroundColor: colors.surfaceRaised,
-    borderRadius: 18,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  overlay: { ...StyleSheet.absoluteFillObject, padding: 10 },
-});
+const useStyles = createThemedStyles(({ colors, outline }) =>
+  StyleSheet.create({
+    base: {
+      backgroundColor: colors.surfaceRaised,
+      borderRadius: 18,
+      overflow: 'hidden',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    empty: outline,
+    overlay: { ...StyleSheet.absoluteFillObject, padding: 10 },
+  }),
+);

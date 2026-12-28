@@ -1,4 +1,4 @@
-import { colors } from '../theme/colors';
+import { useColors, useIsLargeText } from '../hooks/useTheme';
 import type { Hotspot } from '../types/Home';
 import { formatScore } from '../utils/formatScore';
 import { Card } from './primitives/Card';
@@ -16,6 +16,8 @@ interface HotspotCardProps {
 
 /** Het populairste café van de week. Een tik opent de groep (Story_011, AC3). */
 export function HotspotCard({ hotspot, onPress, testID }: HotspotCardProps) {
+  const colors = useColors();
+  const isLargeText = useIsLargeText();
   const ratings = hotspot.groupRatingCount === 1 ? 'rating' : 'ratings';
   const score = formatScore(hotspot.averageScore);
   const accessibilityLabel = `Hotspot van de week: ${hotspot.cafe.name}, gemiddeld ${score} van 5 sterren, ${hotspot.groupRatingCount} ${ratings} in ${hotspot.groupName}`;
@@ -24,10 +26,11 @@ export function HotspotCard({ hotspot, onPress, testID }: HotspotCardProps) {
     <Card onPress={onPress} accessibilityLabel={accessibilityLabel} testID={testID}>
       <Stack padding="md">
         <Row gap="md">
-          <PhotoBox size={72} placeholderIcon="location-outline" />
+          {/* Bij grote letters gaat de plaats naar de tekst: het vak is alleen versiering (Story_014, AC7). */}
+          {!isLargeText && <PhotoBox size={72} placeholderIcon="location-outline" />}
           <Stack flex={1} gap="none">
             <Text size="sm" weight="bold" color={colors.accent}>HOTSPOT VAN DE WEEK</Text>
-            <Text size="lg" weight="bold" font="display" numberOfLines={1} testID={testID !== undefined ? `${testID}-name` : undefined}>
+            <Text size="lg" weight="bold" font="display" testID={testID !== undefined ? `${testID}-name` : undefined}>
               {hotspot.cafe.name}
             </Text>
             <Text size="sm" color={colors.textSecondary}>

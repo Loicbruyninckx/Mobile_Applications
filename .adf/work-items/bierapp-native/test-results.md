@@ -943,3 +943,34 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 **Risico's:** alleen de app controleert het vinkje, niet de server (N50, aanvaard). OQ-04 blijft open.
 
 **Zelf te testen:** test 60 tot 62 in `gsm-tests.md`.
+
+## Story_014: instellingen en weergave in zwart-wit (deel 2)
+
+- **Datum:** 28 december 2026, nog niet gecommitte code op `f15d51f`, na ronde 1 van de code review (N51 tot N55 opgelost)
+- **Stand:** automatisch alles geslaagd, geen nieuwe defecten. Op een gsm nog niets getest.
+
+| Commando | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 133 van 133 |
+| `node --test tests/*.test.mjs` | 104 van 104 |
+| `npx tsc --noEmit` | Exitcode 2, alleen de bekende TS2307 van `@storybook/react` in `*.stories.tsx`: 25, vier meer door vier nieuwe stories |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+| `npm run cypress:run`, volledig, op die export | 180 van 180 in 25 bestanden, ook die met de echte Supabase. Niets herhaald |
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| AC1 tandwiel, terug, geen tab | Geslaagd | Niet getest | `display.cy.ts`: pijl en terugknop van de browser. De terugknop van Android is alleen in de code gelezen |
+| AC2 hele app meteen | Geslaagd | Niet getest | `display.cy.ts`: pagina, tabbalk, themakleur, en ingevulde velden blijven staan. De statusbalk is alleen in de code gelezen |
+| AC3 blijft na herstart en uitloggen | Geslaagd | Niet getest | `display.cy.ts`: herladen, uitloggen en account verwijderen. `displayService.test.ts` ook voor native, met nagebootste opslag |
+| AC4 zuiver zwart en wit, rand en focus | Geslaagd | Niet getest | `display.cy.ts` meet in beide modi elk zichtbaar element, ook fout, laden, leeg, offline en melding. Svg's en het scanscherm vallen buiten die meting. Kleuren: `theme.test.ts`. Randen: `primitives.test.mjs` |
+| AC5 zonder kleur te begrijpen | Geslaagd | Niet getest | `display.cy.ts`: icoon bij fout en keuze, score in cijfers en woorden |
+| AC6 foto's en QR-code | Geslaagd | Niet getest | `display.cy.ts`: geen filter op foto's, QR-code zwart op wit in beide modi. `theme.test.ts` voor de QR-kleuren in alle drie |
+| AC7 grootste letters | **Deels** | Niet getest | `display.cy.ts` (N51, N52) op gewone grootte. Op 200 % alleen nagebootst en bekeken door de reviewer. Enkel een toestel bewijst dit |
+| AC8 naam, rol en 48 bij 48 | Geslaagd | Niet getest | `display.cy.ts` meet Profiel en Instellingen, en `aria-checked` bij de keuze. De grootte op andere schermen is nagekeken door de reviewer. TalkBack niet gebruikt |
+| AC9 ongeldige keuze | Geslaagd | Niet getest | `display.cy.ts`, `displayService.test.ts`: ook als de opslag weigert |
+| AC10 Normaal blijft gelijk | Geslaagd, beperkt | Niet getest | Bestaande tests ongewijzigd geslaagd en kleuren vergeleken in `display.cy.ts`. Het uiterlijk zelf is bekeken door de reviewer, niet door een test |
+| Story_013 AC5, deel weergave | Geslaagd | Niet getest | `display.cy.ts`: de weergave staat in de privacytekst. Taal volgt in deel 3 |
+
+**Risico's:** AC7, de statusbalk, het scanscherm in zwart-wit en TalkBack zijn alleen op een gsm te bewijzen.
+
+**Zelf te testen:** test 63 tot 68 in `gsm-tests.md`.

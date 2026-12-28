@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { colors } from '../theme/colors';
+import { useColors, useIsLargeText } from '../hooks/useTheme';
 import type { RatingLocation } from '../types/Location';
+import { ErrorText } from './primitives/ErrorText';
 import { Icon } from './primitives/Icon';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
@@ -16,6 +17,8 @@ interface LocationRowProps {
 
 /** De plaatsnaam met "Open in kaart" onder een rating in de feed en in Mijn ratings (Story_005, AC6 en AC7). */
 export function LocationRow({ location, onOpenMap, testID }: LocationRowProps) {
+  const colors = useColors();
+  const isLargeText = useIsLargeText();
   const [error, setError] = useState<string | undefined>();
 
   const handleOpen = () => {
@@ -23,16 +26,21 @@ export function LocationRow({ location, onOpenMap, testID }: LocationRowProps) {
     onOpenMap(location).catch((e: unknown) => setError(e instanceof Error ? e.message : undefined));
   };
 
+  const link = (
+    <TextLink label="Open in kaart" onPress={handleOpen} testID={testID !== undefined ? `${testID}-open` : undefined} />
+  );
+
   return (
     <Stack testID={testID}>
       <Row gap="sm">
         <Icon name="location-outline" size={20} color={colors.textSecondary} />
         <Stack flex={1}>
-          <Text color={colors.textSecondary} numberOfLines={2}>{location.label ?? 'Locatie'}</Text>
+          <Text color={colors.textSecondary}>{location.label ?? 'Locatie'}</Text>
         </Stack>
-        <TextLink label="Open in kaart" onPress={handleOpen} testID={testID !== undefined ? `${testID}-open` : undefined} />
+        {!isLargeText && link}
       </Row>
-      {error !== undefined && <Text color={colors.error} announce>{error}</Text>}
+      {isLargeText && link}
+      {error !== undefined && <ErrorText>{error}</ErrorText>}
     </Stack>
   );
 }

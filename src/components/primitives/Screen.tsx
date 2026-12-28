@@ -1,6 +1,6 @@
 import { ScrollView, View, StyleSheet, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../../theme/colors';
+import { createThemedStyles, useColors, useIsHighContrast } from '../../hooks/useTheme';
 import { usePullToRefresh } from '../../hooks/usePullToRefresh';
 import { Spinner } from './Spinner';
 
@@ -33,6 +33,9 @@ export function Screen({
   refreshing = false,
   testID,
 }: ScreenProps) {
+  const colors = useColors();
+  const styles = useStyles();
+  const isHighContrast = useIsHighContrast();
   const pull = usePullToRefresh(onRefresh);
   const insets = useSafeAreaInsets();
   const safeArea = { paddingTop: insets.top, paddingBottom: safeAreaBottom ? insets.bottom : 0 };
@@ -58,7 +61,14 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         refreshControl={
           onRefresh !== undefined && !pull.enabled ? (
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.accent} colors={[colors.accent]} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.accent}
+              colors={[colors.accent]}
+              // Android zet de pijl standaard op wit. In Wit op zwart is ze dan niet te zien (Story_014).
+              progressBackgroundColor={isHighContrast ? colors.background : undefined}
+            />
           ) : undefined
         }
         {...(pull.enabled ? pull.handlers : {})}
@@ -74,13 +84,15 @@ export function Screen({
   );
 }
 
-const styles = StyleSheet.create({
-  scroll: { flex: 1, backgroundColor: colors.background },
-  container: { flex: 1, backgroundColor: colors.background },
-  content: { flexGrow: 1 },
-  indicator: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  none: {},
-  sm: { padding: 8 },
-  md: { padding: 16 },
-  lg: { padding: 20 },
-});
+const useStyles = createThemedStyles(({ colors }) =>
+  StyleSheet.create({
+    scroll: { flex: 1, backgroundColor: colors.background },
+    container: { flex: 1, backgroundColor: colors.background },
+    content: { flexGrow: 1 },
+    indicator: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+    none: {},
+    sm: { padding: 8 },
+    md: { padding: 16 },
+    lg: { padding: 20 },
+  }),
+);

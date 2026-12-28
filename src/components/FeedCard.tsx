@@ -1,5 +1,5 @@
 import { usePhotoFallback } from '../hooks/usePhotoFallback';
-import { colors } from '../theme/colors';
+import { useColors, useIsLargeText } from '../hooks/useTheme';
 import type { RatingLocation } from '../types/Location';
 import type { FeedRating } from '../types/Rating';
 import { formatTimeAgo } from '../utils/formatDate';
@@ -27,13 +27,16 @@ function details(rating: FeedRating, groupLabel?: string): string {
   return [rating.beer.style, cafe, groupLabel].filter((part) => part !== undefined && part !== '').join(' · ');
 }
 
+/** Een rating in de feed. Bij grote letters staat de score onder de tekst (Story_014, AC7). */
 export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenMap, testID }: FeedCardProps) {
+  const colors = useColors();
+  const isLargeText = useIsLargeText();
   const beerDetails = details(rating, groupLabel);
   const photo = usePhotoFallback(imageUri);
   const id = (suffix: string) => (testID !== undefined ? `${testID}-${suffix}` : undefined);
 
   const author = (
-    <Text color={colors.textSecondary} numberOfLines={1}>
+    <Text color={colors.textSecondary}>
       <Text weight="bold">{isMine ? 'Jij' : rating.authorName}</Text>
       {` · ${formatTimeAgo(rating.createdAt)}`}
     </Text>
@@ -48,6 +51,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenM
     </>
   );
 
+  const score = <StarDisplay score={rating.score} testID={id('stars')} />;
   const location = rating.location !== undefined && (
     <LocationRow location={rating.location} onOpenMap={onOpenMap} testID={id('location')} />
   );
@@ -64,7 +68,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenM
             testID={id('photo')}
           >
             <Row justify="flex-end">
-              <StarDisplay score={rating.score} testID={id('stars')} />
+              {score}
             </Row>
           </PhotoBox>
           <Row gap="md" align="flex-start">
@@ -88,8 +92,9 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenM
           <Stack flex={1} gap="none">
             {author}
             {text}
+            {isLargeText && score}
           </Stack>
-          <StarDisplay score={rating.score} testID={id('stars')} />
+          {!isLargeText && score}
         </Row>
         {location}
       </Stack>

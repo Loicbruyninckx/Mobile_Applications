@@ -1,4 +1,4 @@
-import { colors } from '../theme/colors';
+import { useColors } from '../hooks/useTheme';
 import type { LocationStatus } from '../types/Location';
 import { Card } from './primitives/Card';
 import { Icon } from './primitives/Icon';
@@ -49,6 +49,7 @@ function getTexts(status: LocationStatus): { title?: string; description: string
  * Toont alleen wat het krijgt. Het scherm bewaart de toestand en roept de service op.
  */
 export function LocationField({ status, disabled = false, onAdd, onRemove, testID }: LocationFieldProps) {
+  const colors = useColors();
   const { title, description } = getTexts(status);
 
   return (

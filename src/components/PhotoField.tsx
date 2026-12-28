@@ -1,7 +1,8 @@
-import { colors } from '../theme/colors';
+import { useColors } from '../hooks/useTheme';
 import type { PhotoDenial } from '../types/Photo';
 import { PhotoBox } from './PhotoBox';
 import { Card } from './primitives/Card';
+import { ErrorText } from './primitives/ErrorText';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { StyledButton } from './StyledButton';
@@ -40,6 +41,8 @@ export function PhotoField({
   children,
   testID,
 }: PhotoFieldProps) {
+  const colors = useColors();
+
   return (
     <Stack gap="md">
       <Text size="lg" weight="medium" color={colors.textSecondary}>Foto (optioneel)</Text>
@@ -92,7 +95,7 @@ export function PhotoField({
           </Stack>
         </Card>
       )}
-      {error !== undefined && <Text color={colors.error} announce testID={`${testID}-error`}>{error}</Text>}
+      {error !== undefined && <ErrorText testID={`${testID}-error`}>{error}</ErrorText>}
     </Stack>
   );
 }

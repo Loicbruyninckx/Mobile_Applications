@@ -20,7 +20,7 @@ import { GroupBanner } from '../../../src/components/GroupBanner';
 import { AvatarStack } from '../../../src/components/AvatarStack';
 import { MemberRow } from '../../../src/components/MemberRow';
 import { CardSkeleton } from '../../../src/components/CardSkeleton';
-import { colors } from '../../../src/theme/colors';
+import { useColors, useIsLargeText } from '../../../src/hooks/useTheme';
 import type { Group } from '../../../src/types/Group';
 import type { GroupMemberWithProfile } from '../../../src/types/GroupMember';
 
@@ -44,6 +44,10 @@ function handleAndroidBack() {
 }
 
 export default function GroepsdetailScreen() {
+  const colors = useColors();
+  const isLargeText = useIsLargeText();
+  /** Bij grote letters staat "Kopieer" onder de code, anders past de tekst niet (review N53). */
+  const CodeRow = isLargeText ? Stack : Row;
   const { id } = useLocalSearchParams<{ id: string }>();
   const myUserId = useAuthStore((state) => state.user?.id);
 
@@ -122,15 +126,15 @@ export default function GroepsdetailScreen() {
 
               <Card variant="dashed">
                 <Stack gap="md" padding="lg">
-                  <Row gap="md" justify="space-between">
-                    <Stack flex={1}>
+                  <CodeRow gap="md">
+                    <Stack flex={isLargeText ? undefined : 1}>
                       <Text color={colors.textSecondary}>Nodig vrienden uit met</Text>
                       <Text size="xl" weight="bold" color={colors.accent}>
                         {group.inviteCode.split('').join(' ')}
                       </Text>
                     </Stack>
                     <StyledButton label="Kopieer" onPress={handleCopy} testID="copy-code-button" />
-                  </Row>
+                  </CodeRow>
                   <Row justify="center">
                     <GroupQrCode value={toGroupQrText(group.inviteCode)} groupName={group.name} testID="group-qr" />
                   </Row>

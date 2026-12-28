@@ -5,18 +5,22 @@ import { useAuthStore } from '../../src/state/useAuthStore';
 import { Avatar } from '../../src/components/primitives/Avatar';
 import { Card } from '../../src/components/primitives/Card';
 import { Divider } from '../../src/components/primitives/Divider';
+import { ErrorText } from '../../src/components/primitives/ErrorText';
 import { InputField } from '../../src/components/primitives/InputField';
+import { Row } from '../../src/components/primitives/Row';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
 import { Toast } from '../../src/components/primitives/Toast';
+import { BackButton } from '../../src/components/BackButton';
 import { DeleteAccountConfirm } from '../../src/components/DeleteAccountConfirm';
 import { MenuRow } from '../../src/components/MenuRow';
 import { StyledButton } from '../../src/components/StyledButton';
-import { colors } from '../../src/theme/colors';
+import { useColors } from '../../src/hooks/useTheme';
 
-/** Toont de eigen gegevens, met de naam wijzigen (Story_008), de privacyverklaring (Story_010), uitloggen en het account verwijderen (Story_009). */
+/** Toont de eigen gegevens, met de naam wijzigen (Story_008), de instellingen (Story_014), de privacyverklaring (Story_010), uitloggen en het account verwijderen (Story_009). */
 export default function ProfielScreen() {
+  const colors = useColors();
   const { user, logout, updateUsername, clearUser, isLoading } = useAuthStore();
   const [logoutError, setLogoutError] = useState<string | undefined>();
 
@@ -115,6 +119,14 @@ export default function ProfielScreen() {
         <Stack gap="lg">
           {user !== undefined && (
             <Stack gap="md">
+              <Row justify="flex-end">
+                <BackButton
+                  icon="settings-outline"
+                  label="Instellingen"
+                  onPress={() => router.navigate('/instellingen')}
+                  testID="settings-button"
+                />
+              </Row>
               <Stack gap="md" align="center">
                 <Avatar name={user.username} size="xl" ring />
                 <Stack align="center">
@@ -164,7 +176,7 @@ export default function ProfielScreen() {
               <MenuRow label="Uitloggen" onPress={handleLogout} isLoading={isLoading} danger testID="logout-button" />
             </Card>
             {logoutError !== undefined && (
-              <Text color={colors.error} testID="logout-error">{logoutError}</Text>
+              <ErrorText testID="logout-error">{logoutError}</ErrorText>
             )}
           </Stack>
           <Card>

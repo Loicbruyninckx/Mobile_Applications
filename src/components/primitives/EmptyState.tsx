@@ -1,6 +1,6 @@
 import { View, StyleSheet } from 'react-native';
 import { Text } from './Text';
-import { colors } from '../../theme/colors';
+import { useColors } from '../../hooks/useTheme';
 
 interface EmptyStateProps {
   title: string;
@@ -9,6 +9,8 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ title, description, action }: EmptyStateProps) {
+  const colors = useColors();
+
   return (
     <View style={styles.base}>
       <Text size="lg" weight="bold" align="center">{title}</Text>

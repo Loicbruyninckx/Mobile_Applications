@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { usePhotoFallback } from '../hooks/usePhotoFallback';
-import { colors } from '../theme/colors';
+import { createThemedStyles, useColors, useIsLargeText } from '../hooks/useTheme';
 import { formatDate } from '../utils/formatDate';
 import type { RatingLocation } from '../types/Location';
 import type { MyRating, RatingWithDetails } from '../types/Rating';
@@ -30,19 +30,23 @@ function subtitle(rating: RatingWithDetails, showDate: boolean): string {
   return [rating.beer.style, cafe, date].filter((part) => part !== undefined).join(' · ');
 }
 
+/** Een van je eigen ratings, groot (`hero`) of als rij. Bij grote letters staat de score onder de tekst (Story_014, AC7). */
 export function RatingCard({ rating, rank, variant = 'row', showDate = false, onOpenMap, testID }: RatingCardProps) {
+  const colors = useColors();
+  const styles = useStyles();
+  const isLargeText = useIsLargeText();
   const details = subtitle(rating, showDate);
   const photo = usePhotoFallback(rating.imageUri);
   const childID = (suffix: string) => (testID !== undefined ? `${testID}-${suffix}` : undefined);
 
   const beerName = (
-    <Text size={variant === 'hero' ? 'xl' : 'lg'} weight="bold" font="display" numberOfLines={variant === 'hero' ? 2 : 1} testID={childID('beer-name')}>
+    <Text size={variant === 'hero' ? 'xl' : 'lg'} weight="bold" font="display" testID={childID('beer-name')}>
       {rating.beer.name}
     </Text>
   );
-  const detailsText = details !== '' && <Text color={colors.textSecondary} numberOfLines={1}>{details}</Text>;
+  const detailsText = details !== '' && <Text color={colors.textSecondary}>{details}</Text>;
   const review = rating.review !== undefined && (
-    <Text color={colors.textSecondary} numberOfLines={2} testID={childID('review')}>
+    <Text color={colors.textSecondary} testID={childID('review')}>
       “{rating.review}”
     </Text>
   );
@@ -57,6 +61,8 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, on
     onError: photo.onError,
     testID: childID('photo'),
   };
+
+  const plainScore = <StarDisplay score={rating.score} variant="plain" testID={childID('stars')} />;
 
   if (variant === 'hero') {
     return (
@@ -98,8 +104,9 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, on
             {beerName}
             {detailsText}
             {review}
+            {isLargeText && plainScore}
           </Stack>
-          <StarDisplay score={rating.score} variant="plain" testID={childID('stars')} />
+          {!isLargeText && plainScore}
         </Row>
         {location}
       </View>
@@ -108,15 +115,18 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, on
   );
 }
 
-const styles = StyleSheet.create({
-  row: { paddingVertical: 16 },
-  rank: { width: 32 },
-  thumb: {
-    width: 52,
-    height: 52,
-    borderRadius: 16,
-    backgroundColor: colors.surfaceRaised,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const useStyles = createThemedStyles(({ colors, outline }) =>
+  StyleSheet.create({
+    row: { paddingVertical: 16 },
+    rank: { minWidth: 32 },
+    thumb: {
+      width: 52,
+      height: 52,
+      borderRadius: 16,
+      backgroundColor: colors.surfaceRaised,
+      ...outline,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  }),
+);

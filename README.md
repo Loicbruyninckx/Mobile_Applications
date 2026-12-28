@@ -18,7 +18,8 @@ De PWA is opdracht 1 en staat live vanaf `main`. De native app is opdracht 2 en 
 | Mijn ratings | Al je ratings, sorteerbaar op score of datum |
 | Groepen | Een groep maken, of joinen met een code of (op Android) een QR-code |
 | Groepsdetail | De leden van een groep, de uitnodigingscode en de QR-code |
-| Profiel | Je gebruikersnaam wijzigen, de privacyverklaring lezen, uitloggen of je account verwijderen |
+| Profiel | Je gebruikersnaam wijzigen, de privacyverklaring lezen, uitloggen of je account verwijderen. Het tandwiel opent Instellingen |
+| Instellingen | De weergave kiezen: Normaal, Zwart op wit of Wit op zwart |
 
 ## Inloggen voor de lector
 
@@ -91,6 +92,8 @@ Studenten proeven op café veel verschillende speciaalbieren, maar vergeten welk
 | Gebruikersnaam wijzigen | Geslaagd | Nog te doen |
 | Account verwijderen | Geslaagd, in de echte database alleen met een leeg account | Nog te doen |
 | Privacyverklaring | Geslaagd | Nog te doen |
+| Verplicht akkoord bij registreren | Geslaagd | Nog te doen |
+| Weergave in zwart-wit | Geslaagd, behalve grote letters: die kan een browser niet nabootsen | Nog te doen |
 | Code en labels volgens de schoolregels | Geslaagd | Nog te doen (TalkBack) |
 
 **Nog te doen:** de open tests op een gsm en de gebruikerstest.
@@ -242,7 +245,11 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 - Uitloggen op één toestel logt je ook uit op je andere toestellen.
 - Typ je een café terwijl je rating gepost wordt, dan gaat die tekst verloren.
 - Enkele meldingen zijn onduidelijk of blijven te lang staan. Zo staat er "Groep niet gevonden" als een groep door een fout niet geladen is.
-- Een schermlezer leest niet elke foutmelding vanzelf voor.
+- Een schermlezer leest niet elke foutmelding vanzelf voor, zoals "Er ging iets mis" als een scherm niet laadt.
+- De weergave staat op het toestel en niet in je account. Op een ander toestel kies je ze dus opnieuw.
+- De weergave kan je alleen wijzigen als je ingelogd bent. Ze geldt daarna ook op het loginscherm.
+- Zwart-wit geldt niet voor vensters van Android zelf, zoals het toetsenbord en toestemmingsvragen, en niet voor schuifbalken in de browser.
+- Bij heel grote letters kan een lang woord in het midden breken. Het wordt niet afgekapt.
 
 **Privacy en beveiliging**
 

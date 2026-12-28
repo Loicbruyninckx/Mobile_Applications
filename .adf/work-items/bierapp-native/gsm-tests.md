@@ -1,4 +1,4 @@
-# Zelf testen op je gsm: taak 1 en 2, en deel 1
+# Zelf testen op je gsm: taak 1 en 2, en deel 1 en 2
 
 Vul bij elke test **ok** of **fout** in, met kort wat je zag. Geef je antwoorden daarna aan de rol `adf-testing`, die verwerkt ze in `test-results.md`.
 
@@ -44,6 +44,17 @@ Test 13 tot 59 staan in `test-results.md`. Gebruik voor test 60 een nieuw wegwer
 | 60 | Vul registreren in zonder vinkje en tik op "Account maken". Zet daarna het vinkje aan en probeer opnieuw | Eerst een melding en de velden blijven staan, daarna Home. Log je uit, dan is registreren leeg en staat het vakje uit | |
 | 61 | Vul registreren in, zet het vinkje aan en open de privacyverklaring. Ga terug met de pijl, en nog eens met de Android-terugknop | Alles staat er nog, ook het wachtwoord en het vinkje. In de verklaring staat "Versie van 28 december 2026" | |
 | 62 | Zet TalkBack aan, veeg naar het vakje en dubbeltik | Je hoort de naam, dat het een selectievakje is, en of het aan of uit staat | |
+
+## Deel 2: instellingen en weergave
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 63 | Tik op Profiel op het tandwiel en kies elke weergave. Bekijk telkens Home, een foto en de tabbalk | Alles verandert meteen. De klok en iconen in de statusbalk blijven leesbaar en foto's blijven in kleur | |
+| 64 | Kies "Wit op zwart", veeg de app weg en open ze opnieuw. Log daarna uit | De keuze blijft, ook op login. Bij het openen flitst de app niet eerst in Normaal | |
+| 65 | Druk op Instellingen op de Android-terugknop | Je komt op Profiel | |
+| 66 | Zet de letters van je gsm op de grootste stand en ga door elk scherm, ook login, "Nieuw bier" en een groep | Geen afgekapte tekst en elke knop is bereikbaar | |
+| 67 | Zet TalkBack aan en ga door Instellingen | Je hoort elke knop en elke keuze, en welke gekozen is | |
+| 68 | Laat iemand de QR-code van een groep scannen in elke weergave. Bekijk ook het scanscherm in beide zwart-witmodi | De code wordt herkend en alles op het scanscherm is leesbaar | |
 
 ## Gaat er iets mis?
 

@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { createThemedStyles, useColors } from '../hooks/useTheme';
 import { Card } from './primitives/Card';
 import { Icon } from './primitives/Icon';
 import { Row } from './primitives/Row';
@@ -15,6 +15,8 @@ interface GroupCardProps {
 
 /** Een klikbare kaart van een groep, met naam en aantal leden (Story_011, AC3). */
 export function GroupCard({ name, memberCount, onPress, testID }: GroupCardProps) {
+  const colors = useColors();
+  const styles = useStyles();
   const members = memberCount === 1 ? '1 lid' : `${memberCount} leden`;
 
   return (
@@ -25,7 +27,7 @@ export function GroupCard({ name, memberCount, onPress, testID }: GroupCardProps
             <Icon name="people-outline" size={30} color={colors.textMuted} />
           </View>
           <Stack flex={1} gap="sm">
-            <Text size="lg" weight="bold" font="display" numberOfLines={2}>{name}</Text>
+            <Text size="lg" weight="bold" font="display">{name}</Text>
             <Row gap="sm">
               <Icon name="person-outline" size={16} color={colors.textSecondary} />
               <Text color={colors.textSecondary}>{members}</Text>
@@ -38,14 +40,17 @@ export function GroupCard({ name, memberCount, onPress, testID }: GroupCardProps
   );
 }
 
-const styles = StyleSheet.create({
-  inner: { padding: 12, paddingRight: 18 },
-  thumb: {
-    width: 76,
-    height: 76,
-    borderRadius: 20,
-    backgroundColor: colors.surfaceRaised,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const useStyles = createThemedStyles(({ colors, outline }) =>
+  StyleSheet.create({
+    inner: { padding: 12, paddingRight: 18 },
+    thumb: {
+      width: 76,
+      height: 76,
+      borderRadius: 20,
+      backgroundColor: colors.surfaceRaised,
+      ...outline,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  }),
+);

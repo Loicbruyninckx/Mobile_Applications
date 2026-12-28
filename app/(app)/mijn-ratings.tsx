@@ -128,7 +128,7 @@ export default function MijnRatingsScreen() {
   return (
     <Screen padding="lg">
       <Stack gap="lg">
-        <Row justify="space-between" gap="md">
+        <Row justify="space-between" gap="md" wrap>
           <Text size="xl" weight="bold">Mijn top</Text>
           {ratings !== undefined && ratings.length > 0 && (
             <Tag label={ratings.length === 1 ? '1 bier' : `${ratings.length} bieren`} />
