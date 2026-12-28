@@ -1,18 +1,16 @@
 import { Linking, Platform } from 'react-native';
 import { randomUUID } from 'expo-crypto';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import type { PostgrestError } from '@supabase/supabase-js';
 import type { TranslationKey } from '../i18n';
 import { AppError } from '../i18n/AppError';
 import { getCurrentUserId } from './authService';
 import { getPhotoChangeClient, getPhotoUserId, type PhotoClient } from './photoChangeClient';
+import { createJpeg } from './photoJpeg';
 import { supabase } from './supabaseClient';
 import type { PhotoPickResult, StoredPhoto } from '../types/Photo';
 
 const BUCKET = 'photos';
-const MAX_WIDTH = 1280;
-const JPEG_QUALITY = 0.7;
 const SIGNED_URL_SECONDS = 60 * 60;
 /** Zoveel foto's per keer opvragen en verwijderen. Verwijderen kan met hoogstens 1000 tegelijk (ADR005). */
 const DELETE_PAGE_SIZE = 100;
@@ -62,42 +60,10 @@ export async function openAppSettings(): Promise<void> {
   }
 }
 
-/** Verkleint op Android tot 1280 px breed en bewaart als JPEG. Het nieuwe bestand bevat geen gps-gegevens (Story_003, AC5). */
-async function createJpegOnNative(uri: string): Promise<ArrayBuffer> {
-  const context = ImageManipulator.manipulate(uri);
-  // De echte breedte is pas na het laden bekend, want een foto kan gedraaid opgeslagen zijn.
-  let image = await context.renderAsync();
-  if (image.width > MAX_WIDTH) {
-    image = await context.resize({ width: MAX_WIDTH }).renderAsync();
-  }
-  const file = await image.saveAsync({ compress: JPEG_QUALITY, format: SaveFormat.JPEG });
-  const response = await fetch(file.uri);
-  return response.arrayBuffer();
-}
-
-/**
- * Doet op web hetzelfde met een canvas (Story_003, AC5).
- * expo-image-manipulator 13 negeert op web `format` en `compress` en geeft altijd een grote PNG.
- */
-async function createJpegOnWeb(uri: string): Promise<ArrayBuffer> {
-  const response = await fetch(uri);
-  const bitmap = await createImageBitmap(await response.blob());
-  const scale = Math.min(1, MAX_WIDTH / bitmap.width);
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-
-  const jpeg = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new AppError(PHOTO_OPEN_ERROR))), 'image/jpeg', JPEG_QUALITY);
-  });
-  return jpeg.arrayBuffer();
-}
-
-async function createJpeg(uri: string): Promise<ArrayBuffer> {
+/** Maakt een kleine JPEG zonder gps-gegevens (Story_003, AC5). Web en Android hebben elk hun eigen `photoJpeg`. */
+async function createPhotoJpeg(uri: string): Promise<ArrayBuffer> {
   try {
-    return await (Platform.OS === 'web' ? createJpegOnWeb(uri) : createJpegOnNative(uri));
+    return await createJpeg(uri);
   } catch {
     throw new AppError(PHOTO_OPEN_ERROR);
   }
@@ -105,7 +71,7 @@ async function createJpeg(uri: string): Promise<ArrayBuffer> {
 
 /** Verkleint een foto en verstuurt ze naar de map van deze gebruiker. Een geweigerde of afgebroken upload staat in `error`. */
 async function sendPhoto(client: PhotoClient, userId: string, uri: string) {
-  const jpeg = await createJpeg(uri);
+  const jpeg = await createPhotoJpeg(uri);
   const path = `${userId}/${randomUUID()}.jpg`;
   const { error } = await client.storage.from(BUCKET).upload(path, jpeg, { contentType: 'image/jpeg' });
   return { path, error };

@@ -1213,6 +1213,23 @@ Na N67 opnieuw gedraaid: unit 263 van 263, node 110 van 110, `tsc` alleen de bek
 
 Het afbreken op Android is nagekeken in de code van React Native en getest met een nagebootst netwerk, **niet op een toestel**. Dat is test 85 in `gsm-tests.md`.
 
+### Opgelost na het testen (T4)
+
+- **Oorzaak:** in de gewone webexport kregen `expo-network` en `expo-image-manipulator` dezelfde verkleinde naam. Daardoor kreeg `expo-network` de verkeerde module en bleef de offline-balk weg.
+- **Oplossing:** `expo-image-manipulator` zit niet meer in de webbundel, want web gebruikt een canvas. Het maken van de JPEG staat nu in `photoJpeg.ts` (Android) en `photoJpeg.web.ts` (web), met de gedeelde instellingen in `photoJpegSettings.ts`. Het gedrag is gelijk gebleven.
+- **Geen botsing meer:** van alle geïnstalleerde pakketten gebruiken alleen deze twee `registerWebModule`. In de gewone webexport blijft er één over, die van `expo-network`. In de Android-export zit `ExpoImageManipulator` nog wel.
+- **Test:** `tests/web-bundle.test.mjs` faalt als `expo-image-manipulator` terugkomt op web, of als een tweede Expo-pakket in de webbundel `registerWebModule` gebruikt.
+
+| Controle na T4 | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 263 van 263 geslaagd |
+| `node --test tests/*.test.mjs` | 112 van 112 geslaagd, waarvan 2 nieuw |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` en `-p android` | Geslaagd, naar mappen buiten de repo |
+| Cypress op de **gewone** webexport | 73 van 73 geslaagd: `offline` 21, `photo` 12, `profile-photo` 20, `group-banner` 17, `login` 3 |
+
+De volledige Cypress-suite moet nog opnieuw op een gewone export, door `adf-testing`. De Android-export bewijst alleen dat de module in de bundel zit, niet dat ze werkt op een toestel.
+
 ### Na het uitvoeren van 008
 
 Draai `npx cypress run --spec cypress/e2e/photo-banner-database.cy.ts`. Dan moeten er 9 van 9 slagen en mag er geen enkele overgeslagen worden.

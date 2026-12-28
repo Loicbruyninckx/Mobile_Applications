@@ -1013,3 +1013,77 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 - Nog open: OQ-04, en N50 is aanvaard.
 
 **Zelf te testen:** test 60 tot 78 in `gsm-tests.md`. Tot dan blijven Story_012 tot Story_015 op Doing.
+
+## Story_016 en Story_017: profielfoto en groepsbanner (deel 4)
+
+- **Datum:** 28 december 2026, commit `33d3f74` op `profielfoto-groepsbanner`. De code is tijdens de tests niet veranderd
+- **Stand:** **niet geslaagd op de gewone webexport**, door defect T4. In een niet-verkleinde export van dezelfde code slaagt alles, op 3 overgeslagen tests na. Migratie 008 staat nog niet in Supabase. Op een gsm nog niets getest.
+
+| Commando | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 263 van 263 |
+| `node --test tests/*.test.mjs` | 110 van 110 |
+| `npx tsc --noEmit` | Alleen de 25 bekende TS2307-fouten van `@storybook/react` in `*.stories.tsx`. Ook voor `cypress/tsconfig.json` geen fouten |
+| `npx expo export -p web` | De export lukt, maar de app erin heeft T4 |
+| Run 1: `npm run cypress:run`, volledig, op die export | **20 geslaagd, 209 mislukt, 3 overgeslagen door 008, 36 niet gestart**, van 268 in 29 bestanden. 206 keer dezelfde fout van T4. De 3 andere fouten zitten in `photo-banner-database.cy.ts`, waar de tests op elkaar voortbouwen: de foto was nooit gemaakt |
+| Run 2: dezelfde suite op een export met `--no-minify`, om de oorzaak te scheiden | 265 geslaagd, 0 mislukt, **3 overgeslagen**, van 268. Geen test herhaald binnen deze run |
+| 008 op een lokale wegwerp-Postgres (PGlite), met 001 tot 006 en nagebootste `auth` en `storage` | 26 van 26: de 19 van development en 7 eigen controles |
+
+### Defect T4: op de gewone webexport werkt de offline-melding niet meer (blokkerend)
+
+- **Stappen:** `npx expo export -p web`, serveer de map, open `/login` en kijk in de console. Zet daarna het internet uit.
+- **Verwacht:** geen fout, en de balk "Geen internet. Je ziet misschien oude gegevens."
+- **Gekregen:** bij het laden de onverwachte fout `expo-network.getNetworkStateAsync is not available on web`. De balk komt niet, ook niet na 6 seconden. Met `--no-minify` komt hij wel. Dat breekt Story_007 op web.
+- **Oorzaak:** `registerWebModule` van Expo bewaart een module onder de naam van haar klasse. Verkleind heten die van `expo-network` en `expo-image-manipulator` allebei `s`. De eerste die laadt wint, en de tweede krijgt de verkeerde module. In de browser nagekeken: er is één module `s`, die van `expo-image-manipulator`.
+- **Nieuw in deze commit:** `useAuthStore` laadt nu `avatarService`, en die laadt `photoService` met `expo-image-manipulator` vóór `expo-network`. In een export van `296ff07` botsen de namen ook, maar laadt `expo-network` eerst. Daar slagen `offline.cy.ts` (21 van 21) en `photo.cy.ts` (12 van 12), want foto's gebruiken op web een canvas.
+- **Waarom niet eerder gezien:** de ontwikkelserver verkleint geen namen. Test een oplossing dus op een gewone export.
+- **Niet getroffen, volgens de code:** Android, want `registerWebModule` geldt alleen op web. De live versie op `main` gebruikt `expo-network` niet.
+- **Voor:** `adf-development`. Daarna moet de volledige Cypress-suite opnieuw op een gewone export.
+
+### Criteria
+
+"Geslaagd" bij Automatisch geldt voor run 2. **Op de gewone export is geen enkel schermcriterium bewezen zolang T4 openstaat.**
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| 016 AC1 meteen, na herladen, feed en leden | Geslaagd | Niet getest | `profile-photo.cy.ts`, en met de echte database in `photo-banner-database.cy.ts` |
+| 016 AC2 oude bestand pas na het bewaren weg | Geslaagd | Niet getest | `profile-photo.cy.ts`, `storedPhoto.test.ts`. Echte database: het oude bestand is weg |
+| 016 AC3 verwijderen | Geslaagd | Niet getest | `profile-photo.cy.ts`. Echte database: pad leeg en bestand weg |
+| 016 AC4 fouten | Geslaagd | Niet getest | `profile-photo.cy.ts`, `storedPhoto.test.ts`, `photoTimeout.test.ts` |
+| 016 AC5 annuleren en geweigerde camera | **Deels** | Niet getest | Annuleren: `profile-photo.cy.ts`. De camera bestaat niet op web |
+| 016 AC6 knoppen uit | Geslaagd | Niet getest | `profile-photo.cy.ts` |
+| 016 AC7 talen, weergaven, labels, 48 hoog | Geslaagd, beperkt | Niet getest | `profile-photo.cy.ts`. TalkBack en grote letters niet gebruikt |
+| 016 AC8 buitenstaander | Geslaagd | Niet van toepassing | Echte database: test2 als buitenstaander en een bezoeker zonder login krijgen geen link en geen bestand |
+| 016 AC9 privacytekst | Geslaagd | Niet getest | Drie talen gelezen en naast de regels gelegd |
+| 017 AC1 detail, lijst, herladen | Geslaagd | Niet getest | `group-banner.cy.ts`. Echte database: alleen voor de maker |
+| 017 AC2 lid ziet de banner, zonder knoppen | **Deels** | Niet getest | Nagebootst en PGlite geslaagd. Echte database: geen knoppen. Dat het lid hem ziet, wacht op 008 |
+| 017 AC3 lid wijzigt niets, app meldt een fout | Geslaagd | Niet van toepassing | Echte database: 0 rijen gewijzigd, en het bestand blijft. De melding: `group-banner.cy.ts` |
+| 017 AC4 buitenstaander, en na het verlaten | **Deels** | Niet van toepassing | Echte database: buitenstaander en bezoeker krijgen niets. Na het verlaten: alleen PGlite, wacht op 008 |
+| 017 AC5 geen vreemd pad | **Alleen lokaal** | Niet van toepassing | PGlite: fout 23514. Wacht op 008 |
+| 017 AC6 maker verwijdert zijn account | **Alleen lokaal** | Niet getest | PGlite: nieuwe maker, banner leeg, en hij kan er een zetten. Wacht op 008 |
+| 017 AC7 icoon zonder banner | Geslaagd | Niet getest | `group-banner.cy.ts` |
+| 017 AC8 zoals 016 AC2 tot AC7 | Geslaagd, camera **niet** | Niet getest | `group-banner.cy.ts`, `storedPhoto.test.ts` |
+| 017 AC9 privacytekst | Geslaagd | Niet getest | `group-banner.cy.ts`, drie talen gelezen. De zinnen over leden en een nieuwe maker kloppen pas na 008 |
+
+### Overgeslagen tests
+
+Alle drie in `photo-banner-database.cy.ts`, omdat 008 nog niet in Supabase staat:
+
+- "Story_017 AC1, AC4 (008): een lid ziet de banner, en na het verlaten van de groep niet meer"
+- "Story_017 AC5 (008): de maker kan geen vreemd of fout pad instellen"
+- "Story_017 AC6, BR-67 (008): verwijdert de maker zijn account, dan is de banner leeg en is een ander lid de maker"
+
+### Migratie 008 op PGlite
+
+- Maker en lid lezen de banner. Buitenstaander, anon en wie de groep verliet niet. Lid, buitenstaander en anon wijzigen niets.
+- Een lid kan het bestand niet overschrijven of wissen, en niets uploaden in de map van de maker.
+- Een vreemd of fout pad geeft 23514. Een groepsnaam gelijk aan een fotopad opent niets. Een echt pad past er niet eens in: een naam telt hoogstens 50 tekens.
+- `delete_own_account` (005): het langste lid wordt maker en de banner is leeg, ook bij een oude foute rij en bij een tweede overdracht.
+- 008 twee keer na elkaar, en 004, 005 en weer twee keer 008: geen fouten, en de rechten blijven gelijk.
+- PGlite bewijst de regels, niet de echte Storage API.
+
+### Testdata
+
+Vóór run 1 en na run 2 las ik als test1 en test2 de eigen ratings, zichtbare groepen en leden, profielfoto, eigen bieren en cafés, en de bestanden in de eigen fotomap. Beide momenten zijn gelijk, met 0 ratings en 0 bestanden. Accounts zijn niet op te lijsten met deze rechten: dat de wegwerpaccounts weg zijn, steunt op het opruimen in de tests zelf.
+
+**Zelf te testen:** test 79 tot 95 in `gsm-tests.md`, na 008. Alleen op een gsm te bewijzen: de camera en haar toestemming, bewaren na het wegvegen van de app, een wegvallend netwerk (N63), TalkBack en grote letters. Tot dan blijven Story_016 en Story_017 op Doing.
