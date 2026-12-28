@@ -297,6 +297,21 @@ describe('Likes (Story_025)', () => {
     });
   });
 
+  it('AC3 (review N76): antwoordt de server niet, dan springt het hartje na 15 seconden terug en kan je opnieuw tikken', () => {
+    const backend = stubLikes({ likes: [{ rating_id: 'r00', user_id: FRIEND_ID }] });
+    cy.intercept({ method: 'POST', url: '**/rest/v1/rating_likes*', times: 1 }, { statusCode: 201, body: '', delay: 40000 });
+    openApp();
+    inFeed('feed-card-like').click();
+    inFeed('feed-card-like-count').should('have.text', '2');
+    cy.get('[data-testid="feed-card-like-error"]', { timeout: 20000 }).should('have.text', nl.errors.likeSave);
+    expectHeart(inFeed('feed-card-like'), false);
+    inFeed('feed-card-like-count').should('have.text', '1');
+    inFeed('feed-card-like').click();
+    get('feed-card-like-error').should('not.exist');
+    inFeed('feed-card-like-count').should('have.text', '2');
+    cy.wrap(backend).its('writes').should('deep.equal', ['POST r00']);
+  });
+
   it('AC4, BR-86: een tik op het aantal toont wie likete, met jezelf bovenaan en een buitenstaander zonder naam', () => {
     stubLikes({ likes: [FRIEND_ID, OUTSIDER_ID, MY_ID].map((user_id) => ({ rating_id: 'r00', user_id })) });
     openApp();

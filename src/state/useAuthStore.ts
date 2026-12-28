@@ -100,10 +100,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  /** Bewaart de nieuwe naam en toont ze meteen in de hele app. Bij een fout blijft de oude naam (Story_008, AC1, AC3 en AC4). */
+  /**
+   * Bewaart de nieuwe naam en toont ze meteen in de hele app. Bij een fout blijft de oude naam (Story_008, AC1, AC3 en AC4).
+   * Logde intussen iemand anders in, dan houdt die zijn eigen naam (review N78).
+   */
   updateUsername: async (username) => {
+    const userId = get().user?.id;
     const savedUsername = await updateUsernameService(username);
-    set(({ user }) => ({ user: user !== undefined ? { ...user, username: savedUsername } : undefined }));
+    set(({ user }) => (user !== undefined && user.id === userId ? { user: { ...user, username: savedUsername } } : {}));
   },
 
   /**

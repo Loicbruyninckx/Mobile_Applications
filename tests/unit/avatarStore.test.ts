@@ -91,4 +91,11 @@ describe('de profielfoto in de store (Story_016)', () => {
     await store().updateUsername('nieuw');
     expect(store().user).toEqual({ ...user('u1', OLD), username: 'nieuw' });
   });
+
+  it('een late nieuwe naam komt niet bij wie intussen inlogde (review N78)', async () => {
+    const saved = store().updateUsername('nieuw');
+    useAuthStore.setState({ user: user('u2', OLD) });
+    await saved;
+    expect(store().user?.username).toBe('u2');
+  });
 });

@@ -1015,3 +1015,30 @@ Geen.
 - **Hartje:** vol of leeg, en het label zegt wat een tik doet. Dus ook zonder kleur te herkennen.
 
 **Uitgevoerd:** een los script buiten de repo met de echte Supabase-client en een nagebootst netwerk. Het toonde dat de sessie van N75 terugkomt, na uitloggen en na inloggen met een ander account, en dat `getUser` offline niet uitlogt. De rest komt uit de code. Niet gedraaid: 009 op een database, unit tests, Cypress, tsc, de webexport en een toestel.
+
+## Hercontrole van N75 en N76, en Story_027 (deel 4, laatste review)
+
+- **Datum:** 29 december 2026
+- **Bekeken:** `git diff b433b95..5045aa6`. Daarna `752c1cc..5045aa6`: de bestaande tests, en `src` en `app` op de schoolregels
+- **Advies:** **geslaagd met opmerkingen**. Niets houdt de oplevering tegen
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N75 oude login terug | **Opgelost** | De metadata gaat met een gewone aanvraag, die de sessie op het toestel niet leest of schrijft na het antwoord. `refreshSession` na een naamswijziging gooit een laat antwoord weg als er intussen iemand anders inlogt. De tests spelen dit na met de echte Supabase-client, na uitloggen en met een ander account |
+| N76 hangende like | **Opgelost** | Na 15 seconden stopt de aanvraag en springt het hartje terug met de melding. Bewaarde de server de like toch, dan geeft een nieuwe tik geen fout: een dubbele like telt als gelukt, en een like weghalen die al weg is ook. Na de volgende lading klopt het hartje sowieso |
+| N77 uitleg zonder 009 | **Open, geen code** | Loïc voert `009_likes.sql` uit vóór de testers deze versie krijgen |
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N78 | Opgelost op 29 december | **De nieuwe naam kan kort bij een ander account staan.** Uitloggen kan terwijl de naam nog bewaard wordt, en dat kan nu tot ongeveer 30 seconden duren. Logt Bert in die tijd in, dan toont de app hem de nieuwe naam van Anna, tot een herstart. Alleen de weergave is fout: zijn login en gegevens blijven van hem | `src/state/useAuthStore.ts:106` (`updateUsername`) | Onthoud het id vóór het bewaren, en wijzig de naam alleen als dezelfde gebruiker er nog is |
+
+### Nagekeken en in orde
+
+- **Token:** staat alleen in de `Authorization`-header naar Supabase. Het komt niet in een log, foutmelding of URL.
+- **Instellingen:** opent de gevraagde kaart één keer en sluit de andere. De vraag staat alleen in het geheugen, dus herladen opent niets.
+- **Bestaande tests:** geen enkele verwijderd zonder vervanging of verzwakt. Aangepast zijn alleen controles waarvan het gedrag bewust wijzigde: de hotspot, `/details/1`, Home na het posten, de privacydatum en de Tab-volgorde. De nagebootste database filtert nu strenger.
+- **Schoolregels:** geen `never`, en geen Supabase of `fetch` buiten `src/services`. De enige nieuwe `null` is `useRef<ScrollView>(null)`, zoals React het vraagt en zoals al in de code stond. De enige nieuwe `as` is een `as const` in een lijst die al bestond.
+
+**Uitgevoerd:** de unit tests van de uitleg, de likes, de profielkaart en de eisen. Niet gedraaid: Cypress, de volledige tests, tsc, de webexport, 009 op een database en een toestel.
