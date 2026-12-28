@@ -19,6 +19,8 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 | 13 | Story_013 | Een privacyverklaring die klopt met de app | Instellingen, taal en weergave | Doing | Deel 1 |
 | 14 | Story_014 | Een weergave in zwart-wit kiezen in Instellingen | Instellingen, taal en weergave | Doing | Deel 2 |
 | 15 | Story_015 | De app in het Nederlands, Frans of Engels | Instellingen, taal en weergave | Doing | Deel 3 |
+| 16 | Story_016 | Een profielfoto toevoegen, vervangen en verwijderen | Foto's van jezelf en je groep | Doing | Deel 4 |
+| 17 | Story_017 | Een banner voor je groep | Foto's van jezelf en je groep | Doing | Deel 4 |
 
 ## Opmerkingen
 

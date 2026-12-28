@@ -1,8 +1,8 @@
 # Stories: bierapp-native
 
 - **Datum:** 22 december 2026
-- **Status:** lijst goedgekeurd door Loïc op 22 december 2026. Story_012 tot Story_015 toegevoegd op zijn vraag op 28 december 2026
-- **Basis:** `analysis.md`, `.adf/architecture/architecture.md` en ADR001 tot ADR005
+- **Status:** lijst goedgekeurd door Loïc op 22 december 2026. Story_012 tot Story_017 toegevoegd op zijn vraag op 28 december 2026
+- **Basis:** `analysis.md`, `.adf/architecture/architecture.md` en ADR001 tot ADR006
 - **Levering:** alles hoort bij opdracht 2, deadline 31 december 2026. Er is geen verdere indeling in releases.
 - **Status per story:** `story-execution-tracker.md`
 
@@ -25,6 +25,8 @@
 | Story_013 | Deel 1 | Een privacyverklaring die klopt met de app | Story_010, Story_012 |
 | Story_014 | Deel 2 | Een weergave in zwart-wit kiezen in Instellingen | None |
 | Story_015 | Deel 3 | De app in het Nederlands, Frans of Engels | Story_012, Story_013, Story_014 |
+| Story_016 | Deel 4 | Een profielfoto toevoegen, vervangen en verwijderen | Story_003, Story_009, Story_014, Story_015 |
+| Story_017 | Deel 4 | Een banner voor je groep | Story_016 |
 
 ## Geldt voor elke story
 
@@ -886,6 +888,75 @@ Als gebruiker wil ik de app in het Nederlands, Frans of Engels gebruiken, zodat 
 
 ---
 
+### Story_016: Een profielfoto toevoegen, vervangen en verwijderen
+
+- **Deel:** 4
+- **Layer tags:** Front-End, Back-End
+- **Afhankelijk van:** Story_003, Story_009, Story_014, Story_015
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik een profielfoto, zodat mijn vrienden me snel herkennen.
+
+**Regels**
+
+- BR-60: de foto beheer je op Profiel: toevoegen, vervangen en verwijderen. Kiezen uit de galerij, en op Android ook de camera.
+- BR-61: de foto staat overal rond. Zonder foto, of als ze niet laadt, staat er de eerste letter van de naam.
+- BR-62: alleen jij en je groepsgenoten zien de foto (ADR002).
+- BR-63: een oude foto wordt pas verwijderd als de nieuwe bewaard is (ADR006). Mislukt het bewaren, dan blijft de oude foto staan.
+
+**Acceptatiecriteria**
+
+- AC1: Als de gebruiker op Profiel een foto kiest, dan staat ze er meteen, ook na herladen. Ze staat ook in de feed op Home en bij de leden van een groep.
+- AC2: Als hij de foto vervangt, dan verdwijnt het oude bestand pas nadat de nieuwe bewaard is.
+- AC3: Als hij de foto verwijdert, dan staat overal weer de eerste letter en is het bestand weg.
+- AC4: Als uploaden of bewaren mislukt, dan blijft de oude foto staan en volgt een melding in de taal van de app. Ze zegt niets over een rating.
+- AC5: Annuleren verandert niets. Een geweigerde camera geeft uitleg.
+- AC6: Tijdens het bewaren zijn de knoppen uit, zodat er geen twee foto's tegelijk vertrekken.
+- AC7: Alles werkt in de drie talen en de drie weergaven, met een label en rol, en knoppen van minstens 48 hoog. De foto blijft in kleur.
+- AC8: Een buitenstaander krijgt de foto niet, ook niet met het juiste pad.
+- AC9: De privacytekst noemt de profielfoto en wie ze ziet.
+
+**Bron:** opdracht van Loïc van 28 december 2026
+**Buiten scope:** bijsnijden in de app, en tikken op een foto om ze groot te zien.
+
+---
+
+### Story_017: Een banner voor je groep
+
+- **Deel:** 4
+- **Layer tags:** Front-End, Back-End, Database
+- **Afhankelijk van:** Story_016
+- **Regressie:** ja
+
+**Beschrijving**
+Als maker van een groep wil ik een banner, zodat de groep meteen herkenbaar is.
+
+**Regels**
+
+- BR-64: alleen de maker kan de banner toevoegen, vervangen of verwijderen. De database dwingt dat af.
+- BR-65: alleen leden van de groep zien de banner. De database dwingt dat af.
+- BR-66: een banner verwijst altijd naar een bestand in de map van de maker.
+- BR-67: krijgt een groep een andere maker, dan wordt de banner leeg.
+- BR-68: een oude banner wordt pas verwijderd als de nieuwe bewaard is, zoals BR-63.
+
+**Acceptatiecriteria**
+
+- AC1: Als de maker op het groepsdetail een banner kiest, dan staat hij daar en in de groepenlijst, ook na herladen.
+- AC2: Een gewoon lid ziet de banner, maar geen knoppen om hem te beheren.
+- AC3: Een gewoon lid dat de banner toch rechtstreeks in de database wijzigt, verandert niets. De app meldt een geweigerde wijziging als fout, niet als gelukt.
+- AC4: Een buitenstaander krijgt de banner niet, ook niet met het juiste pad. Wie uit de groep gaat, krijgt geen nieuwe link meer.
+- AC5: Een maker kan geen foto uit de map van iemand anders als banner instellen.
+- AC6: Verwijdert de maker zijn account, dan blijft de groep bestaan zonder banner. De nieuwe maker kan er een toevoegen.
+- AC7: Zonder banner, of als hij niet laadt, blijft het bestaande icoon staan.
+- AC8: Vervangen, verwijderen, fouten, talen en weergaven werken zoals in Story_016 (AC2 tot AC7).
+- AC9: De privacytekst noemt de banner, wie hem ziet en wat er gebeurt als de maker zijn account verwijdert.
+
+**Bron:** opdracht van Loïc van 28 december 2026
+**Buiten scope:** een banner kiezen bij het maken van een groep, en het beheer doorgeven aan een ander lid.
+
+---
+
 ## Traceerbaarheid
 
 | Requirement | Regels en alternatieven | Story |
@@ -904,8 +975,9 @@ Als gebruiker wil ik de app in het Nederlands, Frans of Engels gebruiken, zodat 
 | E1 Akkoord en privacytekst | BR-41 tot BR-47, N30, N31 | Story_012, Story_013 |
 | E2 Instellingen en weergave | BR-48 tot BR-53 | Story_014 |
 | E3 Taal | BR-54 tot BR-59 | Story_015 |
+| E4 Profielfoto en groepsbanner | BR-60 tot BR-68, ADR006 | Story_016, Story_017 |
 
-E1 tot E3 en BR-41 tot BR-59 komen uit de opdracht van Loïc van 28 december 2026. Ze staan niet in `analysis.md`.
+E1 tot E4 en BR-41 tot BR-68 komen uit de opdrachten van Loïc van 28 december 2026. Ze staan niet in `analysis.md`.
 
 ## Beslissingen en open vragen
 

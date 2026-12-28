@@ -21,6 +21,7 @@ Diagram: `c4-container.drawio`
 | [ADR003](ADR003-locatie-op-ratings.md) | De locatie staat in kolommen op `ratings` | R4 |
 | [ADR004](ADR004-qr-inhoud.md) | De QR-code bevat `BIERAPP:<code>` | R5 |
 | [ADR005](ADR005-account-verwijderen.md) | Een account verwijderen gaat via de Storage API en daarna een databasefunctie | R8 |
+| [ADR006](ADR006-profielfoto-en-groepsbanner.md) | Profielfoto en groepsbanner staan in de map van de eigenaar. De database bewaakt wie de banner ziet en beheert | Story_016, Story_017 |
 
 ## 3. Grenzen
 
@@ -53,6 +54,8 @@ Twee toestelfuncties bestaan alleen als React-code en staan daarom niet in een s
 | R7 | `authService.ts`, `useAuthStore.ts`, `profiel.tsx` | Geen, de policy bestaat al |
 | R8 | `authService.ts`, `photoService.ts`, `profiel.tsx` | `004_delete_account.sql`, daarna `005_delete_account_lock.sql` |
 | R9 | Nieuw scherm in `app/`, buiten `(app)`, anders is het zonder login niet bereikbaar | Geen |
+| Story_016 | `photoService.ts`, `ratingService.ts`, `groupService.ts`, `profiel.tsx`, `Avatar`, `FeedCard`, `MemberRow` | Geen, de leesregel staat in 002 |
+| Story_017 | `photoService.ts`, `groupService.ts`, `groepen/`, `GroupBanner`, `GroupCard` | `008_group_banner.sql` |
 
 Het scanscherm hoort in `groepen/`, want die map heeft al een `Stack`. Zo wordt het geen tab.
 
@@ -71,7 +74,7 @@ Het scanscherm hoort in `groepen/`, want die map heeft al een `Stack`. Zo wordt 
 
 **Migraties**
 
-- Volgorde: 002, 003, 004, 005. Elk script is herhaalbaar. 005 vervangt de functie uit 004, zodat verwijderingen van accounts op elkaar wachten (ADR005). Voer je 004 later opnieuw uit, voer dan ook 005 opnieuw uit, anders is die vergrendeling weg.
+- Volgorde: 002 tot 008. Elk script is herhaalbaar. 007 staat voorlopig alleen op `opdracht-2-native`. 005 vervangt de functie uit 004, zodat verwijderingen van accounts op elkaar wachten (ADR005). Voer je 004 later opnieuw uit, voer dan ook 005 opnieuw uit, anders is die vergrendeling weg.
 - Loïc voert een migratie uit **vóór** de code die ze nodig heeft, gestart of gepubliceerd wordt. De live PWA blijft intussen werken met de oude code.
 - 002 moet actief zijn vóór iemand een foto kan uploaden.
 
