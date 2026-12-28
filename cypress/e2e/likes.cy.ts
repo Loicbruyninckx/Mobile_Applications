@@ -147,6 +147,109 @@ describe('Likes (Story_025)', () => {
     inFeed('feed-card-like-count').should('have.text', '0');
   });
 
+  ([0, 150] as const).forEach((writeDelay) => {
+    it(`AC2: tien tikken heel snel na elkaar, met een antwoord na ${writeDelay} ms: scherm en database zijn altijd gelijk`, () => {
+      const backend = stubLikes({ writeDelay, likes: [{ rating_id: 'r00', user_id: FRIEND_ID }] });
+      openApp();
+      inFeed('feed-card-like-count').should('have.text', '1');
+      // Rechtstreeks in de browser, want Cypress wacht zelf tussen twee tikken.
+      inFeed('feed-card-like').then(($heart) => {
+        const win = $heart[0].ownerDocument.defaultView ?? window;
+        Array.from({ length: 10 }, (_, index) => win.setTimeout(() => win.document.querySelector<HTMLElement>('[data-testid="feed-card-like"]')?.click(), index * 40));
+      });
+      cy.wait(1500);
+      cy.then(() => {
+        const mine = backend.likes.filter((like) => like.user_id === MY_ID);
+        expect(mine.length, 'eigen likes in de database').to.be.at.most(1);
+        expect(backend.writes.length, 'er is iets bewaard').to.be.greaterThan(0);
+        // Elke bewaarde tik is het omgekeerde van de vorige: nooit twee keer hetzelfde na elkaar.
+        backend.writes.forEach((write, index) => expect(write).to.equal(index % 2 === 0 ? 'POST r00' : 'DELETE r00'));
+        expectHeart(inFeed('feed-card-like'), mine.length === 1);
+        inFeed('feed-card-like-count').should('have.text', String(backend.likes.length));
+      });
+      get('feed-card-like-error').should('not.exist');
+      cy.reload();
+      cy.then(() => inFeed('feed-card-like-count').should('have.text', String(backend.likes.length)));
+    });
+  });
+
+  it('AC1, AC2: wie liket en meteen het detail opent en terugkeert, ziet overal hetzelfde', () => {
+    const backend = stubLikes({ writeDelay: 1500, likes: [{ rating_id: 'r00', user_id: FRIEND_ID }] });
+    openApp();
+    inFeed('feed-card-like').click();
+    inFeed('feed-card-open').click();
+    cy.location('pathname').should('equal', '/details/r00');
+    expectHeart(get('detail-like'), true);
+    get('detail-like-count').should('have.text', '2');
+    get('detail-back').click();
+    expectHeart(inFeed('feed-card-like'), true);
+    cy.wait(2000);
+    expectHeart(inFeed('feed-card-like'), true);
+    inFeed('feed-card-like-count').should('have.text', '2');
+    cy.wrap(backend).its('writes').should('deep.equal', ['POST r00']);
+  });
+
+  it('AC3: mislukt het bewaren pas als je op het detail staat, dan springt het hartje op beide schermen terug', () => {
+    stubLikes({ likes: [{ rating_id: 'r00', user_id: FRIEND_ID }] });
+    cy.intercept('POST', '**/rest/v1/rating_likes*', { statusCode: 500, body: { code: '500', message: 'fout' }, delay: 1500 });
+    openApp();
+    inFeed('feed-card-like').click();
+    inFeed('feed-card-open').click();
+    expectHeart(get('detail-like'), true);
+    get('detail-like-error').should('have.text', nl.errors.likeSave);
+    expectHeart(get('detail-like'), false);
+    get('detail-like-count').should('have.text', '1');
+    get('detail-back').click();
+    expectHeart(inFeed('feed-card-like'), false);
+    inFeed('feed-card-like-count').should('have.text', '1');
+  });
+
+  it('AC1: ook in de lijst van een topper, met dezelfde hartjes als op Home', () => {
+    stubLikes({ likes: [{ rating_id: 'r00', user_id: FRIEND_ID }] });
+    // Beide ratings zijn van hetzelfde bier, dus het is een topper.
+    const beer = { id: 'bier-0', name: 'Bier 0', created_at: CREATED };
+    cy.intercept('GET', '**/rest/v1/ratings*', (req) => req.reply(selectRatings(ratingRows(2).map((row) => ({ ...row, beer_id: beer.id, beer })), req.query)));
+    cy.intercept('GET', '**/rest/v1/beers*', { body: [beer] });
+    openApp();
+    get('top-beer-1').click();
+    inFeed('feed-card-like-count', 0, 'topbeer-feed').should('have.text', '1');
+    inFeed('feed-card-like', 0, 'topbeer-feed').click();
+    inFeed('feed-card-like-count', 0, 'topbeer-feed').should('have.text', '2');
+    get('topbeer-back').click();
+    expectHeart(inFeed('feed-card-like'), true);
+    inFeed('feed-card-like-count').should('have.text', '2');
+  });
+
+  it('BR-86: meer mensen van buiten mijn groepen staan er elk als "Onbekend", en tellen mee', () => {
+    const outsiders = ['a1', 'a2', 'a3'].map((end) => `00000000-0000-4000-8000-0000000000${end}`);
+    stubLikes({ likes: outsiders.map((user_id) => ({ rating_id: 'r00', user_id })) });
+    openApp();
+    inFeed('feed-card-like-count').should('have.text', '3').click();
+    outsiders.forEach((id) => get(`liker-${id}`).should('have.text', nl.common.unknown));
+    get('detail-likers').find('[data-testid^="liker-"]').should('have.length', 3);
+  });
+
+  it('een ander account op hetzelfde toestel ziet zijn eigen hartjes, ook als er nog een like onderweg is', () => {
+    const backend = stubLikes({ writeDelay: 3000 });
+    cy.intercept('POST', '**/auth/v1/logout*', { statusCode: 204 });
+    openApp();
+    inFeed('feed-card-like').click();
+    get('tab-profiel').click();
+    get('logout-button').click();
+    get('login-button').should('be.visible');
+    const user = { id: FRIEND_ID, aud: 'authenticated', email: 'ander@voorbeeld.be', user_metadata: { username: 'Vriend', seen_intro: true } };
+    cy.intercept('**/auth/v1/user*', { body: user });
+    cy.intercept('**/auth/v1/token*', { body: { access_token: 'nep.nep.nep', token_type: 'bearer', expires_in: 3600, refresh_token: 'nep', user } });
+    get('email-input').clear().type('ander@voorbeeld.be');
+    get('password-input').clear().type('wachtwoord');
+    get('login-button').click();
+    inFeed('feed-card-like-count').should('have.text', '1');
+    get('feed-card-like').first().should('have.attr', 'aria-label').and('contain', nl.likes.add.split('{{')[0].trim());
+    cy.wait(3000);
+    inFeed('feed-card-like-count').should('have.text', '1');
+    cy.wrap(backend).its('likes').should('deep.equal', [{ rating_id: 'r00', user_id: MY_ID }]);
+  });
+
   it('BR-83: een like die al via een ander toestel bestaat, telt als gelukt', () => {
     const backend = stubLikes();
     openApp();
@@ -177,7 +280,7 @@ describe('Likes (Story_025)', () => {
     inFeed('feed-card-like-count').should('have.text', '1');
   });
 
-  ([['een fout van de database', { statusCode: 403, code: '42501' }], ['geen verbinding', 'network']] as const).forEach(([name, writeFailure]) => {
+  ([['een fout van de database', { statusCode: 403, code: '42501' }], ['een tabel die ontbreekt', { statusCode: 404, code: 'PGRST205' }], ['geen verbinding', 'network']] as const).forEach(([name, writeFailure]) => {
     it(`AC3: bij ${name} springt het hartje terug met een melding`, () => {
       const backend = stubLikes({ writeFailure, likes: [{ rating_id: 'r00', user_id: FRIEND_ID }] });
       openApp();

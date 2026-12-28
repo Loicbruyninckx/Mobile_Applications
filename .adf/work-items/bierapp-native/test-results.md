@@ -1185,3 +1185,43 @@ De Android-terugknop vanaf het café, Instellingen en na het posten (na N68), "M
 ### Alleen op een gsm te testen
 
 De Android-terugknop: vanaf een detail naar de lijst, van detail naar topbier naar Home, en op Home uit de app. TalkBack op de kaarten en toppers (N73).
+
+## Story_025 en Story_026, en hertest van N72 tot N74 (deel 3)
+
+- **Datum:** 28 december 2026, op commit `7d65695` van `feedback-testers`. Alleen specs gewijzigd
+- **Stand:** alle tests slagen, en N72 en N74 zijn opgelost. **Eén fout: N75, een vorig account komt terug.** Echte likes zijn niet getest, want 009 is niet uitgevoerd in Supabase. Op een gsm is niets getest
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 351 van 351 en 112 van 112 |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| Cypress volledig, met 11 nieuwe tests | 458 geslaagd, 0 gefaald, 8 overgeslagen (3 op 008, 5 op 009), van 466 |
+| `009_likes.sql` op PGlite, na 001 tot 008 | Script van development en 5 eigen controles geslaagd |
+| `npx expo export -p web` | Niet zelf gedraaid. Development meldt geslaagd |
+
+| Punt | Automatisch | Bewijs |
+| --- | --- | --- |
+| N72, N74 | **Opgelost** | `safe-area.cy.ts` volgt het scenario van N72. N74 alleen in `backNavigation.test.ts` |
+| N73 | Label opgelost, TalkBack niet getest | `rating-detail.cy.ts`, `top-beer.cy.ts` |
+| 025 AC1 | Geslaagd | `likes.cy.ts`. Nieuw: ook bij een topper, en liken, meteen het detail openen en terugkeren |
+| 025 AC2 | Geslaagd | Nieuw: tien tikken met 40 ms ertussen. Scherm en nagebootste database zijn daarna gelijk, ook na herladen |
+| 025 AC3 | Geslaagd | Nieuw: ook als de fout pas op het detail komt, en als de tabel dan ontbreekt |
+| 025 AC4, BR-86 | Geslaagd, nagebootst | Nieuw: drie buitenstaanders staan er elk als "Onbekend" |
+| 025 AC5, BR-83 tot BR-85 | **Alleen lokaal** | PGlite. Eigen controles: na het stoppen met delen ziet die groep de likes niet meer, en verwijderen zonder filter raakt alleen eigen likes. De 5 tests op de echte database wachten op 009 |
+| 025 AC6, BR-87 | Geslaagd | 404 op twee manieren, 500 en een netwerkfout, en de echte database zonder 009. Twee keer uitvoeren: PGlite |
+| 025 AC7, 026 AC6 | Geslaagd | `likes.cy.ts`, `intro.cy.ts`, drie talen |
+| Ander account, eigen hartjes | Geslaagd | Nieuw: ook met een like die nog onderweg is |
+| 026 AC1, AC2, AC4, BR-88 | Web geslaagd, Android-terugknop niet | `intro.cy.ts` |
+| 026 AC3 | Geslaagd | Nieuw: ook als het netwerk wegvalt en het account daarna twee keer wisselt |
+| 026 AC5 | Geslaagd na 009 | Zonder 009 noemt de uitleg een hartje dat er niet is (N77) |
+| 026 BR-89 | Geslaagd | Nieuw: een laat antwoord over het vorige account opent niets bij het volgende |
+| DoD-9 | Geslaagd | Likes en uitleg in alle 9 combinaties van taal en weergave op 320 breed |
+
+### Fout in de app
+
+**N75, twee keer nagespeeld in de app met een antwoord na 5 seconden.** Anna sluit de uitleg en logt uit voor dat antwoord er is.
+
+- **Daarna herladen:** verwacht login, maar Anna is weer ingelogd.
+- **Bert logt intussen in:** verwacht dat zijn aanvragen met zijn account gaan, maar ze gaan met het token van Anna. Los dit op voor de testers de app krijgen. De proef faalt en staat niet in git.
+
+Alleen op een gsm te testen: likes na 009, de uitleg met de Android-terugknop, en TalkBack op het hartje, het aantal en de uitleg.

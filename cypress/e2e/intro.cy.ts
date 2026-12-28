@@ -132,6 +132,63 @@ describe('De uitleg bij de eerste keer inloggen (Story_026)', () => {
     expectIntro();
   });
 
+  it('AC3, BR-88: valt het bewaren weg en wisselt het account, dan ziet elk account ze één keer per start', () => {
+    const accounts = stubAccounts();
+    cy.intercept('PUT', '**/auth/v1/user*', (req) => {
+      accounts.saved.push(req.body.data);
+      req.destroy();
+    });
+    const switchTo = (userId: string) => {
+      get('tab-profiel').click();
+      get('logout-button').click();
+      get('login-button').should('be.visible').then(() => {
+        accounts.userId = userId;
+      });
+      get('email-input').clear().type('ander@voorbeeld.be');
+      get('password-input').clear().type('wachtwoord');
+      get('login-button').click();
+    };
+    openApp();
+    get('intro-skip').click();
+    expectHomeWithoutIntro();
+    switchTo(OTHER_ID);
+    expectIntro();
+    get('intro-skip').click();
+    expectHomeWithoutIntro();
+    switchTo(MY_ID);
+    expectHomeWithoutIntro();
+    cy.get('[data-testid$="-error"]').should('not.exist');
+    cy.wrap(accounts).its('seen').should('deep.equal', []);
+    cy.reload();
+    expectIntro();
+  });
+
+  it('BR-88: een traag antwoord over het vorige account opent de uitleg niet bij het volgende', () => {
+    const accounts = stubAccounts({ delay: 4000 });
+    openApp();
+    get('tab-profiel').click();
+    get('logout-button').click();
+    get('login-button').should('be.visible').then(() => {
+      accounts.userId = OTHER_ID;
+      accounts.seen = [OTHER_ID];
+      accounts.delay = 0;
+    });
+    get('email-input').clear().type('ander@voorbeeld.be');
+    get('password-input').clear().type('wachtwoord');
+    get('login-button').click();
+    expectHomeWithoutIntro();
+    cy.wait(4000);
+    expectHomeWithoutIntro();
+    cy.wrap(accounts).its('saved').should('deep.equal', []);
+  });
+
+  it('een uitgelogde bezoeker van de link komt op login', () => {
+    stubAccounts();
+    cy.visit('/uitleg');
+    cy.location('pathname').should('equal', '/login');
+    get('intro-screen').should('not.exist');
+  });
+
   it('BR-89: zonder verbinding staat Home er gewoon, en later komt de uitleg alsnog', () => {
     const accounts = stubAccounts({ isReadBroken: true });
     openApp();
