@@ -775,7 +775,7 @@ Elke nieuwe test faalde eerst op de oude code.
 
 - **Datum:** 28 december 2026
 - **Status:** gebouwd, **nog te testen met de echte Supabase**
-- **Database:** `006_username_taken.sql`, **nog uit te voeren door Loïc**. Geen nieuwe pakketten of toestemmingen
+- **Database:** `006_username_taken.sql`, uitgevoerd in Supabase door Loïc op 28 december 2026. Geen nieuwe pakketten of toestemmingen
 
 ### Oorzaak
 
