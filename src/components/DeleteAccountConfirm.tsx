@@ -10,7 +10,7 @@ import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { StyledButton } from './StyledButton';
 
-const DISAPPEARS = ['delete.goesAccount', 'delete.goesRatings', 'delete.goesPlace', 'delete.goesGroups'] as const;
+const DISAPPEARS = ['delete.goesAccount', 'delete.goesRatings', 'delete.goesLikes', 'delete.goesPlace', 'delete.goesGroups'] as const;
 
 const REMAINS = ['delete.staysGroups', 'delete.staysBeers'] as const;
 

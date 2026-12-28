@@ -37,6 +37,7 @@
     "members": { "one": "{{number}} lid", "many": "{{number}} leden" },
     "beers": { "one": "{{number}} bier", "many": "{{number}} bieren" },
     "ratings": { "one": "{{number}} rating", "many": "{{number}} ratings" },
+    "likesShow": { "one": "{{number}} like. Toon wie", "many": "{{number}} likes. Toon wie" },
     "stars": { "one": "{{number}} ster", "many": "{{number}} sterren" },
     "weekBeers": { "one": "bier", "many": "bieren" },
     "weekStyles": { "one": "nieuwe stijl", "many": "nieuwe stijlen" },
@@ -273,6 +274,11 @@
     "notFound": "Bier niet gevonden",
     "notFoundText": "Dit bier bestaat niet of is verwijderd."
   },
+  "likes": {
+    "add": "Like de rating van {{name}} voor {{beer}}",
+    "remove": "Haal je like weg bij de rating van {{name}} voor {{beer}}",
+    "title": "Leuk gevonden door"
+  },
   "scan": {
     "title": "QR-code scannen",
     "typeCode": "Code intypen",
@@ -318,6 +324,7 @@
     "goesTitle": "Dit verdwijnt",
     "goesAccount": "Je account, e-mailadres, gebruikersnaam en profielfoto",
     "goesRatings": "Al je ratings, met reviews, foto's en locaties",
+    "goesLikes": "Je likes, en de likes bij je ratings",
     "goesPlace": "Je plaats in je groepen",
     "goesGroups": "Groepen waar je alleen in zit",
     "staysTitle": "Dit blijft",
@@ -393,6 +400,8 @@
     "cafeLoad": "Het café kon niet geladen worden. Controleer je internetverbinding.",
     "ratingLoad": "De rating kon niet geladen worden. Controleer je internetverbinding.",
     "topBeerLoad": "Het bier kon niet geladen worden. Controleer je internetverbinding.",
+    "likeSave": "Je like is niet aangepast. Controleer je internet en probeer opnieuw.",
+    "likersLoad": "We konden niet laden wie dit leuk vindt. Controleer je internetverbinding.",
     "offlinePost": "Geen internet. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je weer verbinding hebt.",
     "shareFailed": "Je rating is opgeslagen, maar delen met je groepen is mislukt.",
     "beerInvalid": "Bier toevoegen: een van de velden is ongeldig.",
@@ -421,6 +430,7 @@
       "login": "Je e-mailadres en wachtwoord, om in te loggen. Van je wachtwoord bewaart Supabase alleen een onleesbare code.",
       "username": "Je gebruikersnaam en de aanmaakdatum van je account.",
       "ratings": "Je ratings: bier, score, review, café, datum en de groepen waarmee je ze deelt.",
+      "likes": "Je likes: welke rating je leuk vindt en wanneer je dat aangaf. Je kan een like weer weghalen zolang je de rating kan zien.",
       "photos": "De foto's bij je ratings, als je die toevoegt. Verborgen locatiegegevens in een fotobestand bewaren we niet. Dat geldt ook voor je profielfoto en een banner.",
       "profilePhoto": "Je profielfoto, als je die toevoegt.",
       "banner": "De banner van een groep die je maakte, als je die toevoegt.",
@@ -437,6 +447,7 @@
       "taken": "Iedereen kan nagaan of een gebruikersnaam of e-mailadres al gebruikt wordt. Je andere gegevens komen daar niet bij.",
       "ratings": "Een rating, met foto en locatie, zie jij en zien de groepen waarmee je ze deelt. Bij het posten staan al je groepen standaard aan. Zet je ze allemaal uit, dan ziet geen andere gebruiker ze.",
       "newMembers": "Wie later lid wordt van een groep, ziet ook oudere ratings van die groep.",
+      "likes": "Wie een rating mag zien, ziet ook hoeveel likes ze heeft en wie ze gaf. Zit die persoon niet in een van je groepen, dan zie je geen naam.",
       "beers": "Bieren en cafés die je toevoegt, kan elke gebruiker vinden. De app toont niet wie ze toevoegde.",
       "photoLink": "Een link naar een foto werkt hoogstens 1 uur."
     },
@@ -475,7 +486,7 @@
     },
     "deleteAll": {
       "title": "Alles verwijderen",
-      "how": "Ga naar Profiel, tik op \"$t(profile.deleteAccount)\" en typ $t(delete.word). Je account, profielfoto, ratings, foto's, banners en locaties verdwijnen dan. Groepen waar je alleen in zit, verdwijnen ook.",
+      "how": "Ga naar Profiel, tik op \"$t(profile.deleteAccount)\" en typ $t(delete.word). Je account, profielfoto, ratings, likes, foto's, banners en locaties verdwijnen dan. Groepen waar je alleen in zit, verdwijnen ook.",
       "stays": "Groepen met andere leden blijven bestaan. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker en heeft de groep geen banner meer. Bieren en cafés die je toevoegde, blijven ook bestaan, zonder je naam."
     },
     "questions": {

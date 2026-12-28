@@ -182,7 +182,7 @@ describe('Akkoord bij het registreren (Story_012)', () => {
 describe('Inhoud van de privacyverklaring (Story_013)', () => {
   it('AC2 tot AC4: toont de versiedatum, het akkoord, Vercel en het IP-adres', () => {
     open('/privacy');
-    get('privacy-version').should('be.visible').and('have.text', 'Versie van 28 december 2026');
+    get('privacy-version').should('be.visible').and('have.text', 'Versie van 29 december 2026');
     ['De aanmaakdatum van je account geldt als datum van je akkoord.', 'Vercel', 'IP-adres', 'groepscode', 'zonder internet', 'Bij het posten staan al je groepen standaard aan.', 'oudere versie van de app', 'ML Kit'].forEach(
       (text) => get('privacy-screen').should('contain.text', text),
     );

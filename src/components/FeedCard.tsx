@@ -10,6 +10,7 @@ import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { ExpandableText } from './ExpandableText';
+import { LikeButton } from './LikeButton';
 import { LocationRow } from './LocationRow';
 import { OpenRatingButton } from './OpenRatingButton';
 import { PhotoBox } from './PhotoBox';
@@ -24,6 +25,8 @@ interface FeedCardProps {
   isMine?: boolean;
   /** Opent het detailscherm van de rating (Story_023, AC1). */
   onOpen: () => void;
+  /** Toont wie de rating leuk vindt (Story_025, AC4). */
+  onShowLikers: () => void;
   /** Opent de locatie van de rating op een kaart (Story_005, AC6). */
   onOpenMap: (location: RatingLocation) => Promise<void>;
   testID?: string;
@@ -35,7 +38,7 @@ function details(rating: FeedRating, groupLabel?: string): string[] {
 }
 
 /** Een rating in de feed, met de profielfoto van de auteur. Een tik opent haar (Story_023). Bij grote letters staat de score onder de tekst (Story_014, AC7). */
-export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = false, onOpen, onOpenMap, testID }: FeedCardProps) {
+export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = false, onOpen, onShowLikers, onOpenMap, testID }: FeedCardProps) {
   const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
@@ -70,6 +73,8 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
     <LocationRow location={rating.location} onOpenMap={onOpenMap} testID={id('location')} />
   );
 
+  const likes = <LikeButton rating={rating} onCountPress={onShowLikers} testID={id('like')} />;
+
   if (photo.uri !== undefined) {
     return (
       <Card testID={testID}>
@@ -98,6 +103,7 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
           </OpenRatingButton>
           {review}
           {location}
+          {likes}
         </Stack>
       </Card>
     );
@@ -119,6 +125,7 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
         </OpenRatingButton>
         {review}
         {location}
+        {likes}
       </Stack>
     </Card>
   );

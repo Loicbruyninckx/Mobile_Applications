@@ -2,6 +2,7 @@ import { useLanguage } from '../hooks/useLanguage';
 import type { RatingFeedState } from '../hooks/useRatingFeed';
 import type { Group } from '../types/Group';
 import type { RatingLocation } from '../types/Location';
+import type { OpenRatingOptions } from '../utils/openRating';
 import { ErrorText } from './primitives/ErrorText';
 import { Stack } from './primitives/Stack';
 import { CardSkeleton } from './CardSkeleton';
@@ -16,7 +17,7 @@ interface RatingFeedProps {
   empty: React.ReactNode;
   onRetry: () => void;
   onLoadMore: () => void;
-  onOpenRating: (id: string) => void;
+  onOpenRating: (id: string, options?: OpenRatingOptions) => void;
   onOpenMap: (location: RatingLocation) => Promise<void>;
 }
 

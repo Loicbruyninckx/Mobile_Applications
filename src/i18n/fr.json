@@ -37,6 +37,7 @@
     "members": { "one": "{{number}} membre", "many": "{{number}} membres" },
     "beers": { "one": "{{number}} bière", "many": "{{number}} bières" },
     "ratings": { "one": "{{number}} note", "many": "{{number}} notes" },
+    "likesShow": { "one": "{{number}} j'aime. Voir qui", "many": "{{number}} j'aime. Voir qui" },
     "stars": { "one": "{{number}} étoile", "many": "{{number}} étoiles" },
     "weekBeers": { "one": "bière", "many": "bières" },
     "weekStyles": { "one": "nouveau style", "many": "nouveaux styles" },
@@ -273,6 +274,11 @@
     "notFound": "Bière introuvable",
     "notFoundText": "Cette bière n'existe pas ou a été supprimée."
   },
+  "likes": {
+    "add": "Aimer la note de {{name}} pour {{beer}}",
+    "remove": "Retirer ton j'aime de la note de {{name}} pour {{beer}}",
+    "title": "Aimé par"
+  },
   "scan": {
     "title": "Scanner un code QR",
     "typeCode": "Taper le code",
@@ -318,6 +324,7 @@
     "goesTitle": "Ceci disparaît",
     "goesAccount": "Ton compte, ton adresse e-mail, ton nom d'utilisateur et ta photo de profil",
     "goesRatings": "Toutes tes notes, avec les avis, les photos et les positions",
+    "goesLikes": "Tes j'aime, et les j'aime de tes notes",
     "goesPlace": "Ta place dans tes groupes",
     "goesGroups": "Les groupes dont tu es le seul membre",
     "staysTitle": "Ceci reste",
@@ -393,6 +400,8 @@
     "cafeLoad": "Le café n'a pas pu être chargé. Vérifie ta connexion internet.",
     "ratingLoad": "La note n'a pas pu être chargée. Vérifie ta connexion internet.",
     "topBeerLoad": "La bière n'a pas pu être chargée. Vérifie ta connexion internet.",
+    "likeSave": "Ton j'aime n'a pas été modifié. Vérifie ta connexion internet et réessaie.",
+    "likersLoad": "Impossible de charger qui aime cette note. Vérifie ta connexion internet.",
     "offlinePost": "Pas d'internet. Ta note n'est pas publiée, mais tout est encore là. Réessaie quand tu auras à nouveau du réseau.",
     "shareFailed": "Ta note est enregistrée, mais le partage avec tes groupes a échoué.",
     "beerInvalid": "Ajout de la bière : un des champs n'est pas valide.",
@@ -421,6 +430,7 @@
       "login": "Ton adresse e-mail et ton mot de passe, pour te connecter. De ton mot de passe, Supabase ne conserve qu'un code illisible.",
       "username": "Ton nom d'utilisateur et la date de création de ton compte.",
       "ratings": "Tes notes : bière, score, avis, café, date et les groupes avec lesquels tu les partages.",
+      "likes": "Tes j'aime : quelle note tu aimes et quand tu l'as indiqué. Tu peux retirer un j'aime tant que tu peux voir la note.",
       "photos": "Les photos de tes notes, si tu en ajoutes. Nous ne conservons pas les données de position cachées dans un fichier photo. C'est aussi le cas pour ta photo de profil et une bannière.",
       "profilePhoto": "Ta photo de profil, si tu en ajoutes une.",
       "banner": "La bannière d'un groupe que tu as créé, si tu en ajoutes une.",
@@ -437,6 +447,7 @@
       "taken": "Tout le monde peut vérifier si un nom d'utilisateur ou une adresse e-mail est déjà utilisé. Cela ne révèle pas tes autres données.",
       "ratings": "Une note, avec sa photo et sa position, est visible pour toi et pour les groupes avec lesquels tu la partages. Lors de la publication, tous tes groupes sont sélectionnés par défaut. Si tu les désélectionnes tous, aucun autre utilisateur ne la voit.",
       "newMembers": "Une personne qui rejoint un groupe plus tard voit aussi les anciennes notes de ce groupe.",
+      "likes": "Toute personne qui peut voir une note voit aussi le nombre de j'aime et qui les a donnés. Si cette personne n'est dans aucun de tes groupes, tu ne vois pas son nom.",
       "beers": "Chaque utilisateur peut trouver les bières et les cafés que tu ajoutes. L'app ne montre pas qui les a ajoutés.",
       "photoLink": "Un lien vers une photo fonctionne pendant 1 heure au maximum."
     },
@@ -475,7 +486,7 @@
     },
     "deleteAll": {
       "title": "Tout supprimer",
-      "how": "Va dans Profil, appuie sur « $t(profile.deleteAccount) » et tape $t(delete.word). Ton compte, ta photo de profil, tes notes, tes photos, tes bannières et tes positions disparaissent alors. Les groupes dont tu es le seul membre disparaissent aussi.",
+      "how": "Va dans Profil, appuie sur « $t(profile.deleteAccount) » et tape $t(delete.word). Ton compte, ta photo de profil, tes notes, tes j'aime, tes photos, tes bannières et tes positions disparaissent alors. Les groupes dont tu es le seul membre disparaissent aussi.",
       "stays": "Les groupes avec d'autres membres continuent d'exister. Si tu en étais le créateur, le membre qui en fait partie depuis le plus longtemps devient le nouveau créateur et le groupe n'a plus de bannière. Les bières et les cafés que tu as ajoutés restent aussi, sans ton nom."
     },
     "questions": {

@@ -394,7 +394,7 @@ FOREIGN.forEach((language) => {
       get('register-button').should('have.text', t.login.createAccount);
       check();
       get('privacy-link').click();
-      get('privacy-version').should('have.text', { fr: 'Version du 28 décembre 2026', en: 'Version of 28 December 2026' }[language]);
+      get('privacy-version').should('have.text', { fr: 'Version du 29 décembre 2026', en: 'Version of 29 December 2026' }[language]);
       get('privacy-screen').should('contain.text', { fr: 'tape SUPPRIMER.', en: 'type DELETE.' }[language]).and('contain.text', t.privacy.device.language);
       check();
     });

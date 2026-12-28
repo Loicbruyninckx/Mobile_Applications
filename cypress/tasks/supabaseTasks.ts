@@ -594,6 +594,56 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
       return false;
     },
 
+    /** Kijkt of 009_likes.sql uitgevoerd is, zonder iets te wijzigen (Story_025). */
+    async isLikesMigrationApplied(): Promise<boolean> {
+      const { client } = await signIn('test1');
+      const { error } = await client.from('rating_likes').select('id').limit(1);
+      if (!error) return true;
+      if (!['PGRST205', '42P01'].includes(error.code)) throw new Error(`Nakijken of 009 uitgevoerd is, mislukt: ${error.message}`);
+      console.warn('OVERGESLAGEN: 009_likes.sql is nog niet uitgevoerd in Supabase. De tests met echte likes lopen niet.');
+      return false;
+    },
+
+    /** Geeft een like zonder de app, eventueel in andermans naam. Geeft de foutcode of "gelukt" (Story_025, AC5). */
+    async tryLike({ user, ratingId, asUserId }: { user: TestUser | 'anon'; ratingId: string; asUserId?: string }): Promise<string> {
+      const client = await photoClient(user);
+      const { error } = await client.from('rating_likes').insert({ rating_id: ratingId, ...(asUserId !== undefined ? { user_id: asUserId } : {}) });
+      return error ? error.code : 'gelukt';
+    },
+
+    /** Haalt de like van iemand weg. Geeft het aantal verwijderde rijen. */
+    async tryUnlike({ user, ratingId, ofUserId }: { user: TestUser | 'anon'; ratingId: string; ofUserId: string }): Promise<number> {
+      const client = await photoClient(user);
+      const { data } = await client.from('rating_likes').delete().eq('rating_id', ratingId).eq('user_id', ofUserId).select('id');
+      return data?.length ?? 0;
+    },
+
+    /** De ids van wie een rating likete, zoals dit account ze ziet. Een geweigerde aanvraag telt als niemand. */
+    async readLikers({ user, ratingId }: { user: TestUser | 'anon'; ratingId: string }): Promise<string[]> {
+      const client = await photoClient(user);
+      const { data } = await client.from('rating_likes').select('user_id').eq('rating_id', ratingId).order('created_at');
+      return (data ?? []).map((row) => String(row.user_id));
+    },
+
+    /**
+     * Een nieuw wegwerpaccount wordt lid van Testgroep en liket een rating. Geeft het aantal likes dat het dan ziet (Story_025, BR-85).
+     * `deleteThrowawayAccount` verwijdert het account.
+     */
+    async likeAsThrowaway({ account, ratingId }: { account: ThrowawayAccount; ratingId: string }): Promise<number> {
+      const { email, password, username } = account;
+      if (!THROWAWAY_EMAIL.test(email)) throw new Error(`${email} is geen wegwerpaccount van een test.`);
+      const client = await photoClient('anon');
+      const { error: signUpError } = await client.auth.signUp({ email, password, options: { data: { username } } });
+      if (signUpError) throw new Error(`Wegwerpaccount maken mislukt: ${signUpError.message}`);
+      const { error: joinError } = await client.rpc('join_group_by_code', { code: TESTGROEP_CODE });
+      if (joinError) throw new Error(`Wegwerpaccount kon Testgroep niet joinen: ${joinError.message}`);
+      const { error: likeError } = await client.from('rating_likes').insert({ rating_id: ratingId });
+      if (likeError) throw new Error(`Like van het wegwerpaccount mislukt: ${likeError.message}`);
+      const { data, error } = await client.from('rating_likes').select('id').eq('rating_id', ratingId);
+      if (error) throw new Error(`Likes lezen mislukt: ${error.message}`);
+      return data.length;
+    },
+
     async getTestContext(): Promise<TestContext> {
       const [groupId, test1, test2] = await Promise.all([getTestgroepId(), signIn('test1'), signIn('test2')]);
       return { groupId, test1Id: test1.userId, test2Id: test2.userId };

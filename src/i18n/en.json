@@ -37,6 +37,7 @@
     "members": { "one": "{{number}} member", "many": "{{number}} members" },
     "beers": { "one": "{{number}} beer", "many": "{{number}} beers" },
     "ratings": { "one": "{{number}} rating", "many": "{{number}} ratings" },
+    "likesShow": { "one": "{{number}} like. Show who", "many": "{{number}} likes. Show who" },
     "stars": { "one": "{{number}} star", "many": "{{number}} stars" },
     "weekBeers": { "one": "beer", "many": "beers" },
     "weekStyles": { "one": "new style", "many": "new styles" },
@@ -273,6 +274,11 @@
     "notFound": "Beer not found",
     "notFoundText": "This beer does not exist or was removed."
   },
+  "likes": {
+    "add": "Like the rating by {{name}} for {{beer}}",
+    "remove": "Remove your like from the rating by {{name}} for {{beer}}",
+    "title": "Liked by"
+  },
   "scan": {
     "title": "Scan QR code",
     "typeCode": "Type the code",
@@ -318,6 +324,7 @@
     "goesTitle": "This will disappear",
     "goesAccount": "Your account, email address, username and profile photo",
     "goesRatings": "All your ratings, with reviews, photos and locations",
+    "goesLikes": "Your likes, and the likes on your ratings",
     "goesPlace": "Your place in your groups",
     "goesGroups": "Groups where you are the only member",
     "staysTitle": "This will stay",
@@ -393,6 +400,8 @@
     "cafeLoad": "The bar could not be loaded. Check your internet connection.",
     "ratingLoad": "The rating could not be loaded. Check your internet connection.",
     "topBeerLoad": "The beer could not be loaded. Check your internet connection.",
+    "likeSave": "Your like was not changed. Check your internet and try again.",
+    "likersLoad": "We could not load who likes this. Check your internet connection.",
     "offlinePost": "No internet. Your rating was not posted, but everything is still here. Try again when you are back online.",
     "shareFailed": "Your rating has been saved, but sharing it with your groups failed.",
     "beerInvalid": "Adding the beer: one of the fields is not valid.",
@@ -421,6 +430,7 @@
       "login": "Your email address and password, to log in. Supabase only stores an unreadable code of your password.",
       "username": "Your username and the date your account was created.",
       "ratings": "Your ratings: beer, score, review, bar, date and the groups you share them with.",
+      "likes": "Your likes: which rating you like and when you liked it. You can remove a like as long as you can see the rating.",
       "photos": "The photos with your ratings, if you add them. We do not store hidden location data in a photo file. The same goes for your profile photo and a banner.",
       "profilePhoto": "Your profile photo, if you add one.",
       "banner": "The banner of a group you created, if you add one.",
@@ -437,6 +447,7 @@
       "taken": "Anyone can check whether a username or email address is already in use. This does not reveal your other data.",
       "ratings": "A rating, with its photo and location, is visible to you and to the groups you share it with. When you post, all your groups are selected by default. If you deselect them all, no other user sees it.",
       "newMembers": "Anyone who joins a group later also sees older ratings of that group.",
+      "likes": "Anyone who can see a rating also sees how many likes it has and who gave them. If that person is not in any of your groups, you do not see a name.",
       "beers": "Every user can find the beers and bars you add. The app does not show who added them.",
       "photoLink": "A link to a photo works for 1 hour at most."
     },
@@ -475,7 +486,7 @@
     },
     "deleteAll": {
       "title": "Deleting everything",
-      "how": "Go to Profile, tap \"$t(profile.deleteAccount)\" and type $t(delete.word). Your account, profile photo, ratings, photos, banners and locations then disappear. Groups where you are the only member disappear too.",
+      "how": "Go to Profile, tap \"$t(profile.deleteAccount)\" and type $t(delete.word). Your account, profile photo, ratings, likes, photos, banners and locations then disappear. Groups where you are the only member disappear too.",
       "stays": "Groups with other members remain. If you were the creator, the member who has been in the group longest becomes the new creator and the group no longer has a banner. Beers and bars you added also remain, without your name."
     },
     "questions": {

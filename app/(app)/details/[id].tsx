@@ -1,13 +1,15 @@
-import { useCallback } from 'react';
-import { useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useDetail } from '../../../src/hooks/useDetail';
 import { useGoBack } from '../../../src/hooks/useGoBack';
 import { useLanguage } from '../../../src/hooks/useLanguage';
+import { useLoadLikes } from '../../../src/hooks/useLoadLikes';
 import { usePhotoFallback } from '../../../src/hooks/usePhotoFallback';
 import { useColors } from '../../../src/hooks/useTheme';
 import { getRatingDetail } from '../../../src/services/feedService';
 import { openInMap } from '../../../src/services/locationService';
 import { useAuthStore } from '../../../src/state/useAuthStore';
+import { useLikeStore } from '../../../src/state/useLikeStore';
 import { Avatar } from '../../../src/components/primitives/Avatar';
 import { Icon } from '../../../src/components/primitives/Icon';
 import { Row } from '../../../src/components/primitives/Row';
@@ -15,6 +17,8 @@ import { Screen } from '../../../src/components/primitives/Screen';
 import { Stack } from '../../../src/components/primitives/Stack';
 import { Text } from '../../../src/components/primitives/Text';
 import { DetailStatus } from '../../../src/components/DetailStatus';
+import { LikeButton } from '../../../src/components/LikeButton';
+import { LikersCard } from '../../../src/components/LikersCard';
 import { LocationRow } from '../../../src/components/LocationRow';
 import { PhotoBox } from '../../../src/components/PhotoBox';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
@@ -24,12 +28,12 @@ import { formatDate } from '../../../src/utils/formatDate';
 
 /** Een andere rating begint met een leeg scherm, bovenaan. Zo staat er nooit even de vorige (Story_023, AC5). */
 export default function DetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  return <RatingPage key={id} id={id} />;
+  const { id, likers } = useLocalSearchParams<{ id: string; likers?: string }>();
+  return <RatingPage key={id} id={id} showLikers={likers !== undefined} />;
 }
 
 /** Een rating met grote foto en volledig commentaar. Wat ontbreekt, valt weg zonder leeg vak (Story_023, AC1 en AC2). */
-function RatingPage({ id }: { id: string }) {
+function RatingPage({ id, showLikers }: { id: string; showLikers: boolean }) {
   const { t } = useLanguage();
   const goBack = useGoBack();
   const { detail, isMissing, error, retry } = useDetail(useCallback(() => getRatingDetail(id), [id]), 'errors.ratingLoad');
@@ -39,7 +43,7 @@ function RatingPage({ id }: { id: string }) {
       <Stack gap="lg">
         <ScreenHeader title={t('detail.header')} onButtonPress={goBack} buttonLabel={t('common.back')} buttonIcon="chevron-back" testID="detail-back" />
         {detail !== undefined ? (
-          <RatingInfo rating={detail} />
+          <RatingInfo rating={detail} showLikers={showLikers} />
         ) : (
           <DetailStatus
             isMissing={isMissing}
@@ -56,13 +60,18 @@ function RatingPage({ id }: { id: string }) {
 }
 
 /** De inhoud van de rating zelf. De eigen foto komt uit de store, zodat een net gewijzigde foto meteen klopt (Story_016). */
-function RatingInfo({ rating }: { rating: HomeFeedRating }) {
+function RatingInfo({ rating, showLikers }: { rating: HomeFeedRating; showLikers: boolean }) {
   const { t } = useLanguage();
   const colors = useColors();
   const myUserId = useAuthStore((state) => state.user?.id);
   const myAvatarUri = useAuthStore((state) => state.user?.avatar.uri);
   const photo = usePhotoFallback(rating.imageUri);
   const isMine = rating.userId === myUserId;
+  const [isLikersOpen, setIsLikersOpen] = useState(showLikers);
+  const hasLikes = useLikeStore((state) => (state.likes[rating.id]?.count ?? 0) > 0);
+  useLoadLikes([rating]);
+  // Het scherm blijft bestaan. Daarom telt bij elk bezoek opnieuw hoe je het opende (Story_025, AC4).
+  useFocusEffect(useCallback(() => setIsLikersOpen(showLikers), [showLikers]));
   const authorName = rating.authorName ?? t('common.unknown');
   const beerDetails = [rating.beer.brewery, rating.beer.style].filter((part) => part !== undefined).join(' · ');
 
@@ -99,6 +108,8 @@ function RatingInfo({ rating }: { rating: HomeFeedRating }) {
         </Row>
       )}
       {rating.location !== undefined && <LocationRow location={rating.location} onOpenMap={openInMap} testID="detail-location" />}
+      <LikeButton rating={rating} isExpanded={isLikersOpen} onCountPress={() => setIsLikersOpen(!isLikersOpen)} testID="detail-like" />
+      {hasLikes && isLikersOpen && <LikersCard ratingId={rating.id} testID="detail-likers" />}
     </Stack>
   );
 }

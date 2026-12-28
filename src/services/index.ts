@@ -7,6 +7,7 @@ export * from './ratingService';
 export * from './clipboardService';
 export * from './cafeService';
 export * from './feedService';
+export * from './likeService';
 export * from './homeService';
 export * from './photoService';
 export * from './locationService';

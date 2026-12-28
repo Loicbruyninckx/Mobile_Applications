@@ -11,4 +11,5 @@ export type { Group, GroupWithMemberCount, GroupListItem, GroupDetail, NewGroup 
 export type { GroupMember, GroupMemberWithProfile } from './GroupMember';
 export type { RatingShare } from './RatingShare';
 export type { ActiveFriend, WeekStats, TopBeer, Hotspot, HomeData } from './Home';
+export type { RatingLikes, Liker } from './Like';
 export type { HomeFeedRating, FeedSource, FeedCursor, FeedPage, FeedPageOptions } from './Feed';
