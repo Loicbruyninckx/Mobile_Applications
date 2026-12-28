@@ -1261,7 +1261,7 @@ De stories laten deze keuzes open. Loïc keurde K1 tot K4 goed op 22 december 20
 | K18 | De knop kijkt of er een foto bewaard is, niet of ze laadt | Een foto die niet laadt, moet je nog kunnen verwijderen |
 | K19 | De terugknop houdt zijn dekkend vlak, zonder verloop over de foto | Leesbaar op elke foto, in elke weergave |
 | K20 | De privacytekst zegt ook dat een oud bestand kan blijven staan als het verwijderen mislukt | Zo werkt het volgens ADR006 |
-| K21 | De kaart is geen knop, wel een vlak erin. Een tik op de reviewtekst opent het detail dus niet | Knoppen in een knop werken niet met TalkBack en op web |
+| K21 | De kaart is geen knop, wel een vlak erin. De reviewtekst staat erbuiten, maar een tik erop opent ook het detail | Knoppen in een knop werken niet met TalkBack en op web |
 | K22 | "Meer laden" is een knop, niet vanzelf bij het scrollen | Eenvoudig, en de gebruiker bepaalt zelf |
 | K23 | De feed van een groep staat onder de leden | Anders zijn leden en code onvindbaar onder een lange lijst |
 | K24 | De likers staan in een kaart op het detailscherm, ook vanuit de feed | Geen extra venster of scherm nodig |
