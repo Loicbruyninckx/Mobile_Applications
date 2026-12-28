@@ -1337,3 +1337,42 @@ Gebouwd op 28 december 2026, na de reviewpunten van deel 1. Geen databasewijzigi
 | `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
 
 Nog te testen op toestel: de Android-terugknop vanaf elk scherm, en TalkBack op de kaarten.
+
+## Story_025 en Story_026: feedback van testers (deel 3)
+
+Gebouwd op 28 december 2026, na de reviewpunten van deel 2. Eén nieuwe migratie: `009_likes.sql`. Geen nieuwe pakketten.
+
+| Punt | Oplossing | Tests |
+| --- | --- | --- |
+| N72 | Een groep en de scanner gaan met `backToGroups` (`dismissTo`) altijd naar de lijst | `safe-area.cy.ts`, `backNavigation.test.ts` |
+| N73 | Het label van een kaart noemt ook stijl, café, groep, tijdstip, plaats en datum. Bij een topper ook het aantal | `rating-detail.cy.ts`, `top-beer.cy.ts` |
+| N74 | Zonder vorig scherm gaat elk scherm naar Home. De unit test drukt door tot de app sluit | `backNavigation.test.ts` |
+| 025 | `likeService`, `useLikeStore`, `LikeButton` en `LikersCard` | `likes.cy.ts`, `likes-database.cy.ts`, `likeService.test.ts`, `likeStore.test.ts` |
+| 026 | Scherm `uitleg.tsx`, `useIntro`, `hasSeenIntro` en `markIntroSeen` | `intro.cy.ts`, `intro.test.ts`, `register-database.cy.ts` |
+
+### Keuzes en aandachtspunten
+
+- **De tabel `rating_likes` heeft een eigen `id` als sleutel**, met `unique (rating_id, user_id)`. Met die twee als primaire sleutel ziet de API de tabel als koppeltabel tussen ratings en profiles, en weigert ze elke vraag met `author:profiles(...)` (PGRST201). Dan vallen alle feeds weg, ook in de live PWA. Nagekeken met leesvragen op de echte API, waar groups en profiles dat al tonen.
+- **Eén store voor alle likes.** Feed en detail kloppen dus altijd met elkaar. Een antwoord dat ouder is dan je laatste tik telt niet.
+- **Een fout bij het laden blijft stil.** Er staat dan geen hartje, ook geen 0. Zo werkt de app zonder 009.
+- **Privacytekst:** "Je kan een like weer weghalen zolang je de rating kan zien." Wie een groep verlaat, kan dat daar niet meer (B9). De versiedatum is 29 december 2026, zoals in het ontwerp.
+- **De uitleg telt als gezien zodra ze uit beeld gaat**, dus ook met de terugknop van de browser. Dat staat als `seen_intro` in de metadata van het account.
+- **De app vraagt het vers aan Supabase.** Is de sessie intussen elders beëindigd, dan logt Supabase dit toestel nu meteen uit, en niet pas als het token vervalt.
+
+### Aangepaste tests
+
+- **Exacte labels** in `rating-detail.cy.ts` en `top-beer.cy.ts` zijn langer door N73. De versiedatum in `consent.cy.ts` en `language.cy.ts` is nieuw.
+- **`backNavigation.test.ts`:** een link naar Instellingen gaat naar Home in plaats van Profiel (N74).
+- **`fakeBackend.ts` en `cy.login`:** deze accounts zagen de uitleg al. test1 en test2 krijgen dat echt in hun metadata. **`display.cy.ts`:** één Tab-stap extra op Instellingen.
+
+### Controle
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 351 van 351 en 112 van 112 geslaagd |
+| Cypress, alles | 447 geslaagd, 0 gefaald, 8 overgeslagen: 3 wachten op 008 en 5 op 009 |
+| `009_likes.sql` in PGlite, na 001 tot 008 en twee keer na elkaar | Geslaagd, ook voor een buitenstaander en een gewist account. Niet uitgevoerd in Supabase |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+
+Nog te testen op toestel: de hartjes na het uitvoeren van 009, de uitleg met de Android-terugknop, en TalkBack op beide.

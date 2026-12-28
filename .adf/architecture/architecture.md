@@ -56,6 +56,7 @@ Twee toestelfuncties bestaan alleen als React-code en staan daarom niet in een s
 | R9 | Nieuw scherm in `app/`, buiten `(app)`, anders is het zonder login niet bereikbaar | Geen |
 | Story_016 | `photoService.ts`, `ratingService.ts`, `groupService.ts`, `profiel.tsx`, `Avatar`, `FeedCard`, `MemberRow` | Geen, de leesregel staat in 002 |
 | Story_017 | `photoService.ts`, `groupService.ts`, `groepen/`, `GroupBanner`, `GroupCard` | `008_group_banner.sql` |
+| Story_025 | Nieuwe `likeService.ts` en `useLikeStore.ts`, `FeedCard`, `details/[id].tsx`, `privacy.tsx`. Likes komen in een aparte vraag, nooit in die naar ratings. Een koppeltabel tussen ratings en profiles krijgt een eigen `id` als sleutel, anders weigert de API `author:profiles(...)` (PGRST201) | `009_likes.sql` |
 
 Het scanscherm hoort in `groepen/`, want die map heeft al een `Stack`. Zo wordt het geen tab.
 
@@ -74,7 +75,7 @@ Het scanscherm hoort in `groepen/`, want die map heeft al een `Stack`. Zo wordt 
 
 **Migraties**
 
-- Volgorde: 002 tot 008. Elk script is herhaalbaar. 007 staat voorlopig alleen op `opdracht-2-native`. 005 vervangt de functie uit 004, zodat verwijderingen van accounts op elkaar wachten (ADR005). Voer je 004 later opnieuw uit, voer dan ook 005 opnieuw uit, anders is die vergrendeling weg.
+- Volgorde: 002 tot 009. Elk script is herhaalbaar. 007 staat voorlopig alleen op `opdracht-2-native`. 005 vervangt de functie uit 004, zodat verwijderingen van accounts op elkaar wachten (ADR005). Voer je 004 later opnieuw uit, voer dan ook 005 opnieuw uit, anders is die vergrendeling weg.
 - Loïc voert een migratie uit **vóór** de code die ze nodig heeft, gestart of gepubliceerd wordt. De live PWA blijft intussen werken met de oude code.
 - 002 moet actief zijn vóór iemand een foto kan uploaden.
 
