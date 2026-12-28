@@ -1377,3 +1377,40 @@ Gebouwd op 28 december 2026, na de reviewpunten van deel 2. Eén nieuwe migratie
 | `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
 
 Nog te testen op toestel: de hartjes na het uitvoeren van 009, de uitleg met de Android-terugknop, en TalkBack op beide.
+
+## Story_027: de eisen van de opdracht (deel 4)
+
+Gebouwd op 28 december 2026, samen met de reviewpunten N75 en N76. Geen nieuwe migratie of pakketten. De README is voor de documenter.
+
+| Eis | Waar in de code | Resultaat |
+| --- | --- | --- |
+| Login, registreren, ingelogd blijven | `app/login.tsx`, `authService.ts`, `secureSessionStorage.ts` | In orde. Titels zijn nu een kop |
+| `.adf` en agents in git | `.gitignore`, `requirements.test.ts` | In orde. Een test bewaakt dit |
+| Native: camera en foto | `photoService.ts`, `usePhotoManager.ts`, `scan.tsx` | In orde |
+| Native: locatie | `locationService.ts`, `LocationField.tsx` | In orde |
+| Instellingen: taal en weergave | `instellingen.tsx` | In orde |
+| Instellingen: naam en profielfoto | `instellingen.tsx`, `profiel.tsx`, `useProfileCardStore.ts` | Aangepast: nieuwe kaart Profiel |
+| Kop en terugknop | `ScreenHeader.tsx` en alle schermen | Aangepast: elke titel is een kop voor de schermlezer, en een groep die niet laadt heeft ook een kop |
+| Laadstaat, lege staat en fout | `DetailStatus.tsx`, `groepen/[id].tsx` | Aangepast: een groep die niet bestaat heeft een knop naar Home. Bij een fout staat er "Er ging iets mis" met "Opnieuw proberen" |
+| Marges en kaarten | `WeekStats.tsx`, `groepen/[id].tsx` | Aangepast: de cijfers van je week raken elkaar niet, en de groepscode breekt niet af op 360 breed |
+| Knoppen minstens 48, met label en rol | `consistency.cy.ts` | In orde op alle schermen uit die test |
+| Geen losse kleuren of teksten | `src/theme/colors.ts`, `src/i18n` | In orde |
+
+### Keuzes en aandachtspunten
+
+- **De gevraagde kaart staat in het geheugen, niet in de URL.** Profiel leest ze één keer. Zo opent een later bezoek of herladen niets. Wordt er nog een foto of naam bewaard, dan blijft die kaart staan.
+- **Past de groepscode niet naast "Kopieer", dan staat de knop eronder.**
+- **Opgeruimd:** alleen drie onnodige exports. De vier delen lieten geen ongebruikte sleutels of componenten achter. Oudere ongebruikte code van het startproject, zoals `ItemCard`, `Container` en `Menu`, bleef staan.
+- **Aangepaste tests:** `display.cy.ts` heeft twee Tab-stappen extra op Instellingen. `intro.test.ts`, `username.test.ts` en `username.test.mjs` bootsen de gewone aanvraag van N75 na.
+
+### Controle
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 369 van 369 en 112 van 112 geslaagd |
+| Cypress, alles | 480 geslaagd, 0 gefaald, 8 overgeslagen: 3 wachten op 008 en 5 op 009 |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+
+De schermen zijn nagekeken met schermafdrukken op 360x740 in Normaal, met een nagebootste backend. Het scanscherm staat daar niet bij, want op web bestaat het niet.
+Nog te testen op toestel: camera, locatie, scanner, TalkBack en de kaart Profiel met de Android-terugknop.

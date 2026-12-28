@@ -30,7 +30,7 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 | 24 | Story_024 | Wie ratete deze topper | Feedback van testers | Doing | Deel feedback 2 |
 | 25 | Story_025 | Een rating liken | Feedback van testers | Doing | Deel feedback 3 |
 | 26 | Story_026 | Uitleg bij de eerste keer inloggen | Feedback van testers | Doing | Deel feedback 3 |
-| 27 | Story_027 | De eisen van de opdracht | Feedback van testers | ToDo | Deel feedback 4 |
+| 27 | Story_027 | De eisen van de opdracht | Feedback van testers | Doing | Deel feedback 4 |
 
 ## Opmerkingen
 
@@ -60,3 +60,4 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Story_018 tot Story_022: gebouwd op 28 december 2026, nog na te kijken door `adf-code-reviewer` en te testen op toestel (Android-terugknop, grote letters, TalkBack). Geen databasewijziging. Zie `development-summary.md`.
 - Story_023 en Story_024: gebouwd op 28 december 2026, met de reviewpunten N68 tot N70. Nog na te kijken door `adf-code-reviewer` en te testen op toestel (Android-terugknop, TalkBack). Geen databasewijziging.
 - Story_025 en Story_026: gebouwd op 28 december 2026, met de reviewpunten N72 tot N74. Loïc voert `009_likes.sql` nog zelf uit. Tot dan staan er geen hartjes, en slaan 5 tests in `likes-database.cy.ts` zichzelf over. Nog na te kijken door `adf-code-reviewer` en te testen op toestel.
+- Story_027: de code is gebouwd op 28 december 2026, met de reviewpunten N75 en N76. De README (AC1 en AC2) is voor `adf-documenter`. Nog na te kijken door `adf-code-reviewer` en te testen op toestel.
