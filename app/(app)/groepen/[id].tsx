@@ -7,6 +7,8 @@ import { useLanguage } from '../../../src/hooks/useLanguage';
 import { getGroupDetail, removeGroupBanner, saveGroupBanner, toGroupQrText } from '../../../src/services/groupService';
 import { canTakePhoto } from '../../../src/services/photoService';
 import { copyToClipboard } from '../../../src/services/clipboardService';
+import { openInMap } from '../../../src/services/locationService';
+import { FEED_PAGE_SIZE, getGroupFeed } from '../../../src/services/feedService';
 import { useAuthStore } from '../../../src/state/useAuthStore';
 import { Screen } from '../../../src/components/primitives/Screen';
 import { Stack } from '../../../src/components/primitives/Stack';
@@ -23,9 +25,12 @@ import { GroupQrCode } from '../../../src/components/GroupQrCode';
 import { GroupBanner } from '../../../src/components/GroupBanner';
 import { AvatarStack } from '../../../src/components/AvatarStack';
 import { PhotoManager } from '../../../src/components/PhotoManager';
+import { HomeSection } from '../../../src/components/HomeSection';
+import { RatingFeed } from '../../../src/components/RatingFeed';
 import { MemberRow } from '../../../src/components/MemberRow';
 import { CardSkeleton } from '../../../src/components/CardSkeleton';
 import { useColors, useIsLargeText } from '../../../src/hooks/useTheme';
+import { useRatingFeed } from '../../../src/hooks/useRatingFeed';
 import { usePhotoManager } from '../../../src/hooks/usePhotoManager';
 import type { GroupDetail } from '../../../src/types/Group';
 import type { StoredPhoto } from '../../../src/types/Photo';
@@ -49,14 +54,22 @@ function handleAndroidBack() {
   return () => subscription.remove();
 }
 
-/** Een groep met banner, code en leden. Alleen de maker ziet de knop om de banner te beheren (Story_017, AC2). */
+/** Een andere groep begint met een leeg scherm, zodat er nooit iets van de vorige groep staat (Story_022). */
 export default function GroepsdetailScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  return <Groepsdetail key={id} id={id} />;
+}
+
+/**
+ * Een groep met banner, code, leden en de volledige feed van alleen deze groep (Story_022, AC2).
+ * Alleen de maker ziet de knop om de banner te beheren (Story_017, AC2).
+ */
+function Groepsdetail({ id }: { id: string }) {
   const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
   /** Bij grote letters staat "Kopieer" onder de code, anders past de tekst niet (review N53). */
   const CodeRow = isLargeText ? Stack : Row;
-  const { id } = useLocalSearchParams<{ id: string }>();
   const myUserId = useAuthStore((state) => state.user?.id);
 
   /** De eigen foto komt uit de store, zodat een net gewijzigde foto hier meteen klopt (Story_016, AC1). */
@@ -70,12 +83,18 @@ export default function GroepsdetailScreen() {
   /** Het nummer van de laatste aanvraag. Een nieuwe banner telt ook mee, zodat een laat antwoord hem niet overschrijft (Story_017, AC1). */
   const requestId = useRef(0);
 
+  const feed = useRatingFeed();
+  const { show, fail, getCount, clearError, loadMore } = feed;
+
   const load = useCallback(() => {
     const request = ++requestId.current;
     const finishAvatarLoad = startAvatarLoad();
     setError(undefined);
-    getGroupDetail(id)
+    getGroupDetail(id, Math.max(FEED_PAGE_SIZE, getCount()))
       .then((loaded) => {
+        // De feed telt altijd, ook als er intussen een nieuwe banner is. Anders blijft ze laden.
+        if ('page' in loaded.feed) show(loaded.feed.page, { keepRest: true });
+        else fail(loaded.feed.error);
         if (request !== requestId.current) return;
         const me = loaded.members.find((member) => member.userId === useAuthStore.getState().user?.id);
         if (me !== undefined) finishAvatarLoad({ path: me.avatarUrl, uri: me.avatarUri });
@@ -84,7 +103,13 @@ export default function GroepsdetailScreen() {
       .catch((e: unknown) => {
         if (request === requestId.current) setError(toMessage(e, 'errors.loadFailed'));
       });
-  }, [id, startAvatarLoad]);
+  }, [id, startAvatarLoad, getCount, show, fail]);
+
+  /** Probeert alleen de feed opnieuw, want de rest van de groep staat er al. */
+  const retryFeed = () => {
+    clearError();
+    getGroupFeed({ groupIds: [id] }).then((page) => show(page, { keepRest: true })).catch(fail);
+  };
 
   /** Toont de nieuwe banner, of het icoon als hij weg is. Een aanvraag die nog liep, las misschien de oude en telt niet meer. */
   const showBanner = (banner: StoredPhoto, message: Message) => {
@@ -219,6 +244,16 @@ export default function GroepsdetailScreen() {
                   </Stack>
                 ))}
               </Stack>
+
+              <HomeSection title={t('group.feed')} testID="group-feed">
+                <RatingFeed
+                  feed={feed}
+                  empty={<EmptyState title={t('ratings.noneTitle')} description={t('group.noFeedText')} />}
+                  onRetry={retryFeed}
+                  onLoadMore={() => loadMore((after) => getGroupFeed({ groupIds: [id] }, { after }))}
+                  onOpenMap={openInMap}
+                />
+              </HomeSection>
             </>
           )}
         </Stack>

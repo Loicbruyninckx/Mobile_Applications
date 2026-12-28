@@ -4,20 +4,8 @@ import { getCurrentUserId } from './authService';
 import { readAvatarPath } from './avatarService';
 import { getMyGroups } from './groupService';
 import { getSignedPhotoUrls } from './photoService';
-import { getGroupFeed } from './ratingService';
-import {
-  BEER_COLUMNS,
-  CAFE_COLUMNS,
-  RATING_COLUMNS,
-  readNestedRow,
-  readNestedRows,
-  readOptionalString,
-  readString,
-  type Row,
-  toBeer,
-  toCafe,
-  toRating,
-} from './rowParsers';
+import { addPhotoLinks, getFeedPhotoPaths, readFeedRatings } from './feedService';
+import { FEED_RATING_COLUMNS, readNestedRow, readOptionalString, readString, type Row, toFeedRating } from './rowParsers';
 import type { Beer } from '../types/Beer';
 import type { Cafe } from '../types/Cafe';
 import type { GroupWithMemberCount } from '../types/Group';
@@ -42,32 +30,14 @@ async function getSharedRatingsSince(groupIds: string[], since: Date): Promise<F
 
   const { data, error } = await supabase
     .from('ratings')
-    .select(
-      `${RATING_COLUMNS}, beer:beers(${BEER_COLUMNS}), cafe:cafes(${CAFE_COLUMNS}), author:profiles(username, avatar_url), rating_shares!inner(group_id)`,
-    )
+    .select(FEED_RATING_COLUMNS)
     .in('rating_shares.group_id', groupIds)
     .gte('created_at', since.toISOString())
     .order('created_at', { ascending: false });
   if (error) {
     throw new AppError('errors.weekLoad');
   }
-
-  return data.flatMap((row: Row) => {
-    const beerRow = readNestedRow(row, 'beer');
-    if (beerRow === undefined) return [];
-    const cafeRow = readNestedRow(row, 'cafe');
-    const authorRow = readNestedRow(row, 'author');
-    return [
-      {
-        ...toRating(row),
-        beer: toBeer(beerRow),
-        cafe: cafeRow !== undefined ? toCafe(cafeRow) : undefined,
-        authorName: authorRow !== undefined ? readString(authorRow, 'username') : undefined,
-        authorAvatarPath: authorRow !== undefined ? readOptionalString(authorRow, 'avatar_url') : undefined,
-        groupIds: readNestedRows(row, 'rating_shares').map((share) => readString(share, 'group_id')),
-      },
-    ];
-  });
+  return data.flatMap((row: Row) => toFeedRating(row) ?? []);
 }
 
 async function getMyRatingSummaries(userId: string): Promise<MyRatingSummary[]> {
@@ -219,27 +189,34 @@ async function readMyAvatar(userId: string): Promise<{ path?: string } | undefin
   }
 }
 
-/** Haalt alles voor Home op. Alle foto's krijgen hun link in één aanvraag, ook de eigen profielfoto (Story_016, AC1). */
-export async function getHomeData(now: Date = new Date()): Promise<HomeData> {
+interface HomeOptions {
+  /** De groep van de gekozen filterchip. Ben je er geen lid meer van, dan komt de feed van alle groepen. */
+  groupId?: string;
+  /** Hoeveel ratings van de feed, bijvoorbeeld zoveel als er al stonden (Story_022, AC7). */
+  feedCount?: number;
+  now?: Date;
+}
+
+/**
+ * Haalt alles voor Home op, met het begin van de feed (Story_022, AC1).
+ * Alle foto's krijgen hun link in één aanvraag, ook de eigen profielfoto (Story_016, AC1).
+ */
+export async function getHomeData({ groupId, feedCount, now = new Date() }: HomeOptions = {}): Promise<HomeData> {
   const userId = await getCurrentUserId();
   const weekStart = new Date(now.getTime() - WEEK_WINDOW);
 
   const groups = await getMyGroups();
   const groupIds = groups.map((group) => group.id);
+  const feedGroupId = groupIds.find((id) => id === groupId);
 
   const [weekRatings, myRatings, feed, myAvatar] = await Promise.all([
     getSharedRatingsSince(groupIds, weekStart),
     getMyRatingSummaries(userId),
-    getGroupFeed(groupIds),
+    readFeedRatings({ groupIds: feedGroupId !== undefined ? [feedGroupId] : groupIds }, { count: feedCount }),
     readMyAvatar(userId),
   ]);
 
-  const paths = [
-    ...weekRatings.flatMap((rating) => [rating.photoUrl, rating.authorAvatarPath]),
-    ...feed.flatMap((rating) => [rating.photoUrl, rating.authorAvatarPath]),
-    myAvatar?.path,
-  ];
-  const signed = await getSignedPhotoUrls(paths);
+  const signed = await getSignedPhotoUrls([...getFeedPhotoPaths(weekRatings), ...getFeedPhotoPaths(feed.ratings), myAvatar?.path]);
   const toUri: ToUri = (path) => (path !== undefined ? signed.get(path) : undefined);
 
   return {
@@ -249,10 +226,8 @@ export async function getHomeData(now: Date = new Date()): Promise<HomeData> {
     week: computeWeekStats(myRatings, weekStart),
     topBeers: computeTopBeers(weekRatings, toUri),
     hotspot: computeHotspot(weekRatings, groups),
-    feed: feed.map((rating) => ({
-      ...rating,
-      imageUri: toUri(rating.photoUrl),
-      authorAvatarUri: toUri(rating.authorAvatarPath),
-    })),
+    feed: addPhotoLinks(feed.ratings, signed),
+    feedCursor: feed.nextCursor,
+    feedGroupId,
   };
 }

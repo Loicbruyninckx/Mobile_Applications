@@ -3,25 +3,23 @@ import { AppError } from '../i18n/AppError';
 import { getCurrentUserId } from './authService';
 import { isOffline } from './networkService';
 import { getSignedPhotoUrls, removeUnusedPhoto, uploadPhoto } from './photoService';
+import { MAX_ROWS, readAllRows } from './readAllRows';
 import { supabase } from './supabaseClient';
 import {
   BEER_COLUMNS,
   CAFE_COLUMNS,
   RATING_COLUMNS,
-  readNestedRow,
-  readNestedRows,
-  readOptionalString,
-  readString,
-  type Row,
+  RATING_DETAIL_COLUMNS,
   toBeer,
   toCafe,
   toContainsFilter,
   toLikePattern,
   toRating,
+  toRatingWithDetails,
 } from './rowParsers';
 import type { Beer, NewBeer } from '../types/Beer';
 import type { Cafe, NewCafe } from '../types/Cafe';
-import type { FeedRating, MyRating, NewRatingInput, Rating } from '../types/Rating';
+import type { MyRating, NewRatingInput, Rating } from '../types/Rating';
 
 const SEARCH_LIMIT = 8;
 const SEARCH_MIN_LENGTH = 2;
@@ -144,66 +142,30 @@ export async function createCafe(cafe: NewCafe): Promise<Cafe> {
   throw saveError(error, 'cafe');
 }
 
-/** Haalt de eigen ratings op, met een tijdelijke link naar elke foto (Story_003, AC1 en AC10). */
+/** Bij dezelfde tijd beslist het id, zoals in een feed. Zo staan ratings altijd in dezelfde volgorde. */
+function newestFirst(a: Rating, b: Rating): number {
+  return b.createdAt.localeCompare(a.createdAt) || b.id.localeCompare(a.id);
+}
+
+/** Haalt al je eigen ratings op, de nieuwste eerst, met een tijdelijke link naar elke foto (Story_003, AC1 en AC10, Story_022, AC6). */
 export async function getMyRatings(): Promise<MyRating[]> {
   const userId = await getCurrentUserId();
 
-  const { data, error } = await supabase
-    .from('ratings')
-    .select(`${RATING_COLUMNS}, beer:beers(${BEER_COLUMNS}), cafe:cafes(${CAFE_COLUMNS})`)
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false });
-  if (error) {
-    throw new AppError('errors.ratingsLoad');
-  }
-
-  const ratings = data.flatMap((row: Row) => {
-    const beerRow = readNestedRow(row, 'beer');
-    if (beerRow === undefined) return [];
-    const cafeRow = readNestedRow(row, 'cafe');
-    return [{ ...toRating(row), beer: toBeer(beerRow), cafe: cafeRow !== undefined ? toCafe(cafeRow) : undefined }];
+  const rows = await readAllRows(async (afterId) => {
+    const query = supabase.from('ratings').select(RATING_DETAIL_COLUMNS).eq('user_id', userId).order('id').limit(MAX_ROWS);
+    const { data, error } = await (afterId !== undefined ? query.gt('id', afterId) : query);
+    if (error) {
+      throw new AppError('errors.ratingsLoad');
+    }
+    return data;
   });
+
+  const ratings = rows.flatMap((row) => toRatingWithDetails(row) ?? []).sort(newestFirst);
   const signed = await getSignedPhotoUrls(ratings.map((rating) => rating.photoUrl));
   return ratings.map((rating) => ({
     ...rating,
     imageUri: rating.photoUrl !== undefined ? signed.get(rating.photoUrl) : undefined,
   }));
-}
-
-const FEED_LIMIT = 50;
-
-/** Haalt de recentste ratings van deze groepen op, met de naam en het pad van de profielfoto van de auteur (Story_016, AC1). */
-export async function getGroupFeed(groupIds: string[]): Promise<FeedRating[]> {
-  if (groupIds.length === 0) return [];
-
-  const { data, error } = await supabase
-    .from('ratings')
-    .select(
-      `${RATING_COLUMNS}, beer:beers(${BEER_COLUMNS}), cafe:cafes(${CAFE_COLUMNS}), author:profiles(username, avatar_url), rating_shares!inner(group_id)`,
-    )
-    .in('rating_shares.group_id', groupIds)
-    .order('created_at', { ascending: false })
-    .limit(FEED_LIMIT);
-  if (error) {
-    throw new AppError('errors.feedLoad');
-  }
-
-  return data.flatMap((row: Row) => {
-    const beerRow = readNestedRow(row, 'beer');
-    if (beerRow === undefined) return [];
-    const cafeRow = readNestedRow(row, 'cafe');
-    const authorRow = readNestedRow(row, 'author');
-    return [
-      {
-        ...toRating(row),
-        beer: toBeer(beerRow),
-        cafe: cafeRow !== undefined ? toCafe(cafeRow) : undefined,
-        authorName: authorRow !== undefined ? readString(authorRow, 'username') : undefined,
-        authorAvatarPath: authorRow !== undefined ? readOptionalString(authorRow, 'avatar_url') : undefined,
-        groupIds: readNestedRows(row, 'rating_shares').map((share) => readString(share, 'group_id')),
-      },
-    ];
-  });
 }
 
 /** Zoekt of maakt het bier en het café en bewaart daarna de rating, met het pad van de foto (Story_003) en de locatie. Zonder foto gaat er geen locatie mee (Story_005, BR-14). */

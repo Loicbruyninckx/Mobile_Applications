@@ -2,7 +2,7 @@ import type { Beer } from './Beer';
 import type { Cafe } from './Cafe';
 import type { GroupWithMemberCount } from './Group';
 import type { StoredPhoto } from './Photo';
-import type { FeedRating } from './Rating';
+import type { FeedCursor, HomeFeedRating } from './Feed';
 
 export interface ActiveFriend {
   userId: string;
@@ -35,12 +35,6 @@ export interface Hotspot {
   groupRatingCount: number;
 }
 
-export interface HomeFeedRating extends FeedRating {
-  imageUri?: string;
-  /** Een tijdelijke link naar de profielfoto van de auteur (Story_016). */
-  authorAvatarUri?: string;
-}
-
 export interface HomeData {
   /** De eigen profielfoto, of undefined als ze niet geladen kon worden (Story_016). */
   myAvatar?: StoredPhoto;
@@ -49,5 +43,9 @@ export interface HomeData {
   week: WeekStats;
   topBeers: TopBeer[];
   hotspot?: Hotspot;
+  /** Het begin van de feed: van `feedGroupId`, of van alle groepen als die ontbreekt (Story_022, AC1). */
   feed: HomeFeedRating[];
+  /** Waar het volgende stuk begint. Ontbreekt als alles geladen is. */
+  feedCursor?: FeedCursor;
+  feedGroupId?: string;
 }

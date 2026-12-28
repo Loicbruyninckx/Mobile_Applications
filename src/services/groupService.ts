@@ -3,6 +3,7 @@ import { getCurrentUserId } from './authService';
 import { getPhotoChangeClient } from './photoChangeClient';
 import { supabase } from './supabaseClient';
 import { getSignedPhotoUrls, removeStoredPhoto, replaceStoredPhoto, toSaveError, toStoredPhoto, type PhotoSlot } from './photoService';
+import { addPhotoLinks, getFeedPhotoPaths, readFeedRatings } from './feedService';
 import { GROUP_COLUMNS, readNestedRow, readOptionalNumber, readOptionalString, readString, toGroup, type Row } from './rowParsers';
 import type { PostgrestError } from '@supabase/supabase-js';
 import type { Group, GroupDetail, GroupListItem, GroupWithMemberCount, JoinGroupResult } from '../types/Group';
@@ -92,17 +93,25 @@ export async function getGroupMembers(groupId: string): Promise<GroupMemberWithP
 }
 
 /**
- * Haalt alles op voor het groepsdetail. De banner en de foto's van de leden krijgen hun link in één aanvraag (Story_016 en Story_017, AC1).
+ * Haalt alles op voor het groepsdetail, met het begin van de feed (Story_022, AC2).
+ * De banner, de foto's van de leden en die van de feed krijgen hun link in één aanvraag (Story_016 en Story_017, AC1).
  * Gooit een fout in de taal van de app als de groep of de leden niet te laden zijn. Een foto zonder link is geen fout.
+ * Mislukt alleen de feed, dan staat die fout in het resultaat.
  */
-export async function getGroupDetail(groupId: string): Promise<GroupDetail> {
-  const [group, members] = await Promise.all([getGroup(groupId), getGroupMembers(groupId)]);
-  const signed = await getSignedPhotoUrls([group.photoUrl, ...members.map((member) => member.avatarUrl)]);
+export async function getGroupDetail(groupId: string, feedCount?: number): Promise<GroupDetail> {
+  const [group, members, feed] = await Promise.all([
+    getGroup(groupId),
+    getGroupMembers(groupId),
+    readFeedRatings({ groupIds: [groupId] }, { count: feedCount }).catch((error: unknown) => ({ error })),
+  ]);
+  const feedPaths = 'error' in feed ? [] : getFeedPhotoPaths(feed.ratings);
+  const signed = await getSignedPhotoUrls([group.photoUrl, ...members.map((member) => member.avatarUrl), ...feedPaths]);
   const toUri = (path: string | undefined) => (path !== undefined ? signed.get(path) : undefined);
   return {
     group,
     banner: { path: group.photoUrl, uri: toUri(group.photoUrl) },
     members: members.map((member) => ({ ...member, avatarUri: toUri(member.avatarUrl) })),
+    feed: 'error' in feed ? feed : { page: { ratings: addPhotoLinks(feed.ratings, signed), nextCursor: feed.nextCursor } },
   };
 }
 

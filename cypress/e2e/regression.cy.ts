@@ -1,4 +1,4 @@
-import { FAKE_GROUPS, stubBackend } from '../support/fakeBackend';
+import { FAKE_GROUPS, selectRatings, stubBackend } from '../support/fakeBackend';
 
 const USER_ID = '00000000-0000-4000-8000-000000000001';
 const HOUR = 60 * 60 * 1000;
@@ -48,7 +48,9 @@ function toRow({ id, beer, score, hoursAgo, userId = USER_ID, cafe, review, grou
   };
 }
 
-const stubRatings = (ratings: FakeRating[]) => cy.intercept('GET', '**/rest/v1/ratings*', { body: ratings.map(toRow) });
+/** Antwoordt zoals de database (Story_022), maar niet per auteur: deze ratings tellen ook mee voor "Jouw week" en Mijn ratings. */
+const stubRatings = (ratings: FakeRating[]) =>
+  cy.intercept('GET', '**/rest/v1/ratings*', (req) => req.reply(selectRatings(ratings.map(toRow), { ...req.query, user_id: undefined })));
 
 /** Functies van de PWA die nog geen test hadden, met een nagebootste Supabase (BR-39). */
 describe('Registreren en inloggen', () => {

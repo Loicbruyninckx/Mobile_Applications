@@ -1,3 +1,4 @@
+import type { FeedPage } from './Feed';
 import type { GroupMemberWithProfile } from './GroupMember';
 import type { StoredPhoto } from './Photo';
 
@@ -30,6 +31,8 @@ export interface GroupDetail {
   group: Group;
   banner: StoredPhoto;
   members: GroupMemberWithProfile[];
+  /** Het begin van de feed, of waarom die niet laadde. De rest van de groep staat er dan wel (Story_022, AC2). */
+  feed: { page: FeedPage } | { error: unknown };
 }
 
 export interface JoinGroupResult {

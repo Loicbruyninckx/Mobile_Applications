@@ -31,13 +31,53 @@ function ratingRows() {
   }));
 }
 
+interface FakeRow {
+  id: string;
+  created_at: string;
+  rating_shares?: { group_id: string }[];
+}
+
+/** Leest de waarde van een filter zoals `eq.x` uit de vraag van de app. */
+const filterValue = (query: Record<string, unknown>, column: string, operator: string) => {
+  const value = String(query[column] ?? '');
+  return value.startsWith(`${operator}.`) ? value.slice(operator.length + 1) : undefined;
+};
+
+/**
+ * Beantwoordt een vraag naar ratings zoals de echte database: groepen, café, auteur, periode, cursor, volgorde en limiet (Story_022).
+ * Zo merkt een test het als de app te veel, te weinig of dubbele ratings vraagt.
+ */
+export function selectRatings<T extends FakeRow>(rows: T[], query: Record<string, unknown>): T[] {
+  const groupIds = filterValue(query, 'rating_shares.group_id', 'in')?.replace(/[()"]/g, '').split(',');
+  const since = filterValue(query, 'created_at', 'gte');
+  const afterId = filterValue(query, 'id', 'gt');
+  const cursor = /^\(created_at\.lt\."([^"]+)",and\(created_at\.eq\."\1",id\.lt\."([^"]+)"\)\)$/.exec(String(query.or ?? ''));
+  const columns = ['user_id', 'cafe_id', 'beer_id'].flatMap((column) => {
+    const value = filterValue(query, column, 'eq');
+    return value !== undefined ? [[column, value]] : [];
+  });
+  if (query.or !== undefined && !cursor) throw new Error(`Onbekende filter: ${String(query.or)}`);
+
+  const newestFirst = (a: FakeRow, b: FakeRow) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id);
+  const byId = (a: FakeRow, b: FakeRow) => a.id.localeCompare(b.id);
+  return rows
+    .map((row) => (groupIds !== undefined ? { ...row, rating_shares: row.rating_shares?.filter((share) => groupIds.includes(share.group_id)) } : row))
+    .filter((row) => groupIds === undefined || (row.rating_shares?.length ?? 0) > 0)
+    .filter((row) => columns.every(([column, value]) => Object.entries(row).some(([key, cell]) => key === column && cell === value)))
+    .filter((row) => since === undefined || new Date(row.created_at) >= new Date(since))
+    .filter((row) => afterId === undefined || row.id > afterId)
+    .filter((row) => !cursor || row.created_at < cursor[1] || (row.created_at === cursor[1] && row.id < cursor[2]))
+    .sort(String(query.order).startsWith('created_at') ? newestFirst : byId)
+    .slice(0, Math.min(1000, Number(query.limit ?? 1000)));
+}
+
 /** Bootst Supabase na, zodat een test geen account of internet nodig heeft en de database niet wijzigt (Story_002). */
 export function stubBackend() {
   const user = { id: USER_ID, aud: 'authenticated', email: 'test@voorbeeld.be', user_metadata: { username: 'test' } };
   const profile = { id: USER_ID, username: 'test', created_at: '2026-01-01T12:00:00Z' };
 
   cy.intercept('**/rest/v1/**', { body: [] });
-  cy.intercept('**/rest/v1/ratings*', (req) => req.reply(ratingRows()));
+  cy.intercept('**/rest/v1/ratings*', (req) => req.reply(selectRatings(ratingRows(), req.query)));
   cy.intercept('**/rest/v1/profiles*', (req) => {
     const wantsObject = String(req.headers.accept).includes('vnd.pgrst.object');
     req.reply(wantsObject ? profile : [profile]);
