@@ -112,6 +112,7 @@
     "toGroups": "Go to groups",
     "topTitle": "Top beers this week",
     "topAside": "in your groups",
+    "topNext": "Show more top beers",
     "noTopTitle": "No top beers yet this week",
     "noTopText": "A beer appears here once it has been rated at least twice. Time for a pint?",
     "timesRated": "{{number}} ratings",

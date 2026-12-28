@@ -112,6 +112,7 @@
     "toGroups": "Vers les groupes",
     "topTitle": "Le top de la semaine",
     "topAside": "dans tes groupes",
+    "topNext": "Afficher plus de favoris",
     "noTopTitle": "Pas encore de top cette semaine",
     "noTopText": "Une bière apparaît ici dès qu'elle a été notée au moins 2 fois. Et si on allait boire un verre ?",
     "timesRated": "{{number}} notes",

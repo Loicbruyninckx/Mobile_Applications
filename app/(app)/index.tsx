@@ -21,7 +21,7 @@ import { HomeSection } from '../../src/components/HomeSection';
 import { HomeSkeleton } from '../../src/components/HomeSkeleton';
 import { ActiveFriends } from '../../src/components/ActiveFriends';
 import { WeekStats } from '../../src/components/WeekStats';
-import { TopBeerCard } from '../../src/components/TopBeerCard';
+import { TopBeerRow } from '../../src/components/TopBeerRow';
 import { HotspotCard } from '../../src/components/HotspotCard';
 import { formatDayPart } from '../../src/utils/formatDate';
 import type { HomeData, HomeFeedRating } from '../../src/types/Home';
@@ -141,11 +141,7 @@ export default function HomeScreen() {
                   description={t('home.noTopText')}
                 />
               ) : (
-                <Row gap="md" align="flex-start" scroll>
-                  {data.topBeers.map((top) => (
-                    <TopBeerCard key={top.beer.id} top={top} testID={`top-beer-${top.rank}`} />
-                  ))}
-                </Row>
+                <TopBeerRow topBeers={data.topBeers} testID="home-tops" />
               )}
             </HomeSection>
 

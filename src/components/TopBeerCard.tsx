@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { useLanguage } from '../hooks/useLanguage';
-import { createThemedStyles, useColors, useIsHighContrast, useIsLargeText } from '../hooks/useTheme';
+import { createThemedStyles, useColors, useIsHighContrast } from '../hooks/useTheme';
 import type { TopBeer } from '../types/Home';
 import { Card } from './primitives/Card';
 import { Row } from './primitives/Row';
@@ -11,20 +11,21 @@ import { StarDisplay } from './StarDisplay';
 
 interface TopBeerCardProps {
   top: TopBeer;
+  /** `TopBeerRow` kiest de breedte, zodat te zien is dat er meer volgt (Story_020). */
+  width: number;
   testID?: string;
 }
 
-/** Een topper van de week. Bij grote letters is de kaart breder (Story_014, AC7). */
-export function TopBeerCard({ top, testID }: TopBeerCardProps) {
+/** Een topper van de week. */
+export function TopBeerCard({ top, width, testID }: TopBeerCardProps) {
   const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
   const isHighContrast = useIsHighContrast();
-  const isLargeText = useIsLargeText();
   const details = [top.beer.style, t('home.timesRated', { number: top.ratingCount })].filter((part) => part !== undefined).join(' · ');
 
   return (
-    <View style={isLargeText ? styles.wide : styles.narrow}>
+    <View style={{ width }}>
       <Card testID={testID}>
         <Stack padding="sm" gap="sm">
           <PhotoBox uri={top.imageUri}>
@@ -51,8 +52,6 @@ export function TopBeerCard({ top, testID }: TopBeerCardProps) {
 
 const useStyles = createThemedStyles(({ colors, isHighContrast }) =>
   StyleSheet.create({
-    narrow: { width: 172 },
-    wide: { width: 240 },
     // In zwart-wit valt een los cijfer weg op een foto. Daarom staat het op een vol vlak, net als de score.
     rank: {
       alignSelf: 'flex-start',
