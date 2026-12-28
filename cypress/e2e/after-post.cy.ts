@@ -3,6 +3,7 @@ import fr from '../../src/i18n/fr.json';
 import nl from '../../src/i18n/nl.json';
 import { expectOnlyBlackAndWhite } from '../support/display';
 import { stubBackend } from '../support/fakeBackend';
+import { choosePhoto } from '../support/photo';
 import { BETA, get, MY_ID, openApp } from '../support/storedPhotos';
 
 const CREATED = '2026-01-01T12:00:00Z';
@@ -92,6 +93,58 @@ describe('Na het opslaan naar Home (Story_019)', () => {
     cy.reload();
     get('feed-card').should('exist');
     get('rating-toast').should('not.exist');
+  });
+
+  it('AC1, AC3: ook het café en de foto zijn weg', () => {
+    stubPosting();
+    cy.intercept('POST', '**/rest/v1/cafes*', { statusCode: 201, body: { id: 'kroeg', name: 'De Kroeg', city: 'Leuven', created_at: CREATED } });
+    cy.intercept('GET', '**/rest/v1/cafes*', { body: [{ id: 'kroeg', name: 'De Kroeg', city: 'Leuven', created_at: CREATED }] });
+    cy.intercept('POST', '**/storage/v1/object/photos/**', { body: { Id: 'x', Key: 'photos/x' } });
+    openApp();
+    fillForm();
+    choosePhoto();
+    get('cafe-search').type('De Kroeg');
+    get('cafe-result').first().click();
+    get('cafe-selected').should('contain.text', 'De Kroeg');
+    get('save-rating-button').click();
+    get('rating-toast').should('be.visible');
+    cy.get('@save').its('request.body').should('include', { cafe_id: 'kroeg' }).and('have.property', 'photo_url');
+    get('tab-toevoegen').click();
+    expectEmptyForm();
+    get('cafe-search').should('have.value', '');
+    get('cafe-selected').should('not.exist');
+    get('photo-preview').should('not.exist');
+  });
+
+  it('AC5: twee keer posten geeft twee keer een melding, en elke melding verschijnt één keer', () => {
+    stubPosting();
+    let shown = 0;
+    cy.on('window:before:load', (win) => {
+      win.addEventListener('DOMContentLoaded', () => {
+        let wasThere = false;
+        new MutationObserver(() => {
+          const isThere = win.document.querySelector('[data-testid="rating-toast"]') !== null;
+          if (isThere && !wasThere) shown += 1;
+          wasThere = isThere;
+        }).observe(win.document.body, { childList: true, subtree: true });
+      });
+    });
+    openApp();
+    [1, 2].forEach((count) => {
+      fillForm();
+      get('save-rating-button').click();
+      get('rating-toast').should('be.visible').then(($toast) => {
+        const box = $toast[0].getBoundingClientRect();
+        expect(box.left, 'links').to.be.at.least(0);
+        expect(box.right, 'rechts').to.be.at.most(360);
+      });
+      get('rating-toast').should('not.exist');
+      cy.then(() => expect(shown, `meldingen na ${count} keer posten`).to.equal(count));
+      get('feed-card').should('have.length', count);
+    });
+    get('tab-groepen').click();
+    get('tab-index').click();
+    cy.wait(1000).then(() => expect(shown, 'meldingen na een volgend bezoek').to.equal(2));
   });
 
   it('AC2: mislukt alleen het delen, dan opent Home met die melding en is het formulier leeg', () => {

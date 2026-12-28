@@ -1094,3 +1094,58 @@ Alle drie in `photo-banner-database.cy.ts`, omdat 008 nog niet in Supabase staat
 Vóór en na de runs, ook bij de hertest, las ik als test1 en test2 de eigen ratings, zichtbare groepen en leden, profielfoto, eigen bieren en cafés, en de bestanden in de eigen fotomap. Alle momenten zijn gelijk, met 0 ratings en 0 bestanden. Accounts zijn niet op te lijsten met deze rechten: dat de wegwerpaccounts weg zijn, steunt op het opruimen in de tests zelf.
 
 **Zelf te testen:** test 79 tot 95 in `gsm-tests.md`, na 008. Alleen op een gsm te bewijzen: de camera en haar toestemming, bewaren na het wegvegen van de app, een wegvallend netwerk (N63), TalkBack en grote letters. Tot dan blijven Story_016 en Story_017 op Doing.
+
+## Story_018 tot Story_022: feedback van testers (deel 1)
+
+- **Datum:** 28 december 2026, op commit `80f400c` van `feedback-testers`. De code van de app is niet gewijzigd, alleen de specs
+- **Stand:** alle automatische tests slagen, maar **AC1 van Story_022 en BR-77 kloppen niet na het joinen van een groep (N69)**. AC5 van Story_021 is op Android niet bewezen, en de review meldt daar een fout (N68). Op een gsm is niets getest
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 292 van 292 en 112 van 112 |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| Cypress volledig, vóór de aanvulling | 315 geslaagd, 0 gefaald, 3 overgeslagen (008), van 318 |
+| Cypress volledig, met 29 nieuwe tests | 344 geslaagd, 0 gefaald, 3 overgeslagen (008), van 347 |
+| `npx expo export -p web` | Niet opnieuw gedraaid. Cypress liep op de ontwikkelserver, niet op een export |
+
+### Criteria
+
+| Criterium | Automatisch | Bewijs |
+| --- | --- | --- |
+| 018 AC1 tot AC4, BR-69 | Geslaagd | `expandable-text.cy.ts` (Home, Mijn ratings), `cafe.cy.ts` (café, nieuw). Topbier volgt met Story_024 |
+| 018 BR-70 smal en breed scherm | Geslaagd | `expandable-text.cy.ts`. De letterinstelling van Android niet |
+| 019 AC1, AC3 | Geslaagd | `after-post.cy.ts`. Nieuw: ook het café en de foto zijn weg |
+| 019 AC2 | Geslaagd | `after-post.cy.ts`, `photo.cy.ts` |
+| 019 AC4 | Geslaagd | `after-post.cy.ts`, zonder internet in `offline.cy.ts` |
+| 019 AC5 | Geslaagd | `after-post.cy.ts`. Nieuw: twee keer posten geeft precies twee meldingen, en geen derde bij een volgend bezoek |
+| 020 AC1 tot AC3 | Geslaagd | `top-beers-row.cy.ts` op 320, 360, 412 en 700. Nieuw: ook met de grote letters van zwart-wit |
+| 020 AC4 | **Deels** | Scrollen via code. Met de vinger niet |
+| 021 AC1 tot AC3, BR-74, BR-75 | Geslaagd | `cafe.cy.ts`. Nieuw: `feeds-database.cy.ts` leest een echt café. Een rating van een vreemde is alleen nagebootst |
+| 021 AC4 | Geslaagd | `cafe.cy.ts`. Nieuw: de echte database geeft voor een fout en een onbekend id "Café niet gevonden" |
+| 021 AC5 | **Web geslaagd, Android niet bewezen** | `cafe.cy.ts`, `safe-area.cy.ts`. Zie N68 |
+| 022 AC1, BR-76 tot BR-78 | **Gefaald na het joinen** | Verder geslaagd in `feeds.cy.ts` en `feeds-database.cy.ts`. Zie N69 |
+| 022 AC2 tot AC4 | Geslaagd | `feeds.cy.ts`. Nieuw: ook fout en terugkeren in een groep, en een andere groep begint leeg |
+| 022 AC5 | Geslaagd | `feeds.cy.ts`. "Meer laden" antwoordt nu echt na de tik op de andere chip (N71) |
+| 022 AC6 | Geslaagd | `feeds.cy.ts` |
+| 022 AC7 | Geslaagd via een andere tab | `feeds.cy.ts`, `cafe.cy.ts`. Een rating openen volgt met Story_023 |
+| DoD-3, DoD-9 | Geslaagd | Nieuw: café en Home in alle 9 combinaties van taal en weergave, op 320 en 360 breed, ook met een fout. Knoppen minstens 48 hoog. Groep en Mijn ratings niet in alle 9 |
+
+### Fouten in de app
+
+- **N69, nagespeeld in de app: na het joinen ontbreken ratings op Home.** Stappen: Home toont alle 10 ratings van Alfa. Word lid van Beta met 50 ratings en ga terug naar Home. Verwacht: na "Meer laden" alle 60. Resultaat: 25 kaarten en geen "Meer laden". Een losse proef, niet in git omdat ze faalt. Development neemt ze op bij de oplossing.
+- **N68, de Android-terugknop in een lus:** niet nagespeeld, want die knop bestaat niet op web.
+
+### Twee tests die één keer faalden: de test, niet de app
+
+In drie herhalingen van beide specs naast elkaar faalde er geen (3 keer 32 van 32). Met een kunstmatige vertraging kwam precies dezelfde fout terug.
+
+| Test | Oorzaak | Aanpassing |
+| --- | --- | --- |
+| `photo.cy.ts`, "een nieuwe foto vervangt de vorige" | De test wachtte op een voorbeeld, maar dat van de eerste foto stond er al. Ze postte soms voor de tweede foto er was | Wacht tot het voorbeeld een andere foto toont |
+| `profile-photo.cy.ts`, "een late lading van Home" | De test verving het trage antwoord soms voor de app de foto vroeg. Ze kon ook slagen met de aanvraag van Profiel | Wacht tot Home de foto vraagt, en ga dan pas weg |
+
+Met dezelfde vertraging slagen ze nu, en ook drie keer na elkaar zonder (3 keer 32 van 32).
+
+### Alleen op een gsm te testen
+
+De Android-terugknop vanaf het café, Instellingen en na het posten (na N68), "Meer tonen" met de grootste letters van Android, de toppers met de vinger, en TalkBack op de pijl, "Meer tonen" en de melding op Home.

@@ -1,7 +1,7 @@
 import en from '../../src/i18n/en.json';
 import fr from '../../src/i18n/fr.json';
 import nl from '../../src/i18n/nl.json';
-import { expectOnlyBlackAndWhite } from '../support/display';
+import { expectOnlyBlackAndWhite, expectTextFitsWidth } from '../support/display';
 import { selectRatings, stubBackend } from '../support/fakeBackend';
 import { ALFA, BETA, expectGoodButtons, get, MY_ID, openApp } from '../support/storedPhotos';
 
@@ -31,12 +31,14 @@ interface Feeds {
   limits: string[];
   /** Wacht zo lang met de feed van Beta. */
   betaDelay: number;
+  /** Wacht zo lang met "Meer laden". */
+  moreDelay: number;
   failMore: boolean;
   failFeed: boolean;
 }
 
 function stubFeeds(rows = [...ALFA_ROWS, ...BETA_ROWS]): Feeds {
-  const feeds: Feeds = { rows, limits: [], betaDelay: 0, failMore: false, failFeed: false };
+  const feeds: Feeds = { rows, limits: [], betaDelay: 0, moreDelay: 0, failMore: false, failFeed: false };
   stubBackend();
   cy.intercept('GET', '**/rest/v1/ratings*', (req) => {
     const isFeed = req.query['rating_shares.group_id'] !== undefined && req.query.limit !== undefined;
@@ -45,7 +47,9 @@ function stubFeeds(rows = [...ALFA_ROWS, ...BETA_ROWS]): Feeds {
       req.reply({ statusCode: 400, body: { message: 'fout' } });
       return;
     }
-    const delay = isFeed && !String(req.query['rating_shares.group_id']).includes(ALFA.id) ? feeds.betaDelay : 0;
+    const isBetaOnly = isFeed && !String(req.query['rating_shares.group_id']).includes(ALFA.id);
+    const firstDelay = isBetaOnly ? feeds.betaDelay : 0;
+    const delay = req.query.or !== undefined ? feeds.moreDelay : firstDelay;
     req.reply({ body: selectRatings(feeds.rows, req.query), delay });
   });
   return feeds;
@@ -113,11 +117,15 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
     cy.wait(2000);
     expectNames(ALFA_ROWS.slice(0, 20));
 
-    // Ook "Meer laden" van de vorige keuze komt er niet meer bij.
+    // Ook "Meer laden" van de vorige keuze komt er niet meer bij, al is het antwoord later dan de tik (review N71).
+    cy.then(() => {
+      feeds.betaDelay = 0;
+      feeds.moreDelay = 1500;
+    });
     loadMore();
     get(`feed-filter-${BETA.id}`).click();
     expectNames(BETA_ROWS);
-    cy.wait(500);
+    cy.wait(2000);
     expectNames(BETA_ROWS);
   });
 
@@ -187,6 +195,45 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
     cy.get('[data-testid="group-feed"] [data-testid="feed-more"]').should('not.exist');
   });
 
+  it('AC3, AC4, AC7: ook in een groep blijft de lijst staan na een fout en na het terugkeren', () => {
+    const feeds = stubFeeds();
+    openApp();
+    get('tab-groepen').click();
+    get(`group-card-${ALFA.id}`).click();
+    expectNames(ALFA_ROWS.slice(0, 20), 'group-feed');
+    cy.then(() => {
+      feeds.failMore = true;
+    });
+    loadMore('group-feed');
+    get('group-feed').find('[data-testid="feed-more-error"]').should('contain.text', nl.errors.feedLoad);
+    expectNames(ALFA_ROWS.slice(0, 20), 'group-feed');
+    cy.then(() => {
+      feeds.failMore = false;
+    });
+    loadMore('group-feed');
+    expectNames(ALFA_ROWS.slice(0, 40), 'group-feed');
+    get('tab-profiel').click();
+    cy.go('back');
+    get('group-qr').should('exist');
+    expectNames(ALFA_ROWS.slice(0, 40), 'group-feed');
+  });
+
+  it('een andere groep begint met haar eigen feed, zonder iets van de vorige', () => {
+    const feeds = stubFeeds([...ALFA_ROWS.map((row) => ({ ...row, rating_shares: [{ group_id: ALFA.id }] })), ...BETA_ROWS]);
+    openApp();
+    get('tab-groepen').click();
+    get(`group-card-${ALFA.id}`).click();
+    expectNames(ALFA_ROWS.slice(0, 20), 'group-feed');
+    cy.then(() => {
+      feeds.betaDelay = 1000;
+    });
+    cy.get('[data-testid="group-back"]:visible').click();
+    get(`group-card-${BETA.id}`).click();
+    cy.location('pathname').should('equal', `/groepen/${BETA.id}`);
+    cy.get('[data-testid="group-feed"] [data-testid="feed-card"]').should('not.exist');
+    expectNames(BETA_ROWS, 'group-feed');
+  });
+
   it('het groepsdetail: mislukt alleen de feed, dan blijft de groep staan, en een lege groep zegt dat', () => {
     const feeds = stubFeeds(ALFA_ROWS);
     openApp();
@@ -228,6 +275,37 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
     expectMyRatings([BETA_ROWS[4]]);
     get('ratings-search').clear();
     get('rating-card').should('have.length', 20);
+  });
+
+  ([['nl', nl], ['fr', fr], ['en', en]] as const).forEach(([language, texts]) => {
+    (['normal', 'white-on-black', 'black-on-white'] as const).forEach((displayMode) => {
+      it(`DoD-9: Home past op 360 en 320 breed, met knoppen van 48, in ${language} en ${displayMode}`, () => {
+        const beer = { id: 'lang', name: 'Westmalle Trappist Tripel Oude Geuze Extra', created_at: CREATED };
+        const feeds = stubFeeds(ALFA_ROWS.map((row) => ({ ...row, beer, rating_shares: [{ group_id: ALFA.id }, { group_id: BETA.id }] })));
+        openApp({ language, displayMode });
+        ['feed-filter-all', `feed-filter-${ALFA.id}`].forEach((id) => {
+          get(id).should('have.attr', 'role', 'checkbox').and('have.attr', 'aria-label').and('match', /\S/);
+          get(id).invoke('outerHeight').should('be.gte', 48);
+        });
+        const checkWidths = () =>
+          [320, 360].forEach((width) => {
+            cy.viewport(width, 740);
+            expectTextFitsWidth('home-screen');
+          });
+        get('feed-more').should('have.text', texts.common.loadMore);
+        expectGoodButtons(['feed-more']);
+        checkWidths();
+        cy.then(() => {
+          feeds.failFeed = true;
+        });
+        get(`feed-filter-${BETA.id}`).click();
+        get('feed-error').should('contain.text', texts.errors.feedLoad);
+        get('feed-retry').should('have.text', texts.common.retry);
+        expectGoodButtons(['feed-retry']);
+        checkWidths();
+        if (displayMode !== 'normal') expectOnlyBlackAndWhite();
+      });
+    });
   });
 
   ([['nl', nl, 'black-on-white'], ['fr', fr, 'white-on-black'], ['en', en, 'black-on-white']] as const).forEach(([language, texts, displayMode]) => {

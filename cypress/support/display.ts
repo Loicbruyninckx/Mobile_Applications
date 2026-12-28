@@ -71,6 +71,27 @@ export function expectOnlyBlackAndWhite() {
   });
 }
 
+/** Alle tekst past in de breedte van het scherm, behalve in een rij die opzij schuift, zoals de chips en de toppers. */
+export function expectTextFitsWidth(screenTestId: string) {
+  cy.get(`[data-testid="${screenTestId}"]`).should(($screen) => {
+    const win = $screen[0].ownerDocument.defaultView ?? window;
+    const isInRow = (element: Element): boolean => {
+      for (let parent = element.parentElement; parent && parent !== $screen[0]; parent = parent.parentElement) {
+        if (['auto', 'scroll'].includes(win.getComputedStyle(parent).overflowX)) return true;
+      }
+      return false;
+    };
+    const outside = $screen
+      .find('*')
+      .toArray()
+      .filter((element) => element.getClientRects().length > 0 && hasOwnText(element) && !isInRow(element))
+      .filter((element) => element.getBoundingClientRect().right > win.innerWidth || element.getBoundingClientRect().left < 0)
+      .map((element) => element.textContent?.slice(0, 40));
+    expect(outside, `tekst buiten het scherm van ${win.innerWidth} breed`).to.deep.equal([]);
+    expect($screen[0].scrollWidth, 'het scherm schuift niet opzij').to.be.at.most($screen[0].clientWidth);
+  });
+}
+
 /** Drukt echt op een toets, via de browser zelf. Alleen zo verplaatst Tab de focus zoals bij een gebruiker. */
 export function pressKey(key: 'Tab' | 'ArrowDown' | 'ArrowUp' | 'Enter' | ' ') {
   const codes = { Tab: ['Tab', 9], ArrowDown: ['ArrowDown', 40], ArrowUp: ['ArrowUp', 38], Enter: ['Enter', 13], ' ': ['Space', 32] } as const;

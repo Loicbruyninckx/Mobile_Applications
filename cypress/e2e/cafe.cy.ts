@@ -1,13 +1,14 @@
 import en from '../../src/i18n/en.json';
 import fr from '../../src/i18n/fr.json';
 import nl from '../../src/i18n/nl.json';
-import { expectOnlyBlackAndWhite } from '../support/display';
+import { expectOnlyBlackAndWhite, expectTextFitsWidth } from '../support/display';
 import { selectRatings, stubBackend } from '../support/fakeBackend';
 import { ALFA, BETA, expectGoodButtons, FRIEND_ID, get, MY_ID, openApp } from '../support/storedPhotos';
 
 const CREATED = '2026-01-01T12:00:00Z';
 const HOUR = 60 * 60 * 1000;
 const KROEG = { id: 'kroeg', name: 'De Kroeg', city: 'Leuven', created_at: CREATED };
+const LONG_REVIEW = 'Fruitig en fris, met een zachte bittere afdronk die lang blijft hangen. '.repeat(6).trim();
 const TAVERNE = { id: 'taverne', name: 'De Taverne', city: 'Gent', created_at: CREATED };
 
 interface Visit {
@@ -177,6 +178,52 @@ describe('Info over het café van de hotspot (Story_021)', () => {
     get('cafe-retry').should('not.exist');
   });
 
+  it('BR-69, AC2: lang commentaar is ingeklapt, en wie terugkomt vindt alles wat geladen was', () => {
+    const state = stubCafes(VISITS);
+    cy.intercept('GET', '**/rest/v1/ratings*', (req) =>
+      req.reply(selectRatings(state.visits.map(toRow).map((row) => ({ ...row, review: LONG_REVIEW })), req.query)),
+    );
+    openApp();
+    openCafe();
+    const toggle = () => get('cafe-feed').find('[data-testid="feed-card-review-toggle"]');
+    toggle().should('have.length', 20).first().should('contain.text', nl.common.showMore).click();
+    toggle().first().should('contain.text', nl.common.showLess);
+    toggle().eq(1).should('contain.text', nl.common.showMore);
+    get('cafe-feed').find('[data-testid="feed-more"]').click();
+    get('cafe-feed').find('[data-testid="feed-card"]').should('have.length', 25);
+    get('tab-profiel').click();
+    cy.go('back');
+    cy.location('pathname').should('equal', `/cafe/${KROEG.id}`);
+    get('cafe-feed').find('[data-testid="feed-card"]').should('have.length', 25);
+  });
+
+  it('mislukt "Meer laden", dan blijven het café en de lijst staan', () => {
+    const state = stubCafes(VISITS);
+    let isBroken = true;
+    cy.intercept('GET', '**/rest/v1/ratings*', (req) => {
+      if (isBroken && req.query.or !== undefined) req.reply({ statusCode: 400, body: { message: 'fout' } });
+      else req.reply(selectRatings(state.visits.map(toRow), req.query));
+    });
+    openApp();
+    openCafe();
+    get('cafe-feed').find('[data-testid="feed-more"]').click();
+    get('cafe-feed').find('[data-testid="feed-more-error"]').should('contain.text', nl.errors.feedLoad);
+    get('cafe-feed').find('[data-testid="feed-card"]').should('have.length', 20);
+    cy.then(() => {
+      isBroken = false;
+    });
+    get('cafe-feed').find('[data-testid="feed-more"]').click();
+    get('cafe-feed').find('[data-testid="feed-card"]').should('have.length', 25);
+    get('feed-more-error').should('not.exist');
+  });
+
+  it('een uitgelogde bezoeker komt op login', () => {
+    stubCafes(VISITS);
+    cy.visit(`/cafe/${KROEG.id}`);
+    cy.location('pathname').should('equal', '/login');
+    get('cafe-name').should('not.exist');
+  });
+
   it('zonder ratings in mijn groepen staat er geen score, maar een uitleg', () => {
     stubCafes([{ hoursAgo: 1, groupIds: ['andere-groep'] }]);
     openApp();
@@ -185,6 +232,40 @@ describe('Info over het café van de hotspot (Story_021)', () => {
     get('cafe-feed').should('contain.text', nl.cafe.noneText);
     get('cafe-score').should('not.exist');
     get('cafe-count').should('not.exist');
+  });
+
+  ([['nl', nl], ['fr', fr], ['en', en]] as const).forEach(([language, texts]) => {
+    (['normal', 'white-on-black', 'black-on-white'] as const).forEach((displayMode) => {
+      it(`DoD-9: elke staat past op 360 en 320 breed, in ${language} en ${displayMode}`, () => {
+        const longCafe = { ...KROEG, name: 'Bierhuis De Gezellige Sint-Bernardusbrouwersgasten', city: 'Sint-Pieters-Woluwe' };
+        const checkScreen = () => {
+          [320, 360].forEach((width) => {
+            cy.viewport(width, 740);
+            expectTextFitsWidth('cafe-screen');
+          });
+          if (displayMode !== 'normal') expectOnlyBlackAndWhite();
+        };
+        stubCafes(VISITS);
+        cy.intercept('GET', '**/rest/v1/cafes*', { statusCode: 400, body: { message: 'fout' } });
+        openApp({ language, displayMode });
+        openCafe();
+        cy.contains(texts.errors.cafeLoad).should('be.visible');
+        expectGoodButtons(['cafe-back', 'cafe-retry']);
+        checkScreen();
+
+        cy.intercept('GET', '**/rest/v1/cafes*', { body: [longCafe] });
+        get('cafe-retry').should('have.text', texts.common.retry).click();
+        get('cafe-name').should('have.text', longCafe.name);
+        get('cafe-feed').find('[data-testid="feed-more"]').should('have.text', texts.common.loadMore).invoke('outerHeight').should('be.gte', 48);
+        checkScreen();
+
+        cy.intercept('GET', '**/rest/v1/cafes*', { body: [] });
+        cy.visit('/cafe/bestaat-niet');
+        get('cafe-missing').should('contain.text', texts.cafe.notFound).and('contain.text', texts.cafe.notFoundText);
+        expectGoodButtons(['cafe-home']);
+        checkScreen();
+      });
+    });
   });
 
   ([['nl', nl, 'white-on-black'], ['fr', fr, 'black-on-white'], ['en', en, 'white-on-black']] as const).forEach(([language, texts, displayMode]) => {

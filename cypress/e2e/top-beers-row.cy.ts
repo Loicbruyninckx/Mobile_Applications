@@ -48,6 +48,17 @@ describe('Zien dat er meer toppers zijn (Story_020)', () => {
     });
   });
 
+  [320, 360, 412].forEach((width) => {
+    it(`AC1: ook met de grote letters van zwart-wit is op ${width} breed een deel van de volgende kaart te zien`, () => {
+      stubTops(5);
+      openApp({ displayMode: 'black-on-white' });
+      cy.viewport(width, 740);
+      get('home-tops-next').should('be.visible');
+      expectVisiblePart(1, 0.99, 1);
+      expectVisiblePart(2, 0.1, 0.5);
+    });
+  });
+
   it('AC2, AC3: de pijl schuift door tot het einde, verdwijnt daar en komt terug', () => {
     stubTops(3);
     openApp();

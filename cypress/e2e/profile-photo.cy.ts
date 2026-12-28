@@ -233,8 +233,14 @@ describe('Profielfoto (Story_016)', () => {
   it('een late lading van Home zet de oude foto niet terug', () => {
     openProfile({ avatar: OLD });
     // Home leest de oude foto en antwoordt pas als de nieuwe al bewaard is.
-    cy.intercept('GET', '**/rest/v1/profiles*', { delay: 3000, body: { avatar_url: OLD } }).as('lateRead');
+    let isReadByHome = false;
+    cy.intercept('GET', '**/rest/v1/profiles*', (req) => {
+      isReadByHome = true;
+      req.reply({ delay: 3000, body: { avatar_url: OLD } });
+    }).as('lateRead');
     get('tab-index').click();
+    // Home vraagt de foto pas na de groepen. Wie sneller weggaat, test niets.
+    get('home-week').should(() => expect(isReadByHome, 'Home vraagt de foto').to.equal(true));
     get('tab-profiel').click();
     cy.intercept('GET', '**/rest/v1/profiles*', (req) => req.reply({ avatar_url: backend.avatar }));
     openCard();

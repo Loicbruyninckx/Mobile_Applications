@@ -73,8 +73,14 @@ describe('Foto bij een rating (Story_003 en Story_004)', () => {
   it('een nieuwe foto vervangt de vorige: alleen de laatste wordt geüpload', () => {
     fillForm();
     choosePhoto();
-    choosePhoto(800);
-    cy.get('[data-testid="photo-preview"]').should('have.length', 1);
+    const preview = () => cy.get('[data-testid="photo-preview"]').should('have.length', 1).find('img');
+    preview()
+      .invoke('attr', 'src')
+      .then((firstPhoto) => {
+        choosePhoto(800);
+        // Het eerste voorbeeld staat er al. Zonder deze controle post de test soms voor de tweede foto er is.
+        preview().should('have.attr', 'src').and('not.equal', firstPhoto);
+      });
     post();
     cy.get('[data-testid="rating-toast"]').should('contain.text', 'opgeslagen');
     cy.wait('@upload').then(({ request }) => {
