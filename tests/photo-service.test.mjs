@@ -115,11 +115,12 @@ before(async () => {
   globalThis.fetch = async (uri) => new Response(`inhoud van ${uri}`);
   await build({
     stdin: {
-      contents: `export * from './src/services/photoService'; export * from './src/services/ratingService';`,
+      contents: `export * from './src/services/photoService'; export * from './src/services/ratingService'; export { translate } from './src/i18n';`,
       resolveDir: root,
     },
     outfile: outFile,
     bundle: true,
+    inject: [join(root, 'tests/support/dutch.ts')],
     platform: 'node',
     format: 'cjs',
     logLevel: 'error',
@@ -167,7 +168,7 @@ test('Story_004 AC3: bij weigering opent de camera niet en zegt het resultaat of
     const result = await app.takePhoto();
     assert.equal(result.kind, 'denied');
     assert.equal(result.canAskAgain, canAskAgain);
-    assert.match(result.message, /Geen toegang tot je camera/);
+    assert.match(app.translate('photo.cameraDenied'), /Geen toegang tot je camera/);
   }
   assert.ok(!fake.log.includes('camera'));
 });
@@ -184,8 +185,8 @@ test('Story_003 AC7, Story_004 AC4: annuleren is geen fout, een kapotte kiezer g
   fake.pick = () => {
     throw new Error('Failed to pick media');
   };
-  await assert.rejects(app.takePhoto(), { message: app.PHOTO_OPEN_ERROR });
-  await assert.rejects(app.pickPhotoFromGallery(), { message: app.PHOTO_OPEN_ERROR });
+  await assert.rejects(app.takePhoto(), { message: 'Deze foto kon niet geopend worden. Kies een andere foto.' });
+  await assert.rejects(app.pickPhotoFromGallery(), { message: 'Deze foto kon niet geopend worden. Kies een andere foto.' });
 });
 
 test('Story_003 AC1, AC5: verkleint tot 1280 breed, bewaart als JPEG en uploadt in de eigen map', async () => {
@@ -222,7 +223,7 @@ test('Story_003 AC8: mislukt het openen of uploaden, dan wordt er niets bewaard'
 
   fake.log = [];
   fake.fail = 'open';
-  await assert.rejects(app.addRating(ratingInput()), { message: app.PHOTO_OPEN_ERROR });
+  await assert.rejects(app.addRating(ratingInput()), { message: 'Deze foto kon niet geopend worden. Kies een andere foto.' });
   assert.deepEqual(fake.log, []);
 });
 

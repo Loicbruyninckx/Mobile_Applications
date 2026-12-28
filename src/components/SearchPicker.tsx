@@ -1,3 +1,4 @@
+import { useLanguage } from '../hooks/useLanguage';
 import { useColors } from '../hooks/useTheme';
 import { ErrorText } from './primitives/ErrorText';
 import type { IconName } from './primitives/Icon';
@@ -46,6 +47,7 @@ export function SearchPicker({
   testID,
 }: SearchPickerProps) {
   const colors = useColors();
+  const { t } = useLanguage();
   const hasQuery = query.trim().length >= 2;
 
   return (
@@ -77,7 +79,7 @@ export function SearchPicker({
       {hasQuery && !isSearching && (
         <ChoiceCard
           title={addLabel}
-          subtitle={`“${query.trim()}”`}
+          subtitle={t('common.quote', { text: query.trim() })}
           icon="add"
           onPress={onAdd}
           testID={`${testID}-add`}

@@ -1,4 +1,5 @@
 import { View, Pressable, StyleSheet } from 'react-native';
+import { useLanguage } from '../../hooks/useLanguage';
 import { createThemedStyles } from '../../hooks/useTheme';
 import { FocusPressable } from './FocusPressable';
 import { Text } from './Text';
@@ -20,6 +21,7 @@ interface MenuProps {
  */
 export function Menu({ items, visible, onClose }: MenuProps) {
   const styles = useStyles();
+  const { t } = useLanguage();
   if (!visible) return undefined;
 
   return (
@@ -28,7 +30,7 @@ export function Menu({ items, visible, onClose }: MenuProps) {
         onPress={onClose}
         style={styles.overlay}
         accessibilityRole="button"
-        accessibilityLabel="Menu sluiten"
+        accessibilityLabel={t('common.closeMenu')}
       />
       <View style={styles.menu} accessibilityRole="menu">
         {items.map((item) => (

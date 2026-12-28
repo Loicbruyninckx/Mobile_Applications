@@ -18,7 +18,7 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 | 12 | Story_012 | Akkoord gaan met de privacyverklaring bij het registreren | Instellingen, taal en weergave | Doing | Deel 1 |
 | 13 | Story_013 | Een privacyverklaring die klopt met de app | Instellingen, taal en weergave | Doing | Deel 1 |
 | 14 | Story_014 | Een weergave in zwart-wit kiezen in Instellingen | Instellingen, taal en weergave | Doing | Deel 2 |
-| 15 | Story_015 | De app in het Nederlands, Frans of Engels | Instellingen, taal en weergave | ToDo | Deel 3 |
+| 15 | Story_015 | De app in het Nederlands, Frans of Engels | Instellingen, taal en weergave | Doing | Deel 3 |
 
 ## Opmerkingen
 
@@ -40,3 +40,5 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - N31 is vervangen door Story_012: bij registreren blijven de velden nu wel staan. Voor Toevoegen blijft N31 aanvaard.
 - Story_012 en Story_013: gebouwd op 28 december 2026, nog te testen op toestel. Geen databasewijziging. N30 is verwerkt, OQ-04 staat nog open. Zie `development-summary.md`.
 - Story_014: gebouwd op 28 december 2026, nog te testen op toestel (statusbalk, grote letters, TalkBack, QR-code scannen). Geen databasewijziging. De privacytekst (Story_013, AC5) is aangevuld. Zie `development-summary.md`.
+- Story_015: gebouwd op 28 december 2026, nog te testen op toestel met een **nieuwe Android-build** (`expo-localization` is native). Geen databasewijziging. Loïc leest de Franse en Engelse teksten nog na. Zie `development-summary.md`.
+- Story_013: na Story_015 opnieuw vergeleken met de code. De taalkeuze is toegevoegd en de tekst is er in drie talen.

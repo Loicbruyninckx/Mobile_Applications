@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useLanguage } from '../hooks/useLanguage';
 import { createThemedStyles, useColors, useIsLargeText } from '../hooks/useTheme';
 import { Card } from './primitives/Card';
 import { Icon, type IconName } from './primitives/Icon';
@@ -28,10 +29,11 @@ export function ChoiceCard({
   onPress,
   testID,
 }: ChoiceCardProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
   const isLargeText = useIsLargeText();
-  const accessibilityLabel = [title, subtitle, selected ? 'gekozen' : undefined, actionLabel].filter((part) => part !== undefined).join(', ');
+  const accessibilityLabel = [title, subtitle, selected ? t('common.chosen') : undefined, actionLabel].filter((part) => part !== undefined).join(', ');
 
   const action = (selected || actionLabel !== undefined) && (
     <Row gap="sm">

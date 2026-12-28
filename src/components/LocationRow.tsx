@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useLanguage } from '../hooks/useLanguage';
+import type { Message } from '../i18n';
+import { toMessage } from '../i18n/AppError';
 import { useColors, useIsLargeText } from '../hooks/useTheme';
 import type { RatingLocation } from '../types/Location';
 import { ErrorText } from './primitives/ErrorText';
@@ -17,17 +20,18 @@ interface LocationRowProps {
 
 /** De plaatsnaam met "Open in kaart" onder een rating in de feed en in Mijn ratings (Story_005, AC6 en AC7). */
 export function LocationRow({ location, onOpenMap, testID }: LocationRowProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
-  const [error, setError] = useState<string | undefined>();
+  const [error, setError] = useState<Message | undefined>();
 
   const handleOpen = () => {
     setError(undefined);
-    onOpenMap(location).catch((e: unknown) => setError(e instanceof Error ? e.message : undefined));
+    onOpenMap(location).catch((e: unknown) => setError(toMessage(e, 'errors.mapOpen')));
   };
 
   const link = (
-    <TextLink label="Open in kaart" onPress={handleOpen} testID={testID !== undefined ? `${testID}-open` : undefined} />
+    <TextLink label={t('location.openMap')} onPress={handleOpen} testID={testID !== undefined ? `${testID}-open` : undefined} />
   );
 
   return (
@@ -35,12 +39,12 @@ export function LocationRow({ location, onOpenMap, testID }: LocationRowProps) {
       <Row gap="sm">
         <Icon name="location-outline" size={20} color={colors.textSecondary} />
         <Stack flex={1}>
-          <Text color={colors.textSecondary}>{location.label ?? 'Locatie'}</Text>
+          <Text color={colors.textSecondary}>{location.label ?? t('location.place')}</Text>
         </Stack>
         {!isLargeText && link}
       </Row>
       {isLargeText && link}
-      {error !== undefined && <ErrorText>{error}</ErrorText>}
+      {error !== undefined && <ErrorText>{t(error)}</ErrorText>}
     </Stack>
   );
 }

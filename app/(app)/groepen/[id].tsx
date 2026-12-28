@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { countKey, type Message } from '../../../src/i18n';
+import { toMessage } from '../../../src/i18n/AppError';
+import { useLanguage } from '../../../src/hooks/useLanguage';
 import { getGroup, getGroupMembers, toGroupQrText } from '../../../src/services/groupService';
 import { copyToClipboard } from '../../../src/services/clipboardService';
 import { useAuthStore } from '../../../src/state/useAuthStore';
@@ -25,7 +28,7 @@ import type { Group } from '../../../src/types/Group';
 import type { GroupMemberWithProfile } from '../../../src/types/GroupMember';
 
 interface ToastState {
-  message: string;
+  message: Message;
   variant: 'success' | 'error';
 }
 
@@ -44,6 +47,7 @@ function handleAndroidBack() {
 }
 
 export default function GroepsdetailScreen() {
+  const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
   /** Bij grote letters staat "Kopieer" onder de code, anders past de tekst niet (review N53). */
@@ -53,7 +57,7 @@ export default function GroepsdetailScreen() {
 
   const [group, setGroup] = useState<Group | undefined>();
   const [members, setMembers] = useState<GroupMemberWithProfile[] | undefined>();
-  const [error, setError] = useState<string | undefined>();
+  const [error, setError] = useState<Message | undefined>();
   const [toast, setToast] = useState<ToastState | undefined>();
 
   const load = useCallback(() => {
@@ -63,7 +67,7 @@ export default function GroepsdetailScreen() {
         setGroup(loadedGroup);
         setMembers(loadedMembers);
       })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Laden mislukt.'));
+      .catch((e: unknown) => setError(toMessage(e, 'errors.loadFailed')));
   }, [id]);
 
   useFocusEffect(load);
@@ -80,8 +84,8 @@ export default function GroepsdetailScreen() {
     const copied = await copyToClipboard(group.inviteCode);
     setToast(
       copied
-        ? { message: 'Code gekopieerd! Stuur hem naar je vrienden.', variant: 'success' }
-        : { message: `Kopiëren lukte niet. De code is ${group.inviteCode}.`, variant: 'error' },
+        ? { message: { key: 'group.copied' }, variant: 'success' }
+        : { message: { key: 'group.copyFailed', values: { code: group.inviteCode } }, variant: 'error' },
     );
   };
 
@@ -91,9 +95,9 @@ export default function GroepsdetailScreen() {
         <Stack gap="lg">
           <BackButton onPress={goBack} testID="group-back" />
           <EmptyState
-            title="Groep niet gevonden"
-            description={error}
-            action={<StyledButton label="Opnieuw proberen" onPress={load} />}
+            title={t('group.notFound')}
+            description={t(error)}
+            action={<StyledButton label={t('common.retry')} onPress={load} />}
           />
         </Stack>
       </Screen>
@@ -119,33 +123,33 @@ export default function GroepsdetailScreen() {
               <Row gap="md" justify="space-between">
                 <Stack flex={1}>
                   <Text size="xl" weight="bold">{group.name}</Text>
-                  <Text color={colors.textSecondary}>{memberCount === 1 ? '1 lid' : `${memberCount} leden`}</Text>
+                  <Text color={colors.textSecondary}>{t(countKey('members', memberCount), { number: memberCount })}</Text>
                 </Stack>
-                <AvatarStack names={members.map((member) => member.username)} />
+                <AvatarStack names={members.map((member) => member.username ?? t('common.unknown'))} />
               </Row>
 
               <Card variant="dashed">
                 <Stack gap="md" padding="lg">
                   <CodeRow gap="md">
                     <Stack flex={isLargeText ? undefined : 1}>
-                      <Text color={colors.textSecondary}>Nodig vrienden uit met</Text>
+                      <Text color={colors.textSecondary}>{t('group.inviteWith')}</Text>
                       <Text size="xl" weight="bold" color={colors.accent}>
                         {group.inviteCode.split('').join(' ')}
                       </Text>
                     </Stack>
-                    <StyledButton label="Kopieer" onPress={handleCopy} testID="copy-code-button" />
+                    <StyledButton label={t('group.copy')} onPress={handleCopy} testID="copy-code-button" />
                   </CodeRow>
                   <Row justify="center">
                     <GroupQrCode value={toGroupQrText(group.inviteCode)} groupName={group.name} testID="group-qr" />
                   </Row>
                   <Text size="sm" color={colors.textSecondary}>
-                    Laat vrienden deze QR-code scannen bij Groepen in de Android-app, of laat ze de code intypen.
+                    {t('group.qrInfo')}
                   </Text>
                 </Stack>
               </Card>
 
               <Stack gap="sm">
-                <Text size="lg" weight="bold" font="display">Leden</Text>
+                <Text size="lg" weight="bold" font="display">{t('group.members')}</Text>
                 {members.map((member) => (
                   <Stack key={member.userId}>
                     <MemberRow
@@ -163,7 +167,7 @@ export default function GroepsdetailScreen() {
         </Stack>
       </Screen>
 
-      <Toast visible={toast !== undefined} message={toast?.message ?? ''} variant={toast?.variant} testID="group-toast" />
+      <Toast visible={toast !== undefined} message={toast !== undefined ? t(toast.message) : ''} variant={toast?.variant} testID="group-toast" />
     </Stack>
   );
 }

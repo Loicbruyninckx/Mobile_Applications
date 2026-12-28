@@ -1,3 +1,5 @@
+import { useLanguage } from '../hooks/useLanguage';
+import type { TranslationKey } from '../i18n';
 import { useColors } from '../hooks/useTheme';
 import type { LocationStatus } from '../types/Location';
 import { Card } from './primitives/Card';
@@ -17,40 +19,25 @@ interface LocationFieldProps {
   testID: string;
 }
 
-/** Kiest de titel en de uitleg bij een toestand (Story_005, tabel in design hoofdstuk 3). */
-function getTexts(status: LocationStatus): { title?: string; description: string } {
-  switch (status.kind) {
-    case 'ask':
-      return {
-        title: 'Je groep ziet waar je bent.',
-        description: 'Je groep kan de exacte plek op een kaart openen. Wil je dat niet? Post dan gewoon verder.',
-      };
-    case 'loading':
-      return { description: 'Locatie ophalen…' };
-    case 'found':
-      return {
-        title: status.location.label ?? 'Locatie toegevoegd',
-        description: 'Je groep ziet waar je bent. Na het posten kan je de locatie niet meer verwijderen.',
-      };
-    case 'removed':
-      return { description: 'Geen locatie bij deze foto.' };
-    case 'denied':
-      return {
-        description:
-          'Geen toegang tot je locatie. Je kan gewoon posten zonder locatie. Toch delen? Sta locatie toe in je instellingen.',
-      };
-    case 'unavailable':
-      return { description: 'We vinden je locatie niet. Je kan gewoon posten zonder locatie.' };
-  }
-}
+/** De uitleg bij elke toestand (Story_005, tabel in design hoofdstuk 3). */
+const DESCRIPTIONS: Record<LocationStatus['kind'], TranslationKey> = {
+  ask: 'location.askText',
+  loading: 'location.loading',
+  found: 'location.addedText',
+  removed: 'location.removed',
+  denied: 'location.denied',
+  unavailable: 'location.unavailable',
+};
 
 /**
  * Het locatieblok onder de foto op Toevoegen: altijd de huidige toestand, met hoogstens één knop (Story_005, AC1 tot AC5).
  * Toont alleen wat het krijgt. Het scherm bewaart de toestand en roept de service op.
  */
 export function LocationField({ status, disabled = false, onAdd, onRemove, testID }: LocationFieldProps) {
+  const { t } = useLanguage();
   const colors = useColors();
-  const { title, description } = getTexts(status);
+  const foundTitle = status.kind === 'found' ? (status.location.label ?? t('location.added')) : undefined;
+  const title = status.kind === 'ask' ? t('location.askTitle') : foundTitle;
 
   return (
     <Card testID={`${testID}-status`}>
@@ -63,14 +50,14 @@ export function LocationField({ status, disabled = false, onAdd, onRemove, testI
           )}
           <Stack flex={1}>
             {title !== undefined && <Text weight="bold" announce>{title}</Text>}
-            <Text announce>{description}</Text>
+            <Text announce>{t(DESCRIPTIONS[status.kind])}</Text>
           </Stack>
         </Row>
         {status.kind === 'ask' && (
-          <StyledButton label="Locatie toevoegen" variant="secondary" onPress={onAdd} disabled={disabled} testID={`${testID}-add`} />
+          <StyledButton label={t('location.add')} variant="secondary" onPress={onAdd} disabled={disabled} testID={`${testID}-add`} />
         )}
         {status.kind === 'found' && (
-          <StyledButton label="Verwijder locatie" variant="secondary" onPress={onRemove} disabled={disabled} testID={`${testID}-remove`} />
+          <StyledButton label={t('location.remove')} variant="secondary" onPress={onRemove} disabled={disabled} testID={`${testID}-remove`} />
         )}
       </Stack>
     </Card>

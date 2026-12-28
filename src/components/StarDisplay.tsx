@@ -1,4 +1,5 @@
 import { View, StyleSheet } from 'react-native';
+import { useLanguage } from '../hooks/useLanguage';
 import { createThemedStyles, useColors } from '../hooks/useTheme';
 import { Icon } from './primitives/Icon';
 import { Text } from './primitives/Text';
@@ -13,6 +14,7 @@ interface StarDisplayProps {
 
 /** Toont een score als ster met een cijfer, dus nooit alleen met kleur (Story_014, BR-51). */
 export function StarDisplay({ score, variant = 'pill', size = 'md', testID }: StarDisplayProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
   const color = variant === 'pill' ? colors.onAccent : colors.accent;
@@ -23,7 +25,7 @@ export function StarDisplay({ score, variant = 'pill', size = 'md', testID }: St
       style={[styles.base, variant === 'pill' && styles.pill, variant === 'pill' && size === 'lg' && styles.pillLarge]}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`${text} van 5 sterren`}
+      accessibilityLabel={t('score.outOfFive', { score: text })}
       testID={testID}
     >
       <Icon name="star" size={size === 'lg' ? 22 : 18} color={color} />

@@ -93,6 +93,7 @@ before(async () => {
     entryPoints: [join(root, 'src/services/ratingService.ts')],
     outfile: outFile,
     bundle: true,
+    inject: [join(root, 'tests/support/dutch.ts')],
     platform: 'node',
     format: 'cjs',
     logLevel: 'error',

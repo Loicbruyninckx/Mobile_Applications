@@ -5,6 +5,7 @@
     "types": ["cypress", "node"],
     "moduleResolution": "node",
     "esModuleInterop": true,
+    "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
     "strict": true,

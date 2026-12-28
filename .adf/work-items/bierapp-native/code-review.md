@@ -741,3 +741,81 @@ De proef met 200 % gebruikt een tijdelijk aangepaste webexport. Ze bewijst niet 
 | N55 login | **Opgelost** | Bij grote letters is het glas weg. In Normaal op 100 % is login ongewijzigd |
 
 **Uitgevoerd:** tsc (alleen TS2307), unit tests 133 van 133, `node --test` 104 van 104, webexport, en schermafdrukken in een aparte browser op een eigen poort. Cypress is niet gedraaid, want de tester gebruikt het. De 200 % is nagebootst op web.
+
+
+## Story_015 en afronding van Story_013: Nederlands, Frans en Engels (deel 3)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** de niet-gecommitte wijzigingen, de drie vertaalbestanden volledig, en de webexport
+- **Advies:** **geslaagd met opmerkingen**. Los N56 en N57 best op vóór de commit
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N56 | Middel | **"Tes coordonnées" betekent in het Frans meestal "je contactgegevens".** In de privacytekst lijkt het zo dat de plaatsnaamdienst je adres of telefoonnummer krijgt | `src/i18n/fr.json`, `privacy.where.places` en `privacy.data.location` | "Il reçoit alors les coordonnées GPS de ta position." en "… : les coordonnées GPS et parfois un nom de lieu." |
+| N57 | Middel | **Een onbekend adres toont het Engelse standaardscherm van expo-router**, ook in het Nederlands en Frans: "Unmatched Route", "Page could not be found.", "Go back", "Sitemap". Dit bestond al, maar BR-56 vraagt dat alles vertaald is | `app/+not-found.tsx` ontbreekt | Maak dit scherm met `EmptyState` en een knop naar Home. NL: "Pagina niet gevonden" / "Dit adres bestaat niet." / "Naar Home". FR: "Page introuvable" / "Cette adresse n'existe pas." / "Vers l'accueil". EN: "Page not found" / "This address does not exist." / "Go to Home" |
+| N58 | Klein | **"le 1 févr. 2026" is fout Frans.** De eerste dag van de maand is "1er" | `src/i18n/index.ts`, `formatLocalDate` | Alleen in het Frans `.replace(/^1 /, '1er ')`. Pas de verwachting "1 janv. 2026" in `language.cy.ts` aan |
+| N59 | Klein | **Na een keuze op login is de focus weg.** De kaart sluit en op web gaat de focus naar de pagina zelf. Wie een toetsenbord gebruikt, begint opnieuw bovenaan. TalkBack is niet getest | `src/components/LanguagePicker.tsx`, `onPressOption` | Zet de focus terug op de taalknop |
+| N60 | Klein | **Bij 200 % valt "@ Ton café préféré" over de score** in de kaart op login. Het is versiering en de schermlezer slaat ze over | `src/components/LoginHero.tsx` | Zet score en label bij grote letters onder elkaar |
+| N61 | Klein | **"Saturday night" op zaterdag om 1 uur 's nachts** is voor Engelstaligen de avond erna | `src/i18n/en.json`, `time.night` | "Early {{day}}" |
+| N62 | Klein | **Minder natuurlijk Frans** | `src/i18n/fr.json` | `score.outOfFive`: "{{score}} étoiles sur 5", zoals bij de hotspot. `errors.emailInvalid`: "Cette adresse e-mail n'est pas valide." `errors.*Invalid`: "… un des champs n'est pas valide." `scan.aim`: "Pointe ton appareil photo vers le code QR de ton ami." |
+
+### Acceptatiecriteria van Story_015
+
+| Criterium | Oordeel |
+| --- | --- |
+| AC1, AC9 | In orde. Alleen de eerste toesteltaal telt, zoals BR-54 zegt. `nl-BE`, `fr-BE`, Duits, een lege lijst en een ongeldige of onleesbare waarde zijn getest. De taal wordt gelezen vóór het eerste scherm |
+| AC2, AC3 | In orde. Velden, vinkje, rating en staande meldingen blijven en wisselen mee. De keuze blijft na herladen, uitloggen en verwijderen |
+| AC4 | In orde: geen Nederlands gevonden in de code of op de bekeken schermen. N57 toont Engels |
+| AC5 | In orde, behalve N58. In het Frans is 0 enkelvoud |
+| AC6 | In orde. VERWIJDER, SUPPRIMER en DELETE komen uit één sleutel, ook in de privacytekst |
+| AC7 | In orde. Een sleutel weggehaald in een kopie buiten de repo: de test faalt voor elke taal apart. Voor Frans en Engels faalt ook tsc |
+| AC8 | In orde in de code en op web. TalkBack is niet getest |
+| AC10 | In orde |
+
+### Nagekeken en in orde
+
+- **Nederlandse teksten:** automatisch vergeleken met HEAD. Alleen de taalzinnen zijn nieuw, en "Je keuze blijft" werd "Je keuzes blijven", zoals in `design.md`.
+- **Aanspreking:** overal "tu" en "you". "Nous" is alleen de app zelf.
+- **Privacytekst (Story_013, AC5):** de taalkeuze klopt met `languageService.ts`. De drie talen zeggen hetzelfde, behalve N56.
+- **Vergelijken en bewaren:** de code vergelijkt op sleutels, niet op vertaalde tekst. Er gaat geen vertaalde tekst naar de database. "Onbekend" ontstaat pas op het scherm.
+- **Namen met `$t(...)` of `{{...}}`** worden letterlijk getoond.
+- **Zonder `Intl.PluralRules`** werkt i18next zonder crash en zonder melding in de console (nagebootst in Node, niet op Hermes).
+- **Pakketten:** alleen de drie toegelaten. `expo-localization` 16.0.1 is de versie van SDK 52. `locales` in `app.json` werkt daar alleen op iOS, zoals de summary zegt.
+- **Bestaande tests:** niet verzwakt. In `display.cy.ts` komt er één Tab bij voor de taalkeuze. `photo-service.test.mjs` controleert nu de letterlijke zin in plaats van een constante. Dat de zin over de camera op het scherm komt, bewaakt deze test niet meer.
+- **Schoolregels, README en CHANGELOG:** in orde.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de bekende TS2307 |
+| `npm run test:unit` en `node --test tests/*.test.mjs` | 187 van 187 en 104 van 104 |
+| `npx expo export -p web`, naar een tijdelijke map | Geslaagd |
+| `language`, `display` en `consent` in Cypress, op een kopie | 31, 28 en 10 geslaagd. De andere specs zijn niet gedraaid |
+| Schermafdrukken op 360 px | 12 schermen in het Frans en Engels, en in het Frans in Wit op zwart bij 200 % |
+
+De 200 % is nagebootst op web. De tabbalk is daarin niet te beoordelen, want de nabootsing negeert de grens van 1,2. Niet bekeken: het scanscherm, de camera- en locatiemeldingen op het scherm (alleen de teksten gelezen), Storybook en een toestel.
+
+### Hercontrole van N56 tot N62 (ronde 1)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** alleen de wijzigingen van deze ronde, in de code
+- **Advies:** **geslaagd**. Geen blokkerende punten en geen nieuwe bevindingen
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N56 "coordonnées GPS" | **Opgelost** | Op beide plaatsen in de Franse privacytekst |
+| N57 onbekend adres | **Opgelost** | `app/+not-found.tsx` gebruikt de primitives en vertaalde sleutels. De knop vervangt het adres, dus terug gaat niet opnieuw naar de fout. Wie niet ingelogd is, komt op login. Tests in drie talen en in zwart-wit |
+| N58 "1er" | **Opgelost** | Alleen in het Frans en alleen voor dag 1. 11 en 21 blijven gelijk, met een test |
+| N59 focus op login | **Opgelost op web** | De focus gaat naar de taalknop en die blijft met Tab bereikbaar. De titel van "Account verwijderen?" gebruikt dezelfde functie en werkt nog zoals voorheen. TalkBack is niet getest |
+| N60 login bij grote letters | **Opgelost** | Score en label staan onder elkaar in de gewone opbouw, dus ze kunnen niet meer overlappen. Op 100 % blijven de stijlen gelijk |
+| N61 "Early Saturday" | **Opgelost** | Met een test |
+| N62 Frans | **Opgelost** | De voorgestelde teksten zijn overgenomen |
+
+**Uitgevoerd:** tsc (alleen TS2307), unit tests 191 van 191, `node --test` 104 van 104, en de webexport. Er is geen browser of Cypress gestart, want de tester gebruikt die. De nieuwe Cypress-tests zijn gelezen, niet gedraaid. Geen bestaande test is verzwakt: "1 janv." werd "1er janv." door N58.

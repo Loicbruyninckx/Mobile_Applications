@@ -1,5 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { router } from 'expo-router';
+import type { Message } from '../../src/i18n';
+import { toMessage } from '../../src/i18n/AppError';
+import { useLanguage } from '../../src/hooks/useLanguage';
 import { getHomeData } from '../../src/services/homeService';
 import { openInMap } from '../../src/services/locationService';
 import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
@@ -24,10 +27,11 @@ import type { HomeData, HomeFeedRating } from '../../src/types/Home';
 type GroupFilter = 'all' | string;
 
 export default function HomeScreen() {
+  const { t } = useLanguage();
   const myUserId = useAuthStore((state) => state.user?.id);
   const myName = useAuthStore((state) => state.user?.username);
   const [data, setData] = useState<HomeData | undefined>();
-  const [error, setError] = useState<string | undefined>();
+  const [error, setError] = useState<Message | undefined>();
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<GroupFilter>('all');
   const requestId = useRef(0);
@@ -45,7 +49,7 @@ export default function HomeScreen() {
       })
       .catch((e: unknown) => {
         if (id !== requestId.current) return;
-        setError(e instanceof Error ? e.message : 'Laden mislukt.');
+        setError(toMessage(e, 'errors.loadFailed'));
       })
       .finally(() => {
         if (id === requestId.current) setRefreshing(false);
@@ -71,9 +75,9 @@ export default function HomeScreen() {
     if (visibleFeed.length === 0) {
       return (
         <EmptyState
-          title="Nog geen ratings"
-          description="Zodra iemand in je groep een bier raat, verschijnt het hier. Begin zelf!"
-          action={<StyledButton label="Rate een bier" onPress={() => router.navigate('/toevoegen')} testID="feed-add" />}
+          title={t('ratings.noneTitle')}
+          description={t('home.noFeedText')}
+          action={<StyledButton label={t('home.rateBeer')} onPress={() => router.navigate('/toevoegen')} testID="feed-add" />}
         />
       );
     }
@@ -98,9 +102,9 @@ export default function HomeScreen() {
     if (error !== undefined && data === undefined) {
       return (
         <EmptyState
-          title="Er ging iets mis"
-          description={error}
-          action={<StyledButton label="Opnieuw proberen" onPress={refresh} testID="feed-retry" />}
+          title={t('common.somethingWrong')}
+          description={t(error)}
+          action={<StyledButton label={t('common.retry')} onPress={refresh} testID="feed-retry" />}
         />
       );
     }
@@ -115,17 +119,17 @@ export default function HomeScreen() {
 
         {data.groups.length === 0 ? (
           <EmptyState
-            title="Je zit nog in geen groep"
-            description="Maak een groep met je vrienden of join er een met een code. Dan zie je hier wat zij drinken."
-            action={<StyledButton label="Naar groepen" onPress={() => router.navigate('/groepen')} testID="feed-to-groups" />}
+            title={t('home.noGroupTitle')}
+            description={t('home.noGroupText')}
+            action={<StyledButton label={t('home.toGroups')} onPress={() => router.navigate('/groepen')} testID="feed-to-groups" />}
           />
         ) : (
           <>
-            <HomeSection title="Toppers deze week" aside="in je groepen" testID="home-tops">
+            <HomeSection title={t('home.topTitle')} aside={t('home.topAside')} testID="home-tops">
               {data.topBeers.length === 0 ? (
                 <EmptyState
-                  title="Nog geen toppers deze week"
-                  description="Een bier komt hier zodra het minstens 2 keer geraten is. Tijd voor een pint?"
+                  title={t('home.noTopTitle')}
+                  description={t('home.noTopText')}
                 />
               ) : (
                 <Row gap="md" align="flex-start" scroll>
@@ -149,11 +153,11 @@ export default function HomeScreen() {
             )}
 
             <HomeSection
-              title="Recent"
+              title={t('home.recent')}
               aside={
                 <Row gap="sm" scroll>
                   <ChoiceChip
-                    label="Alles"
+                    label={t('home.all')}
                     variant="accent"
                     selected={filter === 'all'}
                     onPress={() => setFilter('all')}

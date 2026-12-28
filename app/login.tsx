@@ -1,5 +1,8 @@
 import { useState } from 'react';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import type { Message } from '../src/i18n';
+import { toMessage } from '../src/i18n/AppError';
+import { useLanguage } from '../src/hooks/useLanguage';
 import { useAuthStore } from '../src/state/useAuthStore';
 import { useRegisterFormStore } from '../src/state/useRegisterFormStore';
 import { Badge } from '../src/components/primitives/Badge';
@@ -11,6 +14,7 @@ import { Screen } from '../src/components/primitives/Screen';
 import { Stack } from '../src/components/primitives/Stack';
 import { Text } from '../src/components/primitives/Text';
 import { BackButton } from '../src/components/BackButton';
+import { LanguagePicker } from '../src/components/LanguagePicker';
 import { LoginHero } from '../src/components/LoginHero';
 import { StyledButton } from '../src/components/StyledButton';
 import { TextLink } from '../src/components/TextLink';
@@ -18,19 +22,18 @@ import { useColors } from '../src/hooks/useTheme';
 
 type Mode = 'login' | 'register';
 
-const CONSENT_ERROR = 'Ga eerst akkoord met de privacyverklaring om een account te maken.';
-
 /**
  * Inloggen en registreren. Met `?mode=register` begint het scherm bij registreren (Story_010, AC1).
  * Registreren kan alleen met een vinkje bij de privacyverklaring (Story_012, BR-41).
  */
 export default function LoginScreen() {
+  const { t } = useLanguage();
   const colors = useColors();
   const params = useLocalSearchParams<{ mode?: string }>();
   const [mode, setMode] = useState<Mode>(params.mode === 'register' ? 'register' : 'login');
   const { email, password, username, hasConsent, setValues, clear } = useRegisterFormStore();
-  const [error, setError] = useState('');
-  const [consentError, setConsentError] = useState('');
+  const [error, setError] = useState<Message | undefined>();
+  const [isConsentMissing, setIsConsentMissing] = useState(false);
   const { login, register, isLoading, isAuthenticated } = useAuthStore();
 
   if (isAuthenticated) return <Redirect href="/" />;
@@ -38,8 +41,8 @@ export default function LoginScreen() {
   const isRegister = mode === 'register';
 
   const clearErrors = () => {
-    setError('');
-    setConsentError('');
+    setError(undefined);
+    setIsConsentMissing(false);
   };
 
   /** Wisselt tussen inloggen en registreren, en maakt het formulier leeg (Story_012, AC5). */
@@ -61,7 +64,7 @@ export default function LoginScreen() {
 
   /** Zet het vinkje aan of uit. De melding erover klopt dan niet meer (Story_012). */
   const handleConsent = (checked: boolean) => {
-    setConsentError('');
+    setIsConsentMissing(false);
     setValues({ hasConsent: checked });
   };
 
@@ -69,11 +72,11 @@ export default function LoginScreen() {
   const handleSubmit = async () => {
     clearErrors();
     if (email.trim() === '' || password === '' || (isRegister && username.trim() === '')) {
-      setError('Vul alle velden in.');
+      setError({ key: 'errors.fieldsMissing' });
       return;
     }
     if (isRegister && !hasConsent) {
-      setConsentError(CONSENT_ERROR);
+      setIsConsentMissing(true);
       return;
     }
     try {
@@ -84,7 +87,7 @@ export default function LoginScreen() {
       }
       router.replace('/');
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Er ging iets mis. Probeer opnieuw.');
+      setError(toMessage(e, 'errors.general'));
     }
   };
 
@@ -92,82 +95,86 @@ export default function LoginScreen() {
     <Screen padding="lg" safeAreaBottom>
       <Stack flex={1} gap="lg" justify="space-between">
         <Stack gap="lg">
+          {/* Eén vaste plaats voor beide schermen. Zo blijft de taalknop dezelfde knop (Story_015, AC2). */}
+          <LanguagePicker>
+            {isRegister ? (
+              <BackButton onPress={switchMode} label={t('login.backToLogin')} />
+            ) : (
+              <Row gap="sm">
+                <Badge label="BIERAPP" />
+                <Text color={colors.textSecondary}>18+</Text>
+              </Row>
+            )}
+          </LanguagePicker>
           {isRegister ? (
             <>
-              <Row>
-                <BackButton onPress={switchMode} label="Terug naar inloggen" />
-              </Row>
               <Text size="xxl" weight="bold">
-                Join de <Text size="xxl" weight="bold" color={colors.accent}>crew.</Text>
+                {t('login.registerTitleStart')} <Text size="xxl" weight="bold" color={colors.accent}>{t('login.registerTitleAccent')}</Text>
               </Text>
             </>
           ) : (
             <>
-              <Row justify="space-between">
-                <Badge label="BIERAPP" />
-                <Text color={colors.textSecondary}>18+</Text>
-              </Row>
               <LoginHero />
               <Text size="xxl" weight="bold">
-                Wat drink jij{'\n'}
-                <Text size="xxl" weight="bold" color={colors.accent}>vanavond?</Text>
+                {t('login.titleStart')}{'\n'}
+                <Text size="xxl" weight="bold" color={colors.accent}>{t('login.titleAccent')}</Text>
               </Text>
             </>
           )}
 
           {isRegister && (
             <InputField
-              label="Gebruikersnaam"
+              label={t('login.username')}
               value={username}
               onChangeText={(text) => setValues({ username: text })}
-              placeholder="bv. loic_b"
+              placeholder={t('login.usernameExample')}
               testID="username-input"
             />
           )}
           <InputField
-            label="E-mailadres"
+            label={t('login.email')}
             value={email}
             onChangeText={(text) => setValues({ email: text })}
-            placeholder="naam@voorbeeld.be"
+            placeholder={t('login.emailExample')}
             keyboardType="email-address"
             testID="email-input"
           />
           <InputField
-            label="Wachtwoord"
+            label={t('login.password')}
             value={password}
             onChangeText={(text) => setValues({ password: text })}
-            placeholder={isRegister ? 'minstens 6 tekens' : '••••••••'}
+            placeholder={isRegister ? t('login.passwordHint') : '••••••••'}
             secureTextEntry
             testID="password-input"
           />
           {isRegister && (
             <Stack>
               <Checkbox
-                label="Ik ga akkoord met de privacyverklaring"
+                label={t('login.consent')}
                 checked={hasConsent}
                 onChange={handleConsent}
                 testID="consent-checkbox"
               />
-              {consentError !== '' && (
-                <ErrorText testID="consent-error">{consentError}</ErrorText>
+              {isConsentMissing && (
+                <ErrorText testID="consent-error">{t('login.consentMissing')}</ErrorText>
               )}
-              <TextLink prefix="Lees onze" label="privacyverklaring" onPress={openPrivacy} testID="privacy-link" />
+              <TextLink prefix={t('login.readOur')} label={t('login.privacyLink')} onPress={openPrivacy} testID="privacy-link" />
             </Stack>
           )}
-          {error !== '' && <ErrorText testID="login-error">{error}</ErrorText>}
+          {error !== undefined && <ErrorText testID="login-error">{t(error)}</ErrorText>}
         </Stack>
 
         <Stack gap="sm">
           <StyledButton
-            label={isRegister ? 'Account maken' : 'Inloggen'}
+            label={isRegister ? t('login.createAccount') : t('login.login')}
             onPress={handleSubmit}
             isLoading={isLoading}
             size="lg"
             testID={isRegister ? 'register-button' : 'login-button'}
           />
           <TextLink
-            prefix={isRegister ? 'Al een account?' : 'Nieuw hier?'}
-            label={isRegister ? 'Inloggen' : 'Maak een account'}
+            prefix={isRegister ? t('login.haveAccount') : t('login.newHere')}
+            label={isRegister ? t('login.login') : t('login.makeAccount')}
             onPress={switchMode}
             testID="switch-mode-button"
           />

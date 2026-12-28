@@ -1,5 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { router } from 'expo-router';
+import { countKey, type Message } from '../../src/i18n';
+import { toMessage } from '../../src/i18n/AppError';
+import { useLanguage } from '../../src/hooks/useLanguage';
 import { openInMap } from '../../src/services/locationService';
 import { getMyRatings } from '../../src/services/ratingService';
 import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
@@ -17,11 +20,6 @@ import { SegmentedControl, type SegmentOption } from '../../src/components/Segme
 import type { MyRating, RatingWithDetails } from '../../src/types/Rating';
 
 type SortOrder = 'score' | 'recent';
-
-const SORT_OPTIONS: SegmentOption<SortOrder>[] = [
-  { value: 'score', label: 'Hoogste score' },
-  { value: 'recent', label: 'Recentst' },
-];
 
 const SKELETON_COUNT = 4;
 
@@ -49,16 +47,22 @@ function matches(rating: RatingWithDetails, term: string): boolean {
 }
 
 export default function MijnRatingsScreen() {
+  const { t } = useLanguage();
   const [ratings, setRatings] = useState<MyRating[] | undefined>();
-  const [error, setError] = useState<string | undefined>();
+  const [error, setError] = useState<Message | undefined>();
   const [sortOrder, setSortOrder] = useState<SortOrder>('score');
   const [query, setQuery] = useState('');
+
+  const sortOptions: SegmentOption<SortOrder>[] = [
+    { value: 'score', label: t('ratings.sortScore') },
+    { value: 'recent', label: t('ratings.sortRecent') },
+  ];
 
   const load = useCallback(() => {
     setError(undefined);
     getMyRatings()
       .then(setRatings)
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : 'Laden mislukt.'));
+      .catch((e: unknown) => setError(toMessage(e, 'errors.loadFailed')));
   }, []);
 
   useLoadOnFocus(load);
@@ -74,9 +78,9 @@ export default function MijnRatingsScreen() {
     if (error !== undefined && ratings === undefined) {
       return (
         <EmptyState
-          title="Er ging iets mis"
-          description={error}
-          action={<StyledButton label="Opnieuw proberen" onPress={load} testID="ratings-retry" />}
+          title={t('common.somethingWrong')}
+          description={t(error)}
+          action={<StyledButton label={t('common.retry')} onPress={load} testID="ratings-retry" />}
         />
       );
     }
@@ -94,17 +98,17 @@ export default function MijnRatingsScreen() {
     if (ratings.length === 0) {
       return (
         <EmptyState
-          title="Nog geen ratings"
-          description="Rate je eerste bier, dan verschijnt het hier. Zo vergeet je nooit meer wat je lekker vond."
+          title={t('ratings.noneTitle')}
+          description={t('ratings.noneText')}
           action={
-            <StyledButton label="Rate je eerste bier" onPress={() => router.navigate('/toevoegen')} testID="ratings-empty-add" />
+            <StyledButton label={t('ratings.rateFirst')} onPress={() => router.navigate('/toevoegen')} testID="ratings-empty-add" />
           }
         />
       );
     }
 
     if (visibleRatings.length === 0) {
-      return <EmptyState title="Geen resultaten" description={`Niets gevonden voor “${query.trim()}”.`} />;
+      return <EmptyState title={t('ratings.noResultTitle')} description={t('ratings.noResultText', { query: query.trim() })} />;
     }
 
     const byScoreOrder = sortOrder === 'score';
@@ -129,22 +133,22 @@ export default function MijnRatingsScreen() {
     <Screen padding="lg">
       <Stack gap="lg">
         <Row justify="space-between" gap="md" wrap>
-          <Text size="xl" weight="bold">Mijn top</Text>
+          <Text size="xl" weight="bold">{t('ratings.title')}</Text>
           {ratings !== undefined && ratings.length > 0 && (
-            <Tag label={ratings.length === 1 ? '1 bier' : `${ratings.length} bieren`} />
+            <Tag label={t(countKey('beers', ratings.length), { number: ratings.length })} />
           )}
         </Row>
         {ratings !== undefined && ratings.length > 0 && (
           <Stack gap="md">
-            <SegmentedControl options={SORT_OPTIONS} value={sortOrder} onChange={setSortOrder} testID="ratings-sort" />
+            <SegmentedControl options={sortOptions} value={sortOrder} onChange={setSortOrder} testID="ratings-sort" />
             <InputField
-              label="Zoeken"
+              label={t('ratings.search')}
               showLabel={false}
               variant="pill"
               icon="search"
               value={query}
               onChangeText={setQuery}
-              placeholder="Zoek in je ratings…"
+              placeholder={t('ratings.searchHint')}
               testID="ratings-search"
             />
           </Stack>

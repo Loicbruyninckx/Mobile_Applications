@@ -1,12 +1,13 @@
-# Zelf testen op je gsm: taak 1 en 2, en deel 1 en 2
+# Zelf testen op je gsm: taak 1 en 2, en deel 1 tot 3
 
 Vul bij elke test **ok** of **fout** in, met kort wat je zag. Geef je antwoorden daarna aan de rol `adf-testing`, die verwerkt ze in `test-results.md`.
 
 ## Vooraf
 
 - [ ] De app staat op je gsm en je hebt een testaccount.
+- [ ] **Maak en installeer eerst een nieuwe build** (development en preview). De talen gebruiken `expo-localization`, en dat is native code. Een build van vóór deel 3 start met deze code niet.
 - [ ] Development build: start `npx expo start --dev-client`. Zit je op eduroam, gebruik dan je hotspot of `--tunnel`.
-- [ ] Voor test 3 en 10 heb je de preview-build nodig: `eas build -p android --profile preview`. Een development build haalt de code van je computer en start dus niet in vliegtuigmodus.
+- [ ] Voor test 3, 10, 64, 69 en 70 heb je de preview-build nodig: `eas build -p android --profile preview`. Een development build haalt de code van je computer en start dus niet in vliegtuigmodus.
 
 Toestel en Android-versie: ....................
 
@@ -55,6 +56,23 @@ Test 13 tot 59 staan in `test-results.md`. Gebruik voor test 60 een nieuw wegwer
 | 66 | Zet de letters van je gsm op de grootste stand en ga door elk scherm, ook login, "Nieuw bier" en een groep | Geen afgekapte tekst en elke knop is bereikbaar | |
 | 67 | Zet TalkBack aan en ga door Instellingen | Je hoort elke knop en elke keuze, en welke gekozen is | |
 | 68 | Laat iemand de QR-code van een groep scannen in elke weergave. Bekijk ook het scanscherm in beide zwart-witmodi | De code wordt herkend en alles op het scanscherm is leesbaar | |
+
+## Deel 3: Nederlands, Frans en Engels
+
+Een keuze in de app gaat altijd voor op de taal van je gsm. Wis voor test 69 dus telkens eerst de app-gegevens (Android: app-info, Opslag).
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 69 | **Preview-build.** Zet je gsm in het Frans, wis de app-gegevens en open de app. Herhaal met Nederlands, Engels en Duits | De app start in de taal van je gsm, en bij Duits in het Engels. Er flitst nooit eerst een andere taal | |
+| 70 | **Preview-build.** Gsm in het Nederlands. Kies Engels in de app, veeg ze weg en open ze opnieuw. Log daarna uit | Meteen Engels, zonder flits, en ook op login | |
+| 71 | Vul registreren half in, zet het vinkje aan en wissel op dat scherm van taal | Alle tekst wisselt meteen. De velden en het vinkje blijven staan | |
+| 72 | Wissel in Instellingen van taal en druk op de Android-terugknop. Doe daarna hetzelfde met de pijl | Je komt op Profiel, in de nieuwe taal, en de tabbalk ook | |
+| 73 | App in het Frans, gsm in het Nederlands. Trek in de app-info de toestemming voor camera en locatie in. Maak een foto, voeg je locatie toe en scan een QR-code. Weiger telkens, en weiger daarna nog eens | Het venster van Android zelf is Nederlands, dat hoort zo. De uitleg van de app is Frans, met een knop "Ouvrir les paramètres". Herhaal kort in het Engels | |
+| 74 | Zet vliegtuigmodus aan in het Frans en in het Engels, en probeer een rating te posten | De offline melding en de foutmelding staan in de gekozen taal | |
+| 75 | Tik in het Frans op Profil op "Supprimer le compte" en typ VERWIJDER, en daarna SUPPRIMER. **Tik niet op de knop**, maar annuleer. In het Engels is het DELETE | De knop gaat alleen aan bij het woord dat op het scherm staat | |
+| 76 | Zet TalkBack aan en ga in het Frans en in het Engels door login, de tabbalk, een rating met sterren en Instellingen | Elke knop heeft een naam in de gekozen taal, zonder Nederlands. Na een keuze op login blijf je bij de taalknop. Noteer of de stem de tekst verstaanbaar uitspreekt: TalkBack kan de stem van je gsm-taal gebruiken | |
+| 77 | Zet de letters van je gsm op de grootste stand en de app in het Frans. Bekijk login en registreren (het vakje "J'accepte la déclaration de confidentialité"), de tabbalk ("Noter une bière"), Groupes, Paramètres, de fout over de locatie, "Supprimer le compte" en de privacyverklaring | Geen afgekapte of overlappende tekst, en elke knop is bereikbaar | |
+| 78 | Bekijk in het Frans en Engels de datums bij je groep, de tijd in de feed en een score met een komma | Frans: "23 déc. 2026" en 4,5. Engels: "23 Dec 2026" en 4.5. Geen Nederlandse maanden | |
 
 ## Gaat er iets mis?
 

@@ -6,7 +6,8 @@ export interface GroupMember {
 
 export interface GroupMemberWithProfile {
   userId: string;
-  username: string;
+  /** Ontbreekt als het profiel niet te lezen is. Het scherm toont dan "Onbekend". */
+  username?: string;
   avatarUrl?: string;
   joinedAt: string;
 }

@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useLanguage } from '../hooks/useLanguage';
 import { usePhotoFallback } from '../hooks/usePhotoFallback';
 import { createThemedStyles, useColors, useIsLargeText } from '../hooks/useTheme';
 import { formatDate } from '../utils/formatDate';
@@ -32,6 +33,7 @@ function subtitle(rating: RatingWithDetails, showDate: boolean): string {
 
 /** Een van je eigen ratings, groot (`hero`) of als rij. Bij grote letters staat de score onder de tekst (Story_014, AC7). */
 export function RatingCard({ rating, rank, variant = 'row', showDate = false, onOpenMap, testID }: RatingCardProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
   const isLargeText = useIsLargeText();
@@ -47,7 +49,7 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, on
   const detailsText = details !== '' && <Text color={colors.textSecondary}>{details}</Text>;
   const review = rating.review !== undefined && (
     <Text color={colors.textSecondary} testID={childID('review')}>
-      “{rating.review}”
+      {t('common.quote', { text: rating.review })}
     </Text>
   );
 
@@ -57,7 +59,7 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, on
 
   const photoProps = {
     uri: photo.uri,
-    accessibilityLabel: `Foto van ${rating.beer.name}`,
+    accessibilityLabel: t('ratings.photoOf', { beer: rating.beer.name }),
     onError: photo.onError,
     testID: childID('photo'),
   };

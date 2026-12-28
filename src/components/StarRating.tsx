@@ -1,4 +1,6 @@
 import { StyleSheet, View } from 'react-native';
+import { useLanguage } from '../hooks/useLanguage';
+import { countKey } from '../i18n';
 import { createThemedStyles, useColors } from '../hooks/useTheme';
 import type { Score } from '../types/Rating';
 import { radioKeys } from '../utils/radioKeys';
@@ -6,14 +8,6 @@ import { FocusPressable } from './primitives/FocusPressable';
 import { Text } from './primitives/Text';
 
 const SCORES: Score[] = [1, 2, 3, 4, 5];
-
-export const SCORE_LABELS: Record<Score, string> = {
-  1: 'Niet lekker',
-  2: 'Matig',
-  3: 'Oké',
-  4: 'Heel goed',
-  5: 'Top!',
-};
 
 interface StarRatingProps {
   value?: Score;
@@ -23,11 +17,12 @@ interface StarRatingProps {
 
 /** Geeft een score van 1 tot 5. Elk vak toont zijn cijfer, en het scherm toont de score ook in woorden (Story_014, BR-51). */
 export function StarRating({ value, onChange, testID }: StarRatingProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
 
   return (
-    <View style={styles.row} role="radiogroup" aria-label="Score" {...radioKeys(SCORES, value, onChange)}>
+    <View style={styles.row} role="radiogroup" aria-label={t('score.label')} {...radioKeys(SCORES, value, onChange)}>
       {SCORES.map((score) => {
         const filled = value !== undefined && score <= value;
         const chosen = score === value;
@@ -39,7 +34,7 @@ export function StarRating({ value, onChange, testID }: StarRatingProps) {
             style={[styles.button, filled ? styles.filled : styles.empty, chosen && styles.chosen]}
             role="radio"
             aria-checked={chosen}
-            aria-label={score === 1 ? '1 ster' : `${score} sterren`}
+            aria-label={t(countKey('stars', score), { number: score })}
             testID={testID !== undefined ? `${testID}-${score}` : undefined}
           >
             <View testID={filled && testID !== undefined ? `${testID}-${score}-filled` : undefined}>

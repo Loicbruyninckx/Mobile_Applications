@@ -88,6 +88,7 @@ before(async () => {
     stdin: { contents: `export { deleteAccount } from './src/services/accountService';`, resolveDir: root },
     outfile: outFile,
     bundle: true,
+    inject: [join(root, 'tests/support/dutch.ts')],
     platform: 'node',
     format: 'cjs',
     logLevel: 'error',

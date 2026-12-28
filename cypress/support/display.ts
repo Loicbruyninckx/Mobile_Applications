@@ -72,12 +72,14 @@ export function expectOnlyBlackAndWhite() {
 }
 
 /** Drukt echt op een toets, via de browser zelf. Alleen zo verplaatst Tab de focus zoals bij een gebruiker. */
-export function pressKey(key: 'Tab' | 'ArrowDown' | 'ArrowUp' | ' ') {
-  const codes = { Tab: ['Tab', 9], ArrowDown: ['ArrowDown', 40], ArrowUp: ['ArrowUp', 38], ' ': ['Space', 32] } as const;
+export function pressKey(key: 'Tab' | 'ArrowDown' | 'ArrowUp' | 'Enter' | ' ') {
+  const codes = { Tab: ['Tab', 9], ArrowDown: ['ArrowDown', 40], ArrowUp: ['ArrowUp', 38], Enter: ['Enter', 13], ' ': ['Space', 32] } as const;
   const [code, windowsVirtualKeyCode] = codes[key];
   cy.log(`toets ${code}`);
-  ['rawKeyDown', 'keyUp'].forEach((type) => {
-    const params = { type, key, code, windowsVirtualKeyCode };
+  // Alleen met `text` klikt Enter op een knop, zoals bij een gebruiker.
+  const text = key === 'Enter' ? '\r' : undefined;
+  [text === undefined ? 'rawKeyDown' : 'keyDown', 'keyUp'].forEach((type) => {
+    const params = { type, key, code, windowsVirtualKeyCode, ...(type === 'keyDown' ? { text } : {}) };
     cy.then(() => Cypress.automation('remote:debugger:protocol', { command: 'Input.dispatchKeyEvent', params }));
   });
 }

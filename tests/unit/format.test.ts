@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { changeLanguage, formatLocalDate, formatNumber, type Language } from '../../src/i18n';
 import { formatDate, formatDayPart, formatTimeAgo } from '../../src/utils/formatDate';
 import { formatScore } from '../../src/utils/formatScore';
 
@@ -14,6 +15,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  changeLanguage('nl');
   vi.useRealTimers();
 });
 
@@ -73,5 +75,47 @@ describe('formatScore', () => {
     [0, '0'],
   ])('%d wordt "%s"', (score, expected) => {
     expect(formatScore(score)).toBe(expected);
+  });
+});
+
+describe('in het Frans en het Engels (Story_015, AC5)', () => {
+  it.each<[Language, string, string, string[], string]>([
+    ['nl', '4,5', '23 dec 2026', ['net', '5 min', '3 u', 'gisteren', '2 d'], 'Woensdagavond'],
+    ['fr', '4,5', '23 déc. 2026', ["à l'instant", '5 min', '3 h', 'hier', '2 j'], 'Mercredi soir'],
+    ['en', '4.5', '23 Dec 2026', ['just now', '5 min', '3 h', 'yesterday', '2 d'], 'Wednesday evening'],
+  ])('in %s kloppen score, datum, tijd en dagdeel', (language, score, date, times, dayPart) => {
+    changeLanguage(language);
+    expect(formatScore(4.5)).toBe(score);
+    expect(formatNumber(9.5)).toBe(score.replace('4', '9'));
+    expect(formatDate(NOW.toISOString())).toBe(date);
+    const ago = [0, 5 * MINUTE, 3 * HOUR, DAY, 2 * DAY];
+    expect(ago.map((ms) => formatTimeAgo(new Date(NOW.getTime() - ms).toISOString()))).toEqual(times);
+    expect(formatDayPart(new Date(2026, 11, 23, 20))).toBe(dayPart);
+  });
+
+  it('de eerste dag van de maand is "1er" in het Frans, en alleen daar (review N58)', () => {
+    const dates = [new Date(2026, 1, 1), new Date(2026, 1, 11), new Date(2026, 1, 21)];
+    changeLanguage('fr');
+    expect(dates.map((date) => formatLocalDate(date, 'short'))).toEqual(['1er févr. 2026', '11 févr. 2026', '21 févr. 2026']);
+    changeLanguage('en');
+    expect(formatLocalDate(dates[0] ?? NOW, 'short')).toBe('1 Feb 2026');
+  });
+
+  it.each<[Language, string]>([
+    ['nl', 'Zaterdagnacht'],
+    ['fr', 'Samedi dans la nuit'],
+    ['en', 'Early Saturday'],
+  ])('zaterdag om 1 uur is in %s "%s" (review N61)', (language, expected) => {
+    changeLanguage(language);
+    expect(formatDayPart(new Date(2026, 11, 26, 1))).toBe(expected);
+  });
+
+  it.each<[Language, string]>([
+    ['nl', '28 december 2026'],
+    ['fr', '28 décembre 2026'],
+    ['en', '28 December 2026'],
+  ])('de versiedatum in %s is "%s"', (language, expected) => {
+    changeLanguage(language);
+    expect(formatLocalDate(new Date(2026, 11, 28), 'long')).toBe(expected);
   });
 });

@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
+import type { Message } from '../../src/i18n';
+import { toMessage } from '../../src/i18n/AppError';
+import { useLanguage } from '../../src/hooks/useLanguage';
 import { deleteAccount } from '../../src/services';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { Avatar } from '../../src/components/primitives/Avatar';
@@ -20,18 +23,19 @@ import { useColors } from '../../src/hooks/useTheme';
 
 /** Toont de eigen gegevens, met de naam wijzigen (Story_008), de instellingen (Story_014), de privacyverklaring (Story_010), uitloggen en het account verwijderen (Story_009). */
 export default function ProfielScreen() {
+  const { t } = useLanguage();
   const colors = useColors();
   const { user, logout, updateUsername, clearUser, isLoading } = useAuthStore();
-  const [logoutError, setLogoutError] = useState<string | undefined>();
+  const [logoutError, setLogoutError] = useState<Message | undefined>();
 
   /** De naam in het veld. `undefined` betekent dat het veld dicht is. */
   const [newUsername, setNewUsername] = useState<string | undefined>();
-  const [usernameError, setUsernameError] = useState<string | undefined>();
+  const [usernameError, setUsernameError] = useState<Message | undefined>();
   const [isSaving, setIsSaving] = useState(false);
-  const [toast, setToast] = useState<string | undefined>();
+  const [toast, setToast] = useState<Message | undefined>();
 
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
-  const [deleteError, setDeleteError] = useState<string | undefined>();
+  const [deleteError, setDeleteError] = useState<Message | undefined>();
   const [isDeleting, setIsDeleting] = useState(false);
   /** Hetzelfde als `isDeleting`, maar ook te lezen op het moment dat de gebruiker van tab wisselt. */
   const isDeletingRef = useRef(false);
@@ -72,9 +76,9 @@ export default function ProfielScreen() {
     try {
       await updateUsername(newUsername);
       closeUsernameForm();
-      setToast('Je gebruikersnaam is aangepast.');
+      setToast({ key: 'profile.usernameSaved' });
     } catch (e) {
-      setUsernameError(e instanceof Error ? e.message : 'Opslaan mislukt. Probeer opnieuw.');
+      setUsernameError(toMessage(e, 'errors.saveFailed'));
     } finally {
       setIsSaving(false);
     }
@@ -86,7 +90,7 @@ export default function ProfielScreen() {
     try {
       await logout();
     } catch (e) {
-      setLogoutError(e instanceof Error ? e.message : 'Uitloggen is mislukt. Probeer opnieuw.');
+      setLogoutError(toMessage(e, 'errors.logoutFailed'));
     }
   };
 
@@ -100,7 +104,7 @@ export default function ProfielScreen() {
       await deleteAccount();
       clearUser();
     } catch (e) {
-      setDeleteError(e instanceof Error ? e.message : 'Verwijderen is mislukt. Probeer opnieuw.');
+      setDeleteError(toMessage(e, 'errors.deleteFailed'));
     } finally {
       isDeletingRef.current = false;
       setIsDeleting(false);
@@ -109,7 +113,7 @@ export default function ProfielScreen() {
 
   if (isConfirmingDelete) {
     return (
-      <DeleteAccountConfirm onConfirm={handleDelete} onCancel={closeDelete} isDeleting={isDeleting} error={deleteError} />
+      <DeleteAccountConfirm onConfirm={handleDelete} onCancel={closeDelete} isDeleting={isDeleting} error={deleteError && t(deleteError)} />
     );
   }
 
@@ -122,7 +126,7 @@ export default function ProfielScreen() {
               <Row justify="flex-end">
                 <BackButton
                   icon="settings-outline"
-                  label="Instellingen"
+                  label={t('profile.settings')}
                   onPress={() => router.navigate('/instellingen')}
                   testID="settings-button"
                 />
@@ -135,8 +139,8 @@ export default function ProfielScreen() {
                 </Stack>
                 {newUsername === undefined && (
                   <StyledButton
-                    label="Wijzig"
-                    accessibilityLabel="Wijzig gebruikersnaam"
+                    label={t('common.change')}
+                    accessibilityLabel={t('profile.changeUsername')}
                     variant="secondary"
                     onPress={() => setNewUsername(user.username)}
                     testID="username-edit"
@@ -146,19 +150,19 @@ export default function ProfielScreen() {
               {newUsername !== undefined && (
                 <Card highlighted>
                   <Stack gap="md" padding="lg">
-                    <Text size="lg" weight="bold" font="display">Gebruikersnaam wijzigen</Text>
+                    <Text size="lg" weight="bold" font="display">{t('profile.usernameTitle')}</Text>
                     {/* Geen maxLength: anders wordt een te lange naam stil afgeknipt (design.md, Story_008). */}
                     <InputField
-                      label="Gebruikersnaam"
+                      label={t('login.username')}
                       value={newUsername}
                       onChangeText={setNewUsername}
-                      error={usernameError}
+                      error={usernameError && t(usernameError)}
                       testID="profile-username-input"
                     />
-                    <Text size="sm" color={colors.textSecondary}>3 tot 30 tekens. Je vrienden zien deze naam.</Text>
-                    <StyledButton label="Opslaan" onPress={handleSaveUsername} isLoading={isSaving} testID="username-save" />
+                    <Text size="sm" color={colors.textSecondary}>{t('profile.usernameHint')}</Text>
+                    <StyledButton label={t('profile.save')} onPress={handleSaveUsername} isLoading={isSaving} testID="username-save" />
                     <StyledButton
-                      label="Annuleren"
+                      label={t('common.cancel')}
                       variant="secondary"
                       onPress={closeUsernameForm}
                       disabled={isSaving}
@@ -171,17 +175,17 @@ export default function ProfielScreen() {
           )}
           <Stack gap="sm">
             <Card>
-              <MenuRow label="Privacyverklaring" onPress={() => router.push('/privacy')} testID="privacy-row" />
+              <MenuRow label={t('profile.privacy')} onPress={() => router.push('/privacy')} testID="privacy-row" />
               <Divider />
-              <MenuRow label="Uitloggen" onPress={handleLogout} isLoading={isLoading} danger testID="logout-button" />
+              <MenuRow label={t('profile.logout')} onPress={handleLogout} isLoading={isLoading} danger testID="logout-button" />
             </Card>
             {logoutError !== undefined && (
-              <ErrorText testID="logout-error">{logoutError}</ErrorText>
+              <ErrorText testID="logout-error">{t(logoutError)}</ErrorText>
             )}
           </Stack>
           <Card>
             <MenuRow
-              label="Account verwijderen"
+              label={t('profile.deleteAccount')}
               onPress={() => setIsConfirmingDelete(true)}
               danger
               testID="delete-account-button"
@@ -190,7 +194,7 @@ export default function ProfielScreen() {
         </Stack>
       </Screen>
 
-      <Toast visible={toast !== undefined} message={toast ?? ''} variant="success" testID="profile-toast" />
+      <Toast visible={toast !== undefined} message={toast !== undefined ? t(toast) : ''} variant="success" testID="profile-toast" />
     </Stack>
   );
 }

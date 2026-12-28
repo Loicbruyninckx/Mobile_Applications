@@ -12,14 +12,15 @@ De PWA is opdracht 1 en staat live vanaf `main`. De native app is opdracht 2 en 
 
 | Scherm | Wat je er doet |
 | --- | --- |
-| Inloggen / registreren | Een account maken of inloggen, en de privacyverklaring lezen |
+| Inloggen / registreren | Een account maken of inloggen, de privacyverklaring lezen en de taal kiezen |
 | Home | De groepsfeed: recente ratings van je vrienden, je week in cijfers, je topbier en het populairste café |
 | Toevoegen | Een bier zoeken of toevoegen en het een score (1–5), een review en een café geven. Met een foto en je locatie als je dat wil |
 | Mijn ratings | Al je ratings, sorteerbaar op score of datum |
 | Groepen | Een groep maken, of joinen met een code of (op Android) een QR-code |
 | Groepsdetail | De leden van een groep, de uitnodigingscode en de QR-code |
 | Profiel | Je gebruikersnaam wijzigen, de privacyverklaring lezen, uitloggen of je account verwijderen. Het tandwiel opent Instellingen |
-| Instellingen | De weergave kiezen: Normaal, Zwart op wit of Wit op zwart |
+| Instellingen | De weergave kiezen (Normaal, Zwart op wit of Wit op zwart) en de taal (Nederlands, Frans of Engels) |
+| Pagina niet gevonden | Bij een onbekend adres: met een knop terug naar Home |
 
 ## Inloggen voor de lector
 
@@ -94,6 +95,7 @@ Studenten proeven op café veel verschillende speciaalbieren, maar vergeten welk
 | Privacyverklaring | Geslaagd | Nog te doen |
 | Verplicht akkoord bij registreren | Geslaagd | Nog te doen |
 | Weergave in zwart-wit | Geslaagd, behalve grote letters: die kan een browser niet nabootsen | Nog te doen |
+| Nederlands, Frans en Engels | Geslaagd. Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent | Nog te doen |
 | Code en labels volgens de schoolregels | Geslaagd | Nog te doen (TalkBack) |
 
 **Nog te doen:** de open tests op een gsm en de gebruikerstest.
@@ -153,7 +155,7 @@ npm run web
 
 **Op Android, met de development build.** De app gebruikt native onderdelen, dus Expo Go volstaat niet.
 
-1. Maak één keer een build en installeer die op je gsm of emulator:
+1. Maak een build en installeer die op je gsm of emulator. **Heb je al een build van vóór de talen, maak dan een nieuwe:** `expo-localization` bevat native code, en zonder die code start de app niet.
 
    ```sh
    npx eas-cli build --platform android --profile development
@@ -171,7 +173,9 @@ npm run web
 
 **De preview-build** (een `.apk` die zonder computer werkt) maak je met `npx eas-cli build --platform android --profile preview`. Zet de twee variabelen uit `.env` dan ook op expo.dev, bij de omgeving `preview`.
 
-**De basiscomponenten bekijken** kan in Storybook met `npm run storybook`.
+**De basiscomponenten bekijken** kan in Storybook met `npm run storybook`. Bovenaan kies je de weergave en de taal.
+
+**Een tekst wijzigen of toevoegen** doe je in de drie bestanden van `src/i18n/`. Ontbreekt een sleutel in een taal, dan faalt `npm run test:unit`. De vertalingen lopen via `i18next` en `react-i18next`.
 
 ## Tests
 
@@ -201,6 +205,7 @@ De resultaten staan in `.adf/work-items/bierapp-native/test-results.md`.
 | `src/components/primitives/` | Basiscomponenten, met Storybook-stories |
 | `src/components/` | Componenten opgebouwd uit de basiscomponenten |
 | `src/services/` | Alle aanvragen naar Supabase, en camera, locatie en netwerk |
+| `src/i18n/` | De vertalingen: `nl.json`, `fr.json` en `en.json` |
 | `src/state/`, `src/hooks/`, `src/types/`, `src/utils/`, `src/theme/` | Login, hooks, types, hulpfuncties, kleuren en fonts |
 | `supabase/` | Migraties en testdata |
 | `tests/`, `cypress/` | Unit tests en tests in de browser |
@@ -246,9 +251,12 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 - Typ je een café terwijl je rating gepost wordt, dan gaat die tekst verloren.
 - Enkele meldingen zijn onduidelijk of blijven te lang staan. Zo staat er "Groep niet gevonden" als een groep door een fout niet geladen is.
 - Een schermlezer leest niet elke foutmelding vanzelf voor, zoals "Er ging iets mis" als een scherm niet laadt.
-- De weergave staat op het toestel en niet in je account. Op een ander toestel kies je ze dus opnieuw.
+- De weergave en de taal staan op het toestel en niet in je account. Op een ander toestel kies je ze dus opnieuw.
 - De weergave kan je alleen wijzigen als je ingelogd bent. Ze geldt daarna ook op het loginscherm.
 - Zwart-wit geldt niet voor vensters van Android zelf, zoals het toetsenbord en toestemmingsvragen, en niet voor schuifbalken in de browser.
+- Vensters van Android, zoals toestemmingsvragen, volgen de taal van je gsm en niet die van de app.
+- De naam en de beschrijving bij het installeren van de PWA (`manifest.json`) zijn alleen in het Nederlands.
+- Reviews en namen van bieren, cafés en groepen worden niet vertaald. Een plaatsnaam bij een foto staat in de taal van het toestel dat ze opzocht.
 - Bij heel grote letters kan een lang woord in het midden breken. Het wordt niet afgekapt.
 
 **Privacy en beveiliging**

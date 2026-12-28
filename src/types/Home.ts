@@ -5,7 +5,7 @@ import type { FeedRating } from './Rating';
 
 export interface ActiveFriend {
   userId: string;
-  username: string;
+  username?: string;
   avatarUri?: string;
   cafeName?: string;
   ratedAt: string;

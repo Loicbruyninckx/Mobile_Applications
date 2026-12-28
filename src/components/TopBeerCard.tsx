@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useLanguage } from '../hooks/useLanguage';
 import { createThemedStyles, useColors, useIsHighContrast, useIsLargeText } from '../hooks/useTheme';
 import type { TopBeer } from '../types/Home';
 import { Card } from './primitives/Card';
@@ -15,11 +16,12 @@ interface TopBeerCardProps {
 
 /** Een topper van de week. Bij grote letters is de kaart breder (Story_014, AC7). */
 export function TopBeerCard({ top, testID }: TopBeerCardProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
   const isHighContrast = useIsHighContrast();
   const isLargeText = useIsLargeText();
-  const details = [top.beer.style, `${top.ratingCount}× geraten`].filter((part) => part !== undefined).join(' · ');
+  const details = [top.beer.style, t('home.timesRated', { number: top.ratingCount })].filter((part) => part !== undefined).join(' · ');
 
   return (
     <View style={isLargeText ? styles.wide : styles.narrow}>

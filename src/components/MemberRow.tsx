@@ -1,3 +1,4 @@
+import { useLanguage } from '../hooks/useLanguage';
 import { useColors, useIsLargeText } from '../hooks/useTheme';
 import { formatDate } from '../utils/formatDate';
 import type { GroupMemberWithProfile } from '../types/GroupMember';
@@ -16,20 +17,22 @@ interface MemberRowProps {
 
 /** Een lid van een groep. Bij grote letters staat "Maker" onder de naam (Story_014, AC7). */
 export function MemberRow({ member, isCreator, isMe, testID }: MemberRowProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
+  const name = member.username ?? t('common.unknown');
 
   return (
     <Row gap="md">
-      <Avatar name={member.username} size="md" ring={isMe} />
+      <Avatar name={name} size="md" ring={isMe} />
       <Stack flex={1}>
         <Text size="lg" weight="bold" font="display" testID={testID}>
-          {isMe ? `${member.username} (jij)` : member.username}
+          {isMe ? t('group.memberMe', { name }) : name}
         </Text>
-        <Text color={colors.textSecondary}>Lid sinds {formatDate(member.joinedAt)}</Text>
-        {isCreator && isLargeText && <Badge label="Maker" />}
+        <Text color={colors.textSecondary}>{t('group.memberSince', { date: formatDate(member.joinedAt) })}</Text>
+        {isCreator && isLargeText && <Badge label={t('group.creator')} />}
       </Stack>
-      {isCreator && !isLargeText && <Badge label="Maker" />}
+      {isCreator && !isLargeText && <Badge label={t('group.creator')} />}
     </Row>
   );
 }

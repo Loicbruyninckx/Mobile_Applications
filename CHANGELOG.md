@@ -14,6 +14,7 @@
 - Lees de privacyverklaring, ook zonder account.
 - Bij het registreren ga je akkoord met de privacyverklaring. Wat je invulde, blijft staan als je ze leest.
 - Kies in Instellingen een weergave in zuiver zwart-wit: Zwart op wit of Wit op zwart. Je keuze blijft bewaard op je toestel.
+- Gebruik de app in het Nederlands, Frans of Engels. Ze start in de taal van je toestel. Kies een andere taal in Instellingen, of bij het inloggen en registreren.
 
 **Verbeterd**
 
@@ -24,6 +25,7 @@
 - Fouten, meldingen en gekozen opties hebben een icoon, dus niet alleen een kleur.
 - Lange namen en grote letters worden niet meer afgekapt.
 - De privacyverklaring is nagekeken en heeft een versiedatum.
+- Een onbekend adres toont een duidelijk scherm in je taal, met een knop naar Home.
 
 De camera en het scannen van QR-codes werken alleen in de Android-app. Nog niet alles is op een gsm getest, zie de bekende beperkingen in `README.md`.
 

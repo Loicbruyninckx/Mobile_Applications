@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
+import type { Message } from '../i18n';
+import { toMessage } from '../i18n/AppError';
 import { useDebouncedValue } from './useDebouncedValue';
 
 interface SearchState<T> {
   results: T[];
   isSearching: boolean;
-  error?: string;
+  error?: Message;
 }
 
 export function useSearch<T>(query: string, search: (term: string) => Promise<T[]>): SearchState<T> {
@@ -28,7 +30,7 @@ export function useSearch<T>(query: string, search: (term: string) => Promise<T[
           setState({
             results: [],
             isSearching: false,
-            error: e instanceof Error ? e.message : 'Zoeken mislukt.',
+            error: toMessage(e, 'errors.searchFailed'),
           });
         }
       });

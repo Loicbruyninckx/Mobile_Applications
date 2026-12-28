@@ -1,4 +1,6 @@
 import { StyleSheet, View } from 'react-native';
+import { useLanguage } from '../hooks/useLanguage';
+import { countKey } from '../i18n';
 import { createThemedStyles, useColors, useIsLargeText } from '../hooks/useTheme';
 import type { WeekStats as WeekStatsData } from '../types/Home';
 import { Card } from './primitives/Card';
@@ -28,6 +30,7 @@ function Stat({ value, label, testID }: { value: number; label: string; testID?:
 
 /** De cijfers van je week, met een link naar je eigen ratings (Story_011, AC3). Bij grote letters staan ze onder elkaar (Story_014, AC7). */
 export function WeekStats({ stats, onTopPress, testID }: WeekStatsProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
   const isLargeText = useIsLargeText();
@@ -36,22 +39,22 @@ export function WeekStats({ stats, onTopPress, testID }: WeekStatsProps) {
     <Card variant="accent" testID={testID}>
       <Stack padding="lg" gap="sm">
         <Row justify="space-between" wrap>
-          <Text size="lg" weight="bold" font="display" color={colors.onAccent}>Jouw week</Text>
+          <Text size="lg" weight="bold" font="display" color={colors.onAccent}>{t('home.yourWeek')}</Text>
           <FocusPressable
             onPress={onTopPress}
             ringRadius={12}
             style={styles.link}
             accessibilityRole="link"
-            accessibilityLabel="Mijn top"
+            accessibilityLabel={t('home.myTop')}
             testID="home-week-top"
           >
-            <Text weight="bold" color={colors.onAccent} underline>Mijn top ›</Text>
+            <Text weight="bold" color={colors.onAccent} underline>{t('home.myTop')} ›</Text>
           </FocusPressable>
         </Row>
         <View style={isLargeText ? styles.statsLarge : styles.stats}>
-          <Stat value={stats.ratingCount} label={stats.ratingCount === 1 ? 'bier' : 'bieren'} testID="home-week-ratings" />
-          <Stat value={stats.newStyleCount} label={stats.newStyleCount === 1 ? 'nieuwe stijl' : 'nieuwe stijlen'} testID="home-week-styles" />
-          <Stat value={stats.cafeCount} label={stats.cafeCount === 1 ? 'café' : 'cafés'} testID="home-week-cafes" />
+          <Stat value={stats.ratingCount} label={t(countKey('weekBeers', stats.ratingCount))} testID="home-week-ratings" />
+          <Stat value={stats.newStyleCount} label={t(countKey('weekStyles', stats.newStyleCount))} testID="home-week-styles" />
+          <Stat value={stats.cafeCount} label={t(countKey('weekCafes', stats.cafeCount))} testID="home-week-cafes" />
         </View>
       </Stack>
     </Card>
@@ -62,7 +65,8 @@ const useStyles = createThemedStyles(({ isHighContrast }) =>
   StyleSheet.create({
     // De extra ruimte in zwart-wit is voor de focusrand, die binnen het element ligt.
     link: { minHeight: 48, justifyContent: 'center', paddingHorizontal: isHighContrast ? 12 : 0 },
-    stats: { flexDirection: 'row', alignItems: 'flex-end' },
+    // Bovenaan gelijk: zo staan de cijfers naast elkaar, ook als een label over twee regels loopt (Story_015).
+    stats: { flexDirection: 'row', alignItems: 'flex-start' },
     statsLarge: { gap: 8 },
     stat: { flex: 1 },
   }),

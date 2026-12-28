@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pressable, type PressableProps } from 'react-native';
+import { useState, type RefObject } from 'react';
+import { Pressable, type PressableProps, type View } from 'react-native';
 import { useIsHighContrast } from '../../hooks/useTheme';
 import { spacebarPress } from '../../utils/spacebarPress';
 import { FocusRing } from './FocusRing';
@@ -10,6 +10,8 @@ interface FocusPressableProps extends Omit<PressableProps, 'children' | 'onPress
   onPress: () => void;
   /** De ronding van de focusrand. Neem de ronding van het element zelf. */
   ringRadius?: number;
+  /** Nodig om de focus later weer op dit element te zetten, met `moveFocus`. */
+  focusRef?: RefObject<View>;
 }
 
 /** De browser laat deze rollen alleen met Enter werken. Voor een knop doet React Native Web de spatiebalk zelf. */
@@ -25,7 +27,7 @@ function isVisibleFocus(target: unknown): boolean {
  * De basis van alles waar je op kan tikken: een `Pressable` met in zwart-wit een duidelijke focusrand (Story_014, BR-50).
  * Keuzes en tabs werken op web ook met de spatiebalk (AC8). In Normaal blijft de focuslijn van de browser.
  */
-export function FocusPressable({ children, onPress, ringRadius, ...props }: FocusPressableProps) {
+export function FocusPressable({ children, onPress, ringRadius, focusRef, ...props }: FocusPressableProps) {
   const isHighContrast = useIsHighContrast();
   const [isFocused, setIsFocused] = useState(false);
   const role = props.role ?? props.accessibilityRole;
@@ -34,6 +36,7 @@ export function FocusPressable({ children, onPress, ringRadius, ...props }: Focu
   return (
     <Pressable
       {...props}
+      ref={focusRef}
       {...(role !== undefined && NEEDS_SPACEBAR.includes(role) ? spacebarPress(onPress) : {})}
       onPress={onPress}
       onFocus={(event) => setIsFocused(isVisibleFocus(event.target))}

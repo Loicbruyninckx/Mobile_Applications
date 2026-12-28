@@ -8,8 +8,28 @@
     "scheme": "bierapp",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
+    "locales": {
+      "nl": {
+        "NSCameraUsageDescription": "Bierapp gebruikt je camera om een foto van je bier te maken en QR-codes van groepen te scannen.",
+        "NSPhotoLibraryUsageDescription": "Bierapp gebruikt je foto's om een foto bij je rating te zetten.",
+        "NSLocationWhenInUseUsageDescription": "Bierapp zet je locatie bij een foto, zodat je groep ziet waar je bent."
+      },
+      "fr": {
+        "NSCameraUsageDescription": "Bierapp utilise ton appareil photo pour prendre une photo de ta bière et scanner les codes QR des groupes.",
+        "NSPhotoLibraryUsageDescription": "Bierapp utilise tes photos pour ajouter une photo à ta note.",
+        "NSLocationWhenInUseUsageDescription": "Bierapp ajoute ta position à une photo, pour que ton groupe voie où tu es."
+      },
+      "en": {
+        "NSCameraUsageDescription": "Bierapp uses your camera to take a photo of your beer and to scan QR codes of groups.",
+        "NSPhotoLibraryUsageDescription": "Bierapp uses your photos to add a photo to your rating.",
+        "NSLocationWhenInUseUsageDescription": "Bierapp adds your location to a photo, so your group can see where you are."
+      }
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "package": "be.loicbruyninckx.bierapp",
@@ -71,7 +91,8 @@
           "locationAlwaysAndWhenInUsePermission": false,
           "isAndroidBackgroundLocationEnabled": false
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true

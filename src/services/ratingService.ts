@@ -1,7 +1,8 @@
 import type { PostgrestError } from '@supabase/supabase-js';
+import { AppError } from '../i18n/AppError';
 import { getCurrentUserId } from './authService';
 import { isOffline } from './networkService';
-import { getSignedPhotoUrls, PHOTO_OPEN_ERROR, removeUnusedPhoto, uploadPhoto } from './photoService';
+import { getSignedPhotoUrls, removeUnusedPhoto, uploadPhoto } from './photoService';
 import { supabase } from './supabaseClient';
 import {
   BEER_COLUMNS,
@@ -23,23 +24,21 @@ import type { FeedRating, MyRating, NewRatingInput, Rating } from '../types/Rati
 
 const SEARCH_LIMIT = 8;
 const SEARCH_MIN_LENGTH = 2;
-const SEARCH_ERROR = 'Zoeken mislukt. Controleer je internetverbinding.';
 const UNIQUE_VIOLATION = '23505';
-const OFFLINE_POST_ERROR =
-  'Geen internet. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je weer verbinding hebt.';
 
-export class RatingShareError extends Error {
+/** De rating is bewaard, maar het delen met de groepen is mislukt (Story_003). */
+export class RatingShareError extends AppError {
   constructor() {
-    super('Je rating is opgeslagen, maar delen met je groepen is mislukt.');
+    super('errors.shareFailed');
     this.name = 'RatingShareError';
   }
 }
 
-function saveError(error: PostgrestError, what: string): Error {
-  if (error.code === '23514') {
-    return new Error(`${what}: een van de velden is ongeldig.`);
-  }
-  return new Error(`${what} mislukt. Controleer je internetverbinding en probeer opnieuw.`);
+type SaveTarget = 'beer' | 'cafe' | 'rating';
+
+/** Kiest de melding als een bier, café of rating niet bewaard is. */
+function saveError(error: PostgrestError, target: SaveTarget): AppError {
+  return new AppError(error.code === '23514' ? `errors.${target}Invalid` : `errors.${target}Save`);
 }
 
 /** Een sterretje telt niet mee voor de lengte, want de API leest het als "eender wat". Anders geeft `**` alles terug. */
@@ -58,7 +57,7 @@ function isSameText(a: string, b: string): boolean {
  */
 async function requireSearchSession(): Promise<void> {
   await getCurrentUserId().catch(() => {
-    throw new Error(SEARCH_ERROR);
+    throw new AppError('errors.searchInternet');
   });
 }
 
@@ -75,7 +74,7 @@ export async function searchBeers(term: string): Promise<Beer[]> {
     .order('name')
     .limit(SEARCH_LIMIT);
   if (error) {
-    throw new Error(SEARCH_ERROR);
+    throw new AppError('errors.searchInternet');
   }
   return data.map(toBeer);
 }
@@ -93,7 +92,7 @@ export async function searchCafes(term: string): Promise<Cafe[]> {
     .order('name')
     .limit(SEARCH_LIMIT);
   if (error) {
-    throw new Error(SEARCH_ERROR);
+    throw new AppError('errors.searchInternet');
   }
   return data.map(toCafe);
 }
@@ -118,7 +117,7 @@ export async function createBeer(beer: NewBeer): Promise<Beer> {
       .find((b) => isSameText(b.name, name) && isSameText(b.brewery ?? '', brewery ?? ''));
     if (match !== undefined) return match;
   }
-  throw saveError(error, 'Bier toevoegen');
+  throw saveError(error, 'beer');
 }
 
 /** Bewaart een nieuw café. Bestaat het al, dan komt het bestaande café terug, ook met leestekens in de naam (punt 15 van de volledige test). */
@@ -141,7 +140,7 @@ export async function createCafe(cafe: NewCafe): Promise<Cafe> {
       .find((c) => isSameText(c.name, name) && isSameText(c.city, city));
     if (match !== undefined) return match;
   }
-  throw saveError(error, 'Café toevoegen');
+  throw saveError(error, 'cafe');
 }
 
 /** Haalt de eigen ratings op, met een tijdelijke link naar elke foto (Story_003, AC1 en AC10). */
@@ -154,7 +153,7 @@ export async function getMyRatings(): Promise<MyRating[]> {
     .eq('user_id', userId)
     .order('created_at', { ascending: false });
   if (error) {
-    throw new Error('Je ratings konden niet geladen worden. Controleer je internetverbinding.');
+    throw new AppError('errors.ratingsLoad');
   }
 
   const ratings = data.flatMap((row: Row) => {
@@ -184,7 +183,7 @@ export async function getGroupFeed(groupIds: string[]): Promise<FeedRating[]> {
     .order('created_at', { ascending: false })
     .limit(FEED_LIMIT);
   if (error) {
-    throw new Error('De feed kon niet geladen worden. Controleer je internetverbinding.');
+    throw new AppError('errors.feedLoad');
   }
 
   return data.flatMap((row: Row) => {
@@ -197,7 +196,7 @@ export async function getGroupFeed(groupIds: string[]): Promise<FeedRating[]> {
         ...toRating(row),
         beer: toBeer(beerRow),
         cafe: cafeRow !== undefined ? toCafe(cafeRow) : undefined,
-        authorName: authorRow !== undefined ? readString(authorRow, 'username') : 'Onbekend',
+        authorName: authorRow !== undefined ? readString(authorRow, 'username') : undefined,
         groupIds: readNestedRows(row, 'rating_shares').map((share) => readString(share, 'group_id')),
       },
     ];
@@ -230,7 +229,7 @@ async function saveRating(input: NewRatingInput, photoPath?: string): Promise<Ra
     .select(RATING_COLUMNS)
     .single();
   if (error) {
-    throw saveError(error, 'Rating opslaan');
+    throw saveError(error, 'rating');
   }
   return toRating(data);
 }
@@ -270,14 +269,14 @@ async function postRating(input: NewRatingInput): Promise<Rating> {
  */
 async function toPostError(error: unknown): Promise<unknown> {
   if (error instanceof RatingShareError) return error;
-  if (error instanceof Error && error.message === PHOTO_OPEN_ERROR) return error;
-  return (await isOffline()) ? new Error(OFFLINE_POST_ERROR) : error;
+  if (error instanceof AppError && error.text.key === 'errors.photoOpen') return error;
+  return (await isOffline()) ? new AppError('errors.offlinePost') : error;
 }
 
 /**
  * Post een rating (Story_003, Story_005 en Story_007).
  * De app probeert altijd, ook als de status offline is, want die kan verouderd zijn. Ze probeert nooit zelf opnieuw (Story_007, AC6).
- * Gooit een Nederlandse fout als het mislukt.
+ * Gooit een fout in de taal van de app als het mislukt.
  */
 export async function addRating(input: NewRatingInput): Promise<Rating> {
   try {

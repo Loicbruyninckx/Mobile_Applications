@@ -1,3 +1,4 @@
+import { useLanguage } from '../hooks/useLanguage';
 import { useColors } from '../hooks/useTheme';
 import { Avatar } from './primitives/Avatar';
 import { FocusPressable } from './primitives/FocusPressable';
@@ -13,6 +14,7 @@ interface HomeHeaderProps {
 }
 
 export function HomeHeader({ dayPart, username, avatarUri, onAvatarPress }: HomeHeaderProps) {
+  const { t } = useLanguage();
   const colors = useColors();
 
   return (
@@ -20,14 +22,14 @@ export function HomeHeader({ dayPart, username, avatarUri, onAvatarPress }: Home
       <Stack flex={1}>
         <Text color={colors.textSecondary}>{dayPart}</Text>
         <Text size="xl" weight="bold" testID="home-greeting">
-          Hey {username ?? 'daar'}
+          {t('home.greeting', { name: username ?? t('home.greetingFallback') })}
         </Text>
       </Stack>
       <FocusPressable
         onPress={onAvatarPress}
         ringRadius={28}
         accessibilityRole="link"
-        accessibilityLabel="Naar je profiel"
+        accessibilityLabel={t('home.toProfile')}
         testID="home-avatar"
       >
         <Avatar name={username} uri={avatarUri} size="lg" ring />

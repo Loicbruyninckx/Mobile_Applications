@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TextInput, View, StyleSheet } from 'react-native';
+import { useLanguage } from '../../hooks/useLanguage';
 import { createThemedStyles, useColors, useIsHighContrast } from '../../hooks/useTheme';
 import { fonts } from '../../theme/colors';
 import { ErrorText } from './ErrorText';
@@ -53,6 +54,7 @@ export function InputField({
   const colors = useColors();
   const styles = useStyles();
   const isHighContrast = useIsHighContrast();
+  const { t } = useLanguage();
   const [isFocused, setIsFocused] = useState(false);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const showEye = secureTextEntry && value !== '';
@@ -95,7 +97,7 @@ export function InputField({
           multiline={multiline}
           maxLength={maxLength}
           keyboardType={keyboardType}
-          accessibilityLabel={required ? `${label} (verplicht)` : label}
+          accessibilityLabel={required ? t('common.required', { label }) : label}
         />
         {showEye && (
           <FocusPressable
@@ -103,7 +105,7 @@ export function InputField({
             ringRadius={24}
             style={styles.eyeButton}
             accessibilityRole="button"
-            accessibilityLabel={isPasswordVisible ? 'Wachtwoord verbergen' : 'Wachtwoord tonen'}
+            accessibilityLabel={isPasswordVisible ? t('login.hidePassword') : t('login.showPassword')}
             testID={testID !== undefined ? `${testID}-toggle-visibility` : undefined}
           >
             <Icon name={isPasswordVisible ? 'eye-off-outline' : 'eye-outline'} size={22} color={colors.textSecondary} />

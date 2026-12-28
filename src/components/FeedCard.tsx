@@ -1,3 +1,4 @@
+import { useLanguage } from '../hooks/useLanguage';
 import { usePhotoFallback } from '../hooks/usePhotoFallback';
 import { useColors, useIsLargeText } from '../hooks/useTheme';
 import type { RatingLocation } from '../types/Location';
@@ -29,15 +30,17 @@ function details(rating: FeedRating, groupLabel?: string): string {
 
 /** Een rating in de feed. Bij grote letters staat de score onder de tekst (Story_014, AC7). */
 export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenMap, testID }: FeedCardProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
+  const authorName = rating.authorName ?? t('common.unknown');
   const beerDetails = details(rating, groupLabel);
   const photo = usePhotoFallback(imageUri);
   const id = (suffix: string) => (testID !== undefined ? `${testID}-${suffix}` : undefined);
 
   const author = (
     <Text color={colors.textSecondary}>
-      <Text weight="bold">{isMine ? 'Jij' : rating.authorName}</Text>
+      <Text weight="bold">{isMine ? t('common.you') : authorName}</Text>
       {` · ${formatTimeAgo(rating.createdAt)}`}
     </Text>
   );
@@ -47,7 +50,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenM
         {rating.beer.name}
       </Text>
       {beerDetails !== '' && <Text color={colors.textSecondary}>{beerDetails}</Text>}
-      {rating.review !== undefined && <Text testID={id('review')}>“{rating.review}”</Text>}
+      {rating.review !== undefined && <Text testID={id('review')}>{t('common.quote', { text: rating.review })}</Text>}
     </>
   );
 
@@ -63,7 +66,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenM
           <PhotoBox
             uri={photo.uri}
             aspectRatio={4 / 3}
-            accessibilityLabel={`Foto van ${rating.beer.name}`}
+            accessibilityLabel={t('ratings.photoOf', { beer: rating.beer.name })}
             onError={photo.onError}
             testID={id('photo')}
           >
@@ -72,7 +75,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenM
             </Row>
           </PhotoBox>
           <Row gap="md" align="flex-start">
-            <Avatar name={rating.authorName} size="md" />
+            <Avatar name={authorName} size="md" />
             <Stack flex={1} gap="none">
               {author}
               {text}
@@ -88,7 +91,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenM
     <Card testID={testID}>
       <Stack padding="md">
         <Row gap="md" align="flex-start">
-          <Avatar name={rating.authorName} size="md" />
+          <Avatar name={authorName} size="md" />
           <Stack flex={1} gap="none">
             {author}
             {text}

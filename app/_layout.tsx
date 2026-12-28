@@ -7,6 +7,7 @@ import { Spinner } from '../src/components/primitives/Spinner';
 import { Stack } from '../src/components/primitives/Stack';
 import { OfflineBanner } from '../src/components/OfflineBanner';
 import { DisplayModeProvider } from '../src/hooks/DisplayModeProvider';
+import { LanguageProvider } from '../src/hooks/LanguageProvider';
 import { useAppFonts } from '../src/hooks/useAppFonts';
 import { NetworkProvider, useNetwork } from '../src/hooks/useNetwork';
 import { useAuthStore } from '../src/state/useAuthStore';
@@ -63,11 +64,13 @@ function App() {
   );
 }
 
-/** Basis van de app. De weergave geldt voor alles, ook voor het laadscherm en login (Story_014, AC2 en AC3). */
+/** Basis van de app. De weergave en de taal gelden voor alles, ook voor het laadscherm en login (Story_014, Story_015). */
 export default function RootLayout() {
   return (
     <DisplayModeProvider>
-      <App />
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>
     </DisplayModeProvider>
   );
 }

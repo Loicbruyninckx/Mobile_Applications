@@ -52,6 +52,7 @@ export interface MyRating extends RatingWithDetails {
 }
 
 export interface FeedRating extends RatingWithDetails {
-  authorName: string;
+  /** Ontbreekt als het profiel niet te lezen is. Het scherm toont dan "Onbekend". */
+  authorName?: string;
   groupIds: string[];
 }

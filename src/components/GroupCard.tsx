@@ -1,4 +1,6 @@
 import { StyleSheet, View } from 'react-native';
+import { useLanguage } from '../hooks/useLanguage';
+import { countKey } from '../i18n';
 import { createThemedStyles, useColors } from '../hooks/useTheme';
 import { Card } from './primitives/Card';
 import { Icon } from './primitives/Icon';
@@ -15,9 +17,10 @@ interface GroupCardProps {
 
 /** Een klikbare kaart van een groep, met naam en aantal leden (Story_011, AC3). */
 export function GroupCard({ name, memberCount, onPress, testID }: GroupCardProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
-  const members = memberCount === 1 ? '1 lid' : `${memberCount} leden`;
+  const members = t(countKey('members', memberCount), { number: memberCount });
 
   return (
     <Card onPress={onPress} accessibilityLabel={`${name}, ${members}`} testID={testID}>

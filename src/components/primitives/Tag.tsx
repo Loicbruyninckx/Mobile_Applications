@@ -1,4 +1,5 @@
 import { View, StyleSheet } from 'react-native';
+import { useLanguage } from '../../hooks/useLanguage';
 import { createThemedStyles, useColors } from '../../hooks/useTheme';
 import { FocusPressable } from './FocusPressable';
 import { Text } from './Text';
@@ -12,6 +13,7 @@ interface TagProps {
 export function Tag({ label, onRemove }: TagProps) {
   const colors = useColors();
   const styles = useStyles();
+  const { t } = useLanguage();
 
   return (
     <View style={styles.base}>
@@ -22,7 +24,7 @@ export function Tag({ label, onRemove }: TagProps) {
           ringRadius={24}
           style={styles.removeButton}
           accessibilityRole="button"
-          accessibilityLabel={`${label} verwijderen`}
+          accessibilityLabel={t('common.removeItem', { label })}
         >
           <Text weight="bold" color={colors.textSecondary}>×</Text>
         </FocusPressable>

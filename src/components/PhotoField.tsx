@@ -1,3 +1,4 @@
+import { useLanguage } from '../hooks/useLanguage';
 import { useColors } from '../hooks/useTheme';
 import type { PhotoDenial } from '../types/Photo';
 import { PhotoBox } from './PhotoBox';
@@ -41,36 +42,37 @@ export function PhotoField({
   children,
   testID,
 }: PhotoFieldProps) {
+  const { t } = useLanguage();
   const colors = useColors();
 
   return (
     <Stack gap="md">
-      <Text size="lg" weight="medium" color={colors.textSecondary}>Foto (optioneel)</Text>
+      <Text size="lg" weight="medium" color={colors.textSecondary}>{t('photo.title')}</Text>
 
       {uri !== undefined && (
         <>
           <PhotoBox
             uri={uri}
             aspectRatio={4 / 3}
-            accessibilityLabel="Voorbeeld van je foto"
+            accessibilityLabel={t('photo.preview')}
             onError={onPreviewError}
             testID={`${testID}-preview`}
           />
           {children}
           <StyledButton
-            label="Verwijder foto"
+            label={t('photo.remove')}
             variant="secondary"
             onPress={onRemove}
             disabled={disabled}
             testID={`${testID}-remove`}
           />
-          <Text size="sm" color={colors.textSecondary}>Een nieuwe foto vervangt deze.</Text>
+          <Text size="sm" color={colors.textSecondary}>{t('photo.replaces')}</Text>
         </>
       )}
 
       {onTakePhoto !== undefined && (
         <StyledButton
-          label="Maak foto"
+          label={t('photo.take')}
           variant="secondary"
           onPress={onTakePhoto}
           disabled={disabled}
@@ -78,7 +80,7 @@ export function PhotoField({
         />
       )}
       <StyledButton
-        label="Kies uit galerij"
+        label={t('photo.pick')}
         variant="secondary"
         onPress={onPickPhoto}
         disabled={disabled}
@@ -88,9 +90,9 @@ export function PhotoField({
       {denial !== undefined && (
         <Card testID={`${testID}-denied`}>
           <Stack padding="md" gap="md">
-            <Text announce>{denial.message}</Text>
+            <Text announce>{t('photo.cameraDenied')}</Text>
             {!denial.canAskAgain && (
-              <StyledButton label="Open instellingen" variant="secondary" onPress={onOpenSettings} testID={`${testID}-settings`} />
+              <StyledButton label={t('photo.openSettings')} variant="secondary" onPress={onOpenSettings} testID={`${testID}-settings`} />
             )}
           </Stack>
         </Card>

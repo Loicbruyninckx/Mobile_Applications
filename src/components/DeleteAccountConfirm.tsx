@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../hooks/useLanguage';
 import { useColors } from '../hooks/useTheme';
 import { BulletList } from './BulletList';
 import { Card } from './primitives/Card';
@@ -9,19 +10,9 @@ import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { StyledButton } from './StyledButton';
 
-const CONFIRM_WORD = 'VERWIJDER';
+const DISAPPEARS = ['delete.goesAccount', 'delete.goesRatings', 'delete.goesPlace', 'delete.goesGroups'] as const;
 
-const DISAPPEARS = [
-  'Je account, e-mailadres en gebruikersnaam',
-  'Al je ratings, met reviews, foto\'s en locaties',
-  'Je plaats in je groepen',
-  'Groepen waar je alleen in zit',
-];
-
-const REMAINS = [
-  'Groepen met andere leden. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker.',
-  'Bieren en cafés die je toevoegde, zonder je naam',
-];
+const REMAINS = ['delete.staysGroups', 'delete.staysBeers'] as const;
 
 interface DeleteAccountConfirmProps {
   onConfirm: () => void;
@@ -32,11 +23,13 @@ interface DeleteAccountConfirmProps {
 
 /**
  * Vraagt bevestiging voor het verwijderen van het account (Story_009, AC1 en AC2, BR-30).
- * Vervangt de hele inhoud van Profiel. De rode knop werkt pas als er precies VERWIJDER staat.
+ * Vervangt de hele inhoud van Profiel. De rode knop werkt pas als er precies het woord uit de uitleg staat.
+ * Dat is VERWIJDER, SUPPRIMER of DELETE, volgens de taal van de app (Story_015, BR-58).
  * Spaties ervoor of erachter tellen niet mee, want sommige toetsenborden zetten die zelf (review N28).
  * Het scherm verwijdert zelf niets: dat doet `onConfirm`. Bij een fout blijft het woord staan, zodat opnieuw proberen één tik is.
  */
 export function DeleteAccountConfirm({ onConfirm, onCancel, isDeleting, error }: DeleteAccountConfirmProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const [typedWord, setTypedWord] = useState('');
 
@@ -45,40 +38,40 @@ export function DeleteAccountConfirm({ onConfirm, onCancel, isDeleting, error }:
       <Stack gap="lg">
         <Stack gap="sm">
           <Text size="xl" weight="bold" color={colors.error} accessibilityRole="header" focusOnMount>
-            Account verwijderen?
+            {t('delete.title')}
           </Text>
-          <Text>Dit is definitief. Je kan je account niet herstellen.</Text>
+          <Text>{t('delete.warning')}</Text>
         </Stack>
         <Card>
           <Stack gap="sm" padding="lg">
-            <Text size="lg" weight="bold" font="display" accessibilityRole="header">Dit verdwijnt</Text>
-            <BulletList items={DISAPPEARS} />
+            <Text size="lg" weight="bold" font="display" accessibilityRole="header">{t('delete.goesTitle')}</Text>
+            <BulletList items={DISAPPEARS.map((key) => t(key))} />
           </Stack>
         </Card>
         <Card>
           <Stack gap="sm" padding="lg">
-            <Text size="lg" weight="bold" font="display" accessibilityRole="header">Dit blijft</Text>
-            <BulletList items={REMAINS} />
+            <Text size="lg" weight="bold" font="display" accessibilityRole="header">{t('delete.staysTitle')}</Text>
+            <BulletList items={REMAINS.map((key) => t(key))} />
           </Stack>
         </Card>
         <InputField
-          label={`Typ ${CONFIRM_WORD} om te bevestigen`}
+          label={t('delete.typeWord')}
           value={typedWord}
           onChangeText={setTypedWord}
           autoCapitalize="characters"
           testID="delete-confirm-input"
         />
         {error !== undefined && <ErrorText testID="delete-error">{error}</ErrorText>}
-        {isDeleting && <Text announce testID="delete-busy">Je account wordt verwijderd. Sluit de app niet.</Text>}
+        {isDeleting && <Text announce testID="delete-busy">{t('delete.busy')}</Text>}
         <StyledButton
-          label="Verwijder mijn account"
+          label={t('delete.confirm')}
           variant="danger"
           onPress={onConfirm}
-          disabled={typedWord.trim() !== CONFIRM_WORD}
+          disabled={typedWord.trim() !== t('delete.word')}
           isLoading={isDeleting}
           testID="delete-confirm-button"
         />
-        {!isDeleting && <StyledButton label="Annuleren" variant="secondary" onPress={onCancel} testID="delete-cancel" />}
+        {!isDeleting && <StyledButton label={t('common.cancel')} variant="secondary" onPress={onCancel} testID="delete-cancel" />}
       </Stack>
     </Screen>
   );

@@ -1,5 +1,6 @@
 import { Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
+import { AppError } from '../i18n/AppError';
 import type { LocationResult, RatingLocation } from '../types/Location';
 
 const POSITION_TIMEOUT_MS = 10_000;
@@ -98,6 +99,6 @@ export async function openInMap({ latitude, longitude }: RatingLocation): Promis
   try {
     await Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`);
   } catch {
-    throw new Error('De kaart kon niet geopend worden.');
+    throw new AppError('errors.mapOpen');
   }
 }

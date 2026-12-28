@@ -1,4 +1,6 @@
 import { StyleSheet, View } from 'react-native';
+import { useLanguage } from '../hooks/useLanguage';
+import { countKey } from '../i18n';
 import { createThemedStyles, useColors } from '../hooks/useTheme';
 import { Avatar } from './primitives/Avatar';
 import { Text } from './primitives/Text';
@@ -9,6 +11,7 @@ interface AvatarStackProps {
 }
 
 export function AvatarStack({ names, max = 2 }: AvatarStackProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
   const shown = names.slice(0, max);
@@ -19,7 +22,7 @@ export function AvatarStack({ names, max = 2 }: AvatarStackProps) {
       style={styles.row}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={names.length === 1 ? '1 lid' : `${names.length} leden`}
+      accessibilityLabel={t(countKey('members', names.length), { number: names.length })}
     >
       {shown.map((name, index) => (
         <View key={`${name}-${index}`} style={[styles.item, index > 0 && styles.overlap]}>

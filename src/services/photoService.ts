@@ -2,6 +2,7 @@ import { Linking, Platform } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
+import { AppError } from '../i18n/AppError';
 import { getCurrentUserId } from './authService';
 import { supabase } from './supabaseClient';
 import type { PhotoPickResult } from '../types/Photo';
@@ -13,13 +14,8 @@ const SIGNED_URL_SECONDS = 60 * 60;
 /** Zoveel foto's per keer opvragen en verwijderen. Verwijderen kan met hoogstens 1000 tegelijk (ADR005). */
 const DELETE_PAGE_SIZE = 100;
 
-export const PHOTO_OPEN_ERROR = 'Deze foto kon niet geopend worden. Kies een andere foto.';
-const PHOTO_UPLOAD_ERROR =
-  'Je foto kon niet geüpload worden. Je rating is nog niet gepost. Controleer je internet en probeer opnieuw.';
-/** Zegt niets over het account: na een poging zonder antwoord kan dat al weg zijn (Story_009, review N34). */
-const PHOTOS_DELETE_ERROR =
-  'Niet al je foto\'s konden verwijderd worden. Controleer je internet en probeer opnieuw.';
-const CAMERA_DENIED = 'Geen toegang tot je camera. Kies een foto uit je galerij of post zonder foto.';
+/** `ratingService` herkent een onleesbare foto aan deze sleutel. */
+const PHOTO_OPEN_ERROR = 'errors.photoOpen';
 
 /** Op web bestaat de knop "Maak foto" niet (Story_004, AC5, BR-40). */
 export const canTakePhoto = Platform.OS !== 'web';
@@ -37,7 +33,7 @@ export async function pickPhotoFromGallery(): Promise<PhotoPickResult> {
   try {
     return toPickResult(await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] }));
   } catch {
-    throw new Error(PHOTO_OPEN_ERROR);
+    throw new AppError(PHOTO_OPEN_ERROR);
   }
 }
 
@@ -46,11 +42,11 @@ export async function takePhoto(): Promise<PhotoPickResult> {
   try {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
-      return { kind: 'denied', message: CAMERA_DENIED, canAskAgain: permission.canAskAgain };
+      return { kind: 'denied', canAskAgain: permission.canAskAgain };
     }
     return toPickResult(await ImagePicker.launchCameraAsync({ mediaTypes: ['images'] }));
   } catch {
-    throw new Error(PHOTO_OPEN_ERROR);
+    throw new AppError(PHOTO_OPEN_ERROR);
   }
 }
 
@@ -59,7 +55,7 @@ export async function openAppSettings(): Promise<void> {
   try {
     await Linking.openSettings();
   } catch {
-    throw new Error('De instellingen konden niet geopend worden. Open ze zelf op je toestel.');
+    throw new AppError('errors.settingsOpen');
   }
 }
 
@@ -91,7 +87,7 @@ async function createJpegOnWeb(uri: string): Promise<ArrayBuffer> {
   bitmap.close();
 
   const jpeg = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(PHOTO_OPEN_ERROR))), 'image/jpeg', JPEG_QUALITY);
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new AppError(PHOTO_OPEN_ERROR))), 'image/jpeg', JPEG_QUALITY);
   });
   return jpeg.arrayBuffer();
 }
@@ -100,13 +96,13 @@ async function createJpeg(uri: string): Promise<ArrayBuffer> {
   try {
     return await (Platform.OS === 'web' ? createJpegOnWeb(uri) : createJpegOnNative(uri));
   } catch {
-    throw new Error(PHOTO_OPEN_ERROR);
+    throw new AppError(PHOTO_OPEN_ERROR);
   }
 }
 
 /**
  * Verkleint een foto en zet ze in de eigen map van de gebruiker (Story_003, AC1, AC5 en AC8, BR-10).
- * Geeft het pad `<user-id>/<uuid>.jpg` terug, geen URL (ADR002). Gooit een Nederlandse fout als het niet lukt.
+ * Geeft het pad `<user-id>/<uuid>.jpg` terug, geen URL (ADR002). Gooit een fout in de taal van de app als het niet lukt.
  */
 export async function uploadPhoto(uri: string): Promise<string> {
   const userId = await getCurrentUserId();
@@ -115,7 +111,7 @@ export async function uploadPhoto(uri: string): Promise<string> {
 
   const { error } = await supabase.storage.from(BUCKET).upload(path, jpeg, { contentType: 'image/jpeg' });
   if (error) {
-    throw new Error(PHOTO_UPLOAD_ERROR);
+    throw new AppError('errors.photoUpload');
   }
   return path;
 }
@@ -138,7 +134,7 @@ async function listMyPhotoPaths(userId: string): Promise<string[]> {
   const { data, error } = await supabase.storage.from(BUCKET).list(userId, { limit: DELETE_PAGE_SIZE });
   const idAfter = await getCurrentUserId();
   if (error || idBefore !== userId || idAfter !== userId) {
-    throw new Error(PHOTOS_DELETE_ERROR);
+    throw new AppError('errors.photosDelete');
   }
   return data.map((file) => `${userId}/${file.name}`);
 }
@@ -146,7 +142,7 @@ async function listMyPhotoPaths(userId: string): Promise<string[]> {
 /**
  * Verwijdert alle foto's van de ingelogde gebruiker, ook als het er meer dan 100 zijn (Story_009, AC4 en AC7).
  * Vraagt telkens opnieuw de eerste bladzijde op, want de lijst wordt korter. Stopt als de map leeg is.
- * Gooit een Nederlandse fout als iets mislukt, of als Supabase zonder fout niets verwijdert. Anders blijft de lus draaien.
+ * Gooit een fout in de taal van de app als iets mislukt, of als Supabase zonder fout niets verwijdert. Anders blijft de lus draaien.
  */
 export async function deleteAllMyPhotos(): Promise<void> {
   try {
@@ -155,12 +151,12 @@ export async function deleteAllMyPhotos(): Promise<void> {
     while (paths.length > 0) {
       const { data, error } = await supabase.storage.from(BUCKET).remove(paths);
       if (error || data.length === 0) {
-        throw new Error(PHOTOS_DELETE_ERROR);
+        throw new AppError('errors.photosDelete');
       }
       paths = await listMyPhotoPaths(userId);
     }
   } catch {
-    throw new Error(PHOTOS_DELETE_ERROR);
+    throw new AppError('errors.photosDelete');
   }
 }
 

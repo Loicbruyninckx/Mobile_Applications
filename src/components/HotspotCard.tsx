@@ -1,3 +1,5 @@
+import { useLanguage } from '../hooks/useLanguage';
+import { countKey } from '../i18n';
 import { useColors, useIsLargeText } from '../hooks/useTheme';
 import type { Hotspot } from '../types/Home';
 import { formatScore } from '../utils/formatScore';
@@ -16,11 +18,16 @@ interface HotspotCardProps {
 
 /** Het populairste café van de week. Een tik opent de groep (Story_011, AC3). */
 export function HotspotCard({ hotspot, onPress, testID }: HotspotCardProps) {
+  const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
-  const ratings = hotspot.groupRatingCount === 1 ? 'rating' : 'ratings';
-  const score = formatScore(hotspot.averageScore);
-  const accessibilityLabel = `Hotspot van de week: ${hotspot.cafe.name}, gemiddeld ${score} van 5 sterren, ${hotspot.groupRatingCount} ${ratings} in ${hotspot.groupName}`;
+  const values = {
+    cafe: hotspot.cafe.name,
+    score: formatScore(hotspot.averageScore),
+    number: hotspot.groupRatingCount,
+    group: hotspot.groupName,
+  };
+  const accessibilityLabel = t(countKey('hotspotLabel', hotspot.groupRatingCount), values);
 
   return (
     <Card onPress={onPress} accessibilityLabel={accessibilityLabel} testID={testID}>
@@ -29,12 +36,12 @@ export function HotspotCard({ hotspot, onPress, testID }: HotspotCardProps) {
           {/* Bij grote letters gaat de plaats naar de tekst: het vak is alleen versiering (Story_014, AC7). */}
           {!isLargeText && <PhotoBox size={72} placeholderIcon="location-outline" />}
           <Stack flex={1} gap="none">
-            <Text size="sm" weight="bold" color={colors.accent}>HOTSPOT VAN DE WEEK</Text>
+            <Text size="sm" weight="bold" color={colors.accent}>{t('home.hotspot')}</Text>
             <Text size="lg" weight="bold" font="display" testID={testID !== undefined ? `${testID}-name` : undefined}>
               {hotspot.cafe.name}
             </Text>
             <Text size="sm" color={colors.textSecondary}>
-              ★ {score} gemiddeld · {hotspot.groupRatingCount} {ratings} in {hotspot.groupName}
+              {t(countKey('hotspot', hotspot.groupRatingCount), values)}
             </Text>
           </Stack>
           <Icon name="chevron-forward" size={20} color={colors.textSecondary} />

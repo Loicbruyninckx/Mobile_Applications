@@ -1,6 +1,8 @@
 import { useCallback } from 'react';
 import { BackHandler } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { formatLocalDate, type TranslationKey } from '../src/i18n';
+import { useLanguage } from '../src/hooks/useLanguage';
 import { useAuthStore } from '../src/state/useAuthStore';
 import { Screen } from '../src/components/primitives/Screen';
 import { Stack } from '../src/components/primitives/Stack';
@@ -10,109 +12,105 @@ import { ScreenHeader } from '../src/components/ScreenHeader';
 import { useColors } from '../src/hooks/useTheme';
 
 interface PrivacySection {
-  title: string;
-  paragraphs?: string[];
-  bullets?: string[];
+  title: TranslationKey;
+  paragraphs?: TranslationKey[];
+  bullets?: TranslationKey[];
 }
 
-/** Pas deze datum aan als de tekst inhoudelijk verandert (Story_013, BR-45). */
-const VERSION_DATE = '28 december 2026';
+/** 28 december 2026. Pas deze datum aan als de tekst inhoudelijk verandert (Story_013, BR-45). De maanden tellen vanaf 0. */
+const VERSION_DATE = new Date(2026, 11, 28);
+
+const CONTACT_EMAIL = 'loic.bruyninckx@gmail.com';
 
 /**
- * De tekst van de verklaring. Pas ze aan als de app iets anders met gegevens doet: elke zin moet kloppen (Story_010, AC5).
+ * De volgorde van de verklaring. De tekst zelf staat in `src/i18n`, in elke taal met dezelfde betekenis (Story_015, BR-56).
+ * Pas ze in de drie talen aan als de app iets anders met gegevens doet: elke zin moet kloppen (Story_010, AC5).
  * De bron per onderwerp staat in `development-summary.md` bij Story_013.
  */
 const SECTIONS: PrivacySection[] = [
   {
-    title: 'Kort',
-    paragraphs: [
-      'Bierapp is een schoolproject. We gebruiken je gegevens alleen om de app te laten werken. We verkopen niets en tonen geen reclame.',
-    ],
+    title: 'privacy.short.title',
+    paragraphs: ['privacy.short.text'],
   },
   {
-    title: 'Je akkoord',
-    paragraphs: [
-      'Bij het registreren vink je aan dat je akkoord gaat met deze verklaring. De aanmaakdatum van je account geldt als datum van je akkoord. We bewaren daarvoor geen aparte datum. Maakte je je account in een oudere versie van de app, dan heb je dit vakje niet gezien.',
-    ],
+    title: 'privacy.consent.title',
+    paragraphs: ['privacy.consent.text'],
   },
   {
-    title: 'Welke gegevens we bewaren',
+    title: 'privacy.data.title',
     bullets: [
-      'Je e-mailadres en wachtwoord, om in te loggen. Van je wachtwoord bewaart Supabase alleen een onleesbare code.',
-      'Je gebruikersnaam en de aanmaakdatum van je account.',
-      'Je ratings: bier, score, review, café, datum en de groepen waarmee je ze deelt.',
-      'Je foto\'s, als je die toevoegt. Verborgen locatiegegevens in het fotobestand bewaren we niet.',
-      'Je locatie, als je die bij een foto deelt: de coördinaten en soms een plaatsnaam. Met je toestemming halen we ze per foto één keer op, nooit op de achtergrond.',
-      'Je groepen, wanneer je lid werd en welke groepen je maakte.',
-      'Bieren en cafés die je toevoegt, en welk account ze toevoegde.',
+      'privacy.data.login',
+      'privacy.data.username',
+      'privacy.data.ratings',
+      'privacy.data.photos',
+      'privacy.data.location',
+      'privacy.data.groups',
+      'privacy.data.beers',
     ],
   },
   {
-    title: 'Wie ziet wat',
+    title: 'privacy.who.title',
     bullets: [
-      'Je e-mailadres zien andere gebruikers niet.',
-      'Je gebruikersnaam zien de leden van je groepen. Ze zien ook wanneer je lid werd en of je de groep maakte.',
-      'Iedereen kan nagaan of een gebruikersnaam of e-mailadres al gebruikt wordt. Je andere gegevens komen daar niet bij.',
-      'Een rating, met foto en locatie, zie jij en zien de groepen waarmee je ze deelt. Bij het posten staan al je groepen standaard aan. Zet je ze allemaal uit, dan ziet geen andere gebruiker ze.',
-      'Wie later lid wordt van een groep, ziet ook oudere ratings van die groep.',
-      'Bieren en cafés die je toevoegt, kan elke gebruiker vinden. De app toont niet wie ze toevoegde.',
-      'Een link naar een foto werkt hoogstens 1 uur.',
+      'privacy.who.email',
+      'privacy.who.username',
+      'privacy.who.taken',
+      'privacy.who.ratings',
+      'privacy.who.newMembers',
+      'privacy.who.beers',
+      'privacy.who.photoLink',
     ],
   },
   {
-    title: 'Je naam wijzigen',
+    title: 'privacy.name.title',
+    paragraphs: ['privacy.name.text'],
+  },
+  {
+    title: 'privacy.location.title',
+    paragraphs: ['privacy.location.text'],
+  },
+  {
+    title: 'privacy.camera.title',
     paragraphs: [
-      'Je kan je gebruikersnaam wijzigen op Profiel. Je groepen zien dan de nieuwe naam, ook bij je oudere ratings.',
+      'privacy.camera.use',
+      'privacy.camera.google',
+      'privacy.camera.code',
     ],
   },
   {
-    title: 'Locatie bij een foto',
+    title: 'privacy.where.title',
     paragraphs: [
-      'Gaf je de app al toegang tot je locatie, dan haalt ze die vanzelf op als je een foto kiest. Je ziet dat onder de foto en kan de locatie weghalen vóór je post.',
+      'privacy.where.supabase',
+      'privacy.where.vercel',
+      'privacy.where.places',
     ],
   },
   {
-    title: 'Camera en QR-code',
-    paragraphs: [
-      'We gebruiken je camera alleen om een foto te maken of een QR-code te scannen. Bij het scannen bewaren we geen beeld.',
-      'Op Android leest software van Google (ML Kit) de QR-code, op je toestel zelf. Het beeld gaat niet naar Google. Google krijgt wel technische gegevens, zoals je soort toestel en hoe goed het scannen werkt.',
-      'De QR-code van een groep bevat alleen de groepscode, geen namen. Wie de code heeft, kan lid worden. De code vervalt niet.',
-    ],
-  },
-  {
-    title: 'Waar je gegevens staan',
-    paragraphs: [
-      'Supabase verwerkt je gegevens voor ons. De database staat in Frankfurt, Duitsland (EU).',
-      'De webversie staat bij Vercel. Supabase en Vercel kunnen technische gegevens verwerken, zoals je IP-adres en je soort toestel of browser. Vercel kan dat ook in de Verenigde Staten doen.',
-      'Op Android zoekt de plaatsnaamdienst van je toestel een plaatsnaam bij je locatie. Die krijgt dan je coördinaten. Tikt iemand die je rating ziet op "Open in kaart", dan krijgt Google Maps de plek.',
-    ],
-  },
-  {
-    title: 'Wat op je toestel staat',
+    title: 'privacy.device.title',
     bullets: [
-      'Je login, met je e-mailadres en gebruikersnaam, tot je uitlogt of je account verwijdert. Op Android staat ze versleuteld, op web in je browser.',
-      'De weergave die je kiest bij Instellingen. Die blijft op je toestel staan, ook als je uitlogt of je account verwijdert.',
-      'De webversie bewaart bestanden van de app zelf in je browser, zodat ze ook zonder internet opent. Je ratings, foto\'s en locaties zitten daar niet bij.',
-      'Je toestel of browser kan kopieën van foto\'s tijdelijk bewaren. De app wist die niet zelf. Dat kan jij doen in de instellingen van je toestel of browser.',
+      'privacy.device.login',
+      'privacy.device.display',
+      'privacy.device.language',
+      'privacy.device.files',
+      'privacy.device.photos',
     ],
   },
   {
-    title: 'Hoe lang we ze bewaren',
+    title: 'privacy.howLong.title',
     paragraphs: [
-      'Tot je je account verwijdert. Wat dan blijft bestaan, lees je onder "Alles verwijderen". Een locatie kan je weghalen vóór je de rating post. Daarna verdwijnt ze alleen als je je account verwijdert. Dat geldt ook voor je ratings en foto\'s.',
-      'Voor technische gegevens bij Supabase en Vercel kunnen andere termijnen gelden.',
+      'privacy.howLong.text',
+      'privacy.howLong.technical',
     ],
   },
   {
-    title: 'Alles verwijderen',
+    title: 'privacy.deleteAll.title',
     paragraphs: [
-      'Ga naar Profiel, tik op "Account verwijderen" en typ VERWIJDER. Je account, ratings, foto\'s en locaties verdwijnen dan. Groepen waar je alleen in zit, verdwijnen ook.',
-      'Groepen met andere leden blijven bestaan. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker. Bieren en cafés die je toevoegde, blijven ook bestaan, zonder je naam.',
+      'privacy.deleteAll.how',
+      'privacy.deleteAll.stays',
     ],
   },
   {
-    title: 'Vragen?',
-    paragraphs: ['Mail naar loic.bruyninckx@gmail.com.'],
+    title: 'privacy.questions.title',
+    paragraphs: ['privacy.questions.text'],
   },
 ];
 
@@ -122,6 +120,7 @@ const SECTIONS: PrivacySection[] = [
  */
 export default function PrivacyScreen() {
   const colors = useColors();
+  const { t } = useLanguage();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   /**
@@ -153,18 +152,18 @@ export default function PrivacyScreen() {
   return (
     <Screen padding="lg" safeAreaBottom testID="privacy-screen">
       <Stack gap="lg">
-        <ScreenHeader title="Privacy" onButtonPress={goBack} buttonLabel="Terug" buttonIcon="chevron-back" testID="privacy-back" />
+        <ScreenHeader title={t('privacy.header')} onButtonPress={goBack} buttonLabel={t('common.back')} buttonIcon="chevron-back" testID="privacy-back" />
         <Stack>
-          <Text size="xl" weight="bold" accessibilityRole="header">Privacyverklaring</Text>
-          <Text color={colors.textSecondary} testID="privacy-version">Versie van {VERSION_DATE}</Text>
+          <Text size="xl" weight="bold" accessibilityRole="header">{t('privacy.title')}</Text>
+          <Text color={colors.textSecondary} testID="privacy-version">{t('privacy.version', { date: formatLocalDate(VERSION_DATE, 'long') })}</Text>
         </Stack>
         {SECTIONS.map(({ title, paragraphs = [], bullets = [] }) => (
           <Stack key={title} gap="sm">
-            <Text size="lg" weight="bold" font="display" accessibilityRole="header">{title}</Text>
+            <Text size="lg" weight="bold" font="display" accessibilityRole="header">{t(title)}</Text>
             {paragraphs.map((paragraph) => (
-              <Text key={paragraph}>{paragraph}</Text>
+              <Text key={paragraph}>{t(paragraph, { email: CONTACT_EMAIL })}</Text>
             ))}
-            {bullets.length > 0 && <BulletList items={bullets} />}
+            {bullets.length > 0 && <BulletList items={bullets.map((bullet) => t(bullet))} />}
           </Stack>
         ))}
       </Stack>

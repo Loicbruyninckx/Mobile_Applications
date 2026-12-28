@@ -1,5 +1,6 @@
 import type { SupportedStorage } from '@supabase/supabase-js';
 import * as SecureStore from 'expo-secure-store';
+import { AppError } from '../i18n/AppError';
 
 /** Een teken is hoogstens 3 bytes, dus een stuk blijft onder de grens van 2048 bytes van SecureStore. */
 const MAX_CHUNK_LENGTH = 600;
@@ -146,21 +147,21 @@ export const secureSessionStorage: SupportedStorage = {
     }
   },
 
-  /** Bewaart de waarde. Gooit een Nederlandse fout als het toestel ze niet kan bewaren. */
+  /** Bewaart de waarde. Gooit een fout in de taal van de app als het toestel ze niet kan bewaren. */
   setItem: async (key: string, value: string): Promise<void> => {
     try {
       await runInOrder(() => writeValue(key, value));
     } catch {
-      throw new Error('Je login kon niet veilig bewaard worden. Probeer opnieuw.');
+      throw new AppError('errors.sessionSave');
     }
   },
 
-  /** Wist de waarde. Gooit een Nederlandse fout als dat niet lukt. */
+  /** Wist de waarde. Gooit een fout in de taal van de app als dat niet lukt. */
   removeItem: async (key: string): Promise<void> => {
     try {
       await runInOrder(() => removeValue(key));
     } catch {
-      throw new Error('Je login kon niet van dit toestel gewist worden. Probeer opnieuw.');
+      throw new AppError('errors.sessionClear');
     }
   },
 };

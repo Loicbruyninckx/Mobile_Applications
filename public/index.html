@@ -69,6 +69,20 @@
       } catch (error) {
         document.documentElement.dataset.displayMode = 'normal';
       }
+
+      // Zet de taal van de pagina, voor schermlezers en vertaalprogramma's (Story_015). Dezelfde keuze als in languageService.ts.
+      (function () {
+        var languages = ['nl', 'fr', 'en'];
+        var stored;
+        try {
+          stored = localStorage.getItem('bierapp.language');
+        } catch (error) {
+          stored = undefined;
+        }
+        var device = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+        var choice = languages.indexOf(stored) !== -1 ? stored : device.toLowerCase().split('-')[0];
+        document.documentElement.lang = languages.indexOf(choice) !== -1 ? choice : 'en';
+      })();
     </script>
 
     <script>
@@ -83,7 +97,11 @@
   </head>
 
   <body>
-    <noscript>Je moet JavaScript aanzetten om Bierapp te gebruiken.</noscript>
+    <noscript>
+      <p lang="nl">Je moet JavaScript aanzetten om Bierapp te gebruiken.</p>
+      <p lang="fr">Active JavaScript pour utiliser Bierapp.</p>
+      <p lang="en">Turn on JavaScript to use Bierapp.</p>
+    </noscript>
     <div id="root"></div>
   </body>
 </html>

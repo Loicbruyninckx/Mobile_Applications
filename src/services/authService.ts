@@ -1,15 +1,11 @@
 import { Platform } from 'react-native';
 import type { AuthError, PostgrestError, User as SupabaseUser } from '@supabase/supabase-js';
+import { AppError } from '../i18n/AppError';
 import { removeStoredSession, supabase } from './supabaseClient';
 import type { User } from '../types/User';
 
 const USERNAME_MIN = 3;
 const USERNAME_MAX = 30;
-const USERNAME_LENGTH_ERROR = `Je gebruikersnaam moet ${USERNAME_MIN} tot ${USERNAME_MAX} tekens lang zijn.`;
-const USERNAME_TAKEN_ERROR = 'Deze gebruikersnaam is al in gebruik.';
-const REGISTER_ERROR = 'Registreren is mislukt. Probeer opnieuw.';
-const USERNAME_UPDATE_ERROR =
-  'Je gebruikersnaam kon niet aangepast worden. Controleer je internet en probeer opnieuw.';
 
 /**
  * Haalt de spaties rond een gebruikersnaam weg en controleert de lengte (Story_008, BR-27).
@@ -19,16 +15,16 @@ function cleanUsername(username: string): string {
   const clean = username.trim();
   const length = [...clean].length;
   if (length < USERNAME_MIN || length > USERNAME_MAX) {
-    throw new Error(USERNAME_LENGTH_ERROR);
+    throw new AppError('errors.usernameLength', { min: USERNAME_MIN, max: USERNAME_MAX });
   }
   return clean;
 }
 
 /** Vertaalt een databasefout bij het wijzigen van de naam (Story_008, AC3 en AC4). */
-function toUsernameError(error: PostgrestError): Error {
-  if (error.code === '23505') return new Error(USERNAME_TAKEN_ERROR);
-  if (error.code === '23514') return new Error(USERNAME_LENGTH_ERROR);
-  return new Error(USERNAME_UPDATE_ERROR);
+function toUsernameError(error: PostgrestError): AppError {
+  if (error.code === '23505') return new AppError('errors.usernameTaken');
+  if (error.code === '23514') return new AppError('errors.usernameLength', { min: USERNAME_MIN, max: USERNAME_MAX });
+  return new AppError('errors.usernameUpdate');
 }
 
 async function toAppUser(authUser: SupabaseUser): Promise<User> {
@@ -49,22 +45,22 @@ async function toAppUser(authUser: SupabaseUser): Promise<User> {
   };
 }
 
-function toFriendlyError(error: AuthError): Error {
+function toFriendlyError(error: AuthError): AppError {
   switch (error.code) {
     case 'invalid_credentials':
-      return new Error('E-mail of wachtwoord klopt niet.');
+      return new AppError('errors.credentials');
     case 'user_already_exists':
     case 'email_exists':
-      return new Error('Er bestaat al een account met dit e-mailadres.');
+      return new AppError('errors.emailTaken');
     case 'weak_password':
-      return new Error('Kies een sterker wachtwoord (minstens 6 tekens).');
+      return new AppError('errors.weakPassword');
     case 'email_address_invalid':
-      return new Error('Dit e-mailadres is ongeldig.');
+      return new AppError('errors.emailInvalid');
     case 'over_request_rate_limit':
     case 'over_email_send_rate_limit':
-      return new Error('Te veel pogingen. Wacht even en probeer opnieuw.');
+      return new AppError('errors.tooManyAttempts');
     default:
-      return new Error('Er ging iets mis. Controleer je internetverbinding en probeer opnieuw.');
+      return new AppError('errors.generalInternet');
   }
 }
 
@@ -84,9 +80,9 @@ function isUnexpectedFailure(error: AuthError): boolean {
  * Vraagt dat aan `is_username_taken` (006_username_taken.sql). Is de naam vrij of mislukt de controle,
  * dan volgt de algemene fout: de app beweert nooit zonder bewijs dat een naam bezet is.
  */
-async function toUnexpectedRegisterError(username: string): Promise<Error> {
+async function toUnexpectedRegisterError(username: string): Promise<AppError> {
   const { data } = await supabase.rpc('is_username_taken', { candidate: username });
-  return new Error(data === true ? USERNAME_TAKEN_ERROR : REGISTER_ERROR);
+  return new AppError(data === true ? 'errors.usernameTaken' : 'errors.registerFailed');
 }
 
 export async function login(email: string, password: string): Promise<User> {
@@ -102,7 +98,7 @@ export async function login(email: string, password: string): Promise<User> {
 
 /**
  * Maakt een account en geeft de ingelogde gebruiker terug (Story_008, BR-27 en BR-28).
- * Gooit een Nederlandse fout als de naam ongeldig of bezet is, als Supabase weigert, of als de e-mail nog bevestigd moet worden.
+ * Gooit een fout in de taal van de app als de naam ongeldig of bezet is, als Supabase weigert, of als de e-mail nog bevestigd moet worden.
  */
 export async function register(email: string, password: string, username: string): Promise<User> {
   const validUsername = cleanUsername(username);
@@ -119,7 +115,7 @@ export async function register(email: string, password: string, username: string
     throw toFriendlyError(error);
   }
   if (!data.user || !data.session) {
-    throw new Error('Bevestig eerst je e-mailadres via de mail die je kreeg en log dan in.');
+    throw new AppError('errors.confirmEmail');
   }
   return toAppUser(data.user);
 }
@@ -129,7 +125,7 @@ export async function register(email: string, password: string, username: string
  *
  * `profiles` is de bron. Pas als dat lukt, volgt de metadata van Supabase Auth: die gebruikt de app
  * als ze zonder internet start. Mislukt alleen de metadata, dan is de naam toch gewijzigd en komt er geen fout.
- * Gooit een Nederlandse fout als de naam ongeldig of bezet is, of als het bewaren mislukt.
+ * Gooit een fout in de taal van de app als de naam ongeldig of bezet is, of als het bewaren mislukt.
  */
 export async function updateUsername(username: string): Promise<string> {
   const validUsername = cleanUsername(username);
@@ -137,7 +133,7 @@ export async function updateUsername(username: string): Promise<string> {
   const { data: sessionData } = await supabase.auth.getSession();
   const userId = sessionData.session?.user.id;
   if (userId === undefined) {
-    throw new Error(USERNAME_UPDATE_ERROR);
+    throw new AppError('errors.usernameUpdate');
   }
 
   // Met single() is het ook een fout als er geen rij gewijzigd is.
@@ -185,7 +181,7 @@ export async function getCurrentUserId(): Promise<string> {
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user.id;
   if (userId === undefined) {
-    throw new Error('Je bent niet ingelogd.');
+    throw new AppError('errors.notLoggedIn');
   }
   return userId;
 }

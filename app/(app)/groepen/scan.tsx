@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CameraView } from 'expo-camera';
 import { Redirect, router, useFocusEffect } from 'expo-router';
+import type { Message } from '../../../src/i18n';
+import { toMessage } from '../../../src/i18n/AppError';
+import { useLanguage } from '../../../src/hooks/useLanguage';
 import { canScanQrCode, requestCameraAccess } from '../../../src/services/cameraService';
 import { joinGroupByCode, parseGroupQrText } from '../../../src/services/groupService';
 import { Card } from '../../../src/components/primitives/Card';
@@ -26,7 +29,7 @@ type ScanPhase =
   | { kind: 'confirm'; code: string }
   | { kind: 'joining'; code: string }
   | { kind: 'joined'; result: JoinGroupResult }
-  | { kind: 'failed'; message: string };
+  | { kind: 'failed'; message: Message };
 
 /** Terug naar Groepen, waar je de code kan intypen (Story_006, AC4 en BR-21). */
 function goToGroepen() {
@@ -47,6 +50,7 @@ function useIsScreenVisible(): boolean {
 
 /** Scant de QR-code van een groep en maakt je lid na bevestiging (Story_006, design hoofdstuk 4C). */
 function GroupScanner() {
+  const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
   const [access, setAccess] = useState<CameraAccess | undefined>();
@@ -89,7 +93,7 @@ function GroupScanner() {
     try {
       setPhase({ kind: 'joined', result: await joinGroupByCode(code) });
     } catch (e) {
-      setPhase({ kind: 'failed', message: e instanceof Error ? e.message : 'Probeer opnieuw.' });
+      setPhase({ kind: 'failed', message: toMessage(e, 'errors.tryAgain') });
     }
   };
 
@@ -100,12 +104,12 @@ function GroupScanner() {
   };
 
   const typeCodeButton = (variant: 'primary' | 'secondary') => (
-    <StyledButton label="Code intypen" variant={variant} onPress={goToGroepen} testID="scan-type-code" />
+    <StyledButton label={t('scan.typeCode')} variant={variant} onPress={goToGroepen} testID="scan-type-code" />
   );
 
   const retryButtons = (
     <>
-      <StyledButton label="Opnieuw scannen" onPress={scanAgain} testID="scan-again" />
+      <StyledButton label={t('scan.again')} onPress={scanAgain} testID="scan-again" />
       {typeCodeButton('secondary')}
     </>
   );
@@ -113,15 +117,13 @@ function GroupScanner() {
   const renderDenied = (canAskAgain: boolean) => (
     <Stack testID="scan-denied">
       <EmptyState
-        title="Geen toegang tot je camera"
-        description={`Zonder camera kan je geen QR-code scannen. Je kan de code van 6 tekens wel intypen.${
-          canAskAgain ? '' : ' Toch scannen? Sta de camera toe in je instellingen.'
-        }`}
+        title={t('scan.deniedTitle')}
+        description={canAskAgain ? t('scan.deniedText') : t('scan.deniedSettings')}
         action={
           <Stack gap="md">
             {typeCodeButton('primary')}
             {canAskAgain && (
-              <StyledButton label="Camera toestaan" variant="secondary" onPress={askAccess} testID="scan-allow-camera" />
+              <StyledButton label={t('scan.allowCamera')} variant="secondary" onPress={askAccess} testID="scan-allow-camera" />
             )}
           </Stack>
         }
@@ -131,8 +133,8 @@ function GroupScanner() {
 
   const renderCamera = () => (
     <>
-      <Text color={colors.textSecondary}>Richt je camera op de QR-code van je vriend.</Text>
-      <View style={styles.camera} accessible accessibilityLabel="Camerabeeld, zoekt een QR-code" testID="scan-camera">
+      <Text color={colors.textSecondary}>{t('scan.aim')}</Text>
+      <View style={styles.camera} accessible accessibilityLabel={t('scan.cameraLabel')} testID="scan-camera">
         {isVisible && (
           <CameraView
             style={StyleSheet.absoluteFill}
@@ -149,14 +151,14 @@ function GroupScanner() {
   const renderConfirm = (code: string, isJoining: boolean) => (
     <Card highlighted>
       <Stack gap="md" padding="lg">
-        <Text size="lg" weight="bold" font="display" announce>Code herkend</Text>
+        <Text size="lg" weight="bold" font="display" announce>{t('scan.found')}</Text>
         <Text size="xl" weight="bold" color={colors.accent} announce testID="scan-code">
           {code.split('').join(' ')}
         </Text>
-        <Text announce>Wil je lid worden van deze groep?</Text>
-        <StyledButton label="Join groep" onPress={() => handleConfirm(code)} isLoading={isJoining} testID="scan-confirm" />
+        <Text announce>{t('scan.question')}</Text>
+        <StyledButton label={t('scan.join')} onPress={() => handleConfirm(code)} isLoading={isJoining} testID="scan-confirm" />
         {!isJoining && (
-          <StyledButton label="Annuleren" variant="secondary" onPress={goToGroepen} testID="scan-cancel" />
+          <StyledButton label={t('common.cancel')} variant="secondary" onPress={goToGroepen} testID="scan-cancel" />
         )}
       </Stack>
     </Card>
@@ -182,15 +184,15 @@ function GroupScanner() {
       case 'cameraFailed':
         return (
           <EmptyState
-            title="De camera start niet"
-            description="Sluit andere apps die de camera gebruiken, of typ de code in."
+            title={t('scan.cameraFailedTitle')}
+            description={t('scan.cameraFailedText')}
             action={typeCodeButton('primary')}
           />
         );
       case 'foreign':
         return renderProblem(
-          'Geen QR-code van Bierapp',
-          <Text announce testID="scan-error">Scan de QR-code die je vriend bij zijn groep ziet.</Text>,
+          t('scan.foreignTitle'),
+          <Text announce testID="scan-error">{t('scan.foreignText')}</Text>,
         );
       case 'confirm':
         return renderConfirm(phase.code, false);
@@ -199,7 +201,7 @@ function GroupScanner() {
       case 'joined':
         return <Spinner color={colors.accent} />;
       case 'failed':
-        return renderProblem('Joinen mislukt', <ErrorText testID="scan-error">{phase.message}</ErrorText>);
+        return renderProblem(t('scan.failedTitle'), <ErrorText testID="scan-error">{t(phase.message)}</ErrorText>);
     }
   };
 
@@ -209,8 +211,8 @@ function GroupScanner() {
     <Screen padding="lg" scrollable={!showsCamera}>
       <Stack gap="lg" flex={showsCamera ? 1 : undefined}>
         <ScreenHeader
-          title="QR-code scannen"
-          buttonLabel="Sluiten"
+          title={t('scan.title')}
+          buttonLabel={t('common.close')}
           onButtonPress={goToGroepen}
           buttonDisabled={phase.kind === 'joining'}
           testID="scan-close"

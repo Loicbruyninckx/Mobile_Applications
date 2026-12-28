@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 import { router } from 'expo-router';
+import { formatNumber, translate, type Message, type TranslationKey } from '../../src/i18n';
+import { toMessage } from '../../src/i18n/AppError';
+import { useLanguage } from '../../src/hooks/useLanguage';
 import { addRating, RatingShareError, searchBeers, searchCafes } from '../../src/services/ratingService';
 import { getMyGroups } from '../../src/services/groupService';
 import { hasLocationPermission, requestLocation } from '../../src/services/locationService';
-import { canTakePhoto, openAppSettings, PHOTO_OPEN_ERROR, pickPhotoFromGallery, takePhoto } from '../../src/services/photoService';
+import { canTakePhoto, openAppSettings, pickPhotoFromGallery, takePhoto } from '../../src/services/photoService';
 import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
 import { useSearch } from '../../src/hooks/useSearch';
 import { Screen } from '../../src/components/primitives/Screen';
@@ -17,7 +20,7 @@ import { InputField } from '../../src/components/primitives/InputField';
 import { ErrorText } from '../../src/components/primitives/ErrorText';
 import { Toast } from '../../src/components/primitives/Toast';
 import { StyledButton } from '../../src/components/StyledButton';
-import { SCORE_LABELS, StarRating } from '../../src/components/StarRating';
+import { StarRating } from '../../src/components/StarRating';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
 import { ChoiceCard } from '../../src/components/ChoiceCard';
 import { ChoiceChip } from '../../src/components/ChoiceChip';
@@ -33,12 +36,9 @@ import type { PhotoDenial, PhotoPickResult } from '../../src/types/Photo';
 import type { BeerChoice, CafeChoice, Score } from '../../src/types/Rating';
 
 const REVIEW_MAX = 500;
-const GROUPS_NOT_LOADED =
-  'Je groepen zijn nog niet geladen. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je groepen er staan.';
-const CAFE_NOT_CONFIRMED =
-  'Je nieuwe café is nog niet toegevoegd. Tik op "Gebruik dit café" of op "Annuleren" en post dan opnieuw.';
-const CAFE_NOT_CHOSEN =
-  'Je hebt nog geen café gekozen. Kies er een uit de lijst, voeg het toe of maak het zoekveld leeg, en post dan opnieuw.';
+
+/** De meldingen over een café dat nog niet klopt. Ze verdwijnen zodra dat opgelost is (review N36). */
+const CAFE_ERRORS: TranslationKey[] = ['add.cafeNotConfirmed', 'add.cafeNotChosen'];
 
 interface BeerForm {
   name: string;
@@ -53,28 +53,29 @@ interface CafeForm {
 }
 
 interface ToastState {
-  message: string;
+  message: Message;
   emoji?: string;
   variant: 'success' | 'error';
 }
 
 function beerSubtitle(beer: { brewery?: string; style?: string; abv?: number }): string | undefined {
-  const parts = [beer.brewery, beer.style, beer.abv !== undefined ? `${String(beer.abv).replace('.', ',')}%` : undefined];
+  const parts = [beer.brewery, beer.style, beer.abv !== undefined ? translate('common.percent', { number: formatNumber(beer.abv) }) : undefined];
   const text = parts.filter((part) => part !== undefined && part !== '').join(' · ');
   return text !== '' ? text : undefined;
 }
 
-function parseAbv(text: string): { abv?: number; error?: string } {
+function parseAbv(text: string): { abv?: number; error?: TranslationKey } {
   const clean = text.trim().replace(',', '.');
   if (clean === '') return {};
   const abv = Number(clean);
   if (!Number.isFinite(abv) || abv < 0 || abv > 100) {
-    return { error: 'Alcohol % moet een getal tussen 0 en 100 zijn.' };
+    return { error: 'add.alcoholInvalid' };
   }
   return { abv: Math.round(abv * 10) / 10 };
 }
 
 export default function ToevoegenScreen() {
+  const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
   /** Bij grote letters staan de velden onder elkaar, anders is er geen plaats voor een getal (review N52). */
@@ -82,7 +83,7 @@ export default function ToevoegenScreen() {
   const [beerQuery, setBeerQuery] = useState('');
   const [beerChoice, setBeerChoice] = useState<BeerChoice | undefined>();
   const [beerForm, setBeerForm] = useState<BeerForm | undefined>();
-  const [beerFormError, setBeerFormError] = useState<string | undefined>();
+  const [beerFormError, setBeerFormError] = useState<Message | undefined>();
   const beerSearch = useSearch<Beer>(beerQuery, searchBeers);
 
   const [score, setScore] = useState<Score | undefined>();
@@ -90,7 +91,7 @@ export default function ToevoegenScreen() {
 
   const [photoUri, setPhotoUri] = useState<string | undefined>();
   const [photoDenial, setPhotoDenial] = useState<PhotoDenial | undefined>();
-  const [photoError, setPhotoError] = useState<string | undefined>();
+  const [photoError, setPhotoError] = useState<Message | undefined>();
 
   const [locationStatus, setLocationStatus] = useState<LocationStatus | undefined>();
   /** Telt de foto's, zodat een locatie van een vorige foto genegeerd wordt (Story_005, AC4). */
@@ -99,18 +100,18 @@ export default function ToevoegenScreen() {
   const [cafeQuery, setCafeQuery] = useState('');
   const [cafeChoice, setCafeChoice] = useState<CafeChoice | undefined>();
   const [cafeForm, setCafeForm] = useState<CafeForm | undefined>();
-  const [cafeFormError, setCafeFormError] = useState<string | undefined>();
+  const [cafeFormError, setCafeFormError] = useState<Message | undefined>();
   const cafeSearch = useSearch<Cafe>(cafeQuery, searchCafes);
 
   /** Undefined zolang de groepen niet geladen zijn. Dat is iets anders dan "geen groep" (Story_007). */
   const [groups, setGroups] = useState<Group[] | undefined>();
-  const [groupsError, setGroupsError] = useState<string | undefined>();
+  const [groupsError, setGroupsError] = useState<Message | undefined>();
   const [unselectedGroupIds, setUnselectedGroupIds] = useState<string[]>([]);
   /** Telt de laadpogingen, zodat een laat antwoord van een vorige poging genegeerd wordt (Story_007). */
   const groupsAttempt = useRef(0);
 
   const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState<string | undefined>();
+  const [error, setError] = useState<Message | undefined>();
   const [toast, setToast] = useState<ToastState | undefined>();
 
   /**
@@ -129,7 +130,7 @@ export default function ToevoegenScreen() {
       })
       .catch((e: unknown) => {
         if (attempt !== groupsAttempt.current) return;
-        setGroupsError(e instanceof Error ? e.message : 'Je groepen konden niet geladen worden.');
+        setGroupsError(toMessage(e, 'errors.groupsLoad'));
       });
   }, []);
 
@@ -156,12 +157,12 @@ export default function ToevoegenScreen() {
   const confirmNewBeer = () => {
     if (beerForm === undefined) return;
     if (beerForm.name.trim() === '') {
-      setBeerFormError('Geef het bier een naam.');
+      setBeerFormError({ key: 'add.beerNameMissing' });
       return;
     }
     const { abv, error: abvError } = parseAbv(beerForm.abv);
     if (abvError !== undefined) {
-      setBeerFormError(abvError);
+      setBeerFormError({ key: abvError });
       return;
     }
     const newBeer: NewBeer = {
@@ -177,7 +178,7 @@ export default function ToevoegenScreen() {
 
   /** Wist alleen een melding over het café, zodra ze niet meer klopt. Andere meldingen blijven staan (review N36). */
   const clearCafeError = () => {
-    setError((current) => (current === CAFE_NOT_CONFIRMED || current === CAFE_NOT_CHOSEN ? undefined : current));
+    setError((current) => (current !== undefined && CAFE_ERRORS.includes(current.key) ? undefined : current));
   };
 
   /** Een leeg zoekveld betekent bewust geen café, dus dan klopt de melding niet meer (review N33 en N36). */
@@ -201,7 +202,7 @@ export default function ToevoegenScreen() {
   const confirmNewCafe = () => {
     if (cafeForm === undefined) return;
     if (cafeForm.name.trim() === '' || cafeForm.city.trim() === '') {
-      setCafeFormError('Vul de naam en de stad van het café in.');
+      setCafeFormError({ key: 'add.cafeFieldsMissing' });
       return;
     }
     setCafeChoice({ kind: 'new', cafe: { name: cafeForm.name.trim(), city: cafeForm.city.trim() } });
@@ -256,26 +257,26 @@ export default function ToevoegenScreen() {
       if (result.kind === 'picked') {
         changePhoto(result.uri);
         void startLocation();
-        AccessibilityInfo.announceForAccessibility('Foto toegevoegd');
+        AccessibilityInfo.announceForAccessibility(t('photo.added'));
       }
     } catch (e) {
-      setPhotoError(e instanceof Error ? e.message : PHOTO_OPEN_ERROR);
+      setPhotoError(toMessage(e, 'errors.photoOpen'));
     }
   };
 
   const removePhoto = () => {
     changePhoto(undefined);
-    AccessibilityInfo.announceForAccessibility('Foto verwijderd');
+    AccessibilityInfo.announceForAccessibility(t('photo.removed'));
   };
 
   /** Een bestand dat geen leesbare foto is, valt meteen op bij het voorbeeld en niet pas bij het posten (Story_003). */
   const handlePreviewError = () => {
     changePhoto(undefined);
-    setPhotoError(PHOTO_OPEN_ERROR);
+    setPhotoError({ key: 'errors.photoOpen' });
   };
 
   const handleOpenSettings = () => {
-    openAppSettings().catch((e: unknown) => setPhotoError(e instanceof Error ? e.message : undefined));
+    openAppSettings().catch((e: unknown) => setPhotoError(toMessage(e, 'errors.settingsOpen')));
   };
 
   const resetForm = () => {
@@ -299,26 +300,26 @@ export default function ToevoegenScreen() {
   const handleSave = async () => {
     setError(undefined);
     if (beerChoice === undefined) {
-      setError('Kies eerst een bier.');
+      setError({ key: 'add.beerMissing' });
       return;
     }
     if (score === undefined) {
-      setError('Geef een score van 1 tot 5 sterren.');
+      setError({ key: 'add.scoreMissing' });
       return;
     }
     // Anders wordt de rating zonder het ingevulde café bewaard, en dat is achteraf niet te herstellen (punt 16 van de volledige test).
     if (cafeForm !== undefined) {
-      setError(CAFE_NOT_CONFIRMED);
+      setError({ key: 'add.cafeNotConfirmed' });
       return;
     }
     // Hetzelfde verlies: er staat een café in het zoekveld, maar er is er geen gekozen (review N33).
     if (cafeChoice === undefined && cafeQuery.trim() !== '') {
-      setError(CAFE_NOT_CHOSEN);
+      setError({ key: 'add.cafeNotChosen' });
       return;
     }
     // Zonder de groepen zou de rating met niemand gedeeld worden, en dat is achteraf niet te herstellen (Story_007).
     if (groups === undefined) {
-      setError(GROUPS_NOT_LOADED);
+      setError({ key: 'add.groupsNotLoaded' });
       return;
     }
 
@@ -335,13 +336,13 @@ export default function ToevoegenScreen() {
         groupIds: groups.map((g) => g.id).filter((id) => !unselectedGroupIds.includes(id)),
       });
       resetForm();
-      setToast({ message: 'Rating opgeslagen!', emoji: '🍺', variant: 'success' });
+      setToast({ message: { key: 'add.saved' }, emoji: '🍺', variant: 'success' });
     } catch (e) {
       if (e instanceof RatingShareError) {
         resetForm();
-        setToast({ message: e.message, variant: 'error' });
+        setToast({ message: e.text, variant: 'error' });
       } else {
-        setError(e instanceof Error ? e.message : 'Opslaan mislukt. Probeer opnieuw.');
+        setError(toMessage(e, 'errors.saveFailed'));
       }
     } finally {
       setIsSaving(false);
@@ -353,8 +354,8 @@ export default function ToevoegenScreen() {
     if (groups === undefined && groupsError !== undefined) {
       return (
         <Stack gap="sm">
-          <ErrorText testID="share-groups-error">{groupsError}</ErrorText>
-          <StyledButton label="Opnieuw proberen" variant="secondary" onPress={loadGroups} testID="share-groups-retry" />
+          <ErrorText testID="share-groups-error">{t(groupsError)}</ErrorText>
+          <StyledButton label={t('common.retry')} variant="secondary" onPress={loadGroups} testID="share-groups-retry" />
         </Stack>
       );
     }
@@ -362,20 +363,20 @@ export default function ToevoegenScreen() {
       return (
         <Row gap="sm">
           <Spinner color={colors.accent} />
-          <Text color={colors.textSecondary} testID="share-groups-loading">Je groepen laden…</Text>
+          <Text color={colors.textSecondary} testID="share-groups-loading">{t('add.groupsLoading')}</Text>
         </Row>
       );
     }
     if (groups.length === 0) {
       return (
         <Text color={colors.textSecondary}>
-          Je zit nog in geen groep. Deze rating is alleen voor jou zichtbaar.
+          {t('add.noGroup')}
         </Text>
       );
     }
     return (
       <Row gap="sm" wrap>
-        <Text size="lg" weight="medium" color={colors.textSecondary}>Deel met</Text>
+        <Text size="lg" weight="medium" color={colors.textSecondary}>{t('add.shareWith')}</Text>
         {groups.map((group) => (
           <ChoiceChip
             key={group.id}
@@ -396,26 +397,26 @@ export default function ToevoegenScreen() {
         <Stack gap="lg">
           <Stack gap="md">
             <ScreenHeader
-              title="Nieuwe rating"
+              title={t('add.header')}
               onButtonPress={handleClose}
-              buttonLabel="Sluiten"
+              buttonLabel={t('common.close')}
               buttonDisabled={isSaving}
               testID="rating-close"
             />
             <Text size="xxl" weight="bold">
-              Wat drink <Text size="xxl" weight="bold" color={colors.accent}>je?</Text>
+              {t('add.titleStart')} <Text size="xxl" weight="bold" color={colors.accent}>{t('add.titleAccent')}</Text>
             </Text>
             <Text size="sm" color={colors.textSecondary}>
-              Velden met <Text size="sm" weight="bold" color={colors.accent}>*</Text> zijn verplicht.
+              {t('add.requiredStart')} <Text size="sm" weight="bold" color={colors.accent}>*</Text> {t('add.requiredEnd')}
             </Text>
           </Stack>
 
           {beerChoice !== undefined ? (
             <ChoiceCard
               title={beerChoice.beer.name}
-              subtitle={beerSubtitle(beerChoice.beer) ?? (beerChoice.kind === 'new' ? 'Nieuw bier' : undefined)}
+              subtitle={beerSubtitle(beerChoice.beer) ?? (beerChoice.kind === 'new' ? t('add.newBeer') : undefined)}
               icon="beer-outline"
-              actionLabel="Wijzig"
+              actionLabel={t('common.change')}
               selected
               onPress={() => setBeerChoice(undefined)}
               testID="beer-selected"
@@ -423,9 +424,9 @@ export default function ToevoegenScreen() {
           ) : beerForm !== undefined ? (
             <Card highlighted>
               <Stack gap="md" padding="md">
-                <Text size="lg" weight="bold" font="display">Nieuw bier</Text>
+                <Text size="lg" weight="bold" font="display">{t('add.newBeer')}</Text>
                 <InputField
-                  label="Naam"
+                  label={t('add.name')}
                   required
                   value={beerForm.name}
                   onChangeText={(name) => setBeerForm({ ...beerForm, name })}
@@ -433,7 +434,7 @@ export default function ToevoegenScreen() {
                   testID="new-beer-name"
                 />
                 <InputField
-                  label="Brouwerij (optioneel)"
+                  label={t('add.brewery')}
                   value={beerForm.brewery}
                   onChangeText={(brewery) => setBeerForm({ ...beerForm, brewery })}
                   autoCapitalize="words"
@@ -442,29 +443,29 @@ export default function ToevoegenScreen() {
                 <FieldRow gap="md">
                   <Stack flex={isLargeText ? undefined : 2}>
                     <InputField
-                      label="Stijl (optioneel)"
+                      label={t('add.style')}
                       value={beerForm.style}
                       onChangeText={(style) => setBeerForm({ ...beerForm, style })}
-                      placeholder="bv. Tripel"
+                      placeholder={t('add.styleExample')}
                       autoCapitalize="words"
                       testID="new-beer-style"
                     />
                   </Stack>
                   <Stack flex={isLargeText ? undefined : 1}>
                     <InputField
-                      label="Alcohol %"
+                      label={t('add.alcohol')}
                       value={beerForm.abv}
                       onChangeText={(abv) => setBeerForm({ ...beerForm, abv })}
-                      placeholder="9,5"
+                      placeholder={t('add.alcoholExample')}
                       keyboardType="decimal-pad"
                       testID="new-beer-abv"
                     />
                   </Stack>
                 </FieldRow>
-                {beerFormError !== undefined && <ErrorText>{beerFormError}</ErrorText>}
-                <StyledButton label="Gebruik dit bier" onPress={confirmNewBeer} testID="new-beer-confirm" />
+                {beerFormError !== undefined && <ErrorText>{t(beerFormError)}</ErrorText>}
+                <StyledButton label={t('add.useBeer')} onPress={confirmNewBeer} testID="new-beer-confirm" />
                 <StyledButton
-                  label="Annuleren"
+                  label={t('common.cancel')}
                   variant="secondary"
                   onPress={() => {
                     setBeerForm(undefined);
@@ -475,9 +476,9 @@ export default function ToevoegenScreen() {
             </Card>
           ) : (
             <SearchPicker
-              label="Welk bier?"
+              label={t('add.whichBeer')}
               required
-              placeholder="Zoek bier of brouwerij…"
+              placeholder={t('add.beerSearchHint')}
               query={beerQuery}
               onQueryChange={setBeerQuery}
               results={beerSearch.results.map((beer) => ({
@@ -486,11 +487,11 @@ export default function ToevoegenScreen() {
                 subtitle: beerSubtitle(beer),
               }))}
               isSearching={beerSearch.isSearching}
-              error={beerSearch.error}
+              error={beerSearch.error && t(beerSearch.error)}
               icon="beer-outline"
               inputIcon="search"
               onSelect={selectBeer}
-              addLabel="Nieuw bier toevoegen"
+              addLabel={t('add.addBeer')}
               onAdd={() => setBeerForm({ name: beerQuery.trim(), brewery: '', style: '', abv: '' })}
               testID="beer"
             />
@@ -499,10 +500,10 @@ export default function ToevoegenScreen() {
           <Stack gap="sm">
             <Row justify="space-between" wrap>
               <Text size="lg" weight="medium" color={colors.textSecondary}>
-                Jouw score <Text size="lg" weight="bold" color={colors.accent}>*</Text>
+                {t('add.yourScore')} <Text size="lg" weight="bold" color={colors.accent}>*</Text>
               </Text>
               {score !== undefined && (
-                <Text size="lg" weight="bold" color={colors.accent}>{score}/5 · {SCORE_LABELS[score]}</Text>
+                <Text size="lg" weight="bold" color={colors.accent}>{score}/5 · {t(`score.${score}`)}</Text>
               )}
             </Row>
             <StarRating value={score} onChange={setScore} testID="star" />
@@ -511,7 +512,7 @@ export default function ToevoegenScreen() {
           <PhotoField
             uri={photoUri}
             denial={photoDenial}
-            error={photoError}
+            error={photoError && t(photoError)}
             disabled={isSaving}
             onTakePhoto={canTakePhoto ? () => addPhoto(takePhoto) : undefined}
             onPickPhoto={() => addPhoto(pickPhotoFromGallery)}
@@ -532,11 +533,11 @@ export default function ToevoegenScreen() {
           </PhotoField>
 
           <InputField
-            label="Review (optioneel)"
+            label={t('add.review')}
             showLabel={false}
             value={review}
             onChangeText={setReview}
-            placeholder="Hoe smaakt hij? (optioneel)"
+            placeholder={t('add.reviewHint')}
             multiline
             maxLength={REVIEW_MAX}
             autoCapitalize="sentences"
@@ -548,7 +549,7 @@ export default function ToevoegenScreen() {
               title={cafeChoice.cafe.name}
               subtitle={cafeChoice.cafe.city}
               icon="location-outline"
-              actionLabel="Wijzig"
+              actionLabel={t('common.change')}
               selected
               onPress={() => setCafeChoice(undefined)}
               testID="cafe-selected"
@@ -556,9 +557,9 @@ export default function ToevoegenScreen() {
           ) : cafeForm !== undefined ? (
             <Card highlighted>
               <Stack gap="md" padding="md">
-                <Text size="lg" weight="bold" font="display">Nieuw café</Text>
+                <Text size="lg" weight="bold" font="display">{t('add.newCafe')}</Text>
                 <InputField
-                  label="Naam"
+                  label={t('add.name')}
                   required
                   value={cafeForm.name}
                   onChangeText={(name) => setCafeForm({ ...cafeForm, name })}
@@ -566,18 +567,18 @@ export default function ToevoegenScreen() {
                   testID="new-cafe-name"
                 />
                 <InputField
-                  label="Stad"
+                  label={t('add.city')}
                   required
                   value={cafeForm.city}
                   onChangeText={(city) => setCafeForm({ ...cafeForm, city })}
-                  placeholder="bv. Leuven"
+                  placeholder={t('add.cityExample')}
                   autoCapitalize="words"
                   testID="new-cafe-city"
                 />
-                {cafeFormError !== undefined && <ErrorText>{cafeFormError}</ErrorText>}
-                <StyledButton label="Gebruik dit café" onPress={confirmNewCafe} testID="new-cafe-confirm" />
+                {cafeFormError !== undefined && <ErrorText>{t(cafeFormError)}</ErrorText>}
+                <StyledButton label={t('add.useCafe')} onPress={confirmNewCafe} testID="new-cafe-confirm" />
                 <StyledButton
-                  label="Annuleren"
+                  label={t('common.cancel')}
                   variant="secondary"
                   onPress={cancelNewCafe}
                 />
@@ -585,8 +586,8 @@ export default function ToevoegenScreen() {
             </Card>
           ) : (
             <SearchPicker
-              label="Café (optioneel)"
-              placeholder="In welk café?"
+              label={t('add.cafe')}
+              placeholder={t('add.cafeSearchHint')}
               query={cafeQuery}
               onQueryChange={changeCafeQuery}
               results={cafeSearch.results.map((cafe) => ({
@@ -595,11 +596,11 @@ export default function ToevoegenScreen() {
                 subtitle: cafe.city,
               }))}
               isSearching={cafeSearch.isSearching}
-              error={cafeSearch.error}
+              error={cafeSearch.error && t(cafeSearch.error)}
               icon="location-outline"
               inputIcon="location-outline"
               onSelect={selectCafe}
-              addLabel="Nieuw café toevoegen"
+              addLabel={t('add.addCafe')}
               onAdd={openCafeForm}
               testID="cafe"
             />
@@ -611,14 +612,14 @@ export default function ToevoegenScreen() {
 
       <Stack padding="lg" gap="sm">
         {error !== undefined && (
-          <ErrorText weight="medium" align="center" testID="rating-error">{error}</ErrorText>
+          <ErrorText weight="medium" align="center" testID="rating-error">{t(error)}</ErrorText>
         )}
-        <StyledButton label="Post rating" onPress={handleSave} isLoading={isSaving} size="lg" testID="save-rating-button" />
+        <StyledButton label={t('add.post')} onPress={handleSave} isLoading={isSaving} size="lg" testID="save-rating-button" />
       </Stack>
 
       <Toast
         visible={toast !== undefined}
-        message={toast?.message ?? ''}
+        message={toast !== undefined ? t(toast.message) : ''}
         emoji={toast?.emoji}
         variant={toast?.variant}
         testID="rating-toast"

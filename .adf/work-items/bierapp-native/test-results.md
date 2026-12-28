@@ -974,3 +974,42 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 **Risico's:** AC7, de statusbalk, het scanscherm in zwart-wit en TalkBack zijn alleen op een gsm te bewijzen.
 
 **Zelf te testen:** test 63 tot 68 in `gsm-tests.md`.
+
+## Story_015 en eindtest van Story_012 tot Story_015 (deel 3)
+
+- **Datum:** 28 december 2026, nog niet gecommitte code op `ea60497`, na ronde 1 van de code review (N56 tot N62 opgelost). De code is tijdens de tests niet veranderd
+- **Stand:** automatisch alles geslaagd, geen nieuwe defecten. Op een gsm nog niets getest.
+
+| Commando | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 191 van 191 |
+| `node --test tests/*.test.mjs` | 104 van 104 |
+| `npx tsc --noEmit` | Alleen de 25 bekende TS2307-fouten van `@storybook/react` in `*.stories.tsx` |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+| `npm run cypress:run`, volledig, op die export | 222 van 222 in 26 bestanden, ook die met de echte Supabase. Niets herhaald |
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| 015 AC1 taal bij de eerste start | Geslaagd | Niet getest | `language.cy.ts`, en `languageService.test.ts` voor web en Android met een nagebootst toestel |
+| 015 AC2 meteen, velden blijven | Geslaagd | Niet getest | `language.cy.ts`: login, registreren (ook vinkje en foutmelding), Instellingen en Toevoegen |
+| 015 AC3 blijft bewaard | Geslaagd | Niet getest | `language.cy.ts`: herladen, uitloggen en account verwijderen. `languageService.test.ts`: een andere toesteltaal |
+| 015 AC4 geen Nederlands in fr en en | Geslaagd, **niet elk scherm** | Niet getest | `language.cy.ts` op de gewone schermen, lege lijsten, fouten en onbekend adres. `translations.test.ts` zoekt losse zinnen in alle code. Niet op het scherm gezien in fr en en: scannen, en de meldingen over camera en locatie |
+| 015 AC5 datums en getallen | Geslaagd | Niet getest | `language.cy.ts`, `format.test.ts`. Niet bewezen voor Hermes op Android |
+| 015 AC6 woord om te wissen | Geslaagd | Niet getest | `language.cy.ts`: per taal weigert de knop de twee andere woorden en kleine letters. De privacytekst noemt hetzelfde woord |
+| 015 AC7 ontbrekende sleutel | Geslaagd | Niet van toepassing | `translations.test.ts`. Zelf nagekeken in een kopie: één sleutel weg uit nl, fr of en, en de test faalt telkens |
+| 015 AC8 schermlezerlabels | Geslaagd, beperkt | Niet getest | `language.cy.ts` en `translations.test.ts`. TalkBack niet gebruikt |
+| 015 AC9 ongeldige of onleesbare taal | Geslaagd | Niet getest | `language.cy.ts`, `languageService.test.ts` |
+| 015 AC10 bestaande tests in het Nederlands | Geslaagd | Niet van toepassing | `tests/support/dutch.ts`, `cypress/support/e2e.ts`. Geen test verwijderd. Zie de opmerking hieronder |
+| 013 AC5 weergave en taal in de privacytekst | Geslaagd | Niet getest | `language.cy.ts` en `display.cy.ts`, en de tekst vergeleken met `languageService.ts` |
+| 012, 013 en 014, alle andere criteria | Opnieuw geslaagd | Niet getest | Dezelfde tests als hierboven bij deel 1 en 2. 014 AC7 (grote letters) blijft **deels**: enkel een toestel bewijst dit |
+
+**Opmerking:** `photo-service.test.mjs` controleert bij een geweigerde camera nu de zin in het vertaalbestand, en niet meer of het scherm die toont. Test 73 op de gsm vangt dat op.
+
+**Risico's:**
+
+- Een build van vóór deel 3 werkt niet met deze code: `expo-localization` is native. Maak eerst een nieuwe build.
+- Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.
+- Een start zonder flits, de toestemmingsvensters, TalkBack en grote letters in het Frans zijn alleen op een gsm te bewijzen.
+- Nog open: OQ-04, en N50 is aanvaard.
+
+**Zelf te testen:** test 60 tot 78 in `gsm-tests.md`. Tot dan blijven Story_012 tot Story_015 op Doing.

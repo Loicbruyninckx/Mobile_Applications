@@ -985,3 +985,134 @@ Een eerdere run gaf 1 fout in `username`: het nieuwe icoon in `Toast` telde mee 
 **Bekeken op 100 en 200 % in de drie weergaven, met lange teksten:** login, "Nu actief", hotspot, ronde knop, "Nieuw bier", code en leden. 200 % is op web nagebootst.
 
 **Niet aangepast:** in Normaal past het voorbeeld "naam@voorbeeld.be" bij 200 % niet helemaal in het veld. Het label erboven is wel volledig.
+
+## Story_015: Nederlands, Frans en Engels, en afronding van Story_013 (deel 3)
+
+- **Datum:** 28 december 2026
+- **Status:** gebouwd, **nog te testen op toestel met een nieuwe Android-build**
+- **Database:** geen wijzigingen
+- **Pakketten:** `expo-localization` 16.0.1, `i18next` 27.2.17 en `react-i18next` 18.0.5, met `npx expo install`. Ze passen bij SDK 52, React 18 en TypeScript 5.9
+
+### Hoe het werkt
+
+1. `src/i18n/nl.json`, `fr.json` en `en.json` bevatten alle teksten. De sleutels zijn getypt: een typfout of een ontbrekende sleutel is een typefout.
+2. `languageService.ts` leest synchroon de bewaarde keuze, anders de eerste taal van het toestel, anders Engels.
+3. `LanguageProvider` zet de taal vóór het eerste scherm. De opbouw blijft gelijk bij een wissel, dus velden blijven staan.
+4. Een component haalt zijn tekst met `t` uit `useLanguage`.
+5. Services gooien een `AppError` met een sleutel. Schermen bewaren die sleutel en geen zin. Zo wisselt een melding mee van taal.
+6. Een onverwachte fout krijgt de algemene tekst van het scherm. Een Engelse fout van een pakket komt dus nooit op het scherm.
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `src/i18n/` | Drie vertaalbestanden, `translate`, enkelvoud en meervoud, getallen en datums, `AppError` | AC2, AC5, AC7, BR-56 |
+| `languageService.ts`, `LanguageProvider.tsx`, `useLanguage.ts`, `app/_layout.tsx` | Kiezen, lezen en bewaren | AC1, AC3, AC9 |
+| `LanguagePicker.tsx`, `login.tsx`, `instellingen.tsx`, `RadioGroup` | De taal kiezen | AC2 |
+| Alle schermen, componenten en services met tekst | Sleutels in plaats van zinnen | AC4, AC8 |
+| `DeleteAccountConfirm.tsx`, `privacy.tsx` | Eén sleutel voor het woord | AC6, BR-58 |
+| `app.json` | De toestemmingsvragen van iOS in drie talen | BR-56 |
+| `public/index.html` | `lang` staat juist vóór de app laadt, en "zet JavaScript aan" in drie talen | AC8 |
+| `.storybook/preview.tsx` | Een knop "Taal" | |
+| `WeekStats.tsx` | De cijfers staan bovenaan gelijk, want "nouveau style" loopt over twee regels | |
+| `tests/support/dutch.ts`, `tests/unit/setup.ts`, `cypress/support/e2e.ts` | Bestaande tests vast in het Nederlands | AC10 |
+
+**Aangepaste bestaande tests, geen enkele is verwijderd:**
+
+- `photo-service.test.mjs` controleert de letterlijke zin over een onleesbare foto, want de constante is weg. De zin over de camera staat nu in het vertaalbestand en niet meer in het antwoord van de service.
+- `display.cy.ts` verwacht één extra Tab in Instellingen: de taalkeuze.
+
+### Privacytekst opnieuw vergeleken met de code (Story_013, AC1 en AC5)
+
+| Onderwerp | Bron | Resultaat |
+| --- | --- | --- |
+| Taalkeuze op het toestel, ook na uitloggen en verwijderen | `languageService.ts`, `clearSession` | **Toegevoegd** |
+| Zonder keuze: alleen de toesteltaal lezen, niets bewaren | `readLanguage` | **Toegevoegd** |
+| Weergave op het toestel | `displayService.ts` | Klopt |
+| Woord en knop bij account verwijderen, "Open in kaart" | Dezelfde sleutels als de schermen | Klopt nu vanzelf in elke taal |
+| Foto's, locatie, groepen, QR-code, naam, offline, Supabase, Vercel, akkoord | Tabel bij Story_013 hierboven, die code veranderde alleen van tekst | Klopt |
+
+De drie versies hebben dezelfde sleutels en dezelfde betekenis. De versiedatum blijft 28 december 2026. De Nederlandse zinnen die er al stonden, zijn niet gewijzigd. OQ-04 blijft open.
+
+### Review ronde 1: N56 tot N62 opgelost
+
+| # | Oplossing |
+| --- | --- |
+| N56 | "Coordonnées GPS" op de twee plaatsen in de Franse privacytekst |
+| N57 | Nieuw scherm `app/+not-found.tsx` in drie talen en drie weergaven, met een knop naar het begin (52 hoog). Wie niet ingelogd is, komt zo op login |
+| N58 | "1er févr. 2026" in het Frans, in `formatLocalDate`. De verwachting in `language.cy.ts` is nu "1er janv. 2026" |
+| N59 | Na een keuze gaat de focus terug naar de taalknop, met `moveFocus` uit `useScreenReaderFocus.ts`. Op Android gaat de schermlezer erheen, maar dat is niet getest |
+| N60 | Bij grote letters staan score en label op login onder elkaar. Het label heeft dan een kleinere ronding, zodat twee regels erin passen |
+| N61 | "Early Saturday" in het Engels. Het Nederlands is niet gewijzigd |
+| N62 | De vier voorgestelde Franse teksten |
+
+Nieuwe tests: 9 in Cypress voor het onbekende adres, 2 voor de focus (Enter en spatiebalk), en 4 unit tests voor "1er" en de nacht. `pressKey` kent nu ook Enter. Er is geen test versoepeld.
+
+### Controle
+
+De volledige suite is na ronde 1 opnieuw gedraaid door testing: 222 van 222, zie `test-results.md`.
+
+| Controle | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 191 van 191 geslaagd |
+| `node --test tests/*.test.mjs` | 104 van 104 geslaagd |
+| `npx tsc --noEmit` | Alleen de 25 bekende TS2307-fouten van `@storybook/react` |
+| `npx expo config --type public` | Geen fouten |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+| Cypress na ronde 1: `language`, `display`, `regression`, `consent`, `safe-area` | 113 van 113 geslaagd: 42, 28, 23, 10 en 10 |
+| Volledige Cypress-suite, na ronde 1 (testing) | 26 specs, 222 van 222 geslaagd |
+
+- De eerste volledige Cypress-run had 9 fouten: `fonts` (3), `login` (2), `register-database` (1) en `safe-area` (3). De taalknop maakte het bovenste deel van login te hoog, waardoor de knop Inloggen op lage schermen uit beeld viel. Dat is opgelost in de app (`LoginHero.tsx` en `LanguagePicker.tsx`), niet in de tests. De volledige runs daarna slaagden.
+- Schermafdrukken van 15 schermen in het Frans en Engels op 360 px bekeken: geen Nederlands en niets afgekapt. Login en het nieuwe scherm zijn na ronde 1 opnieuw bekeken in het Frans en Engels, in Normaal en Wit op zwart, op 100 % en 200 % (nagebootst op web): niets overlapt of is afgekapt.
+- Storybook bouwt. De stories zelf zijn niet bekeken.
+- Niet getest: een echt Android- of iOS-toestel, TalkBack, de toestemmingsvensters en het scanscherm.
+
+### Zelf testen op de gsm
+
+1. Maak en installeer eerst een nieuwe Android-build.
+2. Verwijder de app-gegevens, zet je gsm in het Frans en open de app. Doe het ook in het Duits: dan is ze Engels.
+3. Vul registreren half in, wissel van taal en kijk of alles er nog staat.
+4. Kies Engels, sluit de app volledig en open ze opnieuw. Er mag geen andere taal flitsen. Log daarna uit.
+5. Weiger de camera en de locatie in het Frans en lees de uitleg.
+6. Zet vliegtuigmodus aan in het Frans.
+7. Tik in het Frans op "Supprimer le compte". Typ VERWIJDER: de knop blijft uit. Annuleer.
+8. Kijk of datums in het Frans en Engels kloppen, bij Notes op "Plus récentes".
+9. Ga met TalkBack door login en Instellingen in het Frans.
+10. Zet de letters op de grootste stand en bekijk Groepen en Instellingen in het Frans.
+
+### Keuzes en aandachtspunten
+
+- **Alleen de eerste taal van het toestel telt.** Een toestel met Duits en daarna Nederlands start in het Engels. Zo staat het in BR-54.
+- **Meervoud:** Hermes op Android heeft geen `Intl.PluralRules`. i18next valt dan terug op een regel die fout is voor Frans ("0 bière" is enkelvoud). Daarom kiest `countKey` zelf tussen `one` en `many`. Een test verbiedt `{{count}}`.
+- **Datums** gebruiken `toLocaleDateString`, zoals voorheen. Of Android elke taal goed toont, is nog na te kijken op de gsm.
+- **De Android-vensters** volgen de taal van Android. De app geeft in haar eigen taal uitleg.
+- **`locales` in `app.json`** werkt in SDK 52 alleen voor iOS. Een iOS-build is er niet, dus dat is niet getest.
+- **`manifest.json`** blijft Nederlands, want het is één vast bestand.
+- **De titel van de webpagina** is in elke taal "Bierapp".
+- **Een naam die niet te lezen is** komt nu als leeg uit de service. Het scherm toont "Onbekend", "Inconnu" of "Unknown".
+- **De naam van een taal** staat altijd in die taal zelf, ook in "Choisir la langue, actuellement Français".
+- **"Join" is in het Frans "Entrer".** "Rejoindre" laat op 360 px te weinig plaats voor de code.
+- **Café is in het Engels "bar"**, want daar is een café een koffiezaak.
+- **De kaart met het bierglas op login is 24 lager** (196 in plaats van 220). De taalknop maakte de bovenste rij hoger, waardoor "Inloggen" op een laag scherm net buiten beeld viel. Negen bestaande Cypress-tests vonden dat. De app is aangepast, niet de tests.
+- **Na een tik op een taal sluit de kaart.** Met de pijltjestoetsen blijft ze open, zodat de focus niet verdwijnt.
+- **`CLAUDE.md`** zegt nog dat alle teksten Nederlands zijn. Dat is niet aangepast. B4 in `stories.md` gaat voor.
+
+### Best na te lezen door Loïc
+
+| # | Taal | Zin | Bedoeld als |
+| --- | --- | --- | --- |
+| 1 | FR | Rejoins la bande. | Join de crew. |
+| 2 | FR | Entrer | Join (knop naast de code) |
+| 3 | FR | Tape-le ici et tu en fais partie. | Typ hem hier en je zit erin. |
+| 4 | FR | CAFÉ DE LA SEMAINE | HOTSPOT VAN DE WEEK |
+| 5 | FR | · une note ces 3 dernières heures | · rating in de laatste 3 uur |
+| 6 | FR | Quel goût a-t-elle ? (facultatif) | Hoe smaakt hij? (optioneel) |
+| 7 | FR | Les affichages en noir et blanc aident les personnes malvoyantes. | De zwart-witte weergaven zijn er voor wie slecht ziet. |
+| 8 | FR | Si tu en étais le créateur, le membre qui en fait partie depuis le plus longtemps devient le nouveau créateur. | Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker. |
+| 9 | FR | La date de création de ton compte est considérée comme la date de ton accord. | De aanmaakdatum van je account geldt als datum van je akkoord. |
+| 10 | FR | Il reçoit alors les coordonnées GPS de ta position. | Die krijgt dan je coördinaten. |
+| 11 | EN | @ Your local | @ Je stamcafé |
+| 12 | EN | As soon as someone in your group rates a beer, it appears here. Go first! | Zodra iemand in je groep een bier raat, verschijnt het hier. Begin zelf! |
+| 13 | EN | Don't want that? Then just carry on and post. | Wil je dat niet? Post dan gewoon verder. |
+| 14 | EN | The black and white displays are for people with low vision. | De zwart-witte weergaven zijn er voor wie slecht ziet. |
+| 15 | EN | Early Saturday | Zaterdagnacht (tussen 0 en 6 uur) |

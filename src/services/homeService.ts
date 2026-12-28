@@ -1,3 +1,4 @@
+import { AppError } from '../i18n/AppError';
 import { supabase } from './supabaseClient';
 import { getCurrentUserId } from './authService';
 import { getMyGroups } from './groupService';
@@ -51,7 +52,7 @@ async function getSharedRatingsSince(groupIds: string[], since: Date): Promise<W
     .gte('created_at', since.toISOString())
     .order('created_at', { ascending: false });
   if (error) {
-    throw new Error('Het weekoverzicht kon niet geladen worden. Controleer je internetverbinding.');
+    throw new AppError('errors.weekLoad');
   }
 
   return data.flatMap((row: Row) => {
@@ -64,7 +65,7 @@ async function getSharedRatingsSince(groupIds: string[], since: Date): Promise<W
         ...toRating(row),
         beer: toBeer(beerRow),
         cafe: cafeRow !== undefined ? toCafe(cafeRow) : undefined,
-        authorName: authorRow !== undefined ? readString(authorRow, 'username') : 'Onbekend',
+        authorName: authorRow !== undefined ? readString(authorRow, 'username') : undefined,
         authorAvatarPath: authorRow !== undefined ? readOptionalString(authorRow, 'avatar_url') : undefined,
         groupIds: readNestedRows(row, 'rating_shares').map((share) => readString(share, 'group_id')),
       },
@@ -78,7 +79,7 @@ async function getMyRatingSummaries(userId: string): Promise<MyRatingSummary[]> 
     .select('cafe_id, created_at, beer:beers(style)')
     .eq('user_id', userId);
   if (error) {
-    throw new Error('Je weekoverzicht kon niet geladen worden. Controleer je internetverbinding.');
+    throw new AppError('errors.myWeekLoad');
   }
 
   return data.map((row: Row) => {

@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
+import { useLanguage } from '../hooks/useLanguage';
 import { useColors } from '../hooks/useTheme';
 
 const SIZE = 240;
@@ -18,6 +19,7 @@ interface GroupQrCodeProps {
  * Dat is in elke weergave zo, ook in Wit op zwart, want omgekeerde kleuren scannen slecht (Story_014, BR-52).
  */
 export function GroupQrCode({ value, groupName, testID }: GroupQrCodeProps) {
+  const { t } = useLanguage();
   const colors = useColors();
 
   return (
@@ -25,7 +27,7 @@ export function GroupQrCode({ value, groupName, testID }: GroupQrCodeProps) {
       style={styles.base}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={`QR-code om lid te worden van ${groupName}`}
+      accessibilityLabel={t('group.qrLabel', { group: groupName })}
       testID={testID}
     >
       <QRCode value={value} size={SIZE} quietZone={QUIET_ZONE} color={colors.qrDark} backgroundColor={colors.qrLight} />

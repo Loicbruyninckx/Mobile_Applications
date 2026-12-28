@@ -1,6 +1,8 @@
 import type { ComponentProps } from 'react';
 import { Redirect, Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useLanguage } from '../../src/hooks/useLanguage';
+import type { TranslationKey } from '../../src/i18n';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { Nav } from '../../src/components/primitives/Nav';
 import { NavItem } from '../../src/components/primitives/NavItem';
@@ -13,24 +15,25 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>
 
 interface TabConfig {
   name: string;
-  label: string;
+  label: TranslationKey;
   icon: IconName;
   activeIcon: IconName;
   variant?: 'default' | 'fab';
 }
 
 const TABS: TabConfig[] = [
-  { name: 'index', label: 'Home', icon: 'home-outline', activeIcon: 'home' },
-  { name: 'mijn-ratings', label: 'Ratings', icon: 'star-outline', activeIcon: 'star' },
-  { name: 'toevoegen', label: 'Bier raten', icon: 'add', activeIcon: 'add', variant: 'fab' },
-  { name: 'groepen', label: 'Groepen', icon: 'people-outline', activeIcon: 'people' },
-  { name: 'profiel', label: 'Profiel', icon: 'person-outline', activeIcon: 'person' },
+  { name: 'index', label: 'tabs.home', icon: 'home-outline', activeIcon: 'home' },
+  { name: 'mijn-ratings', label: 'tabs.ratings', icon: 'star-outline', activeIcon: 'star' },
+  { name: 'toevoegen', label: 'tabs.add', icon: 'add', activeIcon: 'add', variant: 'fab' },
+  { name: 'groepen', label: 'tabs.groups', icon: 'people-outline', activeIcon: 'people' },
+  { name: 'profiel', label: 'tabs.profile', icon: 'person-outline', activeIcon: 'person' },
 ];
 
 /** Schermen die geen tab zijn, met de tab die dan actief blijft (Story_014, AC1). */
 const PARENT_TABS: Partial<Record<string, string>> = { instellingen: 'profiel' };
 
 function TabBar({ state, navigation }: TabBarProps) {
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const routeName = state.routes[state.index]?.name ?? '';
   const activeName = PARENT_TABS[routeName] ?? routeName;
@@ -42,7 +45,7 @@ function TabBar({ state, navigation }: TabBarProps) {
         return (
           <NavItem
             key={tab.name}
-            label={tab.label}
+            label={t(tab.label)}
             icon={active ? tab.activeIcon : tab.icon}
             active={active}
             variant={tab.variant}
@@ -56,6 +59,7 @@ function TabBar({ state, navigation }: TabBarProps) {
 }
 
 export default function AppLayout() {
+  const { t } = useLanguage();
   const colors = useColors();
   const isInitialized = useAuthStore((state) => state.isInitialized);
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
@@ -76,7 +80,7 @@ export default function AppLayout() {
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
     >
       {TABS.map((tab) => (
-        <Tabs.Screen key={tab.name} name={tab.name} options={{ title: tab.label }} />
+        <Tabs.Screen key={tab.name} name={tab.name} options={{ title: t(tab.label) }} />
       ))}
     </Tabs>
   );

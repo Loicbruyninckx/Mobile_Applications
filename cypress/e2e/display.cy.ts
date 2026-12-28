@@ -338,6 +338,9 @@ MODES.forEach((mode) => {
       pressKey('ArrowDown');
       expectChosen('black-on-white');
       expectRing('display-black-on-white');
+      // Sinds Story_015 staat de taalkeuze tussen de weergave en de tabbalk.
+      pressKey('Tab');
+      expectRing('settings-language-nl');
       pressKey('Tab');
       expectRing('tab-index');
       get('star-1').should('not.exist');
