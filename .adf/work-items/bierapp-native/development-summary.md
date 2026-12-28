@@ -1243,3 +1243,59 @@ Draai `npx cypress run --spec cypress/e2e/photo-banner-database.cy.ts`. Dan moet
 - **Een los bestand kan blijven staan** als het wissen mislukt, of als er na het bewaren geen duidelijk antwoord kwam. Alleen de eigenaar kan het openen. Het verdwijnt met het account.
 - **De test herkent 008** door een fout pad te zetten op een eigen wegwerpgroep. Die groep, de testfoto's en de profielfoto van de testaccounts worden achteraf opgeruimd of hersteld.
 - **`README.md` en `CHANGELOG.md`** zijn niet aangepast. Dat is voor `adf-documenter`. In de tabel met migraties moet 008 erbij.
+
+## Story_018 tot Story_022: feedback van testers (deel 1)
+
+Gebouwd op 28 december 2026 op de branch `feedback-testers`, in de volgorde 018, 019, 020, 022, 021. Geen databasewijziging en geen nieuwe pakketten.
+
+### Wat is er gewijzigd
+
+| Story | Oplossing | Tests |
+| --- | --- | --- |
+| 018 | `ExpandableText` toont 3 regels met "Meer tonen". De volledige tekst staat ook in een vak zonder hoogte, om te meten. De knop komt pas na het meten | `expandable-text.cy.ts` |
+| 019 | `useRatingToastStore` geeft de melding door aan Home, en `useRatingToast` toont ze 3 seconden. Een nieuw nummer bouwt het formulier opnieuw op, dus het is leeg en staat bovenaan | `after-post.cy.ts`, `ratingToastStore.test.ts` |
+| 020 | `TopBeerRow` met pijl. `layoutTopBeers` kiest de breedte van de kaarten | `top-beers-row.cy.ts`, `topBeerLayout.test.ts` |
+| 022 | `feedService` laadt per 20 met een cursor (tijd en id). `RatingFeed` en `useRatingFeed` zijn dezelfde voor Home, groep en café. Mijn ratings toont er 20 tegelijk | `feeds.cy.ts`, `feeds-database.cy.ts`, `feedPages.test.ts`, `feedService.test.ts` |
+| 021 | Nieuw scherm `cafe/[id]`, met `cafeService`. `useGoBack` voor de pijl en de Android-terugknop | `cafe.cy.ts`, `feedService.test.ts` |
+
+### Hoe de feed laadt
+
+- **21 rijen vragen, 20 tonen.** Komt de 21e mee, dan staat er "Meer laden". Alleen de foto's van de getoonde 20 krijgen een link.
+- **De cursor is de ruwe tekst** uit de database, met de microseconden. `feeds-database.cy.ts` bewijst dat de echte Supabase hem aanvaardt.
+- **Terug op Home** vraagt de app één keer zoveel ratings als er al stonden. `mergeRefreshed` zet ze voor de rest, zonder dubbels of gaten.
+- **Aantal aanvragen:** Home doet er evenveel als voorheen. Het groepsdetail doet er één meer, voor de feed, maar vraagt nog altijd alle links in één keer.
+- **Eén functie** (`toFeedRating`) zet de rijen om, voor Home en voor de feed.
+- **Meer dan 1000 rijen:** `readAllRows` leest door voor de scores van een café en voor Mijn ratings. Een feed ververst hoogstens 999 ratings tegelijk.
+
+### Aangepaste tests
+
+- **`safe-area.cy.ts`:** de twee tests van de hotspot verwachten nu het café, met terug naar Home. `cleanup.cy.ts` hoefde niet te wijzigen. `group-qr.cy.ts` scrolt nu naar de code.
+- **`regression.cy.ts` en `location.cy.ts`:** drie tests openen na het posten eerst weer Toevoegen, want Home staat dan open (Story_019).
+- **`fakeBackend.ts`:** `selectRatings` filtert, sorteert en begrenst nu zoals de database. `regression.cy.ts` gebruikt dat ook.
+- **`translations.test.ts`:** "Café" (Frans) en "rating(s)" (Engels) zijn terecht gelijk aan het Nederlands.
+
+### Keuzes en aandachtspunten
+
+- **Na het posten staat Home op "Alles"**, anders kan de nieuwe rating achter een filterchip verborgen zitten.
+- **De gekozen groepen op Toevoegen blijven na het posten staan**, zoals voorheen. Zo deelt niemand per ongeluk weer met een groep die hij uitzette.
+- **"Meer laden" telt niet meer** als de lijst intussen anders eindigt. De gebruiker tikt dan opnieuw.
+- **Terug bij tabs** gaat nu naar het vorige scherm (`backBehavior="history"`), ook met de Android-knop. Vroeger was dat altijd Home.
+- **`/details/<id>`** stuurt nog door naar Home. Dat wijzigt met Story_023.
+- **Een tik op de reviewtekst** doet nog niets. Tekst en knop staan al los van elkaar voor Story_023.
+- **De webserver op poort 8081** volgde geen wijzigingen op. De tests liepen daarom op een eigen server op 8082, met `CYPRESS_BASE_URL`.
+
+### Nog te testen op toestel
+
+De Android-terugknop (vanaf het café, een groep en Instellingen), "Meer tonen" met grote letters, de pijl bij de toppers met de vinger, en TalkBack.
+
+### Controle
+
+| Controle | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 292 van 292 geslaagd |
+| `node --test tests/*.test.mjs` | 112 van 112 geslaagd |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+| Cypress, alles | 314 geslaagd, 1 gefaald, 3 overgeslagen omdat 008 ontbreekt |
+
+De ene fout was `group-qr.cy.ts`: het groepsdetail is langer door de feed, dus de code schoof uit beeld. De test scrolt er nu naartoe en slaagt (3 van 3). De volledige suite is daarna niet opnieuw gedraaid.

@@ -25,7 +25,8 @@ describe('Groep joinen met een QR-code, op web (Story_006)', () => {
       .and('have.css', 'width', '240px')
       .find('svg path')
       .should('exist');
-    cy.contains('A B C 2 3 4').should('be.visible');
+    // Door de feed onder de leden is het scherm langer (Story_022), en schuift de code boven de QR-code uit beeld.
+    cy.contains('A B C 2 3 4').scrollIntoView().should('be.visible');
   });
 
   it('BR-21, BR-22: code intypen blijft, zonder scanknop', () => {
