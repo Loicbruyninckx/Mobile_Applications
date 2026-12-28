@@ -5,7 +5,7 @@ import { getLikes, LIKE_BATCH_SIZE, saveLike } from '../services/likeService';
 import type { RatingLikes } from '../types/Like';
 import { useAuthStore } from './useAuthStore';
 
-export interface LikeState extends RatingLikes {
+interface LikeState extends RatingLikes {
   /** Het bewaren van de laatste tik mislukte. */
   error?: Message;
 }

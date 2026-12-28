@@ -13,7 +13,7 @@ export interface RatingFeedState {
   moreError?: Message;
 }
 
-export interface RatingFeedControls extends RatingFeedState {
+interface RatingFeedControls extends RatingFeedState {
   /** Maakt de feed leeg voor een andere keuze. Late antwoorden van de vorige tellen dan niet meer (AC5). */
   reset: () => void;
   /**
