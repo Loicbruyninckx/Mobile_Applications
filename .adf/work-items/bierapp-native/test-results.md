@@ -1225,3 +1225,38 @@ De Android-terugknop: vanaf een detail naar de lijst, van detail naar topbier na
 - **Bert logt intussen in:** verwacht dat zijn aanvragen met zijn account gaan, maar ze gaan met het token van Anna. Los dit op voor de testers de app krijgen. De proef faalt en staat niet in git.
 
 Alleen op een gsm te testen: likes na 009, de uitleg met de Android-terugknop, en TalkBack op het hartje, het aantal en de uitleg.
+
+## Story_027, hertest van N75 tot N78, en eindstand van de feedback van testers
+
+- **Datum:** 29 december 2026, op commit `e9060ec` van `feedback-testers`
+- **Stand:** alle automatische tests slagen en er staan geen fouten meer open. Op een gsm is niets getest
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 370 van 370 en 112 van 112 |
+| `npx tsc --noEmit` | Alleen de bekende TS2307 |
+| Cypress volledig | 486 geslaagd, 0 gefaald, 8 overgeslagen (3 op 008, 5 op 009), van 494 |
+| `npx expo export -p web` | Geslaagd |
+| `009_likes.sql`, twee keer, op een echte Postgres met PostgREST 12, 13 en 14 | De feeds laden nog en de rechten kloppen. Met (rating_id, user_id) als primaire sleutel faalt elke feed (PGRST201) |
+| Testaccount uit de README | Inloggen lukt en de feed toont 6 ratings. Geen toppers of hotspot, want er zijn geen recente ratings. Niets gewijzigd aan het account |
+
+| Reviewpunt | Stand | Bewijs |
+| --- | --- | --- |
+| N75 | Opgelost | `account-switch.cy.ts`: Anna wijzigt iets en logt uit, Bert logt in. Ook bij een naamswijziging en na herladen |
+| N76 | Opgelost | `likes.cy.ts`: na 15 seconden zonder antwoord springt het hartje terug |
+| N78 | Opgelost | `account-switch.cy.ts` en `avatarStore.test.ts` |
+
+| Punt | Stand op web | Bewijs |
+| --- | --- | --- |
+| 1 Commentaar inklappen | Geslaagd | `expandable-text.cy.ts` |
+| 2 Na opslaan naar Home | Geslaagd | `after-post.cy.ts` |
+| 3 Pijl bij de toppers | Geslaagd | `top-beers-row.cy.ts` |
+| 4 Hotspot opent het café | Geslaagd | `cafe.cy.ts` |
+| 5 Feeds van al mijn groepen en van één groep | Geslaagd | `feeds.cy.ts`, `feeds-database.cy.ts` |
+| 6 Rating in detail | Geslaagd | `rating-detail.cy.ts`, `rating-detail-database.cy.ts` |
+| 7 Wie ratete een topper | Geslaagd | `top-beer.cy.ts` |
+| 8 Likes | Geslaagd met een nagebootste server. **In Supabase pas te testen na 009** | `likes.cy.ts`, `likes-database.cy.ts` |
+| 9 Uitleg | Geslaagd | `intro.cy.ts` |
+| Eisen: Instellingen, UX, .adf en agents in git | Geslaagd | `settings.cy.ts`, `consistency.cy.ts`, unit tests |
+
+De tests voor een gsm staan in `gsm-tests.md`, test 96 tot 108.
