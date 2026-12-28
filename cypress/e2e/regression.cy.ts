@@ -164,7 +164,9 @@ describe('Bier en café toevoegen', () => {
   });
 
   it('een ingevuld maar niet bevestigd café houdt het posten tegen, en gaat daarna mee of niet (punt 16)', () => {
+    // Na het posten staat Home open (Story_019), dus elke ronde begint op Toevoegen.
     const fillForm = () => {
+      get('tab-toevoegen').click();
       get('beer-search').type('Nieuwbier');
       get('beer-add').click();
       get('new-beer-confirm').click();
@@ -200,7 +202,9 @@ describe('Bier en café toevoegen', () => {
   it('een getypt café zonder keuze houdt het posten tegen, tot je kiest of het veld leegmaakt (review N33)', () => {
     cy.intercept('GET', '**/rest/v1/beers*', { body: [{ id: 'bier', name: 'Testbier', created_at: CREATED_AT }] });
     cy.intercept('GET', '**/rest/v1/cafes*', { body: [{ id: 'kroeg', name: 'De Kroeg', city: 'Leuven', created_at: CREATED_AT }] });
+    // Na het posten staat Home open (Story_019), dus elke ronde begint op Toevoegen.
     const fillForm = (cafe: string) => {
+      get('tab-toevoegen').click();
       get('beer-search').type('Testbier');
       get('beer-result').first().click();
       get('star-4').click();

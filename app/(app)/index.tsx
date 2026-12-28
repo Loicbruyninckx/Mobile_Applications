@@ -6,10 +6,12 @@ import { useLanguage } from '../../src/hooks/useLanguage';
 import { getHomeData } from '../../src/services/homeService';
 import { openInMap } from '../../src/services/locationService';
 import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
+import { useRatingToast } from '../../src/hooks/useRatingToast';
 import { useAuthStore } from '../../src/state/useAuthStore';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Row } from '../../src/components/primitives/Row';
+import { Toast } from '../../src/components/primitives/Toast';
 import { EmptyState } from '../../src/components/primitives/EmptyState';
 import { StyledButton } from '../../src/components/StyledButton';
 import { ChoiceChip } from '../../src/components/ChoiceChip';
@@ -38,6 +40,7 @@ export default function HomeScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [filter, setFilter] = useState<GroupFilter>('all');
   const requestId = useRef(0);
+  const toast = useRatingToast(useCallback(() => setFilter('all'), []));
 
   const load = useCallback((showSpinner: boolean) => {
     const id = ++requestId.current;
@@ -192,11 +195,21 @@ export default function HomeScreen() {
   };
 
   return (
-    <Screen padding="lg" onRefresh={refresh} refreshing={refreshing} testID="home-screen">
-      <Stack gap="lg">
-        <HomeHeader dayPart={formatDayPart()} username={myName} avatarUri={myAvatarUri} onAvatarPress={() => router.navigate('/profiel')} />
-        {renderContent()}
-      </Stack>
-    </Screen>
+    <Stack flex={1}>
+      <Screen padding="lg" onRefresh={refresh} refreshing={refreshing} testID="home-screen">
+        <Stack gap="lg">
+          <HomeHeader dayPart={formatDayPart()} username={myName} avatarUri={myAvatarUri} onAvatarPress={() => router.navigate('/profiel')} />
+          {renderContent()}
+        </Stack>
+      </Screen>
+
+      <Toast
+        visible={toast !== undefined}
+        message={toast !== undefined ? t(toast.message) : ''}
+        emoji={toast?.emoji}
+        variant={toast?.variant}
+        testID="rating-toast"
+      />
+    </Stack>
   );
 }
