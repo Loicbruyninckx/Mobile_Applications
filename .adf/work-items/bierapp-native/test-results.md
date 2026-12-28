@@ -1016,33 +1016,40 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 
 ## Story_016 en Story_017: profielfoto en groepsbanner (deel 4)
 
-- **Datum:** 28 december 2026, commit `33d3f74` op `profielfoto-groepsbanner`. De code is tijdens de tests niet veranderd
-- **Stand:** **niet geslaagd op de gewone webexport**, door defect T4. In een niet-verkleinde export van dezelfde code slaagt alles, op 3 overgeslagen tests na. Migratie 008 staat nog niet in Supabase. Op een gsm nog niets getest.
+- **Datum:** 28 december 2026, hertest op commit `d294e5c` van `profielfoto-groepsbanner`. De code is tijdens de tests niet veranderd
+- **Stand:** automatisch geslaagd wat zonder migratie 008 te testen is, nu ook op de gewone webexport. **T4 is opgelost.** 3 tests zijn overgeslagen omdat 008 nog niet in Supabase staat. Op een gsm nog niets getest.
 
-| Commando | Resultaat |
+| Commando, op `d294e5c` | Resultaat |
 | --- | --- |
 | `npm run test:unit` | 263 van 263 |
-| `node --test tests/*.test.mjs` | 110 van 110 |
+| `node --test tests/*.test.mjs` | 112 van 112, met 2 nieuwe tests voor T4 |
 | `npx tsc --noEmit` | Alleen de 25 bekende TS2307-fouten van `@storybook/react` in `*.stories.tsx`. Ook voor `cypress/tsconfig.json` geen fouten |
-| `npx expo export -p web` | De export lukt, maar de app erin heeft T4 |
-| Run 1: `npm run cypress:run`, volledig, op die export | **20 geslaagd, 209 mislukt, 3 overgeslagen door 008, 36 niet gestart**, van 268 in 29 bestanden. 206 keer dezelfde fout van T4. De 3 andere fouten zitten in `photo-banner-database.cy.ts`, waar de tests op elkaar voortbouwen: de foto was nooit gemaakt |
-| Run 2: dezelfde suite op een export met `--no-minify`, om de oorzaak te scheiden | 265 geslaagd, 0 mislukt, **3 overgeslagen**, van 268. Geen test herhaald binnen deze run |
-| 008 op een lokale wegwerp-Postgres (PGlite), met 001 tot 006 en nagebootste `auth` en `storage` | 26 van 26: de 19 van development en 7 eigen controles |
+| `npx expo export -p web`, de gewone export | Geslaagd, naar een map buiten de repo |
+| `npm run cypress:run`, volledig, op die export | 265 geslaagd, 0 mislukt, **3 overgeslagen**, van 268 in 29 bestanden, ook die met de echte Supabase. Niets herhaald |
+| 008 op een lokale wegwerp-Postgres (PGlite), met 001 tot 006 en nagebootste `auth` en `storage` | 26 van 26: de 19 van development en 7 eigen controles. Gedraaid op `33d3f74`, en 008 is sindsdien niet veranderd |
 
-### Defect T4: op de gewone webexport werkt de offline-melding niet meer (blokkerend)
+### Defect T4: op de gewone webexport werkte de offline-melding niet (opgelost)
 
-- **Stappen:** `npx expo export -p web`, serveer de map, open `/login` en kijk in de console. Zet daarna het internet uit.
-- **Verwacht:** geen fout, en de balk "Geen internet. Je ziet misschien oude gegevens."
-- **Gekregen:** bij het laden de onverwachte fout `expo-network.getNetworkStateAsync is not available on web`. De balk komt niet, ook niet na 6 seconden. Met `--no-minify` komt hij wel. Dat breekt Story_007 op web.
-- **Oorzaak:** `registerWebModule` van Expo bewaart een module onder de naam van haar klasse. Verkleind heten die van `expo-network` en `expo-image-manipulator` allebei `s`. De eerste die laadt wint, en de tweede krijgt de verkeerde module. In de browser nagekeken: er is één module `s`, die van `expo-image-manipulator`.
-- **Nieuw in deze commit:** `useAuthStore` laadt nu `avatarService`, en die laadt `photoService` met `expo-image-manipulator` vóór `expo-network`. In een export van `296ff07` botsen de namen ook, maar laadt `expo-network` eerst. Daar slagen `offline.cy.ts` (21 van 21) en `photo.cy.ts` (12 van 12), want foto's gebruiken op web een canvas.
-- **Waarom niet eerder gezien:** de ontwikkelserver verkleint geen namen. Test een oplossing dus op een gewone export.
-- **Niet getroffen, volgens de code:** Android, want `registerWebModule` geldt alleen op web. De live versie op `main` gebruikt `expo-network` niet.
-- **Voor:** `adf-development`. Daarna moet de volledige Cypress-suite opnieuw op een gewone export.
+**Eerste test, op `33d3f74`:**
+
+| Run | Resultaat |
+| --- | --- |
+| Volledige suite op de gewone export | **20 geslaagd, 209 mislukt**, 3 overgeslagen, 36 niet gestart. 206 keer dezelfde fout van T4, de 3 andere waren een gevolg |
+| Zelfde suite op een export met `--no-minify`, om de oorzaak te scheiden | 265 geslaagd, 0 mislukt, 3 overgeslagen |
+
+- **Gevolg:** bij het laden de fout `expo-network.getNetworkStateAsync is not available on web`, en de balk "Geen internet" kwam nooit. Dat brak Story_007 op web.
+- **Oorzaak:** `registerWebModule` van Expo bewaart een module onder de naam van haar klasse. Verkleind heetten die van `expo-network` en `expo-image-manipulator` allebei `s`. Sinds `33d3f74` laadde `expo-image-manipulator` eerst, en dus kreeg `expo-network` de verkeerde module. De ontwikkelserver verkleint geen namen en toonde dit niet.
+- **Oplossing:** `expo-image-manipulator` staat alleen nog in `photoJpeg.ts`, voor Android. Web gebruikt `photoJpeg.web.ts`.
+
+**Hertest, op `d294e5c`:**
+
+- De nieuwe webbundel bevat nog één zo'n module en geen `ImageManipulator`. Zonder internet staat de balk er.
+- **Zelfde gedrag als voorheen:** de code voor web en Android is regel voor regel vergeleken. Alleen de plaats veranderde: breedte 1280, kwaliteit 0,7, JPEG en de foutmelding zijn gelijk. Een Android-bundel bevat de versie met `ImageManipulator` en niet die met een canvas. Niet op een toestel gedraaid.
+- **`tests/web-bundle.test.mjs`** faalt op de oude code en slaagt op de nieuwe. Ze leest de broncode, niet de echte export. Ze ziet alleen pakketten met `expo` in de naam, via `dependencies` en in `.web`-bestanden. Ze gebruikt `esbuild`, dat niet zelf in `package.json` staat maar met Vite meekomt. Draai daarom na een nieuw Expo-pakket ook Cypress op een gewone export.
 
 ### Criteria
 
-"Geslaagd" bij Automatisch geldt voor run 2. **Op de gewone export is geen enkel schermcriterium bewezen zolang T4 openstaat.**
+"Geslaagd" bij Automatisch geldt voor de gewone export van `d294e5c`.
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
@@ -1084,6 +1091,6 @@ Alle drie in `photo-banner-database.cy.ts`, omdat 008 nog niet in Supabase staat
 
 ### Testdata
 
-Vóór run 1 en na run 2 las ik als test1 en test2 de eigen ratings, zichtbare groepen en leden, profielfoto, eigen bieren en cafés, en de bestanden in de eigen fotomap. Beide momenten zijn gelijk, met 0 ratings en 0 bestanden. Accounts zijn niet op te lijsten met deze rechten: dat de wegwerpaccounts weg zijn, steunt op het opruimen in de tests zelf.
+Vóór en na de runs, ook bij de hertest, las ik als test1 en test2 de eigen ratings, zichtbare groepen en leden, profielfoto, eigen bieren en cafés, en de bestanden in de eigen fotomap. Alle momenten zijn gelijk, met 0 ratings en 0 bestanden. Accounts zijn niet op te lijsten met deze rechten: dat de wegwerpaccounts weg zijn, steunt op het opruimen in de tests zelf.
 
 **Zelf te testen:** test 79 tot 95 in `gsm-tests.md`, na 008. Alleen op een gsm te bewijzen: de camera en haar toestemming, bewaren na het wegvegen van de app, een wegvallend netwerk (N63), TalkBack en grote letters. Tot dan blijven Story_016 en Story_017 op Doing.

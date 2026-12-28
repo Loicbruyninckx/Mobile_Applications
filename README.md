@@ -17,8 +17,8 @@ De PWA is opdracht 1 en staat live vanaf `main`. De native app is opdracht 2 en 
 | Toevoegen | Een bier zoeken of toevoegen en het een score (1–5), een review en een café geven. Met een foto en je locatie als je dat wil |
 | Mijn ratings | Al je ratings, sorteerbaar op score of datum |
 | Groepen | Een groep maken, of joinen met een code of (op Android) een QR-code |
-| Groepsdetail | De leden van een groep, de uitnodigingscode en de QR-code |
-| Profiel | Je gebruikersnaam wijzigen, de privacyverklaring lezen, uitloggen of je account verwijderen. Het tandwiel opent Instellingen |
+| Groepsdetail | De leden van een groep, de uitnodigingscode en de QR-code. De maker beheert er de banner |
+| Profiel | Je profielfoto en gebruikersnaam wijzigen, de privacyverklaring lezen, uitloggen of je account verwijderen. Het tandwiel opent Instellingen |
 | Instellingen | De weergave kiezen (Normaal, Zwart op wit of Wit op zwart) en de taal (Nederlands, Frans of Engels) |
 | Pagina niet gevonden | Bij een onbekend adres: met een knop terug naar Home |
 
@@ -60,10 +60,10 @@ Studenten proeven op café veel verschillende speciaalbieren, maar vergeten welk
 
 ### Wat ik bouw
 
-1. **Account:** registreren, inloggen, uitloggen, je naam wijzigen en je account verwijderen.
+1. **Account:** registreren, inloggen, uitloggen, je naam en profielfoto wijzigen en je account verwijderen.
 2. **Bier raten:** naam, brouwerij, stijl, score van 1 tot 5, een korte review en het café, met een foto en locatie als je dat wil.
 3. **Mijn ratings:** je persoonlijke lijst en top, sorteerbaar.
-4. **Vriendengroepen:** een groep maken en joinen met een uitnodigingscode van 6 tekens of een QR-code.
+4. **Vriendengroepen:** een groep maken, met een banner als je dat wil, en joinen met een uitnodigingscode van 6 tekens of een QR-code.
 5. **Groepsfeed:** de ratings van je groepsleden op het startscherm.
 
 ### Concurrenten
@@ -96,6 +96,8 @@ Studenten proeven op café veel verschillende speciaalbieren, maar vergeten welk
 | Verplicht akkoord bij registreren | Geslaagd | Nog te doen |
 | Weergave in zwart-wit | Geslaagd, behalve grote letters: die kan een browser niet nabootsen | Nog te doen |
 | Nederlands, Frans en Engels | Geslaagd. Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent | Nog te doen |
+| Profielfoto | Geslaagd, behalve de camera zelf | Nog te doen |
+| Banner voor je groep | Geslaagd met een nagebootste server en een lokale database. In de echte database pas te testen na migratie 008 | Nog te doen |
 | Code en labels volgens de schoolregels | Geslaagd | Nog te doen (TalkBack) |
 
 **Nog te doen:** de open tests op een gsm en de gebruikerstest.
@@ -140,8 +142,9 @@ Voer in de SQL Editor van Supabase de bestanden uit `supabase/migrations/` uit, 
 | `004_delete_account.sql` | De functie om je account te verwijderen |
 | `005_delete_account_lock.sql` | Vervangt de functie uit 004, zodat een groep niet verdwijnt als twee leden tegelijk hun account verwijderen |
 | `006_username_taken.sql` | Zegt of een gebruikersnaam bezet is, voor de juiste melding na een mislukte registratie |
+| `008_group_banner.sql` | Alleen leden zien de banner van een groep, alleen de maker beheert hem. Krijgt een groep een andere maker, dan wordt de banner leeg |
 
-002 tot 006 mag je opnieuw uitvoeren. **Voer je 004 opnieuw uit, voer dan daarna ook 005 opnieuw uit**, anders staat de oude functie terug.
+Nummer 007 hoort bij een andere branch en is hier niet nodig. 002 tot 008 mag je opnieuw uitvoeren. **Voer je 004 opnieuw uit, voer dan daarna ook 005 opnieuw uit**, anders staat de oude functie terug.
 
 `supabase/seed.sql` is alleen nodig voor de Cypress-tests. Het maakt een testbier, een testcafé en de groep "Testgroep" (code `TEST01`). Maak eerst de accounts `test1@test.be` en `test2@test.be` aan in Supabase bij Authentication, anders stopt het script.
 
@@ -245,8 +248,10 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 - Je hebt internet nodig om ratings te zien en te posten. De app bewaart ze niet zonder internet.
 - Je formulier blijft staan na een fout, maar niet als je de app afsluit. Op Toevoegen gaat het ook verloren als je de privacyverklaring opent.
 - Een geposte rating, foto of locatie kan je in de app niet aanpassen of apart verwijderen.
-- Op een heel trage verbinding kan posten of het laden van je groepen lang blijven draaien, want er is geen tijdslimiet.
+- Op een heel trage verbinding kan posten of het laden van je groepen lang blijven draaien, want daar is geen tijdslimiet.
 - Zonder internet starten met een verlopen login duurt ongeveer 25 seconden. Daarna zie je het loginscherm, tot de verbinding terug is.
+- Je profielfoto en een banner kan je niet bijsnijden. De app toont het midden van de foto.
+- Valt het netwerk stil terwijl je een profielfoto of banner bewaart, dan kan het enkele minuten duren voor je een volgende foto kan bewaren of je account kan verwijderen.
 - Uitloggen op één toestel logt je ook uit op je andere toestellen.
 - Typ je een café terwijl je rating gepost wordt, dan gaat die tekst verloren.
 - Enkele meldingen zijn onduidelijk of blijven te lang staan. Zo staat er "Groep niet gevonden" als een groep door een fout niet geladen is.
@@ -265,6 +270,7 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 - Een groepscode vervalt niet, en er is geen eigen limiet op het raden van codes.
 - Een link naar een foto blijft tot 1 uur werken, ook voor wie intussen geen toegang meer heeft.
 - Verwijder je je account terwijl er nog een foto geüpload wordt, dan kan dat bestand in de opslag achterblijven. Andere gebruikers zien het niet.
+- Mislukt het bewaren of opruimen van een profielfoto of banner, dan kan een los bestand achterblijven tot je je account verwijdert. Alleen jij kan het openen.
 - De database beperkt de grootte en het type van foto's niet. De app verkleint ze wel eerst.
 - Met een eigen aanvraag buiten de app om kan een gebruiker zijn profiel rechtstreeks verwijderen. Zijn groepen verdwijnen dan ook voor de andere leden.
 - `npm audit` meldt 57 kwetsbaarheden in pakketten (24 december 2026). De kritieke zitten in ontwikkel- en bouwtools. Draai Storybook daarom niet op een openbaar netwerk.

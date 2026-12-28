@@ -11,6 +11,8 @@
 - Zonder internet zie je een melding. Mislukt het posten, dan blijft je formulier ingevuld.
 - Wijzig je gebruikersnaam op Profiel.
 - Verwijder je account met al je ratings en foto's. Dat is definitief.
+- Zet een profielfoto op Profiel. Je vrienden zien ze in de feed en bij de leden van je groep.
+- Geef een groep die je maakte een banner. Alleen de leden zien hem.
 - Lees de privacyverklaring, ook zonder account.
 - Bij het registreren ga je akkoord met de privacyverklaring. Wat je invulde, blijft staan als je ze leest.
 - Kies in Instellingen een weergave in zuiver zwart-wit: Zwart op wit of Wit op zwart. Je keuze blijft bewaard op je toestel.
