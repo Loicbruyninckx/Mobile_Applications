@@ -975,3 +975,43 @@ Geen.
 - **Terugkeren:** de lijst blijft bestaan en ververst zonder skelet, dus ook de scrollpositie blijft.
 
 **Uitgevoerd:** een los script buiten de repo met de echte `TabRouter` en `StackRouter`, voor N68, N72 en N74. De rest komt uit de code. Niet gedraaid: unit tests, Cypress, tsc, de webexport en een toestel met TalkBack.
+
+## Story_025 en Story_026, en hercontrole van N72 tot N74 (deel 3)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** `git diff 69b1c25..7d65695`, en de code van `auth-js` 2.118.0
+- **Advies:** **geslaagd met opmerkingen**. Los N75 op vóór de testers. De likes en `009_likes.sql` zijn in orde
+
+### Hercontrole
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N72 groep na verversen | **Opgelost** | Groep en scanner gaan met `dismissTo` altijd naar de lijst. De nieuwe test volgt het scenario |
+| N73 label voor TalkBack | **Opgelost** | Stijl, café, groep, tijdstip, plaats en datum staan in het label, en bij een topper het aantal |
+| N74 lus via Instellingen | **Opgelost** | Zonder vorig scherm opent Home. De test drukt door tot de app sluit, voor elk scherm met deze terugknop |
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N75 | Middel | **Een traag antwoord op "uitleg gezien" zet de login van de vorige gebruiker terug.** Supabase leest eerst de sessie en schrijft ze na het antwoord opnieuw weg, zonder na te kijken of ze nog geldt. Scenario: Anna sluit de uitleg op een traag netwerk en logt uit vóór het antwoord. Dan staat haar login weer op het toestel. Logde Bert intussen in, dan toont de app zijn naam, maar gaan de aanvragen met het account van Anna: hij ziet haar ratings en kan in haar naam posten. Het is tijdelijk, want uitloggen trekt de sessie ook op de server in: ten laatste als haar token vervalt, wordt Bert uitgelogd. De kans is klein. Vernieuwt het token net tijdens het bewaren, dan kan ook een gewone gebruiker later uitgelogd worden | `src/services/authService.ts:168` (`markIntroSeen`), opgeroepen in `src/hooks/useIntro.ts:55` | Bewaar dit zonder de sessie aan te raken: in `src/services` een gewone `PUT` naar `/auth/v1/user` met het huidige token en een tijdslimiet. De gebruiker nakijken vóór de aanvraag volstaat niet. Voeg een test toe met een antwoord dat pas na opnieuw inloggen komt |
+| N76 | Klein | **Een hangende aanvraag blokkeert één hartje.** Valt het netwerk stil zonder fout, dan blijft de rating in `saving` staan. Verder tikken doet niets en er komt geen melding, tot de aanvraag toch stopt of de app herstart. Zelfde oorzaak als N63 | `src/state/useLikeStore.ts:62`, `src/services/likeService.ts` (`saveLike`) | Breek het bewaren na bijvoorbeeld 15 seconden af met `abortSignal`. Dan springt het hartje terug met de gewone melding |
+| N77 | Klein | **De uitleg noemt het hartje ook als 009 niet uitgevoerd is.** Er zijn dan nergens hartjes, wat botst met AC5. Wie de uitleg al zag, krijgt ze later niet vanzelf opnieuw | `app/(app)/uitleg.tsx:22` | Geen code nodig: voer `009_likes.sql` uit vóór de testers deze versie krijgen. Zet dat in het eindverslag |
+
+### Nagekeken en in orde
+
+- **009, rechten:** RLS op lezen, geven en weghalen volgt de zichtbaarheid van de rating. Alleen in eigen naam, `anon` heeft geen rechten en niemand kan een like wijzigen. Een onbekende en een verborgen rating geven dezelfde weigering, want RLS komt vóór de sleutelcontroles. Een dubbele like toont alleen je eigen gegevens.
+- **009, herhalen en omgeving:** een tweede keer uitvoeren behoudt de likes. `delete_own_account` blijft gelijk: likes van en op het account verdwijnen via `cascade`. Bestaande tabellen en regels wijzigen niet. De sleutelkeuze voor de live PWA test de coördinator apart.
+- **Snel tikken en late antwoorden:** één bewaring per rating tegelijk. Een vraag van vóór of tijdens het bewaren telt niet meer. Een ander account begint leeg.
+- **Zonder tabel en boven 1000 likes:** de likes zitten in een aparte vraag, dus de feed blijft werken, zonder hartjes of melding. Aantallen en namen lezen door voorbij 1000 rijen.
+- **Uitleg:** sluit niemand op, ook niet na een link of verversen. Mislukt het bewaren, dan komt ze pas bij een volgende start terug. Elk account krijgt zijn eigen uitleg.
+- **Verse `getUser`:** een netwerkfout logt niet uit. Alleen een sessie die op de server beëindigd is, doet dat.
+- **Metadata:** de app stuurt alleen `seen_intro`. Supabase voegt samen, dus de naam blijft staan.
+- **Privacytekst:** klopt in de drie talen met de code, ook over "Onbekend" en over een like weghalen. De datum is 29 december, zoals in het ontwerp.
+- **Hartje:** vol of leeg, en het label zegt wat een tik doet. Dus ook zonder kleur te herkennen.
+
+**Uitgevoerd:** een los script buiten de repo met de echte Supabase-client en een nagebootst netwerk. Het toonde dat de sessie van N75 terugkomt, na uitloggen en na inloggen met een ander account, en dat `getUser` offline niet uitlogt. De rest komt uit de code. Niet gedraaid: 009 op een database, unit tests, Cypress, tsc, de webexport en een toestel.

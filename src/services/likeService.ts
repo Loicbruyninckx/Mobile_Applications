@@ -1,5 +1,6 @@
 import { AppError } from '../i18n/AppError';
 import type { Liker, RatingLikes } from '../types/Like';
+import { withTimeLimit } from '../utils/withTimeLimit';
 import { getCurrentUserId } from './authService';
 import { getSignedPhotoUrls } from './photoService';
 import { MAX_ROWS, readAllRows } from './readAllRows';
@@ -40,17 +41,22 @@ export async function getLikes(ratingIds: string[]): Promise<Map<string, RatingL
 
 /**
  * Bewaart of verwijdert je like (Story_025, AC1 en AC3).
+ * Antwoordt de server niet, dan stopt het na 15 seconden. Anders blijft het hartje vastzitten (review N76).
  * Stond de like er al, bijvoorbeeld via een ander toestel, dan is dat gelukt. Hetzelfde geldt als hij al weg was.
  */
 export async function saveLike(ratingId: string, isLiked: boolean): Promise<void> {
-  const userId = await getCurrentUserId().catch(() => {
+  const errorCode = await withTimeLimit(async (signal) => {
+    const userId = await getCurrentUserId();
+    const table = supabase.from('rating_likes');
+    const query = isLiked
+      ? table.insert({ rating_id: ratingId, user_id: userId })
+      : table.delete().eq('rating_id', ratingId).eq('user_id', userId);
+    const { error } = await query.abortSignal(signal);
+    return error?.code;
+  }).catch(() => {
     throw new AppError('errors.likeSave');
   });
-  const table = supabase.from('rating_likes');
-  const { error } = isLiked
-    ? await table.insert({ rating_id: ratingId, user_id: userId })
-    : await table.delete().eq('rating_id', ratingId).eq('user_id', userId);
-  if (error && error.code !== ALREADY_LIKED) {
+  if (errorCode !== undefined && errorCode !== ALREADY_LIKED) {
     throw new AppError('errors.likeSave');
   }
 }

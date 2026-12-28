@@ -3,6 +3,8 @@ import type { AuthError, PostgrestError, User as SupabaseUser } from '@supabase/
 import { AppError } from '../i18n/AppError';
 import { readOptionalString } from './rowParsers';
 import { removeStoredSession, supabase } from './supabaseClient';
+import { withTimeLimit } from '../utils/withTimeLimit';
+import { readUserMetadata, saveUserMetadata } from './userMetadata';
 import type { User } from '../types/User';
 
 const USERNAME_MIN = 3;
@@ -134,24 +136,37 @@ export async function updateUsername(username: string): Promise<string> {
   const validUsername = cleanUsername(username);
 
   const { data: sessionData } = await supabase.auth.getSession();
-  const userId = sessionData.session?.user.id;
-  if (userId === undefined) {
+  if (!sessionData.session) {
     throw new AppError('errors.usernameUpdate');
   }
+  const { access_token: accessToken, user } = sessionData.session;
 
   // Met single() is het ook een fout als er geen rij gewijzigd is.
   const { error } = await supabase
     .from('profiles')
     .update({ username: validUsername })
-    .eq('id', userId)
+    .eq('id', user.id)
     .select('username')
     .single();
   if (error) {
     throw toUsernameError(error);
   }
 
-  await supabase.auth.updateUser({ data: { username: validUsername } });
+  try {
+    await saveUserMetadata(accessToken, { username: validUsername });
+    // De nieuwe login bevat de nieuwe naam, voor een start zonder internet. Anders dan `updateUser` kijkt Supabase hier
+    // na het antwoord wel na of dezelfde login er nog staat (review N75).
+    await withTimeLimit(() => supabase.auth.refreshSession());
+  } catch {
+    // De naam zelf is al bewaard.
+  }
   return validUsername;
+}
+
+async function getAccessToken(): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) throw new AppError('errors.notLoggedIn');
+  return data.session.access_token;
 }
 
 /**
@@ -159,15 +174,12 @@ export async function updateUsername(username: string): Promise<string> {
  * Vraagt het vers aan Supabase: de bewaarde login kan ouder zijn. Gooit een fout als dat niet lukt, bijvoorbeeld offline.
  */
 export async function hasSeenIntro(): Promise<boolean> {
-  const { data, error } = await supabase.auth.getUser();
-  if (error) throw toFriendlyError(error);
-  return data.user.user_metadata.seen_intro === true;
+  return (await readUserMetadata(await getAccessToken())).seen_intro === true;
 }
 
 /** Bewaart bij het account dat de uitleg gezien is (Story_026, AC2). Supabase voegt samen, dus de gebruikersnaam blijft staan. */
 export async function markIntroSeen(): Promise<void> {
-  const { error } = await supabase.auth.updateUser({ data: { seen_intro: true } });
-  if (error) throw toFriendlyError(error);
+  await saveUserMetadata(await getAccessToken(), { seen_intro: true });
 }
 
 export async function logout(): Promise<void> {

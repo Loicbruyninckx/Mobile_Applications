@@ -1352,12 +1352,13 @@ Gebouwd op 28 december 2026, na de reviewpunten van deel 2. Eén nieuwe migratie
 
 ### Keuzes en aandachtspunten
 
-- **De tabel `rating_likes` heeft een eigen `id` als sleutel**, met `unique (rating_id, user_id)`. Met die twee als primaire sleutel ziet de API de tabel als koppeltabel tussen ratings en profiles, en weigert ze elke vraag met `author:profiles(...)` (PGRST201). Dan vallen alle feeds weg, ook in de live PWA. Nagekeken met leesvragen op de echte API, waar groups en profiles dat al tonen.
+- **De tabel `rating_likes` heeft een eigen `id` als sleutel**, met `unique (rating_id, user_id)`. Met die twee als primaire sleutel ziet de API de tabel als koppeltabel tussen ratings en profiles, en weigert ze elke vraag met `author:profiles(...)` (PGRST201). Dan vallen alle feeds weg, ook in de live PWA. Nagekeken met leesvragen op de echte API, waar groups en profiles dat al tonen. De coördinator bevestigde het met een echte Postgres en PostgREST 12, 13 en 14: met de samengestelde sleutel breken de feeds, met deze vorm werken feeds en rechten.
 - **Eén store voor alle likes.** Feed en detail kloppen dus altijd met elkaar. Een antwoord dat ouder is dan je laatste tik telt niet.
 - **Een fout bij het laden blijft stil.** Er staat dan geen hartje, ook geen 0. Zo werkt de app zonder 009.
 - **Privacytekst:** "Je kan een like weer weghalen zolang je de rating kan zien." Wie een groep verlaat, kan dat daar niet meer (B9). De versiedatum is 29 december 2026, zoals in het ontwerp.
 - **De uitleg telt als gezien zodra ze uit beeld gaat**, dus ook met de terugknop van de browser. Dat staat als `seen_intro` in de metadata van het account.
-- **De app vraagt het vers aan Supabase.** Is de sessie intussen elders beëindigd, dan logt Supabase dit toestel nu meteen uit, en niet pas als het token vervalt.
+- **De app vraagt en bewaart dit met een gewone aanvraag** (`userMetadata.ts`), niet met `getUser` of `updateUser`. Die raken de sessie op het toestel aan, ook als er intussen iemand anders ingelogd is (N75). Ook `updateUsername` doet het zo. Daarna vernieuwt `refreshSession` de login, zodat de nieuwe naam er ook zonder internet staat. Die functie kijkt wel na of dezelfde login er nog is.
+- **Een like bewaren stopt na 15 seconden** (`withTimeLimit`). Dan springt het hartje terug met de gewone melding (N76).
 
 ### Aangepaste tests
 

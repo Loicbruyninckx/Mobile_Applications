@@ -4,7 +4,7 @@ import { getLikers, getLikes, saveLike } from '../../src/services/likeService';
 import { MAX_ROWS } from '../../src/services/readAllRows';
 
 type Call = [name: string, ...args: unknown[]];
-interface Answer { data?: unknown[]; error?: { code: string } }
+interface Answer { data?: unknown[]; error?: { code: string }; hangs?: boolean }
 
 const fake = vi.hoisted(() => ({ calls: [] as Call[][], answers: [] as Answer[], hasSession: true }));
 
@@ -18,13 +18,16 @@ vi.mock('../../src/services/supabaseClient', () => {
     const calls: Call[] = [['from', table]];
     fake.calls.push(calls);
     const query: Record<string, unknown> = {};
-    ['select', 'insert', 'delete', 'eq', 'in', 'gt', 'order', 'limit'].forEach((name) => {
+    ['select', 'insert', 'delete', 'eq', 'in', 'gt', 'order', 'limit', 'abortSignal'].forEach((name) => {
       query[name] = (...args: unknown[]) => {
         calls.push([name, ...args]);
         return query;
       };
     });
-    query.then = (resolve: (answer: Answer) => void) => resolve({ data: [], ...fake.answers.shift() });
+    query.then = (resolve: (answer: Answer) => void) => {
+      const answer = fake.answers.shift();
+      if (answer?.hangs !== true) resolve({ data: [], ...answer });
+    };
     return query;
   };
   const storage = { from: () => ({ createSignedUrls: async (paths: string[]) => ({ data: paths.map((path) => ({ path, signedUrl: `link:${path}` })) }) }) };
@@ -72,7 +75,20 @@ describe('Een like bewaren (Story_025, AC1 tot AC3)', () => {
     await saveLike('a', true);
     await saveLike('a', false);
     expect(fake.calls[0]).toContainEqual(['insert', { rating_id: 'a', user_id: 'ik' }]);
-    expect(fake.calls[1]).toEqual([['from', 'rating_likes'], ['delete'], ['eq', 'rating_id', 'a'], ['eq', 'user_id', 'ik']]);
+    expect(fake.calls[1]).toEqual([['from', 'rating_likes'], ['delete'], ['eq', 'rating_id', 'a'], ['eq', 'user_id', 'ik'], ['abortSignal', expect.any(AbortSignal)]]);
+  });
+
+  it.each([true, false])('review N76: antwoordt de server niet, dan breekt de app na 15 seconden af met de melding (like: %s)', async (isLiked) => {
+    vi.useFakeTimers();
+    fake.answers = [{ hangs: true }];
+    const result = expect(saveLike('a', isLiked)).rejects.toMatchObject({ text: { key: 'errors.likeSave' } });
+    await vi.advanceTimersByTimeAsync(14_999);
+    const signal = fake.calls[0].find(([name]) => name === 'abortSignal')?.[1];
+    expect(signal).toMatchObject({ aborted: false });
+    await vi.advanceTimersByTimeAsync(1);
+    expect(signal).toMatchObject({ aborted: true });
+    await result;
+    vi.useRealTimers();
   });
 
   it('BR-83: een dubbele like (23505) telt als gelukt', async () => {
