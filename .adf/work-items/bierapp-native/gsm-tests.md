@@ -1,4 +1,4 @@
-# Zelf testen op je gsm: taak 1 en 2, en deel 1 tot 4
+# Zelf testen op je gsm: taak 1 en 2, deel 1 tot 4 en de feedback van testers
 
 Vul bij elke test **ok** of **fout** in, met kort wat je zag. Geef je antwoorden daarna aan de rol `adf-testing`, die verwerkt ze in `test-results.md`.
 
@@ -32,7 +32,7 @@ Toestel en Android-versie: ....................
 | 5 | Typ een review op Toevoegen, en daarna een nieuw café | Het veld blijft zichtbaar en "Post rating" is bereikbaar | |
 | 6 | Log in en registreer met het toetsenbord open | Elk veld en de knop zijn bereikbaar | |
 | 7a | Open een groep vanaf Groepen en gebruik de Android-terugknop | Je komt op Groepen | |
-| 7b | Open een groep via de hotspot op Home en gebruik de Android-terugknop | Je komt op Groepen, niet op Home | |
+| 7b | Vervallen: de hotspot opent nu een café. Zie test 97 | | |
 | 11 | Scroll op Home en Mijn ratings helemaal naar onder | Niets schuift onder de statusbalk en de laatste kaart is volledig zichtbaar | |
 | 12 | Zet Android op navigatie met gebaren en daarna op drie knoppen. Bekijk telkens Home en login | De tabbalk en de onderste knoppen op login blijven vrij | |
 
@@ -124,6 +124,47 @@ Vooraf:
 | 93 | Verwijder als maker de banner en voeg daarna een nieuwe toe | Eerst het groepsicoon, ook bij het lid, daarna de nieuwe banner | |
 | 94 | Verwijder als maker je profielfoto | Overal je eerste letter, ook bij het lid | |
 | 95 | **Definitief, alleen met het wegwerpaccount.** De groep heeft een banner. Verwijder als maker je account. Open daarna de groep als lid | De groep bestaat nog, zonder banner. Het langste lid is nu de maker en kan zelf een banner toevoegen | |
+
+## Feedback van testers
+
+Vooraf:
+
+- [ ] Installeer een **nieuwe build** van deze versie.
+- [ ] Voer `008_group_banner.sql` en daarna `009_likes.sql` uit in de SQL Editor van Supabase. Zonder 009 zijn er geen hartjes en kan je test 101 tot 103 niet doen.
+- [ ] Je hebt **twee accounts** in dezelfde groep nodig. Het tweede mag in een browser. Maak voor test 104 een nieuw account.
+
+### Lijsten en terugknop
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 96 | Open een rating vanaf Home, vanuit een groep en vanaf Ratings. Druk telkens op de Android-terugknop | Je komt terug waar je was, en de lijst staat er nog | |
+| 97 | Tik op de hotspot, open daar een rating en druk twee keer op de Android-terugknop | Eerst het café, dan Home | |
+| 98 | Tik op een topper, open een rating en druk drie keer op de Android-terugknop | Eerst de topper, dan Home, en dan sluit de app. Je zit nooit vast in een lus | |
+| 99 | Veeg met je vinger door de toppers. Tik daarna op de pijl | Beide schuiven door. De pijl verdwijnt aan het einde | |
+| 100 | Post een rating met een foto en een lange review | Home opent met "Rating opgeslagen!". De review is ingeklapt en "Meer tonen" werkt. Op Bier raten is het formulier leeg | |
+
+### Likes, met twee accounts en na 009
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 101 | Geef met account A een rating van B een like. Ververs Home bij B en tik op het aantal | Het hartje is vol bij A. B ziet 1 like en de naam van A | |
+| 102 | Tik bij A een paar keer snel op het hartje, en haal de like daarna weg. Ververs bij B | Nooit meer dan één like van A, en op het einde 0 | |
+| 103 | Zet vliegtuigmodus aan en tik op een hartje | Het hartje springt terug met een melding, na hoogstens ongeveer 15 seconden | |
+
+### Uitleg en instellingen
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 104 | Log in met een nieuw account en druk op de Android-terugknop. Sluit de app en open ze opnieuw | Eerst de uitleg, dan Home. De uitleg komt niet terug | |
+| 105 | Open de uitleg via Instellingen en druk op de Android-terugknop | Je komt op Instellingen | |
+| 106 | Tik op Instellingen op "Wijzig gebruikersnaam", en later op de knop voor je foto | Profiel opent met de juiste kaart al open. De terugknop werkt | |
+
+### TalkBack en grote letters
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 107 | Zet TalkBack aan en ga door een kaart in de feed, een topper, het hartje, het aantal likes en de uitleg | Een kaart noemt naam, bier, score en café. Bij het hartje hoor je of je een like geeft of weghaalt | |
+| 108 | Zet de letters van je gsm op de grootste stand. Bekijk Home, een rating, een café, een topper en de uitleg | Geen afgekapte tekst, en elke knop is bereikbaar. "Meer tonen" staat er alleen bij lange reviews | |
 
 ## Gaat er iets mis?
 
