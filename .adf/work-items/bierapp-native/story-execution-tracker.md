@@ -15,6 +15,10 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 | 9 | Story_009 | Je account en foto's verwijderen | Account en privacy | Doing | 6c |
 | 10 | Story_010 | De privacyverklaring lezen zonder account | Account en privacy | Doing | 6c |
 | 11 | Story_011 | Code opruimen volgens de schoolregels | Codekwaliteit | Doing | 6d |
+| 12 | Story_012 | Akkoord gaan met de privacyverklaring bij het registreren | Instellingen, taal en weergave | ToDo | Deel 1 |
+| 13 | Story_013 | Een privacyverklaring die klopt met de app | Instellingen, taal en weergave | ToDo | Deel 1 |
+| 14 | Story_014 | Een weergave in zwart-wit kiezen in Instellingen | Instellingen, taal en weergave | ToDo | Deel 2 |
+| 15 | Story_015 | De app in het Nederlands, Frans of Engels | Instellingen, taal en weergave | ToDo | Deel 3 |
 
 ## Opmerkingen
 
@@ -32,3 +36,5 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Aanvaard door Loïc op 23 december 2026: N27, N31, en punt 5 en 8 van de Tussencontrole.
 - N33, N35 en N36 (Story_007) en N34 (Story_009) uit de laatste review: opgelost op 23 december 2026, nog te testen op toestel.
 - Story_008, melding na een mislukte registratie: opgelost op 28 december 2026. `006_username_taken.sql` is uitgevoerd in Supabase door Loïc, nog te testen met de echte Supabase. Zie `development-summary.md`.
+- Story_012 tot Story_015: toegevoegd op 28 december 2026 op vraag van Loïc. Geen databasewijziging. Story_013 wordt opnieuw nagekeken na Story_014 en na Story_015.
+- N31 is vervangen door Story_012: bij registreren blijven de velden nu wel staan. Voor Toevoegen blijft N31 aanvaard.

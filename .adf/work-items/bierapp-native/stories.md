@@ -1,7 +1,7 @@
 # Stories: bierapp-native
 
 - **Datum:** 22 december 2026
-- **Status:** lijst goedgekeurd door Loïc op 22 december 2026
+- **Status:** lijst goedgekeurd door Loïc op 22 december 2026. Story_012 tot Story_015 toegevoegd op zijn vraag op 28 december 2026
 - **Basis:** `analysis.md`, `.adf/architecture/architecture.md` en ADR001 tot ADR005
 - **Levering:** alles hoort bij opdracht 2, deadline 31 december 2026. Er is geen verdere indeling in releases.
 - **Status per story:** `story-execution-tracker.md`
@@ -21,6 +21,10 @@
 | Story_009 | 6c | Je account en foto's verwijderen | Story_001, Story_003 |
 | Story_010 | 6c | De privacyverklaring lezen zonder account | Story_003, Story_005, Story_009 |
 | Story_011 | 6d | Code opruimen volgens de schoolregels | None |
+| Story_012 | Deel 1 | Akkoord gaan met de privacyverklaring bij het registreren | Story_010 |
+| Story_013 | Deel 1 | Een privacyverklaring die klopt met de app | Story_010, Story_012 |
+| Story_014 | Deel 2 | Een weergave in zwart-wit kiezen in Instellingen | None |
+| Story_015 | Deel 3 | De app in het Nederlands, Frans of Engels | Story_012, Story_013, Story_014 |
 
 ## Geldt voor elke story
 
@@ -29,7 +33,7 @@ Deze criteria (DoD) horen bij de acceptatiecriteria van elke story en worden daa
 - **DoD-1:** de bestaande features F1 tot F6 blijven werken op web. Wat op web niet bestaat, wordt daar niet getoond (R10, BR-39, BR-40).
 - **DoD-2:** `npx tsc --noEmit` geeft geen nieuwe fouten en `npx expo export -p web` slaagt (NFR-04).
 - **DoD-3:** nieuwe knoppen zijn minstens 48 hoog. Alles wat klikbaar is, heeft een `accessibilityLabel` en `accessibilityRole` (NFR-01).
-- **DoD-4:** alle teksten en foutmeldingen zijn in het Nederlands en zeggen wat de gebruiker kan doen.
+- **DoD-4:** alle teksten en foutmeldingen zijn in het Nederlands en zeggen wat de gebruiker kan doen. Vanaf Story_015 zijn ze er ook in het Frans en het Engels.
 - **DoD-5:** de schoolregels in `CLAUDE.md` en de grenzen in hoofdstuk 3 van `architecture.md` zijn gevolgd.
 - **DoD-6:** tokens, foto-URL's en coördinaten komen niet in logs.
 
@@ -652,6 +656,236 @@ Als ontwikkelaar wil ik dat de code de schoolregels volgt, zodat ze klaar is om 
 
 ---
 
+## Epic: Instellingen, taal en weergave
+
+- **Doel:** iedereen kan de app lezen en bedienen in zijn taal en met genoeg contrast, en weet bij het registreren waarmee hij akkoord gaat.
+- **Scope:** akkoord bij registreren, een juiste privacytekst, het scherm Instellingen met weergave en taal. Geen databasewijziging.
+- **Bron:** opdracht van Loïc van 28 december 2026: E1 (akkoord en privacytekst), E2 (instellingen en weergave), E3 (taal)
+- **Stories:** Story_012, Story_013, Story_014, Story_015
+
+Voor deze vier stories geldt ook:
+
+- **DoD-7:** de unit tests en Cypress slagen, samen met DoD-2. Pas dan begint het volgende deel. Geen bestaande test wordt verzwakt of verwijderd.
+- **DoD-8:** wat Cypress niet kan testen, zoals TalkBack, de statusbalk en de taal van het toestel op Android, staat als gsm-test in `test-results.md`.
+
+### Story_012: Akkoord gaan met de privacyverklaring bij het registreren
+
+- **Deel:** 1
+- **Layer tags:** Front-End, Security
+- **Afhankelijk van:** Story_010
+- **Regressie:** ja
+
+**Beschrijving**
+Als bezoeker wil ik bewust akkoord gaan met de privacyverklaring, zodat ik weet wat er met mijn gegevens gebeurt voor mijn account bestaat.
+
+**Op te leveren**
+
+- Een verplicht vakje "Ik ga akkoord met de privacyverklaring" op registreren, met een link naar het bestaande privacyscherm.
+- Het ingevulde formulier blijft staan als je van het privacyscherm terugkomt. Dit vervangt N31 voor registreren.
+
+**Regels**
+
+- BR-41: het vakje staat standaard uit. Zonder vinkje wordt er geen account gemaakt.
+- BR-42: er wordt geen aparte datum bewaard. De aanmaakdatum van het account geldt als datum van akkoord. Er is geen migratie.
+- BR-43: de ingevulde waarden, ook het wachtwoord en het vinkje, staan alleen in het geheugen. Nooit op schijf, in de URL of in logs.
+- BR-44: ze worden gewist na registreren of inloggen, en als je naar inloggen wisselt.
+
+**Acceptatiecriteria**
+
+- AC1: Als de bezoeker registreren opent, dan staat het vakje uit. Op inloggen staat er geen vakje.
+- AC2: Gegeven ingevulde velden zonder vinkje, als hij op "Account maken" tikt, dan ziet hij een melding dat hij eerst akkoord moet gaan, blijven de velden staan en wordt er niets naar Supabase gestuurd.
+- AC3: Gegeven geldige velden en een vinkje, als hij op "Account maken" tikt, dan wordt het account gemaakt.
+- AC4: Als hij de link opent en teruggaat, met de pijl of de terugknop van Android, dan staan alle velden en het vakje zoals hij ze achterliet.
+- AC5: Als hij naar inloggen wisselt en terugkeert, of registreert en later uitlogt, dan zijn de velden leeg en staat het vakje uit.
+- AC6: De link openen verandert het vinkje niet. Een schermlezer leest de naam van het vakje en of het aan of uit staat.
+
+**Testscenario's**
+
+| Type | Scenario | Verwacht |
+| --- | --- | --- |
+| Happy | Alles invullen, aanvinken, registreren | Account gemaakt |
+| Negatief | Registreren zonder vinkje | Melding, geen aanvraag |
+| Negatief | Aanvinken, weer uitvinken, registreren | Melding, geen aanvraag |
+| Rand | Invullen, verklaring openen, terug | Alles staat er nog, ook het wachtwoord |
+| Rand | Wisselen naar inloggen en terug | Leeg en uitgevinkt |
+| Fout | Registreren mislukt, bijvoorbeeld door een bezette naam | Melding, velden en vinkje blijven |
+| Beveiliging | URL en opslag nakijken na het invullen | Geen ingevulde waarden |
+| Web | Pagina herladen | Velden leeg |
+| Gsm | Terugknop van Android vanaf de verklaring | Alles staat er nog |
+
+**Bron:** E1, R9, BR-36, N31
+**Demo:** registreren zonder vinkje, de melding zien, de verklaring lezen, terugkeren en registreren.
+**Waarde:** een duidelijk akkoord, zonder opnieuw te moeten typen.
+**Buiten scope:** bestaande gebruikers opnieuw laten akkoord gaan, het akkoord intrekken, een nieuw privacyscherm, het formulier op Toevoegen (daar blijft N31 aanvaard).
+
+### Story_013: Een privacyverklaring die klopt met de app
+
+- **Deel:** 1, en opnieuw nagekeken na deel 2 en 3
+- **Layer tags:** Front-End, Security
+- **Afhankelijk van:** Story_010, Story_012
+- **Regressie:** ja
+
+**Beschrijving**
+Als bezoeker wil ik een verklaring die klopt met wat de app echt doet, zodat ik weet waarmee ik akkoord ga.
+
+**Op te leveren**
+
+- Een nagekeken en verbeterde tekst op het bestaande privacyscherm, met een versiedatum.
+
+**Regels**
+
+- BR-37 en BR-38 blijven gelden: alleen wat de app echt doet, niets verzonnen.
+- BR-45: de versiedatum staat op het scherm en verandert mee als de tekst inhoudelijk verandert.
+- BR-46: weergave en taal komen pas in de tekst in het deel waarin ze gebouwd worden. Zo klopt de tekst na elke commit.
+- BR-47: wat niet nagekeken is bij Supabase of Vercel, staat er niet als vaststaand feit.
+
+**Acceptatiecriteria**
+
+- AC1: De tekst is vergeleken met de code voor foto's, locatie en cafés, groepen, QR-code, offline gegevens, naam wijzigen, account verwijderen en het akkoord uit Story_012. Het resultaat per onderwerp staat in `development-summary.md`.
+- AC2: De tekst zegt dat de aanmaakdatum van het account geldt als datum van akkoord.
+- AC3: De tekst noemt Vercel voor de webversie, en technische gegevens zoals het IP-adres volgens BR-47 (N30).
+- AC4: De versiedatum is zichtbaar.
+- AC5: Na Story_014 staat erin dat de weergave op het toestel bewaard wordt, ook na uitloggen. Na Story_015 staat hetzelfde erin voor de taal.
+- AC6: De links en de terugknop uit Story_010 blijven werken.
+
+**Testscenario's**
+
+| Type | Scenario | Verwacht |
+| --- | --- | --- |
+| Inhoud | Elke zin naast de services en migraties leggen | Alles klopt |
+| Inhoud | Na deel 1 zoeken naar weergave en taal | Staat er nog niet in |
+| Inhoud | Na deel 2 en na deel 3 opnieuw nakijken | Tekst en versiedatum kloppen |
+| Happy | De verklaring uitgelogd en ingelogd openen | Versiedatum zichtbaar, terug werkt |
+
+**Bron:** E1, R9, BR-36 tot BR-38, N30
+**Demo:** de verklaring openen en de versiedatum tonen.
+**Waarde:** het akkoord gaat over een tekst die klopt.
+**Buiten scope:** oude versies tonen, gebruikers melden dat de tekst veranderde.
+**Open vraag (blokkeert het bouwen niet)**
+
+- OQ-04: bewaart Supabase in dit project een logboek in `auth.audit_log_entries`? Loïc kan dit nakijken. Tot dan is de zin voorzichtig (BR-47).
+
+### Story_014: Een weergave in zwart-wit kiezen in Instellingen
+
+- **Deel:** 2
+- **Layer tags:** Front-End
+- **Afhankelijk van:** None. Voer ze uit na Story_013
+- **Regressie:** ja
+
+**Beschrijving**
+Als slechtziende gebruiker wil ik de app in zuiver zwart-wit zetten, zodat ik alles kan lezen en bedienen.
+
+**Op te leveren**
+
+- Een scherm Instellingen, bereikbaar met een tandwiel op Profiel.
+- De keuze Weergave: Normaal, Zwart op wit, Wit op zwart.
+- Alle schermen volgen de gekozen weergave, ook login en privacy.
+
+**Regels**
+
+- BR-48: de keuze gaat meteen in en blijft bewaard op het toestel, ook na herstarten en uitloggen. Zonder keuze geldt Normaal.
+- BR-49: in beide zwart-witmodi zijn tekst, iconen, knoppen en randen alleen `#000000` en `#FFFFFF`. Geen grijze tekst, schaduw of doorzichtigheid, ook niet voor een knop die uit staat.
+- BR-50: knoppen en velden hebben in die modi een duidelijke rand en een zichtbare focus.
+- BR-51: fouten, selectie en scores zijn nooit alleen aan kleur te herkennen, ook in Normaal niet. Er is altijd tekst, een icoon of een vorm bij.
+- BR-52: foto's blijven in kleur. De QR-code is altijd zwart op een witte achtergrond.
+- BR-53: alle kleuren staan centraal in `src/theme`, geen losse kleuren per scherm.
+
+**Acceptatiecriteria**
+
+- AC1: Als de gebruiker op het tandwiel op Profiel tikt, dan opent Instellingen en kan hij terug naar Profiel. Instellingen is geen tab.
+- AC2: Als hij een weergave kiest, dan verandert de hele app meteen, ook de statusbalk en de tabbalk.
+- AC3: Gegeven een gekozen weergave, als hij de app herstart of uitlogt, dan geldt die nog, ook op het loginscherm.
+- AC4: In beide zwart-witmodi voldoet elk scherm aan BR-49 en BR-50, ook meldingen, laadschermen en lege lijsten.
+- AC5: De gekozen optie, een fout en een score zijn te begrijpen zonder kleur.
+- AC6: Foto's en de QR-code voldoen in de drie weergaven aan BR-52.
+- AC7: Met de grootste lettergrootte van het toestel is er geen afgekapte tekst en blijft elke knop bereikbaar.
+- AC8: Elke knop heeft een label en rol voor de schermlezer en een raakvlak van minstens 48 bij 48. De gekozen optie wordt als gekozen voorgelezen.
+- AC9: Is de bewaarde keuze ongeldig of niet te lezen, dan start de app in Normaal zonder crash.
+- AC10: In Normaal blijft het uiterlijk gelijk, behalve wat nodig is voor BR-51, AC7 en AC8.
+
+**Testscenario's**
+
+| Type | Scenario | Verwacht |
+| --- | --- | --- |
+| Happy | De drie weergaven na elkaar kiezen | Meteen zichtbaar op elk scherm |
+| Happy | Kiezen en herladen, kiezen en uitloggen | Keuze blijft |
+| Rand | Kleuren van beide zwart-witmodi nakijken in een unit test | Alleen zuiver zwart en wit |
+| Rand | Groepsdetail in Wit op zwart | QR-code zwart op wit |
+| Rand | Fout bij registreren en een gekozen groep in zwart-wit | Herkenbaar zonder kleur |
+| Fout | Ongeldige bewaarde waarde | Normaal, geen crash |
+| Web | Met Tab door login en Instellingen gaan | Focus duidelijk zichtbaar |
+| Gsm | Statusbalk en tabbalk in elke weergave | Leesbaar |
+| Gsm | Grootste lettergrootte, en TalkBack | Niets afgekapt, alles voorgelezen |
+| Gsm | QR-code scannen in elke weergave | Herkend |
+
+**Bron:** E2, NFR-01, Story_011
+**Demo:** Wit op zwart kiezen, door de app gaan, uitloggen en het loginscherm tonen.
+**Waarde:** de app is bruikbaar voor wie weinig contrast ziet.
+**Buiten scope:** de weergave van het toestel automatisch volgen, een eigen lettergrootte in de app, de keuze bewaren in het account, een taalkeuze (Story_015).
+
+### Story_015: De app in het Nederlands, Frans of Engels
+
+- **Deel:** 3
+- **Layer tags:** Front-End, Integration
+- **Afhankelijk van:** Story_012, Story_013, Story_014
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik de app in het Nederlands, Frans of Engels gebruiken, zodat ik alles begrijp, ook waarmee ik akkoord ga.
+
+**Op te leveren**
+
+- Een taalkeuze in Instellingen en op login en registreren.
+- Alle teksten in drie talen, met één vertaalbestand per taal.
+
+**Regels**
+
+- BR-54: zonder bewaarde keuze geldt de taal van het toestel. Is dat geen Nederlands, Frans of Engels, dan Engels.
+- BR-55: de keuze gaat meteen in en blijft bewaard op het toestel, ook na herstarten en uitloggen.
+- BR-56: alles wat de gebruiker ziet of hoort, is vertaald: schermen, knoppen, foutmeldingen uit services, toasts, de offline melding, lege lijsten, schermlezerlabels, uitleg bij toestemming, datums, getallen en de volledige privacytekst.
+- BR-57: namen van bieren, cafés, groepen en gebruikers worden niet vertaald, ook reviews niet.
+- BR-58: het woord om een account te wissen is in elke taal het woord dat het scherm vraagt. BR-30 blijft gelden.
+- BR-59: alleen `expo-localization`, `i18next` en `react-i18next` komen erbij, met `npx expo install`.
+
+**Acceptatiecriteria**
+
+- AC1: Gegeven een eerste start, dan volgt de taal BR-54.
+- AC2: Als de gebruiker een andere taal kiest in Instellingen, op login of op registreren, dan verandert alle tekst meteen. Wat al ingevuld is, blijft staan.
+- AC3: Gegeven een gekozen taal, als hij de app herstart of uitlogt, dan geldt die nog, ook als het toestel een andere taal heeft.
+- AC4: In het Frans en het Engels staat er op geen enkel scherm nog Nederlandse tekst, behalve namen en reviews (BR-57).
+- AC5: Datums en getallen volgen de taal, bijvoorbeeld 4,5 in het Nederlands en 4.5 in het Engels.
+- AC6: In elke taal kan de gebruiker zijn account alleen wissen met het woord op het scherm. De privacytekst noemt hetzelfde woord.
+- AC7: Een test faalt als een sleutel in een van de drie talen ontbreekt.
+- AC8: Een schermlezer hoort de labels in de gekozen taal.
+- AC9: Is de bewaarde taal ongeldig of niet te lezen, dan geldt BR-54 en crasht de app niet.
+- AC10: De bestaande tests draaien vast in het Nederlands en slagen.
+
+**Testscenario's**
+
+| Type | Scenario | Verwacht |
+| --- | --- | --- |
+| Happy | De drie talen kiezen op login en in Instellingen | Tekst verandert meteen |
+| Happy | Kiezen en herladen, kiezen en uitloggen | Keuze blijft |
+| Rand | Toestel in het Frans (België), en in het Duits | Frans, en Engels |
+| Rand | Taal wisselen met een half ingevuld registratieformulier | Velden blijven staan |
+| Rand | Langere Franse tekst op 360 px | Niets afgekapt |
+| Negatief | In het Frans het Nederlandse woord typen om te wissen | Knop blijft uit |
+| Fout | Foutmelding uit een service en de offline melding in elke taal | Vertaald |
+| Fout | Sleutel weghalen uit één taalbestand | Test faalt |
+| Gsm | Eerste start met een andere toesteltaal | Volgt BR-54 |
+| Gsm | TalkBack en de toestemmingsvragen in elke taal | Uitleg van de app is vertaald |
+
+**Bron:** E3, BR-30, BR-37
+**Demo:** op login Frans kiezen, inloggen en in Instellingen naar Engels wisselen.
+**Waarde:** ook Franstalige en Engelstalige vrienden kunnen de app gebruiken.
+**Buiten scope:** andere talen, reviews vertalen, de keuze bewaren in het account.
+**Let op**
+
+- `expo-localization` bevat native code. Loïc moet daarna een nieuwe Android-build maken.
+- De knoppen in het toestemmingsvenster komen van Android zelf en volgen de taal van het toestel.
+
+---
+
 ## Traceerbaarheid
 
 | Requirement | Regels en alternatieven | Story |
@@ -667,6 +901,11 @@ Als ontwikkelaar wil ik dat de code de schoolregels volgt, zodat ze klaar is om 
 | R9 | BR-36 tot BR-38 | Story_010 |
 | R10 | BR-39, BR-40 | Elke story, via DoD-1 |
 | Schoolregels | `CLAUDE.md` | Story_011, en elke story via DoD-5 |
+| E1 Akkoord en privacytekst | BR-41 tot BR-47, N30, N31 | Story_012, Story_013 |
+| E2 Instellingen en weergave | BR-48 tot BR-53 | Story_014 |
+| E3 Taal | BR-54 tot BR-59 | Story_015 |
+
+E1 tot E3 en BR-41 tot BR-59 komen uit de opdracht van Loïc van 28 december 2026. Ze staan niet in `analysis.md`.
 
 ## Beslissingen en open vragen
 
@@ -675,3 +914,10 @@ Als ontwikkelaar wil ik dat de code de schoolregels volgt, zodat ze klaar is om 
 | OQ-01 | Beslist door Loïc op 22 december 2026 | Regio `eu-central-1` (Frankfurt), zie Story_010 |
 | OQ-02 | Open, blokkeert niet | Contactadres voor de privacyverklaring, zie Story_010 |
 | OQ-03 | Beslist door Loïc op 22 december 2026 | Alleen Android is goed. Geldt voor alle stories |
+| OQ-04 | Open, blokkeert niet | Is `auth.audit_log_entries` gevuld in Supabase? Zie Story_013 |
+| N30 | Wordt opgelost in Story_013 | Technische gegevens en Vercel komen in de privacytekst |
+| N31 | Vervangen op 28 december 2026 | Was aanvaard op 23 december. Bij registreren blijven de velden nu wel staan, ook het wachtwoord, alleen in het geheugen (Story_012). Voor Toevoegen blijft N31 aanvaard |
+| B3 | Beslist door Loïc op 28 december 2026 | Een vakje voor akkoord en een Engelse versie stonden buiten scope in Story_010. Story_012 en Story_015 vervangen dat |
+| B4 | Beslist door Loïc op 28 december 2026 | De app komt in drie talen. Dit gaat voor op "alle teksten in het Nederlands" in `CLAUDE.md` |
+| B5 | Beslist door Loïc op 28 december 2026 | Geen aparte datum van akkoord en geen migratie (BR-42) |
+| B6 | Keuze van story-writer op 28 december 2026 | Weergave en taal worden per toestel bewaard, niet per account. Wie hetzelfde toestel gebruikt, krijgt dezelfde keuze |

@@ -2,7 +2,7 @@
 
 - **Datum:** 22 december 2026
 - **Status:** goedgekeurd door Loïc op 22 december 2026
-- **Bijgewerkt:** 23 december 2026, gelijkgezet met de gebouwde code na de code review (N25, N33, N34, N36 en N37)
+- **Bijgewerkt:** 23 december 2026, gelijkgezet met de gebouwde code na de code review (N25, N33, N34, N36 en N37). 28 december 2026: hoofdstuk 7 toegevoegd voor Story_012 tot Story_015, op vraag van Loïc
 - **Basis:** `stories.md`, `.adf/architecture/`, `docs/wireframes`, `src/theme/colors.ts` en de bestaande schermen
 - **Ontwerpprincipes:** de 9 uit de cursus (hoofdstuk 3.2), zoals ze in `docs/stappenplan.md` bij stap 10 staan
 
@@ -18,6 +18,10 @@
 | Story_008 | Gebruikersnaam wijzigen | Profiel |
 | Story_009 | Account verwijderen | Profiel |
 | Story_010 | Privacyverklaring | Nieuw scherm, links op registreren en Profiel |
+| Story_012 | Akkoord met de privacyverklaring | Registreren |
+| Story_013 | Privacyverklaring nagekeken, met versiedatum | Privacy |
+| Story_014 | Instellingen en zwart-witte weergave | Nieuw scherm Instellingen, tandwiel op Profiel, alle schermen |
+| Story_015 | Nederlands, Frans en Engels | Login, registreren, Instellingen, alle schermen |
 
 **Geen ontwerp nodig:** Story_001 (login bewaren) en Story_011 (code opruimen) veranderen niets aan het uiterlijk. Story_002 (veilige zones) houdt de lay-out gelijk en wordt centraal in `Screen` opgelost.
 
@@ -538,7 +542,258 @@ Elke zin moet kloppen met de gebouwde code (Story_010, AC5). Kijk bij het bouwen
 
 ---
 
-## 7. Controle tegen de acceptatiecriteria
+## 7. Instellingen, weergave en taal
+
+Toegevoegd op 28 december 2026 voor Story_012 tot Story_015. Waar dit hoofdstuk afwijkt van hoofdstuk 2 tot 6, geldt dit hoofdstuk. "Zwart-wit" betekent hier: Zwart op wit én Wit op zwart.
+
+### Nieuwe en aangepaste componenten
+
+| Component | Wat | Voor |
+| --- | --- | --- |
+| `primitives/Checkbox` | Krijgt een echte stijl (nu heeft het vakje geen maat) en `testID` | Story_012 |
+| `primitives/Radio` | Krijgt een echte stijl (nu heeft het rondje geen maat) en `testID` | Story_014, Story_015 |
+| `primitives/ErrorText` (nieuw) | `Icon` `alert-circle` met de foutmelding ernaast, wordt voorgelezen. Vervangt elke losse `Text` in `error`. Bestaat nog niet, en de regel komt op bijna elk scherm terug. `onAccent` op de limegroene kaart | Story_014 |
+| `primitives/FocusRing` (nieuw) | De focusrand voor zwart-wit, op één plaats | Story_014 |
+| `src/components/LanguagePicker.tsx` (nieuw) | Compacte taalkeuze met `Card` en `Radio`. Drie knoppen naast elkaar passen niet op 360 px | Story_015 |
+
+**Stijl van `Checkbox` en `Radio`:** de hele rij is het raakvlak, minstens 56 hoog en over de volle breedte. Links het vakje (24, radius 6) of rondje (24), rand 2 in `textSecondary`, dan 12 ruimte en het label (`Text` md, mag over meer regels lopen). Aan: het vakje is gevuld met `accent` met `Icon` `checkmark` in `onAccent`, het rondje krijgt rand `accent` en een stip van 12 in `accent`.
+
+### Story_012: akkoord bij het registreren
+
+**Scherm:** `app/login.tsx`, alleen bij registreren.
+
+**Layout, na het veld "Wachtwoord"**
+
+1. `Checkbox`: "Ik ga akkoord met de privacyverklaring", standaard uit
+2. Alleen bij een fout: `ErrorText`, vlak onder het vakje
+3. `TextLink` "Lees onze **privacyverklaring**". Ze verhuist van onder "Account maken" naar hier
+4. De bestaande algemene foutmelding (`login-error`), nu onder de link
+5. "Account maken" en "Al een account?", zoals nu
+
+De link staat op een eigen regel, los van het vakje. Zo opent een tik op het vakje nooit de verklaring, en verandert een tik op de link nooit het vinkje.
+
+**Teksten**
+
+| Situatie | Tekst |
+| --- | --- |
+| Leeg veld (gaat voor) | "Vul alle velden in." (bestaat al) |
+| Geen vinkje | "Ga eerst akkoord met de privacyverklaring om een account te maken." |
+
+**Toestanden**
+
+- **Fout:** er is hoogstens één melding. Velden en vakje blijven staan. De melding over het vakje verdwijnt bij het aanvinken en bij een nieuwe tik op "Account maken".
+- **"Account maken" blijft aan te tikken** zonder vinkje. Een uitgeschakelde knop zegt niet waarom.
+- **Terug van de verklaring:** alles staat er nog, ook het vinkje. Wisselen naar inloggen maakt alles leeg.
+- **Laden en offline:** zoals nu. **Leeg en geweigerd:** n.v.t., er is geen lijst en geen toestemming.
+
+**Toegankelijkheid:** rol `checkbox` met naam en stand. Focusvolgorde: velden, vakje, melding, link, "Account maken". testID's: `consent-checkbox`, `consent-error`. `privacy-link` blijft.
+
+**Ontwerpprincipes**
+
+- **Helderheid en eenvoud:** vakje, melding en link staan bij elkaar.
+- **Feedback:** de gebruiker leest meteen wat er nog ontbreekt.
+
+### Story_013: privacyverklaring nagekeken
+
+**Scherm:** `app/privacy.tsx`. De lay-out blijft. Onder de titel komt `Text` md in `textSecondary`: "Versie van 28 december 2026". testID `privacy-version`.
+
+**Nieuwe zinnen.** Development legt ze eerst naast de code. Klopt een zin niet, dan geldt de code.
+
+| Onderdeel | Tekst | Vanaf |
+| --- | --- | --- |
+| "Je akkoord" (nieuw, na "Kort") | "Bij het registreren vink je aan dat je akkoord gaat met deze verklaring. De aanmaakdatum van je account geldt als datum van je akkoord." | Deel 1 |
+| "Waar je gegevens staan" | "De webversie staat bij Vercel. Supabase en Vercel kunnen technische gegevens verwerken, zoals je IP-adres." | Deel 1 |
+| "Waar je gegevens staan" | "Je keuze voor de weergave staat alleen op je toestel. Ze blijft bewaard als je uitlogt." | Deel 2 |
+| Dezelfde zin, aangepast | "Je keuzes voor weergave en taal staan alleen op je toestel. Ze blijven bewaard als je uitlogt." | Deel 3 |
+
+**Toestanden en toegankelijkheid:** zoals bij Story_010. **Ontwerpprincipe:** helderheid en eenvoud, want de versie staat bovenaan.
+
+### Story_014: Instellingen en weergave
+
+#### A. Instellingen
+
+**Scherm:** nieuw, `app/(app)/instellingen.tsx`. Geen tab: de tabbalk blijft staan met Profiel als actieve tab.
+
+**Tandwiel:** rechtsboven op Profiel, boven de `Avatar`. `BackButton` met icoon `settings-outline`, label "Instellingen", 48 bij 48. Tijdens "Account verwijderen?" is het er niet.
+
+**Layout**
+
+1. `ScreenHeader` "Instellingen", met `chevron-back` en label "Terug"
+2. `Card`: titel "Weergave" (`Text` lg display, rol `header`) en drie keer `Radio`: "Normaal", "Zwart op wit", "Wit op zwart"
+3. In dezelfde kaart, `Text` sm in `textSecondary`: "De zwart-witte weergaven zijn er voor wie slecht ziet. Foto's blijven in kleur."
+4. Vanaf deel 3 een `Card` met titel "Taal" en drie keer `Radio`: "Nederlands", "Français", "English"
+5. `Text` sm in `textSecondary`: "Je keuze blijft bewaard op dit toestel, ook als je uitlogt." Vanaf deel 3: "Je keuzes blijven bewaard …"
+
+De keuze gaat meteen in. Er is geen knop "Opslaan" en geen toast: het scherm zelf toont het resultaat.
+
+**Terug:** met de pijl en met de Android-terugknop naar Profiel. Let op: zonder eigen afhandeling gaat de Android-terugknop bij tabs naar Home.
+
+**Toestanden**
+
+- **Laden:** de bewaarde keuze wordt gelezen tijdens het bestaande laadscherm. Zo flitst de app niet eerst in Normaal.
+- **Fout:** is de keuze niet te lezen, dan Normaal, zonder melding. Lukt het bewaren niet, dan geldt de keuze tot de app sluit.
+- **Offline:** werkt volledig. **Leeg en geweigerd:** n.v.t., er is altijd een keuze en geen toestemming.
+
+**Toegankelijkheid:** elke groep heeft rol `radiogroup` met label "Weergave" of "Taal". Elke optie heeft rol `radio` en wordt als gekozen voorgelezen. Na een keuze blijft de focus staan.
+
+testID's: `settings-button`, `settings-screen`, `settings-back`, `display-normal`, `display-black-on-white`, `display-white-on-black`, `settings-language-nl`, `settings-language-fr`, `settings-language-en`.
+
+#### B. De drie paletten
+
+Alle kleuren staan in `src/theme/colors.ts`. Normaal blijft gelijk.
+
+| Kleurrol | Normaal | Zwart op wit | Wit op zwart |
+| --- | --- | --- | --- |
+| `background` | `#0B0B0B` | `#FFFFFF` | `#000000` |
+| `surface` | `#1A1A1A` | `#FFFFFF` | `#000000` |
+| `surfaceRaised` | `#262626` | `#FFFFFF` | `#000000` |
+| `text` | `#F5F5F0` | `#000000` | `#FFFFFF` |
+| `textSecondary` | `#9A9A9A` | `#000000` | `#FFFFFF` |
+| `textMuted` | `#5E5E5E` | `#000000` | `#FFFFFF` |
+| `border` | `#2E2E2E` | `#000000` | `#FFFFFF` |
+| `accent` | `#DAFF3E` | `#000000` | `#FFFFFF` |
+| `onAccent` | `#0B0B0B` | `#FFFFFF` | `#000000` |
+| `error` | `#FF6B6B` | `#000000` | `#FFFFFF` |
+| `warning` | `#FFC94D` | `#000000` | `#FFFFFF` |
+| `success` | `#DAFF3E` | `#000000` | `#FFFFFF` |
+| `qrDark` (nieuw) | `#000000` | `#000000` | `#000000` |
+| `qrLight` (nieuw) | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` |
+
+Er zijn dus twee soorten vlakken: **leeg** (`background`, `surface`, `surfaceRaised`) met tekst in `text`, en **vol** (`accent`, `error`, `warning`, `success`, of een vlak in `text`) met tekst in `onAccent`. Zet nooit `text` op een vol vlak.
+
+**Statusbalk:** iconen licht in Normaal en Wit op zwart, donker in Zwart op wit. De ruimte erachter blijft `background`, ook met de offline balk.
+
+#### C. Vlakken in zwart-wit
+
+Lege vlakken vallen weg tegen de achtergrond. Ze krijgen daarom een rand van 2 in `border`, zonder schaduw en zonder `opacity`.
+
+| Onderdeel | In zwart-wit |
+| --- | --- |
+| `Card` default en raised | Rand 2 |
+| `Card` highlighted | Rand 4 |
+| `Card` dashed | Streepjesrand 2, zoals nu |
+| `Card` accent ("Jouw week", "Code gekregen?") | Vol vlak, tekst in `onAccent` |
+| `StyledButton` primary en danger | Vol vlak. Het gevaar staat in de tekst op de knop |
+| `StyledButton` secondary | Leeg vlak, rand 2 |
+| `StyledButton` dark | Leeg vlak (`onAccent`), tekst en rand 2 in `accent`. Valt op tegen het volle vlak van de kaart |
+| Uitgeschakelde knop, keuze of `BackButton` | Leeg vlak in `background`, **streepjesrand** 2 en tekst in `text`. Geen `opacity`. Geldt voor elke variant |
+| Knop die laadt | Houdt zijn vlak, met de `Spinner` in de tekstkleur. Geen streepjes |
+| `InputField` | Leeg vlak, rand 2. Fout: rand 4. Ook de variant `code` op de volle kaart |
+| Voorbeeldtekst in een veld | Zou zonder grijs op ingevulde tekst lijken. Ze staat daarom als `Text` sm **boven** het veld en het veld blijft leeg. Op de volle kaart in `onAccent`. De bolletjes bij Wachtwoord vallen weg |
+| `Badge` | Vol vlak met `onAccent`. Ook `error`, dat nu `text` gebruikt |
+| `Tag` | Rand 2 |
+| `Skeleton` | Leeg vlak met rand 1, stilstaand (nu verandert de doorzichtigheid) |
+| `Avatar` zonder foto | Rand 2, initialen in `text`. Met `ring`: rand 4 |
+| "+3" in `AvatarStack` | Vol vlak, zoals nu |
+| Icoonvakken (`ChoiceCard`, `RatingCard`, `GroupCard`), `PhotoBox` zonder foto, `GroupBanner`, `LoginHero`, `BackButton` | Rand 2 |
+| "@ Je stamcafé" op `LoginHero` | Rand 2 |
+| Score op een foto (`StarDisplay` pill) | Vol vlak met rand 2 in `onAccent`, zodat het op elke foto opvalt |
+| `Toast` | Vol vlak met rand 2 in `onAccent`, zodat het loskomt van knoppen eronder |
+| Tabbalk | `background` met bovenrand 2. De ronde knop is een vol vlak met icoon in `onAccent` |
+| `SegmentedControl` | Rand 2, het actieve deel is een vol vlak |
+| `Divider` | 1, in `border` |
+| Emoji in teksten van de app (🍻, 🍺, ⚠) | Weg in zwart-wit, want ze zijn gekleurd. ⚠ wordt in elke weergave het icoon van `ErrorText`. Emoji van gebruikers blijven |
+
+**Foto's** blijven in kleur, zonder filter. **QR-code:** in elke weergave `qrDark` op `qrLight`, met de bestaande witte rand van 48.
+
+**Focus:** `FocusRing` ligt binnen de rand van elk klikbaar element en veld: 3 `text`, 2 `background`, 3 `text`. Die dubbele lijn is zichtbaar op een leeg én op een vol vlak, en `Card` knipt ze niet af. Zet in zwart-wit de standaard focuslijn van de browser uit. In Normaal blijft de focus zoals nu.
+
+#### D. Nooit alleen kleur
+
+Geldt in elke weergave, tenzij er iets anders staat.
+
+| Wat | Herkenbaar aan |
+| --- | --- |
+| Fout | `alert-circle` en tekst. Een veld heeft in zwart-wit ook rand 4 |
+| Toast | Tekst, met `checkmark-circle` (gelukt), `alert-circle` (fout) of geen icoon (default) |
+| Gekozen `Radio` of `Checkbox` | Stip of vinkje |
+| Gekozen `ChoiceChip` | Vinkje, nu ook bij `accent` (filter op Home) |
+| Gekozen `ChoiceCard` | `checkmark-circle` vóór "Wijzig". De schermlezer hoort "gekozen" |
+| Actief deel van `SegmentedControl` | Vinkje vóór de tekst |
+| Actieve tab | Gevuld icoon. In zwart-wit ook een streep van 4 bovenaan de tab, en onder de ronde knop |
+| Score lezen | Ster met cijfer, bijvoorbeeld "4,5" |
+| Score geven | Het cijfer in elk vak, en "4/5 · Heel goed" erboven |
+| Offline | Icoon en tekst in de balk |
+| Uitgeschakeld | De schermlezer zegt "uitgeschakeld". In zwart-wit ook de streepjesrand |
+| Link | Onderstreept |
+
+#### E. Grote letters
+
+- **`height` wordt `minHeight`:** de vakken van `StarRating` (60) en `LoginHero` (220). Knoppen, velden, chips en rijen hebben al `minHeight`. Geef ze ook 8 ruimte boven en onder, zodat tekst de rand niet raakt.
+- **Vast mag blijven** als er geen tekst in staat: `GroupBanner`, icoonvakken, foto's, QR-code en de ronde knop.
+- **Meer regels:** haal `numberOfLines` weg bij namen van bieren, cafés, groepen en gebruikers, details, reviews en de begroeting. Ook tekst op knoppen loopt door, gecentreerd.
+- **`ScreenHeader`:** de titel staat nu los over de rij. Zet hem naast de knop in de rij, zodat hij kan doorlopen.
+- **Vanaf 1,3 keer de gewone letter:** wat naast elkaar staat, komt onder elkaar. Dat geldt voor `SegmentedControl`, de cijfers van "Jouw week", het codeveld met "Join", en naam en score in `FeedCard` en `RatingCard`. Vrienden bij "Nu actief" krijgen 112 breedte in plaats van 72.
+- **Grote titels:** xl groeit tot 1,6 keer en xxl tot 1,3 keer. Zo breekt een woord niet middenin, en een titel blijft groter dan gewone tekst.
+- **Initialen en "+3"** groeien niet mee. De naam of het aantal staat ernaast en wordt voorgelezen.
+- **Tabbalk:** labels groeien tot 1,2 keer, want vijf woorden passen niet naast elkaar op 360 px. Vanaf 1,3 worden de iconen 32 in plaats van 26. De balk groeit mee in hoogte.
+
+**Ontwerpprincipes**
+
+- **Toegankelijkheid:** 21 op 1 contrast, een dikke focus en tekst die meegroeit.
+- **Personalisatie:** de gebruiker kiest wat hij goed kan lezen.
+- **Feedback:** de hele app verandert meteen bij de tik.
+- **Consistentie:** twee soorten vlakken en één rand, op elk scherm.
+
+### Story_015: taal
+
+#### Taalkeuze op login en registreren
+
+**Scherm:** `app/login.tsx`, rechts in de bovenste rij.
+
+- **Inloggen:** links `Badge` "BIERAPP" en "18+", rechts de taalknop.
+- **Registreren:** links de terugknop, rechts de taalknop.
+- Past het niet naast elkaar, dan loopt de rij door op een tweede regel.
+
+**`LanguagePicker`**
+
+- **Dicht:** een ronde knop, 48 hoog, rand 1 in `textSecondary` (zwart-wit: 2): `Icon` `globe-outline`, de huidige taal in haar eigen naam, `chevron-down`.
+- **Open:** onder de rij komt een `Card` met drie keer `Radio`: "Nederlands", "Français", "English". Ze duwt de inhoud omlaag en bedekt niets.
+- **Kiezen:** de tekst verandert meteen en de kaart sluit. Nog een tik op de knop sluit ook. Wat ingevuld is, ook het vinkje, blijft staan. Een zichtbare foutmelding verandert mee van taal.
+
+**Toestanden:** werkt offline. Is de bewaarde taal niet te lezen, dan geldt de taal van het toestel. **Leeg, laden en geweigerd:** n.v.t., de talen zitten in de app.
+
+**Toegankelijkheid:** label "Taal kiezen, nu Nederlands", in de huidige taal, met de stand open of dicht. testID's: `language-button`, `language-option-nl`, `language-option-fr`, `language-option-en`.
+
+#### Teksten van de nieuwe onderdelen
+
+De gebruiker wordt overal met "tu" en "you" aangesproken. De talen staan altijd in hun eigen naam.
+
+| Nederlands | Frans | Engels |
+| --- | --- | --- |
+| Ik ga akkoord met de privacyverklaring | J'accepte la déclaration de confidentialité | I agree to the privacy statement |
+| Ga eerst akkoord met de privacyverklaring om een account te maken. | Accepte d'abord la déclaration de confidentialité pour créer un compte. | Agree to the privacy statement first to create an account. |
+| Versie van 28 december 2026 | Version du 28 décembre 2026 | Version of 28 December 2026 |
+| Instellingen | Paramètres | Settings |
+| Weergave | Affichage | Display |
+| Normaal / Zwart op wit / Wit op zwart | Normal / Noir sur blanc / Blanc sur noir | Normal / Black on white / White on black |
+| De zwart-witte weergaven zijn er voor wie slecht ziet. Foto's blijven in kleur. | Les affichages en noir et blanc aident les personnes malvoyantes. Les photos restent en couleur. | The black and white displays are for people with low vision. Photos stay in colour. |
+| Taal | Langue | Language |
+| Je keuzes blijven bewaard op dit toestel, ook als je uitlogt. | Tes choix restent enregistrés sur cet appareil, même si tu te déconnectes. | Your choices stay saved on this device, even if you log out. |
+| Taal kiezen, nu Nederlands | Choisir la langue, actuellement français | Choose language, currently English |
+| Tabs: Home, Ratings, Bier raten, Groepen, Profiel | Accueil, Notes, Noter une bière, Groupes, Profil | Home, Ratings, Rate a beer, Groups, Profile |
+
+#### Bevestigingswoord om het account te wissen
+
+| Taal | Woord | Label van het veld |
+| --- | --- | --- |
+| Nederlands | VERWIJDER | "Typ VERWIJDER om te bevestigen" |
+| Frans | SUPPRIMER | "Tape SUPPRIMER pour confirmer" |
+| Engels | DELETE | "Type DELETE to confirm" |
+
+Alleen het woord van de huidige taal werkt, in hoofdletters. Het veld, de controle en de privacytekst gebruiken dezelfde vertaalsleutel, zodat ze niet uit elkaar kunnen lopen.
+
+**Langere tekst:** Frans is vaak langer. De regels voor grote letters vangen dat op.
+
+**Ontwerpprincipes**
+
+- **Intuïtieve acties:** wie de huidige taal niet begrijpt, herkent de wereldbol en zijn eigen taal.
+- **Progressive disclosure:** de drie talen verschijnen pas na een tik, zodat inloggen centraal blijft.
+- **Personalisatie:** de app volgt eerst het toestel en daarna de keuze van de gebruiker.
+
+---
+
+## 8. Controle tegen de acceptatiecriteria
 
 Alleen criteria die de gebruiker op het scherm ziet. De rest hoort bij het bouwen en testen.
 
@@ -552,10 +807,16 @@ Alleen criteria die de gebruiker op het scherm ziet. De rest hoort bij het bouwe
 | Story_008 | AC1, AC3, AC4, AC5 | Gebruikersnaam: teksten en toestanden |
 | Story_009 | AC1, AC2, AC3, AC7, AC8 | Verwijderen: bevestiging en teksten |
 | Story_010 | AC1 tot AC4, AC6 | Privacy: links, terugknop en tekst |
+| Story_012 | AC1, AC2, AC4, AC5, AC6 | Akkoord: layout, teksten, toestanden |
+| Story_013 | AC2 tot AC6 | Privacyverklaring: versiedatum en nieuwe zinnen |
+| Story_014 | AC1, AC3, AC8, AC9 | Instellingen (A) |
+| Story_014 | AC2, AC4, AC6, AC10 | Paletten (B) en vlakken (C) |
+| Story_014 | AC5, AC7 | Nooit alleen kleur (D) en grote letters (E) |
+| Story_015 | AC1 tot AC4, AC6, AC8, AC9 | Taalkeuze, teksten en bevestigingswoord |
 
-## 8. Keuzes en beslissingen
+## 9. Keuzes en beslissingen
 
-De stories laten deze keuzes open. Loïc keurde ze goed op 22 december 2026.
+De stories laten deze keuzes open. Loïc keurde K1 tot K4 goed op 22 december 2026. K5 tot K12 zijn keuzes van de designer op 28 december 2026, nog na te kijken door Loïc.
 
 | ID | Keuze | Waarom |
 | --- | --- | --- |
@@ -563,5 +824,13 @@ De stories laten deze keuzes open. Loïc keurde ze goed op 22 december 2026.
 | K2 | Zonder toestemming is er een knop "Locatie toevoegen", in plaats van meteen de vraag van Android | De gebruiker leest eerst de uitleg en beslist dan |
 | K3 | De melding bij een onbekende groepscode krijgt een nieuwe tekst, ook bij het intypen | "Overtypte" klopt niet na een scan |
 | K4 | De bevestiging voor het verwijderen vervangt tijdelijk de inhoud van Profiel | De uitleg staat zeker in beeld |
+| K5 | De link naar de privacyverklaring verhuist naar onder het vakje | Vakje en link horen samen, en er is maar één link |
+| K6 | Instellingen staat in `app/(app)`, met de tabbalk erbij | Je ziet meteen dat ook de tabbalk verandert |
+| K7 | De taalkeuze op login is één knop die opent, geen drie knoppen | Drie talen naast elkaar passen niet op 360 px |
+| K8 | Voorbeeldtekst staat in zwart-wit boven het veld | Zonder grijs lijkt ze op ingevulde tekst |
+| K9 | Uitgeschakeld is in zwart-wit een streepjesrand | Doorzichtigheid en grijs mogen niet |
+| K10 | Fouten, toasts en gekozen opties krijgen ook in Normaal een icoon | Nodig voor BR-51, toegelaten door AC10 |
+| K11 | Tablabels, grote titels en initialen groeien maar beperkt mee | Anders worden woorden afgekapt of gebroken. Gewone tekst groeit wel volledig mee |
+| K12 | De QR-code is ook in Normaal zuiver zwart op wit | BR-52 geldt voor elke weergave |
 
 **Beslist:** OQ-02, het contactadres in de privacyverklaring is loic.bruyninckx@gmail.com (Loïc, 22 december 2026). Dit vervangt het invulveld `[CONTACTADRES]` uit `stories.md` en `taak-6c.md`.
