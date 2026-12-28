@@ -18,6 +18,7 @@ interface RatingFeedProps {
   empty: React.ReactNode;
   onRetry: () => void;
   onLoadMore: () => void;
+  onOpenRating: (id: string) => void;
   onOpenMap: (location: RatingLocation) => Promise<void>;
 }
 
@@ -31,7 +32,7 @@ function groupLabel(rating: HomeFeedRating, groups: Group[]): string | undefined
  * Een lijst ratings met "Meer laden", een lege staat en een fout (Story_022, AC3 en AC4).
  * De eigen foto komt altijd uit de store, zodat een net gewijzigde foto overal meteen klopt (Story_016, AC1 en AC3).
  */
-export function RatingFeed({ feed, groups = [], empty, onRetry, onLoadMore, onOpenMap }: RatingFeedProps) {
+export function RatingFeed({ feed, groups = [], empty, onRetry, onLoadMore, onOpenRating, onOpenMap }: RatingFeedProps) {
   const { t } = useLanguage();
   const myUserId = useAuthStore((state) => state.user?.id);
   const myAvatarUri = useAuthStore((state) => state.user?.avatar.uri);
@@ -68,6 +69,7 @@ export function RatingFeed({ feed, groups = [], empty, onRetry, onLoadMore, onOp
           avatarUri={rating.userId === myUserId ? myAvatarUri : rating.authorAvatarUri}
           groupLabel={groupLabel(rating, groups)}
           isMine={rating.userId === myUserId}
+          onOpen={() => onOpenRating(rating.id)}
           onOpenMap={onOpenMap}
           testID="feed-card"
         />

@@ -54,7 +54,7 @@ export function selectRatings<T extends FakeRow>(rows: T[], query: Record<string
   const since = filterValue(query, 'created_at', 'gte');
   const afterId = filterValue(query, 'id', 'gt');
   const cursor = /^\(created_at\.lt\."([^"]+)",and\(created_at\.eq\."\1",id\.lt\."([^"]+)"\)\)$/.exec(String(query.or ?? ''));
-  const columns = ['user_id', 'cafe_id', 'beer_id'].flatMap((column) => {
+  const columns = ['id', 'user_id', 'cafe_id', 'beer_id'].flatMap((column) => {
     const value = filterValue(query, column, 'eq');
     return value !== undefined ? [[column, value]] : [];
   });

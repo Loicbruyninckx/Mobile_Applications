@@ -23,6 +23,9 @@ export function readOptionalNumber(row: Row, key: string): number | undefined {
   return undefined;
 }
 
+/** Zo weigert de database een id dat geen uuid is, bijvoorbeeld in een getypte link. */
+export const INVALID_ID = '22P02';
+
 export const SCORES: Score[] = [1, 2, 3, 4, 5];
 
 export function toScore(value: unknown): Score | undefined {
@@ -35,6 +38,8 @@ export const GROUP_COLUMNS = 'id, name, photo_url, invite_code, created_by, crea
 export const RATING_COLUMNS =
   'id, user_id, beer_id, cafe_id, score, review, photo_url, latitude, longitude, location_label, created_at';
 export const RATING_DETAIL_COLUMNS = `${RATING_COLUMNS}, beer:beers(${BEER_COLUMNS}), cafe:cafes(${CAFE_COLUMNS})`;
+/** Voor het detailscherm: ook een rating die met niemand gedeeld is (Story_023, BR-79). */
+export const RATING_PAGE_COLUMNS = `${RATING_DETAIL_COLUMNS}, author:profiles(username, avatar_url), rating_shares(group_id)`;
 /** Met `!inner` komen alleen gedeelde ratings mee. Een rating in meer groepen is één rij (Story_022, BR-78). */
 export const FEED_RATING_COLUMNS = `${RATING_DETAIL_COLUMNS}, author:profiles(username, avatar_url), rating_shares!inner(group_id)`;
 

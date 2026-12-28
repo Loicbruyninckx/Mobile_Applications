@@ -34,6 +34,7 @@ import { useRatingFeed } from '../../../src/hooks/useRatingFeed';
 import { usePhotoManager } from '../../../src/hooks/usePhotoManager';
 import type { GroupDetail } from '../../../src/types/Group';
 import type { StoredPhoto } from '../../../src/types/Photo';
+import { openRating } from '../../../src/utils/openRating';
 
 interface ToastState {
   message: Message;
@@ -238,6 +239,7 @@ function Groepsdetail({ id }: { id: string }) {
                   empty={<EmptyState title={t('ratings.noneTitle')} description={t('group.noFeedText')} />}
                   onRetry={retryFeed}
                   onLoadMore={() => loadMore((after) => getGroupFeed({ groupIds: [id] }, { after }))}
+                  onOpenRating={openRating}
                   onOpenMap={openInMap}
                 />
               </HomeSection>

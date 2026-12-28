@@ -32,11 +32,16 @@ describe('Code opruimen (Story_011)', () => {
     cy.location('pathname').should('equal', '/login');
   });
 
-  it('AC1: /details/1 stuurt een ingelogde bezoeker naar Home, en de tabs blijven werken', () => {
+  // Sinds Story_023 heeft de app wel een detailscherm. Een onbekende rating stuurt niet meer door, maar zegt dat ze er niet is.
+  it('AC1: /details/1 zegt een ingelogde bezoeker dat de rating er niet is, en de tabs blijven werken', () => {
     cy.visit('/login');
     cy.waitForHydration();
     login();
     cy.visit('/details/1');
+    get('detail-missing').should('be.visible').and('contain.text', 'Rating niet gevonden');
+    get('detail-beer-name').should('not.exist');
+    cy.waitForHydration();
+    get('detail-home').click();
     get('home-hotspot').should('be.visible');
     cy.location('pathname').should('equal', '/');
     cy.contains('Item Detail').should('not.exist');

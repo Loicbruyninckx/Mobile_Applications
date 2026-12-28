@@ -257,6 +257,12 @@
     "notFound": "Café introuvable",
     "notFoundText": "Ce café n'existe pas ou a été supprimé."
   },
+  "detail": {
+    "header": "Note",
+    "open": "Ouvrir la note de {{name}} pour {{beer}}, {{score}} étoiles sur 5",
+    "notFound": "Note introuvable",
+    "notFoundText": "Cette note a été supprimée ou tu n'y as pas accès."
+  },
   "scan": {
     "title": "Scanner un code QR",
     "typeCode": "Taper le code",
@@ -375,6 +381,7 @@
     "ratingsLoad": "Tes notes n'ont pas pu être chargées. Vérifie ta connexion internet.",
     "feedLoad": "Les notes de tes groupes n'ont pas pu être chargées. Vérifie ta connexion internet.",
     "cafeLoad": "Le café n'a pas pu être chargé. Vérifie ta connexion internet.",
+    "ratingLoad": "La note n'a pas pu être chargée. Vérifie ta connexion internet.",
     "offlinePost": "Pas d'internet. Ta note n'est pas publiée, mais tout est encore là. Réessaie quand tu auras à nouveau du réseau.",
     "shareFailed": "Ta note est enregistrée, mais le partage avec tes groupes a échoué.",
     "beerInvalid": "Ajout de la bière : un des champs n'est pas valide.",

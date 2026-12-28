@@ -3,12 +3,9 @@ import { getMyGroups } from './groupService';
 import { getSignedPhotoUrls } from './photoService';
 import { addPhotoLinks, getFeedPhotoPaths, readFeedRatings } from './feedService';
 import { MAX_ROWS, readAllRows } from './readAllRows';
-import { CAFE_COLUMNS, readOptionalNumber, toCafe } from './rowParsers';
+import { CAFE_COLUMNS, INVALID_ID, readOptionalNumber, toCafe } from './rowParsers';
 import { supabase } from './supabaseClient';
 import type { Cafe, CafeDetail } from '../types/Cafe';
-
-/** Zo weigert de database een id dat geen uuid is, bijvoorbeeld in een getypte link. */
-const INVALID_ID = '22P02';
 
 /** Leest een café. Undefined betekent dat het niet bestaat (Story_021, AC4). */
 async function readCafe(cafeId: string): Promise<Cafe | undefined> {

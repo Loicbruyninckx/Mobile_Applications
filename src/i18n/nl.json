@@ -257,6 +257,12 @@
     "notFound": "Café niet gevonden",
     "notFoundText": "Dit café bestaat niet of is verwijderd."
   },
+  "detail": {
+    "header": "Rating",
+    "open": "Open de rating van {{name}} voor {{beer}}, {{score}} van 5 sterren",
+    "notFound": "Rating niet gevonden",
+    "notFoundText": "Deze rating is verwijderd of je hebt er geen toegang toe."
+  },
   "scan": {
     "title": "QR-code scannen",
     "typeCode": "Code intypen",
@@ -375,6 +381,7 @@
     "ratingsLoad": "Je ratings konden niet geladen worden. Controleer je internetverbinding.",
     "feedLoad": "De feed kon niet geladen worden. Controleer je internetverbinding.",
     "cafeLoad": "Het café kon niet geladen worden. Controleer je internetverbinding.",
+    "ratingLoad": "De rating kon niet geladen worden. Controleer je internetverbinding.",
     "offlinePost": "Geen internet. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je weer verbinding hebt.",
     "shareFailed": "Je rating is opgeslagen, maar delen met je groepen is mislukt.",
     "beerInvalid": "Bier toevoegen: een van de velden is ongeldig.",

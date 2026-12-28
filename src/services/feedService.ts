@@ -2,7 +2,7 @@ import { AppError } from '../i18n/AppError';
 import { getCurrentUserId } from './authService';
 import { getSignedPhotoUrls } from './photoService';
 import { MAX_ROWS } from './readAllRows';
-import { FEED_RATING_COLUMNS, readString, type Row, toFeedRating } from './rowParsers';
+import { FEED_RATING_COLUMNS, INVALID_ID, RATING_PAGE_COLUMNS, readString, type Row, toFeedRating } from './rowParsers';
 import { supabase } from './supabaseClient';
 import type { FeedCursor, FeedPage, FeedPageOptions, FeedSource, HomeFeedRating } from '../types/Feed';
 import type { FeedRating } from '../types/Rating';
@@ -70,4 +70,24 @@ export async function getGroupFeed(source: FeedSource, options?: FeedPageOptions
   });
   const { ratings, nextCursor } = await readFeedRatings(source, options);
   return { ratings: addPhotoLinks(ratings, await getSignedPhotoUrls(getFeedPhotoPaths(ratings))), nextCursor };
+}
+
+/**
+ * Haalt één rating op voor het detailscherm, ook een eigen rating die met niemand gedeeld is (Story_023, AC1).
+ * De database geeft alleen wat je mag zien (BR-79). Undefined betekent weg, geen toegang of een ongeldig id: de app zegt niet welke (BR-80).
+ */
+export async function getRatingDetail(ratingId: string): Promise<HomeFeedRating | undefined> {
+  // Zonder sessie lijkt elke rating verdwenen.
+  await getCurrentUserId().catch(() => {
+    throw new AppError('errors.ratingLoad');
+  });
+  const { data, error } = await supabase.from('ratings').select(RATING_PAGE_COLUMNS).eq('id', ratingId).maybeSingle();
+  if (error?.code === INVALID_ID) return undefined;
+  if (error) {
+    throw new AppError('errors.ratingLoad');
+  }
+  const rating = data ? toFeedRating(data) : undefined;
+  if (rating === undefined) return undefined;
+  const [withLinks] = addPhotoLinks([rating], await getSignedPhotoUrls(getFeedPhotoPaths([rating])));
+  return withLinks;
 }

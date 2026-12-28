@@ -11,6 +11,7 @@ import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
 import { ExpandableText } from './ExpandableText';
 import { LocationRow } from './LocationRow';
+import { OpenRatingButton } from './OpenRatingButton';
 import { PhotoBox } from './PhotoBox';
 import { StarDisplay } from './StarDisplay';
 
@@ -21,6 +22,8 @@ interface FeedCardProps {
   avatarUri?: string;
   groupLabel?: string;
   isMine?: boolean;
+  /** Opent het detailscherm van de rating (Story_023, AC1). */
+  onOpen: () => void;
   /** Opent de locatie van de rating op een kaart (Story_005, AC6). */
   onOpenMap: (location: RatingLocation) => Promise<void>;
   testID?: string;
@@ -31,8 +34,8 @@ function details(rating: FeedRating, groupLabel?: string): string {
   return [rating.beer.style, cafe, groupLabel].filter((part) => part !== undefined && part !== '').join(' · ');
 }
 
-/** Een rating in de feed, met de profielfoto van de auteur. Bij grote letters staat de score onder de tekst (Story_014, AC7). */
-export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = false, onOpenMap, testID }: FeedCardProps) {
+/** Een rating in de feed, met de profielfoto van de auteur. Een tik opent haar (Story_023). Bij grote letters staat de score onder de tekst (Story_014, AC7). */
+export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = false, onOpen, onOpenMap, testID }: FeedCardProps) {
   const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
@@ -54,8 +57,10 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
         {rating.beer.name}
       </Text>
       {beerDetails !== '' && <Text color={colors.textSecondary}>{beerDetails}</Text>}
-      {rating.review !== undefined && <ExpandableText text={t('common.quote', { text: rating.review })} testID={id('review')} />}
     </>
+  );
+  const review = rating.review !== undefined && (
+    <ExpandableText text={t('common.quote', { text: rating.review })} onPress={onOpen} testID={id('review')} />
   );
 
   const score = <StarDisplay score={rating.score} testID={id('stars')} />;
@@ -67,24 +72,29 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
     return (
       <Card testID={testID}>
         <Stack padding="sm" gap="sm">
-          <PhotoBox
-            uri={photo.uri}
-            aspectRatio={4 / 3}
-            accessibilityLabel={t('ratings.photoOf', { beer: rating.beer.name })}
-            onError={photo.onError}
-            testID={id('photo')}
-          >
-            <Row justify="flex-end">
-              {score}
-            </Row>
-          </PhotoBox>
-          <Row gap="md" align="flex-start">
-            {avatar}
-            <Stack flex={1} gap="none">
-              {author}
-              {text}
+          <OpenRatingButton rating={rating} authorName={rating.authorName} onPress={onOpen} testID={id('open')}>
+            <Stack gap="sm">
+              <PhotoBox
+                uri={photo.uri}
+                aspectRatio={4 / 3}
+                accessibilityLabel={t('ratings.photoOf', { beer: rating.beer.name })}
+                onError={photo.onError}
+                testID={id('photo')}
+              >
+                <Row justify="flex-end">
+                  {score}
+                </Row>
+              </PhotoBox>
+              <Row gap="md" align="flex-start">
+                {avatar}
+                <Stack flex={1} gap="none">
+                  {author}
+                  {text}
+                </Stack>
+              </Row>
             </Stack>
-          </Row>
+          </OpenRatingButton>
+          {review}
           {location}
         </Stack>
       </Card>
@@ -93,16 +103,19 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
 
   return (
     <Card testID={testID}>
-      <Stack padding="md">
-        <Row gap="md" align="flex-start">
-          {avatar}
-          <Stack flex={1} gap="none">
-            {author}
-            {text}
-            {isLargeText && score}
-          </Stack>
-          {!isLargeText && score}
-        </Row>
+      <Stack padding="md" gap="sm">
+        <OpenRatingButton rating={rating} authorName={rating.authorName} onPress={onOpen} testID={id('open')}>
+          <Row gap="md" align="flex-start">
+            {avatar}
+            <Stack flex={1} gap="none">
+              {author}
+              {text}
+              {isLargeText && score}
+            </Stack>
+            {!isLargeText && score}
+          </Row>
+        </OpenRatingButton>
+        {review}
         {location}
       </Stack>
     </Card>

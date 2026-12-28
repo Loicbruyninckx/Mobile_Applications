@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useLanguage } from '../hooks/useLanguage';
 import { useColors } from '../hooks/useTheme';
 import { FocusPressable } from './primitives/FocusPressable';
@@ -15,6 +15,11 @@ type Variant = 'full' | 'collapsed';
 interface ExpandableTextProps {
   text: string;
   color?: string;
+  /**
+   * Wat een tik op de tekst zelf doet (Story_023). Bedoeld als extra: dezelfde actie heeft ook een echte knop.
+   * Daarom is de tekst geen extra stop voor de schermlezer of de Tab-toets.
+   */
+  onPress?: () => void;
   /** Staat op de tekst. De knop heet `<testID>-toggle`. */
   testID?: string;
 }
@@ -27,7 +32,7 @@ interface ExpandableTextProps {
  * geeft vanzelf nieuwe hoogtes. De knop komt pas na het meten, dus een korte tekst toont hem nooit even (AC3).
  * De tekst en de knop staan los van elkaar, zodat ze elk iets anders kunnen doen.
  */
-export function ExpandableText({ text, color, testID }: ExpandableTextProps) {
+export function ExpandableText({ text, color, onPress, testID }: ExpandableTextProps) {
   const { t } = useLanguage();
   const colors = useColors();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -49,9 +54,17 @@ export function ExpandableText({ text, color, testID }: ExpandableTextProps) {
     </View>
   );
 
+  const visibleText = renderText(isExpanded ? 'full' : 'collapsed', testID);
+
   return (
     <View>
-      {renderText(isExpanded ? 'full' : 'collapsed', testID)}
+      {onPress !== undefined ? (
+        <Pressable onPress={onPress} accessible={false} tabIndex={-1}>
+          {visibleText}
+        </Pressable>
+      ) : (
+        visibleText
+      )}
       <View style={styles.measure} importantForAccessibility="no-hide-descendants" aria-hidden>
         <View style={styles.measured}>{renderText(isExpanded ? 'collapsed' : 'full')}</View>
       </View>

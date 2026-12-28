@@ -6,6 +6,7 @@ import { useLanguage } from '../../src/hooks/useLanguage';
 import { openInMap } from '../../src/services/locationService';
 import { getMyRatings } from '../../src/services/ratingService';
 import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
+import { useAuthStore } from '../../src/state/useAuthStore';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Text } from '../../src/components/primitives/Text';
@@ -18,6 +19,7 @@ import { RatingCard } from '../../src/components/RatingCard';
 import { CardSkeleton } from '../../src/components/CardSkeleton';
 import { SegmentedControl, type SegmentOption } from '../../src/components/SegmentedControl';
 import type { MyRating, RatingWithDetails } from '../../src/types/Rating';
+import { openRating } from '../../src/utils/openRating';
 
 type SortOrder = 'score' | 'recent';
 
@@ -51,6 +53,7 @@ function matches(rating: RatingWithDetails, term: string): boolean {
 /** Al je eigen ratings. Zoeken, sorteren en het aantal gaan over alles, maar er staan er 20 tegelijk (Story_022, AC6). */
 export default function MijnRatingsScreen() {
   const { t } = useLanguage();
+  const myName = useAuthStore((state) => state.user?.username);
   const [ratings, setRatings] = useState<MyRating[] | undefined>();
   const [error, setError] = useState<Message | undefined>();
   const [sortOrder, setSortOrder] = useState<SortOrder>('score');
@@ -136,6 +139,8 @@ export default function MijnRatingsScreen() {
               rank={byScoreOrder ? index + 1 : undefined}
               variant={byScoreOrder && index === 0 ? 'hero' : 'row'}
               showDate={!byScoreOrder}
+              authorName={myName}
+              onOpen={() => openRating(rating.id)}
               onOpenMap={openInMap}
               testID="rating-card"
             />

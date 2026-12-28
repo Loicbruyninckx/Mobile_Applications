@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { countKey, type Message } from '../../../src/i18n';
 import { toMessage } from '../../../src/i18n/AppError';
 import { useGoBack } from '../../../src/hooks/useGoBack';
@@ -16,14 +16,14 @@ import { Row } from '../../../src/components/primitives/Row';
 import { Screen } from '../../../src/components/primitives/Screen';
 import { Stack } from '../../../src/components/primitives/Stack';
 import { Text } from '../../../src/components/primitives/Text';
-import { CardSkeleton } from '../../../src/components/CardSkeleton';
+import { DetailStatus } from '../../../src/components/DetailStatus';
 import { HomeSection } from '../../../src/components/HomeSection';
 import { RatingFeed } from '../../../src/components/RatingFeed';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { StarDisplay } from '../../../src/components/StarDisplay';
-import { StyledButton } from '../../../src/components/StyledButton';
 import type { CafeDetail } from '../../../src/types/Cafe';
 import type { FeedCursor } from '../../../src/types/Feed';
+import { openRating } from '../../../src/utils/openRating';
 
 /** Een ander café begint met een leeg scherm, bovenaan. Een laat antwoord van het vorige telt niet. */
 export default function CafeScreen() {
@@ -86,6 +86,7 @@ function CafeInfo({ id }: { id: string }) {
             empty={<EmptyState title={t('ratings.noneTitle')} description={t('cafe.noneText')} />}
             onRetry={load}
             onLoadMore={() => loadMore(loadPage)}
+            onOpenRating={openRating}
             onOpenMap={openInMap}
           />
         </HomeSection>
@@ -93,42 +94,22 @@ function CafeInfo({ id }: { id: string }) {
     );
   };
 
-  const renderContent = () => {
-    if (detail !== undefined) return renderDetail(detail);
-    if (isMissing) {
-      return (
-        <Stack testID="cafe-missing">
-          <EmptyState
-            title={t('cafe.notFound')}
-            description={t('cafe.notFoundText')}
-            action={<StyledButton label={t('common.toHome')} onPress={() => router.navigate('/')} testID="cafe-home" />}
-          />
-        </Stack>
-      );
-    }
-    if (error !== undefined) {
-      return (
-        <EmptyState
-          title={t('common.somethingWrong')}
-          description={t(error)}
-          action={<StyledButton label={t('common.retry')} onPress={load} testID="cafe-retry" />}
-        />
-      );
-    }
-    return (
-      <Stack gap="md" testID="cafe-skeleton">
-        <CardSkeleton />
-        <CardSkeleton />
-        <CardSkeleton />
-      </Stack>
-    );
-  };
-
   return (
     <Screen padding="lg" testID="cafe-screen">
       <Stack gap="lg">
         <ScreenHeader title={t('cafe.header')} onButtonPress={goBack} buttonLabel={t('common.back')} buttonIcon="chevron-back" testID="cafe-back" />
-        {renderContent()}
+        {detail !== undefined ? (
+          renderDetail(detail)
+        ) : (
+          <DetailStatus
+            isMissing={isMissing}
+            missingTitle={t('cafe.notFound')}
+            missingText={t('cafe.notFoundText')}
+            error={error}
+            onRetry={load}
+            testID="cafe"
+          />
+        )}
       </Stack>
     </Screen>
   );

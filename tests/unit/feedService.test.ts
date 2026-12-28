@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { FEED_PAGE_SIZE, getGroupFeed } from '../../src/services/feedService';
+import { FEED_PAGE_SIZE, getGroupFeed, getRatingDetail } from '../../src/services/feedService';
 import { getGroupDetail } from '../../src/services/groupService';
 import { getCafeDetail } from '../../src/services/cafeService';
 import { getHomeData } from '../../src/services/homeService';
@@ -16,6 +16,8 @@ const fake = vi.hoisted(() => ({
   error: undefined as unknown,
   hasSession: true,
   cafe: {} as { data?: unknown; error?: unknown },
+  /** Het antwoord op de vraag naar één rating. */
+  rating: {} as { data?: unknown; error?: unknown },
 }));
 
 vi.mock('react-native', () => ({ Platform: { OS: 'android' }, Linking: {} }));
@@ -34,7 +36,8 @@ vi.mock('../../src/services/supabaseClient', () => {
         return query;
       };
     });
-    query.maybeSingle = async () => (table === 'cafes' ? fake.cafe : { data: { id: 'g1', name: 'Alfa', photo_url: 'banner.jpg' } });
+    const one: Record<string, () => unknown> = { cafes: () => fake.cafe, ratings: () => fake.rating };
+    query.maybeSingle = async () => one[table]?.() ?? { data: { id: 'g1', name: 'Alfa', photo_url: 'banner.jpg' } };
     query.single = async () => ({ data: { avatar_url: '' } });
     query.then = (resolve: (answer: unknown) => void) => {
       const data = table === 'groups' ? [{ id: 'g1', name: 'Alfa' }, { id: 'g2', name: 'Beta' }] : fake.answers.shift() ?? [];
@@ -62,7 +65,7 @@ const row = (id: string, values: object = {}) => ({
 const rows = (count: number, prefix = 'r') => Array.from({ length: count }, (_, index) => row(`${prefix}${String(index).padStart(4, '0')}`));
 const ratingQueries = () => fake.queries.filter(({ table }) => table === 'ratings').map(({ calls }) => calls);
 
-beforeEach(() => Object.assign(fake, { queries: [], answers: [], signs: [], error: undefined, hasSession: true, cafe: { data: { id: 'c', name: 'De Kroeg', city: 'Leuven' } } }));
+beforeEach(() => Object.assign(fake, { queries: [], answers: [], signs: [], error: undefined, hasSession: true, rating: {}, cafe: { data: { id: 'c', name: 'De Kroeg', city: 'Leuven' } } }));
 
 describe('Een stuk van de feed (Story_022)', () => {
   it('BR-76: vraagt 21 rijen, geeft er 20, en maakt alleen voor die 20 een link', async () => {
@@ -157,6 +160,33 @@ describe('Home en Mijn ratings (Story_022)', () => {
     const readPage = vi.fn(async () => [{ id: 'a' }]);
     expect(await readAllRows(readPage)).toEqual([{ id: 'a' }]);
     expect(readPage).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Eén rating (Story_023)', () => {
+  it('AC1, BR-79: komt met auteur en links, en zonder filter op groepen, dus ook als ze met niemand gedeeld is', async () => {
+    fake.rating = { data: row('r1', { rating_shares: [], review: 'Lekker' }) };
+    const rating = await getRatingDetail('r1');
+    expect(rating).toMatchObject({ id: 'r1', authorName: 'Vriend', review: 'Lekker', groupIds: [], imageUri: 'link:r1.jpg', authorAvatarUri: 'link:vriend.jpg' });
+    expect(ratingQueries()).toHaveLength(1);
+    expect(ratingQueries()[0]).toContainEqual(['eq', 'id', 'r1']);
+    expect(JSON.stringify(ratingQueries()[0])).not.toContain('!inner');
+    expect(fake.signs).toHaveLength(1);
+  });
+
+  it('AC3, BR-80: weg, geen toegang en een ongeldig id geven hetzelfde, en vragen geen links', async () => {
+    for (const answer of [{}, { error: { code: '22P02' } }]) {
+      fake.rating = answer;
+      expect(await getRatingDetail('weg')).toBeUndefined();
+    }
+    expect(fake.signs).toEqual([]);
+  });
+
+  it('AC3: een andere fout of een verlopen sessie is geen "niet gevonden"', async () => {
+    fake.rating = { error: { code: '500' } };
+    await expect(getRatingDetail('r1')).rejects.toMatchObject({ text: { key: 'errors.ratingLoad' } });
+    Object.assign(fake, { rating: {}, hasSession: false });
+    await expect(getRatingDetail('r1')).rejects.toMatchObject({ text: { key: 'errors.ratingLoad' } });
   });
 });
 

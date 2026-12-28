@@ -257,6 +257,12 @@
     "notFound": "Bar not found",
     "notFoundText": "This bar does not exist or was removed."
   },
+  "detail": {
+    "header": "Rating",
+    "open": "Open the rating by {{name}} for {{beer}}, {{score}} out of 5 stars",
+    "notFound": "Rating not found",
+    "notFoundText": "This rating was removed or you do not have access to it."
+  },
   "scan": {
     "title": "Scan QR code",
     "typeCode": "Type the code",
@@ -375,6 +381,7 @@
     "ratingsLoad": "Your ratings could not be loaded. Check your internet connection.",
     "feedLoad": "The feed could not be loaded. Check your internet connection.",
     "cafeLoad": "The bar could not be loaded. Check your internet connection.",
+    "ratingLoad": "The rating could not be loaded. Check your internet connection.",
     "offlinePost": "No internet. Your rating was not posted, but everything is still here. Try again when you are back online.",
     "shareFailed": "Your rating has been saved, but sharing it with your groups failed.",
     "beerInvalid": "Adding the beer: one of the fields is not valid.",

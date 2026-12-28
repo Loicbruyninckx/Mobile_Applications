@@ -29,6 +29,7 @@ import { HotspotCard } from '../../src/components/HotspotCard';
 import { formatDayPart } from '../../src/utils/formatDate';
 import type { FeedSource } from '../../src/types/Feed';
 import type { HomeData } from '../../src/types/Home';
+import { openRating } from '../../src/utils/openRating';
 
 type GroupFilter = 'all' | string;
 
@@ -209,6 +210,7 @@ export default function HomeScreen() {
                 }
                 onRetry={() => loadFeed(data)}
                 onLoadMore={() => loadMore((after) => getGroupFeed(toSource(data, filter), { after }))}
+                onOpenRating={openRating}
                 onOpenMap={openInMap}
               />
             </HomeSection>

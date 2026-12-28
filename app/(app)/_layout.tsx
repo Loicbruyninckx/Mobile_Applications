@@ -31,7 +31,7 @@ const TABS: TabConfig[] = [
 ];
 
 /** Schermen die geen tab zijn, met de tab die dan actief blijft (Story_014, AC1). */
-const PARENT_TABS: Partial<Record<string, string>> = { instellingen: 'profiel', 'cafe/[id]': 'index' };
+const PARENT_TABS: Partial<Record<string, string>> = { instellingen: 'profiel', 'cafe/[id]': 'index', 'details/[id]': 'index' };
 
 function TabBar({ state, navigation }: TabBarProps) {
   const { t } = useLanguage();
