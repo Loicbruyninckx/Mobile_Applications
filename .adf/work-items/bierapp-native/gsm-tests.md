@@ -1,4 +1,4 @@
-# Zelf testen op je gsm: taak 1 en 2
+# Zelf testen op je gsm: taak 1 en 2, en deel 1
 
 Vul bij elke test **ok** of **fout** in, met kort wat je zag. Geef je antwoorden daarna aan de rol `adf-testing`, die verwerkt ze in `test-results.md`.
 
@@ -34,6 +34,16 @@ Toestel en Android-versie: ....................
 | 7b | Open een groep via de hotspot op Home en gebruik de Android-terugknop | Je komt op Groepen, niet op Home | |
 | 11 | Scroll op Home en Mijn ratings helemaal naar onder | Niets schuift onder de statusbalk en de laatste kaart is volledig zichtbaar | |
 | 12 | Zet Android op navigatie met gebaren en daarna op drie knoppen. Bekijk telkens Home en login | De tabbalk en de onderste knoppen op login blijven vrij | |
+
+## Deel 1: akkoord bij het registreren en privacy
+
+Test 13 tot 59 staan in `test-results.md`. Gebruik voor test 60 een nieuw wegwerpaccount.
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 60 | Vul registreren in zonder vinkje en tik op "Account maken". Zet daarna het vinkje aan en probeer opnieuw | Eerst een melding en de velden blijven staan, daarna Home. Log je uit, dan is registreren leeg en staat het vakje uit | |
+| 61 | Vul registreren in, zet het vinkje aan en open de privacyverklaring. Ga terug met de pijl, en nog eens met de Android-terugknop | Alles staat er nog, ook het wachtwoord en het vinkje. In de verklaring staat "Versie van 28 december 2026" | |
+| 62 | Zet TalkBack aan, veeg naar het vakje en dubbeltik | Je hoort de naam, dat het een selectievakje is, en of het aan of uit staat | |
 
 ## Gaat er iets mis?
 

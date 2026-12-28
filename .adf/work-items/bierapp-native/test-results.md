@@ -912,3 +912,34 @@ Niet nagekeken: of het demo-account nog werkt en in een groep met ratings zit.
 - De laatste commits pushen, en de live PWA en het demo-account nakijken.
 
 Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
+
+## Story_012 en Story_013: akkoord bij het registreren en de privacytekst (deel 1)
+
+- **Datum:** 28 december 2026, code van commit `9c45dfb`. De webexport is gemaakt vlak voor die commit, met dezelfde app-code
+- **Stand:** automatisch alles geslaagd, geen nieuwe defecten. Op een gsm nog niets getest.
+
+| Commando | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 111 van 111 |
+| `node --test tests/*.test.mjs` | 98 van 98 |
+| `npx tsc --noEmit` | Exitcode 2, alleen de 21 bekende TS2307-fouten in `*.stories.tsx` |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+| `npm run cypress:run`, volledig, op die export | 152 van 152 in 24 bestanden, ook die met de echte Supabase. Niets herhaald |
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| 012 AC1 vakje uit, niet op inloggen | Geslaagd | Niet getest | `consent.cy.ts` |
+| 012 AC2 zonder vinkje | Geslaagd | Niet getest | `consent.cy.ts`: melding, velden blijven, geen enkele aanvraag naar Auth, ook na uitvinken |
+| 012 AC3 met vinkje | Geslaagd | Niet getest | `consent.cy.ts`, en `register-database.cy.ts` met een echt wegwerpaccount |
+| 012 AC4 verklaring en terug | Geslaagd | Niet getest | `consent.cy.ts`: pijl en terugknop van de browser. De terugknop van Android niet |
+| 012 AC5 leeg na wisselen of uitloggen | Geslaagd | Niet getest | `consent.cy.ts`, `registerForm.test.ts` |
+| 012 AC6 link en schermlezer | Geslaagd | Niet getest | `consent.cy.ts` en `primitives.test.mjs`: naam, rol en stand. Geen echte schermlezer gebruikt |
+| 012 BR-43, BR-44 alleen in het geheugen | Geslaagd | Niet van toepassing | `consent.cy.ts`: niets in URL of opslag, leeg na herladen |
+| 013 AC1 tekst vergeleken met de code | In orde, gelezen | Niet van toepassing | Tabel in `development-summary.md`, alle onderwerpen staan erin. Steekproef in de code: groepen staan standaard aan, en `sw.js` slaat Supabase over. Elke zin is nagekeken in `code-review.md`, hier niet opnieuw |
+| 013 AC2, AC3, AC4 akkoorddatum, Vercel en IP-adres, versiedatum | Geslaagd | Niet getest | `consent.cy.ts` |
+| 013 AC5 weergave en taal | Nog niet van toepassing | Nog niet van toepassing | Staan terecht nog niet in de tekst (BR-46). Opnieuw testen na deel 2 en 3 |
+| 013 AC6 links en terug | Geslaagd | Niet getest | `account.cy.ts`, vier tests van Story_010 |
+
+**Risico's:** alleen de app controleert het vinkje, niet de server (N50, aanvaard). OQ-04 blijft open.
+
+**Zelf te testen:** test 60 tot 62 in `gsm-tests.md`.
