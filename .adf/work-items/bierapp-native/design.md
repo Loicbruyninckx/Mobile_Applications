@@ -2,7 +2,7 @@
 
 - **Datum:** 22 december 2026
 - **Status:** goedgekeurd door Loïc op 22 december 2026
-- **Bijgewerkt:** 23 december 2026, gelijkgezet met de gebouwde code na de code review (N25, N33, N34, N36 en N37). 28 december 2026: hoofdstuk 7 toegevoegd voor Story_012 tot Story_015, op vraag van Loïc
+- **Bijgewerkt:** 23 december 2026, gelijkgezet met de gebouwde code na de code review (N25, N33, N34, N36 en N37). 28 december 2026: hoofdstuk 7 toegevoegd voor Story_012 tot Story_015 en hoofdstuk 8 voor Story_016 en Story_017, op vraag van Loïc
 - **Basis:** `stories.md`, `.adf/architecture/`, `docs/wireframes`, `src/theme/colors.ts` en de bestaande schermen
 - **Ontwerpprincipes:** de 9 uit de cursus (hoofdstuk 3.2), zoals ze in `docs/stappenplan.md` bij stap 10 staan
 
@@ -22,6 +22,8 @@
 | Story_013 | Privacyverklaring nagekeken, met versiedatum | Privacy |
 | Story_014 | Instellingen en zwart-witte weergave | Nieuw scherm Instellingen, tandwiel op Profiel, alle schermen |
 | Story_015 | Nederlands, Frans en Engels | Login, registreren, Instellingen, alle schermen |
+| Story_016 | Profielfoto | Profiel, Home, groepsdetail, Privacy |
+| Story_017 | Groepsbanner | Groepsdetail, Groepen, Privacy |
 
 **Geen ontwerp nodig:** Story_001 (login bewaren) en Story_011 (code opruimen) veranderen niets aan het uiterlijk. Story_002 (veilige zones) houdt de lay-out gelijk en wordt centraal in `Screen` opgelost.
 
@@ -357,12 +359,14 @@ Controles 3, 4 en 5 voorkomen dat een rating stil zonder café of zonder groep b
 
 **Scherm:** `app/(app)/profiel.tsx`. Van boven naar onder:
 
-1. `Avatar`, gebruikersnaam en e-mail (bestaat)
-2. Knop "Wijzig" (Story_008)
-3. `Card` met `MenuRow` "Privacyverklaring" (Story_010), `Divider` en `MenuRow` "Uitloggen" (bestaat)
-4. Aparte `Card` met `MenuRow danger` "Account verwijderen" (Story_009)
+1. Tandwiel naar Instellingen (Story_014, hoofdstuk 7)
+2. `Avatar` met de profielfoto of de eerste letter, en de knop "Foto toevoegen" of "Foto wijzigen" (Story_016, hoofdstuk 8)
+3. Gebruikersnaam, e-mail en de knop "Wijzig" (Story_008)
+4. Alleen na een tik: de kaart om de foto of de naam te wijzigen, nooit allebei
+5. `Card` met `MenuRow` "Privacyverklaring" (Story_010), `Divider` en `MenuRow` "Uitloggen" (bestaat)
+6. Aparte `Card` met `MenuRow danger` "Account verwijderen" (Story_009)
 
-"Account verwijderen" staat apart van "Uitloggen", want beide zijn rood en een verkeerde tik is snel gebeurd. De andere onderdelen van wireframe 8 (cijfers, favoriete stijl, profielfoto, wachtwoord) horen niet bij deze stories.
+"Account verwijderen" staat apart van "Uitloggen", want beide zijn rood en een verkeerde tik is snel gebeurd. De andere onderdelen van wireframe 8 (cijfers, favoriete stijl, wachtwoord) horen niet bij deze stories.
 
 ### Story_008: gebruikersnaam wijzigen
 
@@ -793,7 +797,203 @@ Alleen het woord van de huidige taal werkt, in hoofdletters. Het veld, de contro
 
 ---
 
-## 8. Controle tegen de acceptatiecriteria
+## 8. Profielfoto en groepsbanner
+
+Toegevoegd op 28 december 2026 voor Story_016 en Story_017, volgens ADR006. Waar dit hoofdstuk afwijkt van hoofdstuk 2 tot 7, geldt dit hoofdstuk.
+
+### Nieuwe en aangepaste componenten
+
+| Component | Wat | Voor |
+| --- | --- | --- |
+| `src/components/PhotoManager.tsx` (nieuw) | De knop en de kaart om één bewaarde foto te beheren. `PhotoField` past niet: dat staat altijd open, toont een voorbeeld en hoort bij een formulier dat je later post. Toont alleen wat het krijgt: het scherm roept de service op | Story_016, Story_017 |
+| `primitives/Avatar` | Eén letter in plaats van twee, `onError` via `usePhotoFallback`, en een optioneel `accessibilityLabel` en `testID` | Story_016 |
+| `AvatarStack` | Krijgt per lid een naam en een optionele foto, in plaats van alleen namen | Story_016 |
+| `MemberRow`, `FeedCard` | Geven de foto door aan `Avatar`. `HomeHeader` en `ActiveFriends` doen dat al | Story_016 |
+| `GroupBanner`, `GroupCard` | Optionele foto in het bestaande vlak, met het icoon als er geen foto is of ze niet laadt | Story_017 |
+| `MenuRow` | Optioneel `disabled`, zoals bij `StyledButton` | Story_016 |
+
+`PhotoField` op Toevoegen verandert niet.
+
+### Een foto beheren (`PhotoManager`)
+
+Gelijk voor de profielfoto en de banner. Alleen de teksten en het voorvoegsel van de testID's verschillen.
+
+**Dicht:** `StyledButton` secondary "Foto toevoegen", of "Foto wijzigen" als er een foto bewaard is.
+
+**Open:** de knop maakt plaats voor een `Card highlighted`, zoals bij "Gebruikersnaam wijzigen":
+
+1. `Text` lg display, rol `header`: de titel
+2. `Text` sm, `textSecondary`: wie de foto ziet en dat ze meteen bewaard wordt
+3. `StyledButton` secondary: "Maak foto" (niet op web)
+4. `StyledButton` secondary: "Kies uit galerij"
+5. `StyledButton` secondary: "Verwijder foto", alleen als er een foto bewaard is
+6. Alleen als het nodig is: de kaart "camera geweigerd" of `ErrorText`
+7. `StyledButton` secondary: "Annuleren"
+
+Er is geen limegroene knop: maken en kiezen zijn evenwaardig, en er valt niets op te slaan.
+
+**Toestanden**
+
+| Toestand | Gedrag |
+| --- | --- |
+| Gekozen | Bewaart meteen, zonder voorbeeld of vraag. De oude foto blijft in beeld tot de nieuwe bewaard is |
+| Bezig met bewaren of verwijderen | De aangetikte knop toont de `Spinner`, alle andere knoppen in de kaart zijn uit. Eronder staat de tekst "bezig", die voorgelezen wordt. Een tweede tik doet niets |
+| Galerij of camera staat open | Nog niet "bezig". Zo blijven de knoppen niet hangen in een browser die annuleren niet meldt |
+| Geannuleerd in galerij of camera | Er verandert niets, de kaart blijft open, geen melding |
+| Gelukt | De kaart sluit, de foto verandert en er komt een `Toast` |
+| Bewaren of verwijderen mislukt | `ErrorText` in de kaart. De kaart blijft open en de oude foto blijft staan |
+| Foto niet te openen | De bestaande melding `errors.photoOpen` |
+| Camera geweigerd | `Card` met uitleg, zoals in hoofdstuk 3. Kan de app niet meer vragen, dan ook "Open instellingen" |
+| Offline | Kiezen kan, bewaren geeft de fout |
+| Foto bewaard, maar laadt niet | De letter of het icoon staat er. De knop blijft "Foto wijzigen", met "Verwijder foto". Kijk dus naar het pad, niet naar de link |
+
+- Een nieuwe tik op een knop wist de vorige fout of weigering. "Annuleren" en opnieuw openen doen dat ook.
+- Verwijderen vraagt geen bevestiging: er zijn al twee tikken nodig, en een foto is snel opnieuw gekozen.
+
+**Toegankelijkheid**
+
+- Bij het openen gaat de schermlezer naar de titel (`focusOnMount`). Focusvolgorde: zoals de lijst hierboven.
+- Knoppen zijn minstens 52 hoog en staan altijd onder elkaar, ook bij grote letters.
+
+### Story_016: profielfoto
+
+**Scherm:** `app/(app)/profiel.tsx`.
+
+**Layout:** `Avatar` xl met ring, dan de gesloten knop, dan naam, e-mail en "Wijzig". De fotoknop staat bij de foto en "Wijzig" bij de naam, zodat duidelijk is wat elke knop doet. De open kaart staat op dezelfde plaats als "Gebruikersnaam wijzigen", onder dit blok.
+
+- Er is hoogstens één kaart open. Zolang één kaart open is, zijn de fotoknop en "Wijzig" weg.
+- Terwijl een foto bewaard of verwijderd wordt, zijn ook "Uitloggen" en "Account verwijderen" uit. Anders kan een foto achterblijven na het verwijderen van het account. De tabbalk en het tandwiel blijven werken.
+
+**De foto tonen**
+
+| Plaats | `Avatar` |
+| --- | --- |
+| Profiel | xl, ring |
+| Home, begroeting | lg, ring |
+| Home, "Nu actief" | lg, ring |
+| Home, `FeedCard` met en zonder bierfoto | md |
+| Groepsdetail, `AvatarStack` | md. "+3" blijft |
+| Groepsdetail, `MemberRow` | md, ring bij jezelf |
+
+- **Altijd rond**, gevuld (`cover`), het midden van de foto. Geen bijsnijden.
+- **Zonder foto, of als ze niet laadt:** de eerste letter van de naam, als hoofdletter. Spaties vooraan tellen niet mee. Zonder naam: "?". Geen foutmelding.
+- **Tijdens het laden van de link:** de letter.
+- **Zwart-wit:** de foto blijft in kleur, zonder filter. De ring wordt 4, zoals nu. De letter krijgt rand 2.
+- **Grote letters:** de letter groeit niet mee, want de naam staat ernaast (hoofdstuk 7E).
+
+**Toegankelijkheid:** alleen op Profiel heeft de foto een label en rol `image`. Overal elders staat de naam ernaast en is de `Avatar`, met foto of letter, verborgen voor de schermlezer.
+
+testID's: `profile-photo-edit` (gesloten knop), `profile-photo-camera`, `profile-photo-gallery`, `profile-photo-remove`, `profile-photo-cancel`, `profile-photo-busy`, `profile-photo-denied`, `profile-photo-settings`, `profile-photo-error`. De `Toast` blijft `profile-toast`. `Avatar` zet achter zijn testID `-image` of `-letter`: `profile-photo-image`, `profile-photo-letter`. In de lijsten is dat testID `member-<id>-avatar` en `<testID van de kaart>-avatar`.
+
+**Ontwerpprincipes**
+
+- **Progressive disclosure:** de fotoknoppen verschijnen pas na een tik, zodat Profiel rustig blijft.
+- **Feedback:** spinner, toast en de nieuwe foto tonen dat het gelukt is.
+- **Personalisatie:** vrienden herkennen je aan je eigen foto.
+- **Consistentie:** dezelfde kaart als bij de gebruikersnaam, en overal dezelfde ronde foto.
+
+### Story_017: groepsbanner
+
+**Scherm:** `app/(app)/groepen/[id].tsx` en `app/(app)/groepen/index.tsx`.
+
+**Groepsdetail, van boven naar onder**
+
+1. `GroupBanner`: 170 hoog, radius 28, foto vullend (`cover`), met de terugknop linksboven
+2. Alleen voor de maker, zodra de groep geladen is: `PhotoManager`, vlak onder de banner
+3. Naam, aantal leden, `AvatarStack` en de rest, zoals nu
+
+Een gewoon lid ziet geen knop en ook geen uitleg daarover.
+
+**Groepenlijst:** het vakje van 76 in `GroupCard` toont dezelfde foto, met radius 20. Er zijn daar geen knoppen.
+
+**Zonder banner, tijdens het laden, of als hij niet laadt:** het bestaande icoon, zonder foutmelding.
+
+**Terugknop op de banner:** altijd leesbaar, want `BackButton` heeft een eigen ondoorzichtig vlak: icoon in `text` op `surface`. Laat dat vlak dekkend en leg geen verloop of filter over de foto.
+
+| Weergave | Terugknop op de foto |
+| --- | --- |
+| Normaal | Licht icoon op een donker rondje |
+| Zwart op wit | Zwart icoon op een wit rondje met zwarte rand 2 |
+| Wit op zwart | Wit icoon op een zwart rondje met witte rand 2 |
+
+**Zwart-wit:** de foto blijft in kleur. De banner en het vakje houden hun rand 2, ook met foto, zodat een lichte of donkere foto niet wegvalt.
+
+**Geweigerd door de database** (de gebruiker is geen maker meer): `ErrorText` met `errors.bannerDenied`. Andere fouten geven `errors.bannerSave` of `errors.bannerRemove`.
+
+**Terug tijdens het bewaren:** mag. De foto wordt verder bewaard en staat er bij het volgende laden. Er komt dan geen toast.
+
+**Toegankelijkheid:** de foto op het groepsdetail heeft rol `image` en label "Banner van [groep]". Het icoon en het vakje in de lijst zijn verborgen voor de schermlezer, want de kaart leest de groepsnaam al voor. Focusvolgorde: terugknop, banner, knop, naam.
+
+testID's: `group-banner-edit`, `group-banner-camera`, `group-banner-gallery`, `group-banner-remove`, `group-banner-cancel`, `group-banner-busy`, `group-banner-denied`, `group-banner-settings`, `group-banner-error`, `group-banner-image`, `group-banner-icon` (zonder foto) en in de lijst `group-banner-thumb-<groep-id>` (alleen met foto). `group-back` en `group-toast` blijven.
+
+**Ontwerpprincipes**
+
+- **Helderheid en eenvoud:** wie niets kan wijzigen, ziet geen knoppen.
+- **Consistentie:** beheren werkt net als bij de profielfoto, en lijst en detail tonen dezelfde foto.
+- **Toegankelijkheid:** de terugknop hangt niet af van de kleuren in de foto.
+
+### Teksten in drie talen
+
+Bestaande sleutels die `PhotoManager` hergebruikt: `photo.take`, `photo.pick`, `photo.remove` (profielfoto), `photo.openSettings`, `common.cancel`, `errors.photoOpen` en `errors.settingsOpen`. Niet hergebruiken: `photo.cameraDenied` en `errors.photoUpload`, want die gaan over een rating.
+
+| Sleutel | Nederlands | Frans | Engels |
+| --- | --- | --- | --- |
+| `photo.saving` | Bezig met bewaren… | Enregistrement en cours… | Saving… |
+| `photo.removing` | Bezig met verwijderen… | Suppression en cours… | Removing… |
+| `photo.cameraDeniedShort` | Geen toegang tot je camera. Kies een foto uit je galerij. | Pas d'accès à ton appareil photo. Choisis une photo dans ta galerie. | No access to your camera. Choose a photo from your gallery. |
+| `profile.photoLabel` | Je profielfoto | Ta photo de profil | Your profile photo |
+| `profile.photoNone` | Je hebt nog geen profielfoto | Tu n'as pas encore de photo de profil | You don't have a profile photo yet |
+| `profile.photoAdd` | Foto toevoegen | Ajouter une photo | Add photo |
+| `profile.photoChange` | Foto wijzigen | Modifier la photo | Change photo |
+| `profile.photoTitle` | Profielfoto | Photo de profil | Profile photo |
+| `profile.photoHint` | Je foto wordt meteen bewaard. Je groepsgenoten zien ze. | Ta photo est enregistrée immédiatement. Les membres de tes groupes la voient. | Your photo is saved right away. The members of your groups can see it. |
+| `profile.photoSaved` | Je profielfoto is bewaard. | Ta photo de profil est enregistrée. | Your profile photo has been saved. |
+| `profile.photoRemoved` | Je profielfoto is verwijderd. | Ta photo de profil est supprimée. | Your profile photo has been removed. |
+| `group.bannerLabel` | Banner van {{group}} | Bannière de {{group}} | Banner of {{group}} |
+| `group.bannerAdd` | Banner toevoegen | Ajouter une bannière | Add banner |
+| `group.bannerChange` | Banner wijzigen | Modifier la bannière | Change banner |
+| `group.bannerTitle` | Banner van je groep | Bannière de ton groupe | Your group's banner |
+| `group.bannerHint` | Je banner wordt meteen bewaard. Alleen de leden van deze groep zien hem. | Ta bannière est enregistrée immédiatement. Seuls les membres de ce groupe la voient. | Your banner is saved right away. Only the members of this group can see it. |
+| `group.bannerRemove` | Verwijder banner | Supprimer la bannière | Remove banner |
+| `group.bannerSaved` | De banner is bewaard. | La bannière est enregistrée. | The banner has been saved. |
+| `group.bannerRemoved` | De banner is verwijderd. | La bannière est supprimée. | The banner has been removed. |
+| `errors.profilePhotoSave` | Je profielfoto kon niet bewaard worden. Controleer je internet en probeer opnieuw. | Ta photo de profil n'a pas pu être enregistrée. Vérifie ta connexion internet et réessaie. | Your profile photo could not be saved. Check your internet and try again. |
+| `errors.profilePhotoRemove` | Je profielfoto kon niet verwijderd worden. Controleer je internet en probeer opnieuw. | Ta photo de profil n'a pas pu être supprimée. Vérifie ta connexion internet et réessaie. | Your profile photo could not be removed. Check your internet and try again. |
+| `errors.bannerSave` | De banner kon niet bewaard worden. Controleer je internet en probeer opnieuw. | La bannière n'a pas pu être enregistrée. Vérifie ta connexion internet et réessaie. | The banner could not be saved. Check your internet and try again. |
+| `errors.bannerRemove` | De banner kon niet verwijderd worden. Controleer je internet en probeer opnieuw. | La bannière n'a pas pu être supprimée. Vérifie ta connexion internet et réessaie. | The banner could not be removed. Check your internet and try again. |
+| `errors.bannerDenied` | De banner is niet gewijzigd. Alleen de maker van de groep kan dat. | La bannière n'a pas été modifiée. Seul le créateur du groupe peut le faire. | The banner was not changed. Only the creator of the group can do that. |
+
+Label van de `Avatar` op Profiel: `profile.photoLabel` als er een foto bewaard is, ook als ze niet laadt. Anders `profile.photoNone`.
+
+**Aangepast bij "Account verwijderen?"**
+
+| Sleutel | Nederlands | Frans | Engels |
+| --- | --- | --- | --- |
+| `delete.goesAccount` | Je account, e-mailadres, gebruikersnaam en profielfoto | Ton compte, ton adresse e-mail, ton nom d'utilisateur et ta photo de profil | Your account, email address, username and profile photo |
+| `delete.staysGroups` | Groepen met andere leden. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker en verdwijnt de banner. | Les groupes avec d'autres membres. Si tu en étais le créateur, le membre qui en fait partie depuis le plus longtemps devient le nouveau créateur et la bannière disparaît. | Groups with other members. If you were the creator, the member who has been in the group longest becomes the new creator and the banner disappears. |
+
+### Privacytekst
+
+**Scherm:** `app/privacy.tsx`. De lay-out blijft. De versiedatum is de dag waarop deze tekst verandert: 28 december 2026. Development legt elke zin naast de code. Klopt een zin niet, dan geldt de code.
+
+Nieuw: `privacy.data.profilePhoto` en `privacy.data.banner` na `privacy.data.photos`, en `privacy.who.profilePhoto` en `privacy.who.banner` na `privacy.who.username`. De andere sleutels bestaan al en krijgen deze volledige tekst.
+
+| Sleutel | Nederlands | Frans | Engels |
+| --- | --- | --- | --- |
+| `privacy.data.photos` | De foto's bij je ratings, als je die toevoegt. Verborgen locatiegegevens in een fotobestand bewaren we niet. Dat geldt ook voor je profielfoto en een banner. | Les photos de tes notes, si tu en ajoutes. Nous ne conservons pas les données de position cachées dans un fichier photo. C'est aussi le cas pour ta photo de profil et une bannière. | The photos with your ratings, if you add them. We do not store hidden location data in a photo file. The same goes for your profile photo and a banner. |
+| `privacy.data.profilePhoto` | Je profielfoto, als je die toevoegt. | Ta photo de profil, si tu en ajoutes une. | Your profile photo, if you add one. |
+| `privacy.data.banner` | De banner van een groep die je maakte, als je die toevoegt. | La bannière d'un groupe que tu as créé, si tu en ajoutes une. | The banner of a group you created, if you add one. |
+| `privacy.data.location` | Je locatie, als je die bij de foto van een rating deelt: de coördinaten en soms een plaatsnaam. Met je toestemming halen we ze per foto één keer op, nooit op de achtergrond. | Ta position, si tu la partages avec la photo d'une note : les coordonnées GPS et parfois un nom de lieu. Avec ton autorisation, nous la demandons une seule fois par photo, jamais en arrière-plan. | Your location, if you share it with the photo of a rating: the coordinates and sometimes a place name. With your permission we get it once per photo, never in the background. |
+| `privacy.who.profilePhoto` | Je profielfoto zien de leden van je groepen, ook wie later lid wordt. Andere gebruikers zien ze niet. | Les membres de tes groupes voient ta photo de profil, y compris ceux qui les rejoignent plus tard. Les autres utilisateurs ne la voient pas. | The members of your groups see your profile photo, including anyone who joins later. Other users do not see it. |
+| `privacy.who.banner` | De banner van een groep zien alleen de leden van die groep, ook wie later lid wordt. Alleen de maker kan hem toevoegen, vervangen of verwijderen. | Seuls les membres d'un groupe voient sa bannière, y compris ceux qui le rejoignent plus tard. Seul le créateur peut l'ajouter, la remplacer ou la supprimer. | Only the members of a group see its banner, including anyone who joins later. Only the creator can add, replace or remove it. |
+| `privacy.location.text` | Gaf je de app al toegang tot je locatie, dan haalt ze die vanzelf op als je een foto bij een rating kiest. Je ziet dat onder de foto en kan de locatie weghalen vóór je post. Bij een profielfoto of banner halen we geen locatie op. | Si tu as déjà donné à l'app l'accès à ta position, elle la demande automatiquement quand tu choisis une photo pour une note. Tu le vois sous la photo et tu peux supprimer la position avant de publier. Pour une photo de profil ou une bannière, nous ne demandons pas de position. | If you already gave the app access to your location, it gets your location automatically when you choose a photo for a rating. You see this below the photo and can remove the location before you post. For a profile photo or banner, we do not get a location. |
+| `privacy.howLong.text` | Tot je je account verwijdert. Wat dan blijft bestaan, lees je onder "$t(privacy.deleteAll.title)". Een locatie kan je weghalen vóór je de rating post. Daarna verdwijnt ze alleen als je je account verwijdert. Dat geldt ook voor je ratings en de foto's erbij. Je profielfoto en de banner van een groep die je maakte, kan je altijd vervangen of verwijderen. De app verwijdert dan het oude bestand. Lukt dat niet, dan blijft het bewaard tot je je account verwijdert, en kan alleen jij het nog openen. | Jusqu'à ce que tu supprimes ton compte. Ce qui reste ensuite est expliqué sous « $t(privacy.deleteAll.title) ». Tu peux supprimer une position avant de publier la note. Ensuite, elle ne disparaît que si tu supprimes ton compte. C'est aussi le cas pour tes notes et leurs photos. Tu peux toujours remplacer ou supprimer ta photo de profil et la bannière d'un groupe que tu as créé. L'app supprime alors l'ancien fichier. Si cela échoue, il est conservé jusqu'à ce que tu supprimes ton compte, et toi seul peux encore l'ouvrir. | Until you delete your account. You can read what remains after that under "$t(privacy.deleteAll.title)". You can remove a location before you post the rating. After that it only disappears if you delete your account. The same goes for your ratings and their photos. You can always replace or remove your profile photo and the banner of a group you created. The app then deletes the old file. If that fails, it is kept until you delete your account, and only you can still open it. |
+| `privacy.deleteAll.how` | Ga naar Profiel, tik op "$t(profile.deleteAccount)" en typ $t(delete.word). Je account, profielfoto, ratings, foto's, banners en locaties verdwijnen dan. Groepen waar je alleen in zit, verdwijnen ook. | Va dans Profil, appuie sur « $t(profile.deleteAccount) » et tape $t(delete.word). Ton compte, ta photo de profil, tes notes, tes photos, tes bannières et tes positions disparaissent alors. Les groupes dont tu es le seul membre disparaissent aussi. | Go to Profile, tap "$t(profile.deleteAccount)" and type $t(delete.word). Your account, profile photo, ratings, photos, banners and locations then disappear. Groups where you are the only member disappear too. |
+| `privacy.deleteAll.stays` | Groepen met andere leden blijven bestaan. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker en heeft de groep geen banner meer. Bieren en cafés die je toevoegde, blijven ook bestaan, zonder je naam. | Les groupes avec d'autres membres continuent d'exister. Si tu en étais le créateur, le membre qui en fait partie depuis le plus longtemps devient le nouveau créateur et le groupe n'a plus de bannière. Les bières et les cafés que tu as ajoutés restent aussi, sans ton nom. | Groups with other members remain. If you were the creator, the member who has been in the group longest becomes the new creator and the group no longer has a banner. Beers and bars you added also remain, without your name. |
+
+---
+
+## 9. Controle tegen de acceptatiecriteria
 
 Alleen criteria die de gebruiker op het scherm ziet. De rest hoort bij het bouwen en testen.
 
@@ -813,10 +1013,12 @@ Alleen criteria die de gebruiker op het scherm ziet. De rest hoort bij het bouwe
 | Story_014 | AC2, AC4, AC6, AC10 | Paletten (B) en vlakken (C) |
 | Story_014 | AC5, AC7 | Nooit alleen kleur (D) en grote letters (E) |
 | Story_015 | AC1 tot AC4, AC6, AC8, AC9 | Taalkeuze, teksten en bevestigingswoord |
+| Story_016 | AC1, AC3 tot AC7, AC9 | Foto beheren, profielfoto, teksten en privacytekst |
+| Story_017 | AC1, AC2, AC3, AC6 tot AC9 | Foto beheren, groepsbanner, teksten en privacytekst |
 
-## 9. Keuzes en beslissingen
+## 10. Keuzes en beslissingen
 
-De stories laten deze keuzes open. Loïc keurde K1 tot K4 goed op 22 december 2026. K5 tot K12 zijn keuzes van de designer op 28 december 2026, nog na te kijken door Loïc.
+De stories laten deze keuzes open. Loïc keurde K1 tot K4 goed op 22 december 2026. K5 tot K20 zijn keuzes van de designer op 28 december 2026, nog na te kijken door Loïc.
 
 | ID | Keuze | Waarom |
 | --- | --- | --- |
@@ -832,5 +1034,13 @@ De stories laten deze keuzes open. Loïc keurde K1 tot K4 goed op 22 december 20
 | K10 | Fouten, toasts en gekozen opties krijgen ook in Normaal een icoon | Nodig voor BR-51, toegelaten door AC10 |
 | K11 | Tablabels, grote titels en initialen groeien maar beperkt mee | Anders worden woorden afgekapt of gebroken. Gewone tekst groeit wel volledig mee |
 | K12 | De QR-code is ook in Normaal zuiver zwart op wit | BR-52 geldt voor elke weergave |
+| K13 | Eén nieuw component `PhotoManager` voor profielfoto en banner. `PhotoField` blijft zoals het is | Beheren werkt overal gelijk, en Toevoegen loopt geen risico |
+| K14 | Een gekozen foto wordt meteen bewaard, zonder voorbeeld | Minder tikken. Vervangen kan altijd |
+| K15 | Verwijderen vraagt geen bevestiging | Er zijn al twee tikken nodig, en een foto is snel opnieuw gekozen |
+| K16 | Op Profiel is hoogstens één kaart open | Het scherm blijft rustig |
+| K17 | Tijdens het bewaren van een foto zijn "Uitloggen" en "Account verwijderen" uit | Zo blijft er geen foto achter na het verwijderen van het account |
+| K18 | De knop kijkt of er een foto bewaard is, niet of ze laadt | Een foto die niet laadt, moet je nog kunnen verwijderen |
+| K19 | De terugknop houdt zijn dekkend vlak, zonder verloop over de foto | Leesbaar op elke foto, in elke weergave |
+| K20 | De privacytekst zegt ook dat een oud bestand kan blijven staan als het verwijderen mislukt | Zo werkt het volgens ADR006 |
 
 **Beslist:** OQ-02, het contactadres in de privacyverklaring is loic.bruyninckx@gmail.com (Loïc, 22 december 2026). Dit vervangt het invulveld `[CONTACTADRES]` uit `stories.md` en `taak-6c.md`.
