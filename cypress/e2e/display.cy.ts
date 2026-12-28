@@ -330,6 +330,11 @@ MODES.forEach((mode) => {
       get('settings-button').click();
       get('settings-back').focus();
       expectRing('settings-back');
+      // Sinds Story_027 staat de kaart Profiel bovenaan.
+      pressKey('Tab');
+      expectRing('settings-username');
+      pressKey('Tab');
+      expectRing('settings-photo');
       pressKey('Tab');
       expectRing(`display-${mode}`);
       pressKey(mode === 'black-on-white' ? 'ArrowUp' : 'ArrowDown');

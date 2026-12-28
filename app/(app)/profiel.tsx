@@ -7,6 +7,7 @@ import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
 import { usePhotoManager } from '../../src/hooks/usePhotoManager';
 import { canTakePhoto, deleteAccount } from '../../src/services';
 import { useAuthStore } from '../../src/state/useAuthStore';
+import { useProfileCardStore } from '../../src/state/useProfileCardStore';
 import { Avatar } from '../../src/components/primitives/Avatar';
 import { Card } from '../../src/components/primitives/Card';
 import { Divider } from '../../src/components/primitives/Divider';
@@ -29,6 +30,7 @@ export default function ProfielScreen() {
   const { t } = useLanguage();
   const colors = useColors();
   const { user, logout, updateUsername, clearUser, isLoading, loadAvatar, saveAvatar, removeAvatar } = useAuthStore();
+  const takeRequestedCard = useProfileCardStore((state) => state.take);
   const [logoutError, setLogoutError] = useState<Message | undefined>();
 
   /** De naam in het veld. `undefined` betekent dat het veld dicht is. */
@@ -75,6 +77,21 @@ export default function ProfielScreen() {
       [closeDelete],
     ),
   );
+
+  /** Opent de kaart die Instellingen vroeg. Wordt er nog iets bewaard, dan blijft die kaart staan (Story_027, AC4). */
+  const openRequestedCard = useRef(() => {});
+  openRequestedCard.current = () => {
+    const card = takeRequestedCard();
+    if (card === undefined || user === undefined || isPhotoBusy || isSaving) return;
+    if (card === 'photo') {
+      closeUsernameForm();
+      if (!profilePhoto.isOpen) profilePhoto.open();
+    } else {
+      if (profilePhoto.isOpen) profilePhoto.close();
+      if (newUsername === undefined) setNewUsername(user.username);
+    }
+  };
+  useFocusEffect(useCallback(() => openRequestedCard.current(), []));
 
   useEffect(() => {
     if (toast === undefined) return;
@@ -178,7 +195,7 @@ export default function ProfielScreen() {
                 />
                 {!isCardOpen && photoManager}
                 <Stack align="center">
-                  <Text size="xl" weight="bold" align="center" testID="profile-username">{user.username}</Text>
+                  <Text size="xl" weight="bold" align="center" testID="profile-username" accessibilityRole="header">{user.username}</Text>
                   <Text size="lg" color={colors.textSecondary} align="center">{user.email}</Text>
                 </Stack>
                 {!isCardOpen && (
@@ -195,7 +212,7 @@ export default function ProfielScreen() {
               {newUsername !== undefined && (
                 <Card highlighted>
                   <Stack gap="md" padding="lg">
-                    <Text size="lg" weight="bold" font="display">{t('profile.usernameTitle')}</Text>
+                    <Text size="lg" weight="bold" font="display" accessibilityRole="header" focusOnMount>{t('profile.usernameTitle')}</Text>
                     {/* Geen maxLength: anders wordt een te lange naam stil afgeknipt (design.md, Story_008). */}
                     <InputField
                       label={t('login.username')}
