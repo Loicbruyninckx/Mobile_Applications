@@ -819,3 +819,82 @@ De 200 % is nagebootst op web. De tabbalk is daarin niet te beoordelen, want de 
 | N62 Frans | **Opgelost** | De voorgestelde teksten zijn overgenomen |
 
 **Uitgevoerd:** tsc (alleen TS2307), unit tests 191 van 191, `node --test` 104 van 104, en de webexport. Er is geen browser of Cypress gestart, want de tester gebruikt die. De nieuwe Cypress-tests zijn gelezen, niet gedraaid. Geen bestaande test is verzwakt: "1 janv." werd "1er janv." door N58.
+
+
+## Story_016 en Story_017: profielfoto en groepsbanner (deel 4)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** alle niet-gecommitte wijzigingen en nieuwe bestanden op `profielfoto-groepsbanner`, naast ADR006 en `design.md` hoofdstuk 8
+- **Advies:** **geslaagd met opmerkingen**. Los N63 en N64 op vóór de commit
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N63 | Belangrijk | **Eén hangende upload blokkeert de hele wachtrij.** React Native zet op Android geen tijdslimiet op aanvragen. Scenario: de maker kiest een banner, het netwerk valt stil zonder fout, hij gaat terug en verwijdert zijn account. `deleteAllMyPhotos` wacht dan op die upload: "Je account wordt verwijderd. Sluit de app niet." blijft staan, zonder knop om te annuleren. Ook elke volgende foto wacht mee. Hangt de profielfoto zelf, dan blijven "Uitloggen", "Account verwijderen" en "Annuleren" uit. Alleen de app herstarten helpt | `src/services/photoService.ts:152` (`afterOtherPhotoChanges`) en `:256` (`deleteAllMyPhotos`) | Breek de aanvragen van een fotowijziging echt af na bijvoorbeeld 60 seconden, zodat de wachtrij verder gaat en de gewone foutmelding komt. Alleen stoppen met wachten volstaat niet: een late upload kan dan na het opruimen toch aankomen. Voeg een test toe met een upload die nooit antwoordt |
+| N64 | Belangrijk | **Profiel geeft een fout in de console bij elk bezoek.** `loadAvatar` geeft een Promise terug, `useLoadOnFocus` geeft die door aan `useFocusEffect`, en die meldt dan met `console.error`: "An effect function must not return anything besides a function". In een ontwikkelbuild op Android komt dat als foutmelding in beeld. In een productiebuild is er geen gevolg. TypeScript ziet dit niet, want `() => void` aanvaardt ook een Promise | `src/hooks/useLoadOnFocus.ts:15`, opgeroepen in `app/(app)/profiel.tsx:46` | In de hook: `useCallback(() => { load(); }, [load, reconnectCount])`. Dan kan geen enkel scherm dit nog fout doen |
+| N65 | Klein | **`photo-banner-database.cy.ts` ruimt niet altijd op.** (a) Mislukt een taak in `after`, bijvoorbeeld de eerste (`readBannerPath`) door een netwerkfout, dan stopt de rest: de profielfoto's komen niet terug en de testgroep blijft staan. (b) Mislukt `before` vóór `isTest2InTestgroep`, dan is `wasMember` nog `false` en haalt `after` test2 uit Testgroep, ook als hij lid was | `cypress/e2e/photo-banner-database.cy.ts:18` en `:47-64` | (a) Zet elke stap in een eigen `after`, of laat één taak alles proberen en pas op het einde falen. Zet de profielfoto's eerst terug. (b) Begin met `undefined` en herstel het lidmaatschap alleen als het gelezen is |
+| N66 | Klein | **Geen test in de repo bewaakt BR-67 en AC6 van Story_017.** Dat de banner leeg wordt bij een nieuwe maker, is alleen nagekeken met een los script buiten de repo. De echte-databasetest doet dat niet. Wie de trigger later breekt, merkt niets. Ook dat een late lading van het groepsdetail of de lijst geen oude banner terugzet, heeft geen test. Voor de profielfoto bestaat die wel | `cypress/e2e/photo-banner-database.cy.ts`, `cypress/e2e/group-banner.cy.ts` | Voeg een test toe met een wegwerpaccount als maker, of zet deze controle als manuele stap in het testplan. Voeg voor de late lading een test toe zoals in `profile-photo.cy.ts` |
+
+### Nagekeken en in orde
+
+- **008:** zelf uitgevoerd op een lokale wegwerpdatabase, na 001 tot 006: 19 van 19 controles.
+  - Een lid, buitenstaander of bezoeker zonder login wijzigt niets. Een buitenstaander leest niets, ook niet na het verlaten van de groep.
+  - Een maker kan geen vreemd pad instellen. Een groepsnaam die gelijk is aan een pad opent niets.
+  - Twee keer uitvoeren werkt, ook met een oude foute rij. `delete_own_account` geeft de groep door met een lege banner.
+  - De triggerfunctie is niet rechtstreeks aan te roepen.
+- **Live PWA:** `main` schrijft deze kolommen niet, leest lege tekst als "geen foto" en maakt al links voor profielfoto's.
+- **Volgorde:** uploaden, bewaren, dan pas wissen. Bij nul rijen, een netwerkfout na het bewaren en een andere gebruiker verdwijnt nooit een foto die nog in gebruik is. Bij twee toestellen tegelijk kan een los bestand achterblijven. Dat is aanvaard (AF-05).
+- **Verouderde state:** late antwoorden en een andere gebruiker of groep overschrijven niets. Een vervallen link geeft de letter of het icoon.
+- **Tonen:** rond, met één letter als terugval, op Profiel, Home, in de feed en bij de leden. De banner staat op detail en lijst. Alleen de maker ziet knoppen.
+- **Links:** één aanvraag per scherm. Toevoegen en joinen vragen er geen.
+- **Privacytekst:** elke gewijzigde zin klopt met de code, en de drie talen zeggen hetzelfde. De zinnen over de banner kloppen pas na 008.
+- **Schoolregels:** geen `null`, `never` of `as` zonder reden in de nieuwe code, buiten `as const`, dat al in de repo voorkwam. API-calls staan in `src/services`.
+- **Bestaande tests:** niet verzwakt, alleen nagebootste pakketten en testgegevens aangevuld.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de bekende TS2307 |
+| `npm run test:unit` en `node --test tests/*.test.mjs` | 241 van 241 en 110 van 110 |
+| `npx expo export -p web`, naar een tijdelijke map | Geslaagd |
+| 008 op PGlite, met nagebootste `auth` en `storage` | 19 van 19. Het script stond er al van development; gelezen en opnieuw gedraaid |
+
+N63 en N64 zijn gevonden door de code te lezen, ook die van React Native en expo-router. Ze zijn niet nagespeeld op een toestel. Niet gedraaid: Cypress, een echt toestel, TalkBack en 008 op de echte Supabase.
+
+### Hercontrole van N63 tot N66 (ronde 1)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** de wijzigingen van deze ronde, en de code van `supabase-js` 2.118.0, `storage-js` en React Native 0.76 waar ze op steunen
+- **Advies:** **geslaagd met opmerkingen**. N63 tot N66 zijn opgelost. Los N67 op vóór de commit
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N63 hangende upload | **Opgelost** | Elke netwerkaanvraag van een fotowijziging stopt na 60 s (upload) of 30 s (de rest), en de wachtrij loopt verder. Getest met de echte Supabase-client en een netwerk dat nooit antwoordt. Laden, het posten van een rating en `delete_own_account` zelf hebben geen limiet. Dat was al zo |
+| N64 Promise in `useFocusEffect` | **Opgelost** | De hook geeft niets meer terug, voor elk scherm |
+| N65 opruimen van de databasetest | **Opgelost** | Eén taak probeert elke stap en meldt pas op het einde een fout. Wat vooraf niet gelezen is, blijft zoals het is |
+| N66 ontbrekende tests | **Opgelost in de code, nog niet bewezen** | Nieuwe tests voor de overdracht en voor een late lading van detail en lijst. De overdrachttest slaat zichzelf over tot 008 uitgevoerd is. Ik heb deze Cypress-tests gelezen, niet gedraaid |
+
+**`photoChangeClient.ts`**
+
+| Vraag | Oordeel |
+| --- | --- |
+| Juiste token | In orde. Elke aanvraag leest het token opnieuw bij de gewone client, die het zo nodig vernieuwt. Na uitloggen vertrekt de aanvraag zonder login en weigert de database. Na een wissel van gebruiker geldt het token van de nieuwe gebruiker. De plaats ligt vast op de vorige, dus RLS weigert. Dit volgt uit de code; vernieuwen en wisselen hebben geen eigen test |
+| Tweede sessie of verversing | In orde. Met `accessToken` maakt Supabase geen tweede auth-client, dus geen opslag en geen timer |
+| Tokens in logs | In orde. Mislukt het lezen van de sessie, dan logt Supabase hoogstens de fout, zonder token |
+| Afbreken in RN 0.76 en op web | In orde volgens de code. RN heeft `AbortController`, en `AbortSignal.timeout` wordt terecht niet gebruikt. Niet nagespeeld op een toestel |
+| Oude foto te vroeg weg | In orde. Ze verdwijnt alleen als het nieuwe pad zeker bewaard is |
+| Bewaarde foto toch gewist | **Niet uitgesloten**, zie N67 |
+
+**Nieuwe bevinding**
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N67 | Belangrijk | **Een afgebroken bewaring kan later toch lukken, terwijl de app de nieuwe foto al gewist heeft.** Afbreken stopt de app, niet zeker de server. Scenario: het netwerk valt stil tijdens het bewaren, de app breekt af na 30 s, en het netwerk komt terug. Het herlezen ziet nog het oude pad, de app wist de nieuwe foto, en daarna verwerkt de database de wijziging alsnog. Het pad wijst dan naar een gewist bestand: de gebruiker ziet de letter of het icoon, en de oude foto is niet meer gekoppeld. De kans is klein, maar de limiet maakt ze groter. ADR006 kiest zelf: een los bestand is beter dan een kapotte foto | `src/services/photoService.ts`, `savePhotoPath`. De test "een afgebroken bewaring volgt de herleesregel" in `tests/unit/photoTimeout.test.ts` legt dit gedrag nu vast | Wis de nieuwe upload alleen als de server de wijziging echt weigerde, dus met een antwoord. Zonder antwoord blijft ze staan, ook als het herlezen het oude pad toont. Laat `savePath` daarvoor doorgeven of er een antwoord was. Pas de tests en ADR006 aan. Een afgebroken **upload** mag wel gewist worden, want daar verwijst nog niets naar |
+
+**Uitgevoerd:** tsc voor de app (alleen TS2307) en voor Cypress (geen fouten), unit tests 251 van 251, `node --test` 110 van 110, en de webexport. Niet gedraaid: Cypress, een toestel en 008 op de echte Supabase. N67 komt uit de code en is niet nagespeeld.

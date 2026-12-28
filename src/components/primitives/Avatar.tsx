@@ -1,4 +1,5 @@
 import { View, Image, StyleSheet } from 'react-native';
+import { usePhotoFallback } from '../../hooks/usePhotoFallback';
 import { createThemedStyles, useColors } from '../../hooks/useTheme';
 import { Text } from './Text';
 
@@ -7,24 +8,50 @@ interface AvatarProps {
   name?: string;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   ring?: boolean;
+  /** Geef dit alleen als de naam er niet naast staat, zoals op Profiel. Anders slaat de schermlezer de foto over (Story_016). */
+  accessibilityLabel?: string;
+  /** Krijgt `-image` achteraan bij een foto, en `-letter` zonder foto. */
+  testID?: string;
 }
 
-/** Een ronde foto, of de initialen. Die groeien niet mee met grote letters, want de naam staat er altijd bij (Story_014, design 7E). */
-export function Avatar({ uri, name, size = 'md', ring = false }: AvatarProps) {
+/** De eerste letter van een naam als hoofdletter, of "?" zonder naam. Spaties vooraan tellen niet mee (Story_016, BR-61). */
+function firstLetter(name: string | undefined): string {
+  const [first] = (name ?? '').trim();
+  return first?.toUpperCase() ?? '?';
+}
+
+/**
+ * Een ronde foto, of de eerste letter van de naam als er geen foto is of als ze niet laadt (Story_016, BR-61).
+ * De letter groeit niet mee met grote letters, want de naam staat er altijd bij (Story_014, design 7E).
+ */
+export function Avatar({ uri, name, size = 'md', ring = false, accessibilityLabel, testID }: AvatarProps) {
   const colors = useColors();
   const styles = useStyles();
-  const initials = name
-    ? name.split(' ').map((part) => part[0]).join('').toUpperCase().slice(0, 2)
-    : '?';
+  const photo = usePhotoFallback(uri);
+  const id = (suffix: string) => (testID !== undefined ? `${testID}-${suffix}` : undefined);
 
-  if (uri !== undefined) {
-    return <Image source={{ uri }} style={[styles.base, styles[size], ring && styles.ring]} />;
+  const accessibility =
+    accessibilityLabel !== undefined
+      ? ({ accessible: true, accessibilityRole: 'image', accessibilityLabel } as const)
+      : ({ 'aria-hidden': true, importantForAccessibility: 'no-hide-descendants' } as const);
+
+  if (photo.uri !== undefined) {
+    return (
+      <Image
+        source={{ uri: photo.uri }}
+        style={[styles.base, styles[size], ring && styles.ring]}
+        resizeMode="cover"
+        onError={photo.onError}
+        testID={id('image')}
+        {...accessibility}
+      />
+    );
   }
 
   return (
-    <View style={[styles.base, styles[size], styles.fallback, ring && styles.ring]}>
+    <View style={[styles.base, styles[size], styles.fallback, ring && styles.ring]} testID={id('letter')} {...accessibility}>
       <Text size={size === 'xl' ? 'xl' : 'md'} weight="bold" font="display" color={colors.textSecondary} maxScale={1}>
-        {initials}
+        {firstLetter(name)}
       </Text>
     </View>
   );

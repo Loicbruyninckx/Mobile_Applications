@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import crypto from 'crypto';
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -12,8 +13,11 @@ import {
   PLANTED_PHOTO_REVIEW,
   TEST_BEER_NAME,
   TESTGROEP_CODE,
+  type E2eGroup,
+  type HandedOverGroup,
   type LocationColumns,
   type PhotoAccess,
+  type PhotoTestStart,
   type StoredUsername,
   type TestContext,
   type ThrowawayAccount,
@@ -132,6 +136,35 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
     if (!error) return client;
     if (error.code === 'invalid_credentials') return undefined;
     throw new Error(`Inloggen met het wegwerpaccount mislukt: ${error.message}`);
+  }
+
+  async function readAvatar(user: TestUser): Promise<string> {
+    const { client, userId } = await signIn(user);
+    const { data, error } = await client.from('profiles').select('avatar_url').eq('id', userId).single();
+    if (error) throw new Error(`Profielfoto van ${user} lezen mislukt: ${error.message}`);
+    return typeof data.avatar_url === 'string' ? data.avatar_url : '';
+  }
+
+  async function writeAvatar(user: TestUser, path: string): Promise<void> {
+    const { client, userId } = await signIn(user);
+    const { error } = await client.from('profiles').update({ avatar_url: path }).eq('id', userId).select('id').single();
+    if (error) throw new Error(`Profielfoto van ${user} zetten mislukt: ${error.message}`);
+  }
+
+  async function removeE2eGroups(): Promise<string[]> {
+    const { client, userId } = await signIn('test1');
+    const { data, error } = await client.from('groups').delete().eq('created_by', userId).eq('name', E2E_GROUP_NAME).select('id, photo_url');
+    if (error) throw new Error(`Testgroepen opruimen mislukt: ${error.message}`);
+    return data.map((row) => (typeof row.photo_url === 'string' ? row.photo_url : ''));
+  }
+
+  async function setTestgroepMembership(isMember: boolean): Promise<void> {
+    const groupId = await getTestgroepId();
+    const { client, userId } = await signIn('test2');
+    const { error } = isMember
+      ? await client.rpc('join_group_by_code', { code: TESTGROEP_CODE })
+      : await client.from('group_members').delete().eq('group_id', groupId).eq('user_id', userId);
+    if (error) throw new Error(`Lidmaatschap van Testgroep zetten mislukt: ${error.message}`);
   }
 
   on('task', {
@@ -357,10 +390,7 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
 
     /** Verwijdert alleen groepen die test1 zelf maakte en die precies de testnaam hebben. */
     async deleteE2eGroups(): Promise<number> {
-      const { client, userId } = await signIn('test1');
-      const { data, error } = await client.from('groups').delete().eq('created_by', userId).eq('name', E2E_GROUP_NAME).select('id');
-      if (error) throw new Error(`Testgroepen opruimen mislukt: ${error.message}`);
-      return data.length;
+      return (await removeE2eGroups()).length;
     },
 
     /** Geeft het aantal bieren met precies deze naam. Een bier is niet te verwijderen, dus een test mag er geen bijmaken. */
@@ -415,6 +445,153 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
         shareToOtherGroup: share.error?.code ?? 'aanvaard',
         renameGroup: (renamed.data?.length ?? 0) === 0 ? 'niets gewijzigd' : 'aanvaard',
       };
+    },
+
+    /** Leest het pad van de eigen profielfoto van een testaccount. Leeg als er geen is (Story_016). */
+    async readAvatarPath(user: TestUser): Promise<string> {
+      return readAvatar(user);
+    },
+
+    /** Zet het pad van de profielfoto rechtstreeks, zonder een bestand te wissen. Zo blijft een foto die er vooraf stond bestaan. */
+    async writeAvatarPath({ user, path }: { user: TestUser; path: string }): Promise<boolean> {
+      await writeAvatar(user, path);
+      return true;
+    },
+
+    /** test2 probeert de profielfoto van test1 leeg te maken. Geeft het aantal gewijzigde rijen terug. */
+    async clearAvatarOfTest1AsTest2(): Promise<number> {
+      const [{ userId }, { client }] = await Promise.all([signIn('test1'), signIn('test2')]);
+      const { data } = await client.from('profiles').update({ avatar_url: '' }).eq('id', userId).select('id');
+      return data?.length ?? 0;
+    },
+
+    /**
+     * Ruimt `photo-banner-database.cy.ts` op. Elke stap loopt, ook als een vorige mislukte. Pas op het einde volgt één fout (review N65).
+     * Wat vooraf niet gelezen is, blijft zoals het is.
+     */
+    async restorePhotoTest({ avatars, wasMember, seenPaths }: PhotoTestStart): Promise<boolean> {
+      const errors: string[] = [];
+      const paths = new Set(seenPaths);
+      const step = async (work: () => Promise<void>) => {
+        try {
+          await work();
+        } catch (e) {
+          errors.push(e instanceof Error ? e.message : String(e));
+        }
+      };
+
+      await step(async () => {
+        if (avatars === undefined) return;
+        const current = await readAvatar('test1');
+        await writeAvatar('test1', avatars.test1);
+        paths.add(current);
+      });
+      await step(async () => {
+        if (avatars !== undefined) await writeAvatar('test2', avatars.test2);
+      });
+      await step(async () => {
+        if (wasMember !== undefined) await setTestgroepMembership(wasMember);
+      });
+      await step(async () => (await removeE2eGroups()).forEach((path) => paths.add(path)));
+      await step(async () => {
+        const { client, userId } = await signIn('test1');
+        // Een foto die nog in gebruik is, bijvoorbeeld omdat terugzetten mislukte, blijft staan.
+        const inUse = await readAvatar('test1');
+        const leftovers = [...paths].filter((path) => path.startsWith(`${userId}/`) && path !== inUse && path !== avatars?.test1);
+        if (leftovers.length === 0) return;
+        const { error } = await client.storage.from('photos').remove(leftovers);
+        if (error) throw new Error(`Testfoto's opruimen mislukt: ${error.message}`);
+      });
+
+      if (errors.length > 0) throw new Error(`Opruimen is niet volledig gelukt:\n${errors.join('\n')}`);
+      return true;
+    },
+
+    /**
+     * Een wegwerpaccount maakt een groep met banner, test1 wordt lid, en de maker verwijdert zijn account (Story_017 AC6, BR-67).
+     * Zelfde volgorde als de app: eerst de foto's, dan het account. `deleteThrowawayAccount` is het vangnet als het halfweg stopt.
+     */
+    async handOverBannerGroup({ email, password, username }: ThrowawayAccount): Promise<HandedOverGroup> {
+      if (!THROWAWAY_EMAIL.test(email)) throw new Error(`${email} is geen wegwerpaccount van een test.`);
+      const maker = await photoClient('anon');
+      const { data: auth, error: signUpError } = await maker.auth.signUp({ email, password, options: { data: { username } } });
+      if (signUpError || !auth.user || !auth.session) throw new Error(`Wegwerpaccount maken mislukt: ${signUpError?.message ?? 'geen login'}`);
+
+      const { data: group, error: groupError } = await maker.from('groups').insert({ name: E2E_GROUP_NAME }).select('id, invite_code').single();
+      if (groupError) throw new Error(`Groep van het wegwerpaccount maken mislukt: ${groupError.message}`);
+      const groupId = readId(group);
+      const { client: test1, userId: test1Id } = await signIn('test1');
+      const { error: joinError } = await test1.rpc('join_group_by_code', { code: requireValue(group, 'invite_code', 'groups') });
+      if (joinError) throw new Error(`test1 kon de groep niet joinen: ${joinError.message}`);
+
+      const path = `${auth.user.id}/${crypto.randomUUID()}.jpg`;
+      const { error: uploadError } = await maker.storage.from('photos').upload(path, Buffer.from([0xff, 0xd8]), { contentType: 'image/jpeg' });
+      if (uploadError) throw new Error(`Banner uploaden mislukt: ${uploadError.message}`);
+      const { error: bannerError } = await maker.from('groups').update({ photo_url: path }).eq('id', groupId).select('id').single();
+
+      const read = async () => {
+        const { data, error } = await test1.from('groups').select('photo_url, created_by').eq('id', groupId).single();
+        if (error) throw new Error(`Groep lezen als test1 mislukt: ${error.message}`);
+        return { banner: typeof data.photo_url === 'string' ? data.photo_url : '', creator: String(data.created_by) };
+      };
+      const before = await read();
+      const { error: removeError } = await maker.storage.from('photos').remove([path]);
+      const { error: deleteError } = await maker.rpc('delete_own_account');
+      const error = bannerError ?? removeError ?? deleteError;
+      if (error) throw new Error(`Banner zetten of account verwijderen mislukt: ${error.message}`);
+      const after = await read();
+      return { bannerBefore: before.banner, bannerAfter: after.banner, isTest1Creator: after.creator === test1Id };
+    },
+
+    /** Maakt als test1 een groep met de testnaam. `deleteE2eGroups` ruimt ze op. */
+    async createE2eGroup(): Promise<E2eGroup> {
+      const { client } = await signIn('test1');
+      const { data, error } = await client.from('groups').insert({ name: E2E_GROUP_NAME }).select('id, invite_code').single();
+      if (error) throw new Error(`Testgroep maken mislukt: ${error.message}`);
+      return { id: readId(data), code: requireValue(data, 'invite_code', 'groups') };
+    },
+
+    async joinE2eGroup(code: string): Promise<boolean> {
+      const { client } = await signIn('test2');
+      const { error } = await client.rpc('join_group_by_code', { code });
+      if (error) throw new Error(`test2 kon de testgroep niet joinen: ${error.message}`);
+      return true;
+    },
+
+    async leaveE2eGroup(groupId: string): Promise<boolean> {
+      const { client, userId } = await signIn('test2');
+      const { error } = await client.from('group_members').delete().eq('group_id', groupId).eq('user_id', userId);
+      if (error) throw new Error(`test2 kon de testgroep niet verlaten: ${error.message}`);
+      return true;
+    },
+
+    async readBannerPath(groupId: string): Promise<string> {
+      const { client } = await signIn('test1');
+      const { data, error } = await client.from('groups').select('photo_url').eq('id', groupId).single();
+      if (error) throw new Error(`Banner lezen mislukt: ${error.message}`);
+      return typeof data.photo_url === 'string' ? data.photo_url : '';
+    },
+
+    /** Zet het pad van de banner rechtstreeks, zonder de app. Geeft de foutcode, of het aantal gewijzigde rijen (Story_017, AC3 en AC5). */
+    async tryBannerPath({ user, groupId, path }: { user: TestUser | 'anon'; groupId: string; path: string }): Promise<string> {
+      const client = await photoClient(user);
+      const { data, error } = await client.from('groups').update({ photo_url: path }).eq('id', groupId).select('id');
+      return error ? error.code : `${data.length} gewijzigd`;
+    },
+
+    /**
+     * Kijkt of 008_group_banner.sql uitgevoerd is, met een ongeldig pad op de testgroep zelf. Met 008 weigert de check dat.
+     * Zonder 008 lukt het, en dan maakt deze taak het pad meteen weer leeg.
+     */
+    async isBannerMigrationApplied(groupId: string): Promise<boolean> {
+      const { client } = await signIn('test1');
+      const { error } = await client.from('groups').update({ photo_url: 'e2e-controle' }).eq('id', groupId).eq('name', E2E_GROUP_NAME).select('id').single();
+      if (error?.code === '23514') return true;
+      if (error) throw new Error(`Nakijken of 008 uitgevoerd is, mislukt: ${error.message}`);
+      const { error: resetError } = await client.from('groups').update({ photo_url: '' }).eq('id', groupId).select('id').single();
+      if (resetError) throw new Error(`Testgroep herstellen mislukt: ${resetError.message}`);
+      console.warn('OVERGESLAGEN: 008_group_banner.sql is nog niet uitgevoerd in Supabase. De bannertests die ze nodig hebben, lopen niet.');
+      return false;
     },
 
     async getTestContext(): Promise<TestContext> {
@@ -472,17 +649,12 @@ export function registerSupabaseTasks(on: Cypress.PluginEvents, config: Cypress.
     },
 
     async joinTestgroep(): Promise<boolean> {
-      const { client } = await signIn('test2');
-      const { error } = await client.rpc('join_group_by_code', { code: TESTGROEP_CODE });
-      if (error) throw new Error(`test2 kon Testgroep niet joinen: ${error.message}`);
+      await setTestgroepMembership(true);
       return true;
     },
 
     async leaveTestgroep(): Promise<boolean> {
-      const groupId = await getTestgroepId();
-      const { client, userId } = await signIn('test2');
-      const { error } = await client.from('group_members').delete().eq('group_id', groupId).eq('user_id', userId);
-      if (error) throw new Error(`test2 kon Testgroep niet verlaten: ${error.message}`);
+      await setTestgroepMembership(false);
       return true;
     },
   });

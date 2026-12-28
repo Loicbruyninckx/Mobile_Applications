@@ -76,6 +76,11 @@ const mocks = {
   },
   '@supabase/supabase-js': {
     createClient: (_url, _key, options) => {
+      // De tweede client, met tijdslimiet (N63), bewaart zelf geen sessie en gebruikt het token van de eerste.
+      if (options.accessToken !== undefined) {
+        assert.equal(options.auth, undefined, 'geen tweede sessie op het toestel');
+        return { storage: supabase.storage };
+      }
       assert.equal(options.auth.storageKey, SESSION_KEY, 'zelfde naam als de standaard van Supabase');
       return supabase;
     },

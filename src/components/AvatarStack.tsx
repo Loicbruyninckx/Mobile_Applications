@@ -6,27 +6,29 @@ import { Avatar } from './primitives/Avatar';
 import { Text } from './primitives/Text';
 
 interface AvatarStackProps {
-  names: string[];
+  /** De naam en de optionele foto per lid (Story_016). */
+  members: { name: string; uri?: string }[];
   max?: number;
 }
 
-export function AvatarStack({ names, max = 2 }: AvatarStackProps) {
+/** De eerste leden van een groep als overlappende rondjes, met "+3" voor de rest. De schermlezer hoort het aantal leden. */
+export function AvatarStack({ members, max = 2 }: AvatarStackProps) {
   const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
-  const shown = names.slice(0, max);
-  const rest = names.length - shown.length;
+  const shown = members.slice(0, max);
+  const rest = members.length - shown.length;
 
   return (
     <View
       style={styles.row}
       accessible
       accessibilityRole="image"
-      accessibilityLabel={t(countKey('members', names.length), { number: names.length })}
+      accessibilityLabel={t(countKey('members', members.length), { number: members.length })}
     >
-      {shown.map((name, index) => (
+      {shown.map(({ name, uri }, index) => (
         <View key={`${name}-${index}`} style={[styles.item, index > 0 && styles.overlap]}>
-          <Avatar name={name} size="md" />
+          <Avatar name={name} uri={uri} size="md" />
         </View>
       ))}
       {rest > 0 && (

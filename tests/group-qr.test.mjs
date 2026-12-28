@@ -48,6 +48,10 @@ function selectGroups(columns) {
 
 const mocks = {
   'react-native': { Platform: { OS: 'android' } },
+  // Sinds Story_016 laadt deze code ook photoService. De test gebruikt geen foto's.
+  'expo-crypto': {},
+  'expo-image-manipulator': {},
+  'expo-image-picker': {},
   'expo-camera': { Camera: { requestCameraPermissionsAsync: async () => fake.permission() } },
   './supabaseClient': {
     supabase: {
@@ -78,7 +82,7 @@ before(async () => {
       {
         name: 'mocks',
         setup(pluginBuild) {
-          pluginBuild.onResolve({ filter: /^(react-native|expo-camera|\.\/supabaseClient)$/ }, ({ path }) => ({
+          pluginBuild.onResolve({ filter: /^(react-native|expo-.*|\.\/supabaseClient)$/ }, ({ path }) => ({
             path,
             namespace: 'mock',
           }));

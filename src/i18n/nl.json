@@ -183,7 +183,10 @@
     "openSettings": "Open instellingen",
     "added": "Foto toegevoegd",
     "removed": "Foto verwijderd",
-    "cameraDenied": "Geen toegang tot je camera. Kies een foto uit je galerij of post zonder foto."
+    "cameraDenied": "Geen toegang tot je camera. Kies een foto uit je galerij of post zonder foto.",
+    "saving": "Bezig met bewaren…",
+    "removing": "Bezig met verwijderen…",
+    "cameraDeniedShort": "Geen toegang tot je camera. Kies een foto uit je galerij."
   },
   "location": {
     "askTitle": "Je groep ziet waar je bent.",
@@ -229,7 +232,15 @@
     "members": "Leden",
     "memberMe": "{{name}} (jij)",
     "memberSince": "Lid sinds {{date}}",
-    "creator": "Maker"
+    "creator": "Maker",
+    "bannerLabel": "Banner van {{group}}",
+    "bannerAdd": "Banner toevoegen",
+    "bannerChange": "Banner wijzigen",
+    "bannerTitle": "Banner van je groep",
+    "bannerHint": "Je banner wordt meteen bewaard. Alleen de leden van deze groep zien hem.",
+    "bannerRemove": "Verwijder banner",
+    "bannerSaved": "De banner is bewaard.",
+    "bannerRemoved": "De banner is verwijderd."
   },
   "scan": {
     "title": "QR-code scannen",
@@ -257,6 +268,14 @@
     "usernameHint": "3 tot 30 tekens. Je vrienden zien deze naam.",
     "save": "Opslaan",
     "usernameSaved": "Je gebruikersnaam is aangepast.",
+    "photoLabel": "Je profielfoto",
+    "photoNone": "Je hebt nog geen profielfoto",
+    "photoAdd": "Foto toevoegen",
+    "photoChange": "Foto wijzigen",
+    "photoTitle": "Profielfoto",
+    "photoHint": "Je foto wordt meteen bewaard. Je groepsgenoten zien ze.",
+    "photoSaved": "Je profielfoto is bewaard.",
+    "photoRemoved": "Je profielfoto is verwijderd.",
     "privacy": "Privacyverklaring",
     "logout": "Uitloggen",
     "deleteAccount": "Account verwijderen"
@@ -266,12 +285,12 @@
     "title": "Account verwijderen?",
     "warning": "Dit is definitief. Je kan je account niet herstellen.",
     "goesTitle": "Dit verdwijnt",
-    "goesAccount": "Je account, e-mailadres en gebruikersnaam",
+    "goesAccount": "Je account, e-mailadres, gebruikersnaam en profielfoto",
     "goesRatings": "Al je ratings, met reviews, foto's en locaties",
     "goesPlace": "Je plaats in je groepen",
     "goesGroups": "Groepen waar je alleen in zit",
     "staysTitle": "Dit blijft",
-    "staysGroups": "Groepen met andere leden. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker.",
+    "staysGroups": "Groepen met andere leden. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker en verdwijnt de banner.",
     "staysBeers": "Bieren en cafés die je toevoegde, zonder je naam",
     "typeWord": "Typ $t(delete.word) om te bevestigen",
     "busy": "Je account wordt verwijderd. Sluit de app niet.",
@@ -321,6 +340,11 @@
     "photosDelete": "Niet al je foto's konden verwijderd worden. Controleer je internet en probeer opnieuw.",
     "photoOpen": "Deze foto kon niet geopend worden. Kies een andere foto.",
     "photoUpload": "Je foto kon niet geüpload worden. Je rating is nog niet gepost. Controleer je internet en probeer opnieuw.",
+    "profilePhotoSave": "Je profielfoto kon niet bewaard worden. Controleer je internet en probeer opnieuw.",
+    "profilePhotoRemove": "Je profielfoto kon niet verwijderd worden. Controleer je internet en probeer opnieuw.",
+    "bannerSave": "De banner kon niet bewaard worden. Controleer je internet en probeer opnieuw.",
+    "bannerRemove": "De banner kon niet verwijderd worden. Controleer je internet en probeer opnieuw.",
+    "bannerDenied": "De banner is niet gewijzigd. Alleen de maker van de groep kan dat.",
     "settingsOpen": "De instellingen konden niet geopend worden. Open ze zelf op je toestel.",
     "mapOpen": "De kaart kon niet geopend worden.",
     "groupsLoad": "Je groepen konden niet geladen worden.",
@@ -363,8 +387,10 @@
       "login": "Je e-mailadres en wachtwoord, om in te loggen. Van je wachtwoord bewaart Supabase alleen een onleesbare code.",
       "username": "Je gebruikersnaam en de aanmaakdatum van je account.",
       "ratings": "Je ratings: bier, score, review, café, datum en de groepen waarmee je ze deelt.",
-      "photos": "Je foto's, als je die toevoegt. Verborgen locatiegegevens in het fotobestand bewaren we niet.",
-      "location": "Je locatie, als je die bij een foto deelt: de coördinaten en soms een plaatsnaam. Met je toestemming halen we ze per foto één keer op, nooit op de achtergrond.",
+      "photos": "De foto's bij je ratings, als je die toevoegt. Verborgen locatiegegevens in een fotobestand bewaren we niet. Dat geldt ook voor je profielfoto en een banner.",
+      "profilePhoto": "Je profielfoto, als je die toevoegt.",
+      "banner": "De banner van een groep die je maakte, als je die toevoegt.",
+      "location": "Je locatie, als je die bij de foto van een rating deelt: de coördinaten en soms een plaatsnaam. Met je toestemming halen we ze per foto één keer op, nooit op de achtergrond.",
       "groups": "Je groepen, wanneer je lid werd en welke groepen je maakte.",
       "beers": "Bieren en cafés die je toevoegt, en welk account ze toevoegde."
     },
@@ -372,6 +398,8 @@
       "title": "Wie ziet wat",
       "email": "Je e-mailadres zien andere gebruikers niet.",
       "username": "Je gebruikersnaam zien de leden van je groepen. Ze zien ook wanneer je lid werd en of je de groep maakte.",
+      "profilePhoto": "Je profielfoto zien de leden van je groepen, ook wie later lid wordt. Andere gebruikers zien ze niet.",
+      "banner": "De banner van een groep zien alleen de leden van die groep, ook wie later lid wordt. Alleen de maker kan hem toevoegen, vervangen of verwijderen.",
       "taken": "Iedereen kan nagaan of een gebruikersnaam of e-mailadres al gebruikt wordt. Je andere gegevens komen daar niet bij.",
       "ratings": "Een rating, met foto en locatie, zie jij en zien de groepen waarmee je ze deelt. Bij het posten staan al je groepen standaard aan. Zet je ze allemaal uit, dan ziet geen andere gebruiker ze.",
       "newMembers": "Wie later lid wordt van een groep, ziet ook oudere ratings van die groep.",
@@ -384,7 +412,7 @@
     },
     "location": {
       "title": "Locatie bij een foto",
-      "text": "Gaf je de app al toegang tot je locatie, dan haalt ze die vanzelf op als je een foto kiest. Je ziet dat onder de foto en kan de locatie weghalen vóór je post."
+      "text": "Gaf je de app al toegang tot je locatie, dan haalt ze die vanzelf op als je een foto bij een rating kiest. Je ziet dat onder de foto en kan de locatie weghalen vóór je post. Bij een profielfoto of banner halen we geen locatie op."
     },
     "camera": {
       "title": "Camera en QR-code",
@@ -408,13 +436,13 @@
     },
     "howLong": {
       "title": "Hoe lang we ze bewaren",
-      "text": "Tot je je account verwijdert. Wat dan blijft bestaan, lees je onder \"$t(privacy.deleteAll.title)\". Een locatie kan je weghalen vóór je de rating post. Daarna verdwijnt ze alleen als je je account verwijdert. Dat geldt ook voor je ratings en foto's.",
+      "text": "Tot je je account verwijdert. Wat dan blijft bestaan, lees je onder \"$t(privacy.deleteAll.title)\". Een locatie kan je weghalen vóór je de rating post. Daarna verdwijnt ze alleen als je je account verwijdert. Dat geldt ook voor je ratings en de foto's erbij. Je profielfoto en de banner van een groep die je maakte, kan je altijd vervangen of verwijderen. De app verwijdert dan het oude bestand. Mislukt dat, of mislukt het bewaren van een nieuwe foto, dan kan er een los bestand achterblijven. Dat blijft bewaard tot je je account verwijdert, en alleen jij kan het openen.",
       "technical": "Voor technische gegevens bij Supabase en Vercel kunnen andere termijnen gelden."
     },
     "deleteAll": {
       "title": "Alles verwijderen",
-      "how": "Ga naar Profiel, tik op \"$t(profile.deleteAccount)\" en typ $t(delete.word). Je account, ratings, foto's en locaties verdwijnen dan. Groepen waar je alleen in zit, verdwijnen ook.",
-      "stays": "Groepen met andere leden blijven bestaan. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker. Bieren en cafés die je toevoegde, blijven ook bestaan, zonder je naam."
+      "how": "Ga naar Profiel, tik op \"$t(profile.deleteAccount)\" en typ $t(delete.word). Je account, profielfoto, ratings, foto's, banners en locaties verdwijnen dan. Groepen waar je alleen in zit, verdwijnen ook.",
+      "stays": "Groepen met andere leden blijven bestaan. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker en heeft de groep geen banner meer. Bieren en cafés die je toevoegde, blijven ook bestaan, zonder je naam."
     },
     "questions": {
       "title": "Vragen?",

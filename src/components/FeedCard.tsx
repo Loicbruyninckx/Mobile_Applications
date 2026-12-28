@@ -16,6 +16,8 @@ import { StarDisplay } from './StarDisplay';
 interface FeedCardProps {
   rating: FeedRating;
   imageUri?: string;
+  /** De profielfoto van de auteur (Story_016, AC1). */
+  avatarUri?: string;
   groupLabel?: string;
   isMine?: boolean;
   /** Opent de locatie van de rating op een kaart (Story_005, AC6). */
@@ -28,8 +30,8 @@ function details(rating: FeedRating, groupLabel?: string): string {
   return [rating.beer.style, cafe, groupLabel].filter((part) => part !== undefined && part !== '').join(' · ');
 }
 
-/** Een rating in de feed. Bij grote letters staat de score onder de tekst (Story_014, AC7). */
-export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenMap, testID }: FeedCardProps) {
+/** Een rating in de feed, met de profielfoto van de auteur. Bij grote letters staat de score onder de tekst (Story_014, AC7). */
+export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = false, onOpenMap, testID }: FeedCardProps) {
   const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();
@@ -38,6 +40,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenM
   const photo = usePhotoFallback(imageUri);
   const id = (suffix: string) => (testID !== undefined ? `${testID}-${suffix}` : undefined);
 
+  const avatar = <Avatar name={authorName} uri={avatarUri} size="md" testID={id('avatar')} />;
   const author = (
     <Text color={colors.textSecondary}>
       <Text weight="bold">{isMine ? t('common.you') : authorName}</Text>
@@ -75,7 +78,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenM
             </Row>
           </PhotoBox>
           <Row gap="md" align="flex-start">
-            <Avatar name={authorName} size="md" />
+            {avatar}
             <Stack flex={1} gap="none">
               {author}
               {text}
@@ -91,7 +94,7 @@ export function FeedCard({ rating, imageUri, groupLabel, isMine = false, onOpenM
     <Card testID={testID}>
       <Stack padding="md">
         <Row gap="md" align="flex-start">
-          <Avatar name={authorName} size="md" />
+          {avatar}
           <Stack flex={1} gap="none">
             {author}
             {text}

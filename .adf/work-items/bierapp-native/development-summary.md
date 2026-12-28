@@ -1116,3 +1116,113 @@ De volledige suite is na ronde 1 opnieuw gedraaid door testing: 222 van 222, zie
 | 13 | EN | Don't want that? Then just carry on and post. | Wil je dat niet? Post dan gewoon verder. |
 | 14 | EN | The black and white displays are for people with low vision. | De zwart-witte weergaven zijn er voor wie slecht ziet. |
 | 15 | EN | Early Saturday | Zaterdagnacht (tussen 0 en 6 uur) |
+
+---
+
+## Story_016 en Story_017: profielfoto en groepsbanner (deel 4)
+
+- **Datum:** 28 december 2026
+- **Status:** gebouwd, **nog te testen op toestel**
+- **Database:** `supabase/migrations/008_group_banner.sql` is **nog niet uitgevoerd in Supabase**. Loïc doet dat, vóór hij deze code start of publiceert. Zonder 008 zien leden de banner niet, wordt het pad niet gecontroleerd en wordt de banner niet leeg bij een nieuwe maker. De profielfoto heeft 008 niet nodig.
+- **Pakketten:** geen nieuwe
+
+### Hoe het werkt
+
+- **Volgorde (ADR006):** uploaden, huidig pad lezen, nieuw pad bewaren, en pas dan het oude bestand wissen. Bij verwijderen wordt eerst het pad leeg en dan pas het bestand gewist.
+- **Een bewaarfout:** weigert de database, dan gaat de nieuwe upload weg. Kwam er geen duidelijk antwoord, dan leest de app het pad opnieuw. Staat het nieuwe pad er toch, dan is het gelukt. Anders volgt een fout, en blijft de upload staan (N67).
+- **Links:** elk scherm vraagt al zijn links in één aanvraag.
+- **Rechten:** de database bepaalt wie leest en schrijft. De app verbergt alleen de knop.
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `supabase/migrations/008_group_banner.sql` | Nieuw: leden lezen de banner, een check op het pad, en een trigger die de banner leegmaakt bij een nieuwe maker | 017 AC1, AC3 tot AC6 |
+| `photoService.ts` | `replaceStoredPhoto`, `removeStoredPhoto` en `toStoredPhoto`, gedeeld door profielfoto en banner | 016 AC2 tot AC4, 017 AC8 |
+| `avatarService.ts` | Nieuw: eigen profielfoto lezen, bewaren en verwijderen | 016 AC1 tot AC4 |
+| `groupService.ts` | `getMyGroupList`, `getGroupDetail`, `saveGroupBanner`, `removeGroupBanner` | 017 AC1, AC3, AC8 |
+| `ratingService.ts`, `homeService.ts`, `authService.ts` | Lezen ook de profielfoto van de auteur en van jezelf | 016 AC1 |
+| `useAuthStore.ts` | Bewaart de eigen foto. Een laat antwoord zet een oude foto niet terug | 016 AC1, AC3 |
+| `PhotoManager.tsx`, `usePhotoManager.ts` | Nieuw: één kaart voor profielfoto en banner | 016 AC5, AC6, 017 AC8 |
+| `Avatar.tsx` | Foto, of één hoofdletter zonder foto of als de foto niet laadt | BR-61 |
+| `GroupBanner.tsx`, `GroupCard.tsx`, `MemberRow.tsx`, `AvatarStack.tsx`, `FeedCard.tsx`, `MenuRow.tsx` | Tonen de foto of banner. `MenuRow` kan uit staan | 016 AC1, AC6, 017 AC1, AC7 |
+| Schermen Profiel, Home, Groepen, groepsdetail en privacy | Gebruiken het bovenstaande | 016, 017 |
+| `nl.json`, `fr.json`, `en.json` | Nieuwe teksten en een aangevulde privacytekst | 016 AC7, 017 AC8, AC9 |
+
+### Privacytekst vergeleken met de code
+
+| Zin | Code | Klopt |
+| --- | --- | --- |
+| Verborgen locatiegegevens bewaren we niet, ook niet bij een profielfoto of banner | Alle foto's gaan door `uploadPhoto`, die een nieuwe JPEG maakt. Cypress zoekt de gps-gegevens in de upload van de profielfoto | Ja |
+| Bij een profielfoto of banner halen we geen locatie op | `usePhotoManager` gebruikt `locationService` niet | Ja |
+| Je profielfoto zien alleen de leden van je groepen | Policy uit 002, nagekeken met de echte database | Ja |
+| De banner zien alleen de leden, en alleen de maker beheert hem | Policy uit 008 en `groups_update_creator` uit 001 | **Pas na 008**. Tot dan ziet alleen de maker hem |
+| De app verwijdert het oude bestand. Mislukt dat, of mislukt het bewaren van een nieuwe foto, dan kan een los bestand achterblijven dat alleen jij kan openen (aangepast na N67, in drie talen) | `removeUnusedPhoto` en `savePhotoPath`. Geen rij verwijst nog naar het bestand | Ja |
+| Na het verwijderen van je account heeft een groep met een nieuwe maker geen banner | Trigger uit 008. `deleteAllMyPhotos` wist de map | **Pas na 008**. Tot dan blijft er een pad naar een gewist bestand staan |
+
+### Controle
+
+| Controle | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 241 van 241 geslaagd |
+| `node --test tests/*.test.mjs` | 110 van 110 geslaagd |
+| `npx tsc --noEmit` | Alleen de 25 bekende TS2307-fouten van `@storybook/react` |
+| `npx tsc --noEmit -p cypress/tsconfig.json` | Geen fouten |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+| 008 op een lokale wegwerp-Postgres (PGlite) | 19 van 19 geslaagd, met 001 tot 006 en nagebootste `auth` en `storage` |
+| Cypress, nagebootst: `profile-photo`, `group-banner` | 19 van 19 en 15 van 15 geslaagd |
+| Cypress, echte database: `photo-banner-database` | 6 geslaagd, **2 overgeslagen** omdat 008 niet uitgevoerd is |
+| Cypress: `photo`, `display`, `language`, `account`, `create-group` | 12, 28, 42, 9 en 1, alle geslaagd |
+
+- De eerste run van `group-banner` had 5 fouten, alle in de test zelf: vier keer een verkeerde vorm van `cy.intercept`, en één keer stond de knop buiten beeld na het sluiten van de kaart.
+- Schermafdrukken van Home, Profiel, de open kaart, Groepen en het groepsdetail bekeken in Normaal, in het Nederlands.
+- In bestaande tests zijn alleen nagebootste pakketten en testgegevens aangevuld. Er is geen verwachting versoepeld.
+- Niet getest: een echt toestel, de camera, TalkBack, 008 op de echte Supabase, en de volledige Cypress-suite.
+
+### Opgelost na de code review (N63 tot N67)
+
+| # | Oplossing |
+| --- | --- |
+| N63 | Elke aanvraag van een fotowijziging heeft een limiet: 60 seconden voor de upload, 30 seconden voor de rest. Daarna breekt de app ze echt af (`AbortController`), op web en Android. De wachtrij komt dus altijd vrij, ook bij "Account verwijderen". Nieuw bestand: `src/services/photoChangeClient.ts` |
+| N64 | `useLoadOnFocus` geeft niets meer terug. Een Cypress-test bewaakt het. Zonder de oplossing faalt die test |
+| N65 | Eén taak, `restorePhotoTest`, probeert elke stap en meldt pas op het einde wat mislukte. Wat vooraf niet gelezen is, wijzigt ze niet |
+| N66 | Twee tests voor een late lading van de banner, op het detail en in de lijst. BR-67 heeft een test met de echte database en een wegwerpaccount. Ze heeft 008 nodig |
+| N67 | De app wist een nieuwe upload alleen als de database de wijziging weigert: een 4xx met een foutcode. Bij geen antwoord, een afgebroken aanvraag of een 5xx leest ze het pad opnieuw. Staat de nieuwe foto er, dan is het gelukt. Anders volgt een fout en blijft het bestand staan |
+
+- **Een afgebroken upload** kan toch aangekomen zijn. De app wist dat pad daarom, ook met een limiet. Bij een duidelijke weigering van de server hoeft dat niet.
+- **Een afgebroken bewaring** volgt de herleesregel van ADR006, zoals aangepast na N67.
+- **De privacytekst** in `design.md` (`privacy.howLong.text`) toont nog de vorige zin. De tekst in de app gaat voor.
+- **Laden en het posten van een rating** hebben geen limiet, zoals voorheen.
+- **Een tweede Supabase-client** was nodig, want `remove()` van Supabase Storage aanvaardt geen signaal. Hij bewaart geen eigen sessie en gebruikt de login van de gewone client.
+- **Na een stilgevallen upload** duurt het hoogstens ongeveer 2 minuten voor de volgende wijziging begint: 60 seconden, en dan het opruimen.
+- **Een aanvraag van een fotowijziging wordt niet vanzelf herhaald** na een netwerkfout. De server kan anders een lange wachttijd opleggen.
+- **De limiet dekt niet** het laatste deel van "Account verwijderen" (`delete_own_account` en uitloggen). Dat was al zo.
+- **BR-67 zonder 008:** de overdracht is één keer nagespeeld op de echte database. Het andere lid werd de maker en het pad van de banner bleef staan, zoals verwacht. Het wegwerpaccount en de groep zijn opgeruimd.
+- **Aangepaste test:** `account.test.mjs` kent nu de tweede client, en eist dat die geen eigen sessie bewaart. In `storedPhoto.test.ts` heeft de geweigerde upload nu een status, zoals bij Supabase.
+- **`gsm-tests.md`** heeft een deel 4: test 79 tot 95 voor maker, lid en buitenstaander.
+
+| Controle na de review | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 251 van 251 geslaagd |
+| `node --test tests/*.test.mjs` | 110 van 110 geslaagd |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+| Cypress | 93 geslaagd, 3 overgeslagen omdat 008 ontbreekt: `profile-photo` 20, `group-banner` 17, `photo-banner-database` 6 (+3), `photo` 12, `photo-privacy` 6, `account` 9, `register-database` 1, `create-group` 1, `offline` 21 |
+
+Na N67 opnieuw gedraaid: unit 263 van 263, node 110 van 110, `tsc` alleen de bekende TS2307, `profile-photo` 20 van 20 en `group-banner` 17 van 17. De andere cijfers in de tabel zijn van vóór N67.
+
+Het afbreken op Android is nagekeken in de code van React Native en getest met een nagebootst netwerk, **niet op een toestel**. Dat is test 85 in `gsm-tests.md`.
+
+### Na het uitvoeren van 008
+
+Draai `npx cypress run --spec cypress/e2e/photo-banner-database.cy.ts`. Dan moeten er 9 van 9 slagen en mag er geen enkele overgeslagen worden.
+
+### Keuzes en aandachtspunten
+
+- **Fotowijzigingen gaan na elkaar.** Zo blijft er geen bestand achter bij twee wijzigingen tegelijk. Account verwijderen wacht mee, dus een trage upload vertraagt dat, met een limiet (N63).
+- **De eigen foto komt altijd uit de store**, op elk scherm.
+- **Leeg is `''` of `null`.** De app bewaart `''`, de trigger zet `null`. Beide betekenen: geen foto.
+- **De check in 008 is `not valid`.** Bestaande rijen worden niet nagekeken, nieuwe en gewijzigde wel.
+- **Een los bestand kan blijven staan** als het wissen mislukt, of als er na het bewaren geen duidelijk antwoord kwam. Alleen de eigenaar kan het openen. Het verdwijnt met het account.
+- **De test herkent 008** door een fout pad te zetten op een eigen wegwerpgroep. Die groep, de testfoto's en de profielfoto van de testaccounts worden achteraf opgeruimd of hersteld.
+- **`README.md` en `CHANGELOG.md`** zijn niet aangepast. Dat is voor `adf-documenter`. In de tabel met migraties moet 008 erbij.

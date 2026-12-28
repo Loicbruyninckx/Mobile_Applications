@@ -15,7 +15,7 @@ interface MemberRowProps {
   testID?: string;
 }
 
-/** Een lid van een groep. Bij grote letters staat "Maker" onder de naam (Story_014, AC7). */
+/** Een lid van een groep, met zijn profielfoto of de eerste letter van zijn naam (Story_016, AC1). Bij grote letters staat "Maker" onder de naam (Story_014, AC7). */
 export function MemberRow({ member, isCreator, isMe, testID }: MemberRowProps) {
   const { t } = useLanguage();
   const colors = useColors();
@@ -24,7 +24,13 @@ export function MemberRow({ member, isCreator, isMe, testID }: MemberRowProps) {
 
   return (
     <Row gap="md">
-      <Avatar name={name} size="md" ring={isMe} />
+      <Avatar
+        name={name}
+        uri={member.avatarUri}
+        size="md"
+        ring={isMe}
+        testID={testID !== undefined ? `${testID}-avatar` : undefined}
+      />
       <Stack flex={1}>
         <Text size="lg" weight="bold" font="display" testID={testID}>
           {isMe ? t('group.memberMe', { name }) : name}

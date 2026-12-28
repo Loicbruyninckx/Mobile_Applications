@@ -12,5 +12,10 @@ export function useLoadOnFocus(load: () => void): void {
   const { reconnectCount } = useNetwork();
 
   // reconnectCount maakt een nieuwe callback als de verbinding terug is. Daardoor laadt het zichtbare scherm opnieuw.
-  useFocusEffect(useCallback(() => load(), [load, reconnectCount]));
+  // De accolades zijn nodig: geeft `load` een Promise terug, dan meldt useFocusEffect dat anders als fout (review N64).
+  useFocusEffect(
+    useCallback(() => {
+      load();
+    }, [load, reconnectCount]),
+  );
 }

@@ -10,6 +10,7 @@ import {
   RATING_COLUMNS,
   readNestedRow,
   readNestedRows,
+  readOptionalString,
   readString,
   type Row,
   toBeer,
@@ -171,13 +172,14 @@ export async function getMyRatings(): Promise<MyRating[]> {
 
 const FEED_LIMIT = 50;
 
+/** Haalt de recentste ratings van deze groepen op, met de naam en het pad van de profielfoto van de auteur (Story_016, AC1). */
 export async function getGroupFeed(groupIds: string[]): Promise<FeedRating[]> {
   if (groupIds.length === 0) return [];
 
   const { data, error } = await supabase
     .from('ratings')
     .select(
-      `${RATING_COLUMNS}, beer:beers(${BEER_COLUMNS}), cafe:cafes(${CAFE_COLUMNS}), author:profiles(username), rating_shares!inner(group_id)`,
+      `${RATING_COLUMNS}, beer:beers(${BEER_COLUMNS}), cafe:cafes(${CAFE_COLUMNS}), author:profiles(username, avatar_url), rating_shares!inner(group_id)`,
     )
     .in('rating_shares.group_id', groupIds)
     .order('created_at', { ascending: false })
@@ -197,6 +199,7 @@ export async function getGroupFeed(groupIds: string[]): Promise<FeedRating[]> {
         beer: toBeer(beerRow),
         cafe: cafeRow !== undefined ? toCafe(cafeRow) : undefined,
         authorName: authorRow !== undefined ? readString(authorRow, 'username') : undefined,
+        authorAvatarPath: authorRow !== undefined ? readOptionalString(authorRow, 'avatar_url') : undefined,
         groupIds: readNestedRows(row, 'rating_shares').map((share) => readString(share, 'group_id')),
       },
     ];

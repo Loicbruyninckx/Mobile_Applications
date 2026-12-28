@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BackHandler } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { countKey, type Message } from '../../../src/i18n';
 import { toMessage } from '../../../src/i18n/AppError';
 import { useLanguage } from '../../../src/hooks/useLanguage';
-import { getGroup, getGroupMembers, toGroupQrText } from '../../../src/services/groupService';
+import { getGroupDetail, removeGroupBanner, saveGroupBanner, toGroupQrText } from '../../../src/services/groupService';
+import { canTakePhoto } from '../../../src/services/photoService';
 import { copyToClipboard } from '../../../src/services/clipboardService';
 import { useAuthStore } from '../../../src/state/useAuthStore';
 import { Screen } from '../../../src/components/primitives/Screen';
@@ -21,11 +22,13 @@ import { BackButton } from '../../../src/components/BackButton';
 import { GroupQrCode } from '../../../src/components/GroupQrCode';
 import { GroupBanner } from '../../../src/components/GroupBanner';
 import { AvatarStack } from '../../../src/components/AvatarStack';
+import { PhotoManager } from '../../../src/components/PhotoManager';
 import { MemberRow } from '../../../src/components/MemberRow';
 import { CardSkeleton } from '../../../src/components/CardSkeleton';
 import { useColors, useIsLargeText } from '../../../src/hooks/useTheme';
-import type { Group } from '../../../src/types/Group';
-import type { GroupMemberWithProfile } from '../../../src/types/GroupMember';
+import { usePhotoManager } from '../../../src/hooks/usePhotoManager';
+import type { GroupDetail } from '../../../src/types/Group';
+import type { StoredPhoto } from '../../../src/types/Photo';
 
 interface ToastState {
   message: Message;
@@ -46,6 +49,7 @@ function handleAndroidBack() {
   return () => subscription.remove();
 }
 
+/** Een groep met banner, code en leden. Alleen de maker ziet de knop om de banner te beheren (Story_017, AC2). */
 export default function GroepsdetailScreen() {
   const { t } = useLanguage();
   const colors = useColors();
@@ -55,20 +59,52 @@ export default function GroepsdetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const myUserId = useAuthStore((state) => state.user?.id);
 
-  const [group, setGroup] = useState<Group | undefined>();
-  const [members, setMembers] = useState<GroupMemberWithProfile[] | undefined>();
+  /** De eigen foto komt uit de store, zodat een net gewijzigde foto hier meteen klopt (Story_016, AC1). */
+  const myAvatarUri = useAuthStore((state) => state.user?.avatar.uri);
+  const startAvatarLoad = useAuthStore((state) => state.startAvatarLoad);
+
+  const [detail, setDetail] = useState<GroupDetail | undefined>();
   const [error, setError] = useState<Message | undefined>();
   const [toast, setToast] = useState<ToastState | undefined>();
 
+  /** Het nummer van de laatste aanvraag. Een nieuwe banner telt ook mee, zodat een laat antwoord hem niet overschrijft (Story_017, AC1). */
+  const requestId = useRef(0);
+
   const load = useCallback(() => {
+    const request = ++requestId.current;
+    const finishAvatarLoad = startAvatarLoad();
     setError(undefined);
-    Promise.all([getGroup(id), getGroupMembers(id)])
-      .then(([loadedGroup, loadedMembers]) => {
-        setGroup(loadedGroup);
-        setMembers(loadedMembers);
+    getGroupDetail(id)
+      .then((loaded) => {
+        if (request !== requestId.current) return;
+        const me = loaded.members.find((member) => member.userId === useAuthStore.getState().user?.id);
+        if (me !== undefined) finishAvatarLoad({ path: me.avatarUrl, uri: me.avatarUri });
+        setDetail(loaded);
       })
-      .catch((e: unknown) => setError(toMessage(e, 'errors.loadFailed')));
-  }, [id]);
+      .catch((e: unknown) => {
+        if (request === requestId.current) setError(toMessage(e, 'errors.loadFailed'));
+      });
+  }, [id, startAvatarLoad]);
+
+  /** Toont de nieuwe banner, of het icoon als hij weg is. Een aanvraag die nog liep, las misschien de oude en telt niet meer. */
+  const showBanner = (banner: StoredPhoto, message: Message) => {
+    requestId.current += 1;
+    setDetail((current) => (current !== undefined && current.group.id === id ? { ...current, banner } : current));
+    setToast({ message, variant: 'success' });
+  };
+
+  const bannerPhoto = usePhotoManager({
+    onSave: async (uri) => showBanner(await saveGroupBanner(id, uri), { key: 'group.bannerSaved' }),
+    onRemove: async () => {
+      await removeGroupBanner(id);
+      showBanner({}, { key: 'group.bannerRemoved' });
+    },
+    saveError: 'errors.bannerSave',
+    removeError: 'errors.bannerRemove',
+  });
+
+  const group = detail?.group;
+  const members = detail?.members.map((member) => (member.userId === myUserId ? { ...member, avatarUri: myAvatarUri } : member));
 
   useFocusEffect(load);
   useFocusEffect(useCallback(handleAndroidBack, []));
@@ -110,7 +146,28 @@ export default function GroepsdetailScreen() {
     <Stack flex={1}>
       <Screen padding="lg">
         <Stack gap="lg">
-          <GroupBanner onBack={goBack} backTestID="group-back" />
+          <Stack gap="md">
+            <GroupBanner
+              onBack={goBack}
+              backTestID="group-back"
+              uri={detail?.banner.uri}
+              accessibilityLabel={group !== undefined ? t('group.bannerLabel', { group: group.name }) : undefined}
+              testID="group-banner"
+            />
+            {group !== undefined && group.createdBy === myUserId && (
+              <PhotoManager
+                photo={bannerPhoto}
+                hasPhoto={detail?.banner.path !== undefined}
+                canTakePhoto={canTakePhoto}
+                addLabel={t('group.bannerAdd')}
+                changeLabel={t('group.bannerChange')}
+                removeLabel={t('group.bannerRemove')}
+                title={t('group.bannerTitle')}
+                hint={t('group.bannerHint')}
+                testID="group-banner"
+              />
+            )}
+          </Stack>
 
           {group === undefined || members === undefined ? (
             <Stack gap="md">
@@ -125,7 +182,7 @@ export default function GroepsdetailScreen() {
                   <Text size="xl" weight="bold">{group.name}</Text>
                   <Text color={colors.textSecondary}>{t(countKey('members', memberCount), { number: memberCount })}</Text>
                 </Stack>
-                <AvatarStack names={members.map((member) => member.username ?? t('common.unknown'))} />
+                <AvatarStack members={members.map((member) => ({ name: member.username ?? t('common.unknown'), uri: member.avatarUri }))} />
               </Row>
 
               <Card variant="dashed">

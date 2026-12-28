@@ -183,7 +183,10 @@
     "openSettings": "Open settings",
     "added": "Photo added",
     "removed": "Photo removed",
-    "cameraDenied": "No access to your camera. Choose a photo from your gallery or post without a photo."
+    "cameraDenied": "No access to your camera. Choose a photo from your gallery or post without a photo.",
+    "saving": "Saving…",
+    "removing": "Removing…",
+    "cameraDeniedShort": "No access to your camera. Choose a photo from your gallery."
   },
   "location": {
     "askTitle": "Your group sees where you are.",
@@ -229,7 +232,15 @@
     "members": "Members",
     "memberMe": "{{name}} (you)",
     "memberSince": "Member since {{date}}",
-    "creator": "Creator"
+    "creator": "Creator",
+    "bannerLabel": "Banner of {{group}}",
+    "bannerAdd": "Add banner",
+    "bannerChange": "Change banner",
+    "bannerTitle": "Your group's banner",
+    "bannerHint": "Your banner is saved right away. Only the members of this group can see it.",
+    "bannerRemove": "Remove banner",
+    "bannerSaved": "The banner has been saved.",
+    "bannerRemoved": "The banner has been removed."
   },
   "scan": {
     "title": "Scan QR code",
@@ -257,6 +268,14 @@
     "usernameHint": "3 to 30 characters. Your friends see this name.",
     "save": "Save",
     "usernameSaved": "Your username has been changed.",
+    "photoLabel": "Your profile photo",
+    "photoNone": "You don't have a profile photo yet",
+    "photoAdd": "Add photo",
+    "photoChange": "Change photo",
+    "photoTitle": "Profile photo",
+    "photoHint": "Your photo is saved right away. The members of your groups can see it.",
+    "photoSaved": "Your profile photo has been saved.",
+    "photoRemoved": "Your profile photo has been removed.",
     "privacy": "Privacy statement",
     "logout": "Log out",
     "deleteAccount": "Delete account"
@@ -266,12 +285,12 @@
     "title": "Delete account?",
     "warning": "This is permanent. You can't restore your account.",
     "goesTitle": "This will disappear",
-    "goesAccount": "Your account, email address and username",
+    "goesAccount": "Your account, email address, username and profile photo",
     "goesRatings": "All your ratings, with reviews, photos and locations",
     "goesPlace": "Your place in your groups",
     "goesGroups": "Groups where you are the only member",
     "staysTitle": "This will stay",
-    "staysGroups": "Groups with other members. If you were the creator, the member who has been in the group longest becomes the new creator.",
+    "staysGroups": "Groups with other members. If you were the creator, the member who has been in the group longest becomes the new creator and the banner disappears.",
     "staysBeers": "Beers and bars you added, without your name",
     "typeWord": "Type $t(delete.word) to confirm",
     "busy": "Your account is being deleted. Don't close the app.",
@@ -321,6 +340,11 @@
     "photosDelete": "Not all of your photos could be deleted. Check your internet and try again.",
     "photoOpen": "This photo could not be opened. Choose another photo.",
     "photoUpload": "Your photo could not be uploaded. Your rating has not been posted yet. Check your internet and try again.",
+    "profilePhotoSave": "Your profile photo could not be saved. Check your internet and try again.",
+    "profilePhotoRemove": "Your profile photo could not be removed. Check your internet and try again.",
+    "bannerSave": "The banner could not be saved. Check your internet and try again.",
+    "bannerRemove": "The banner could not be removed. Check your internet and try again.",
+    "bannerDenied": "The banner was not changed. Only the creator of the group can do that.",
     "settingsOpen": "The settings could not be opened. Open them yourself on your device.",
     "mapOpen": "The map could not be opened.",
     "groupsLoad": "Your groups could not be loaded.",
@@ -363,8 +387,10 @@
       "login": "Your email address and password, to log in. Supabase only stores an unreadable code of your password.",
       "username": "Your username and the date your account was created.",
       "ratings": "Your ratings: beer, score, review, bar, date and the groups you share them with.",
-      "photos": "Your photos, if you add them. We do not store hidden location data in the photo file.",
-      "location": "Your location, if you share it with a photo: the coordinates and sometimes a place name. With your permission we get it once per photo, never in the background.",
+      "photos": "The photos with your ratings, if you add them. We do not store hidden location data in a photo file. The same goes for your profile photo and a banner.",
+      "profilePhoto": "Your profile photo, if you add one.",
+      "banner": "The banner of a group you created, if you add one.",
+      "location": "Your location, if you share it with the photo of a rating: the coordinates and sometimes a place name. With your permission we get it once per photo, never in the background.",
       "groups": "Your groups, when you became a member and which groups you created.",
       "beers": "Beers and bars you add, and which account added them."
     },
@@ -372,6 +398,8 @@
       "title": "Who sees what",
       "email": "Other users do not see your email address.",
       "username": "The members of your groups see your username. They also see when you became a member and whether you created the group.",
+      "profilePhoto": "The members of your groups see your profile photo, including anyone who joins later. Other users do not see it.",
+      "banner": "Only the members of a group see its banner, including anyone who joins later. Only the creator can add, replace or remove it.",
       "taken": "Anyone can check whether a username or email address is already in use. This does not reveal your other data.",
       "ratings": "A rating, with its photo and location, is visible to you and to the groups you share it with. When you post, all your groups are selected by default. If you deselect them all, no other user sees it.",
       "newMembers": "Anyone who joins a group later also sees older ratings of that group.",
@@ -384,7 +412,7 @@
     },
     "location": {
       "title": "Location with a photo",
-      "text": "If you already gave the app access to your location, it gets your location automatically when you choose a photo. You see this below the photo and can remove the location before you post."
+      "text": "If you already gave the app access to your location, it gets your location automatically when you choose a photo for a rating. You see this below the photo and can remove the location before you post. For a profile photo or banner, we do not get a location."
     },
     "camera": {
       "title": "Camera and QR code",
@@ -408,13 +436,13 @@
     },
     "howLong": {
       "title": "How long we keep it",
-      "text": "Until you delete your account. You can read what remains after that under \"$t(privacy.deleteAll.title)\". You can remove a location before you post the rating. After that it only disappears if you delete your account. The same goes for your ratings and photos.",
+      "text": "Until you delete your account. You can read what remains after that under \"$t(privacy.deleteAll.title)\". You can remove a location before you post the rating. After that it only disappears if you delete your account. The same goes for your ratings and their photos. You can always replace or remove your profile photo and the banner of a group you created. The app then deletes the old file. If that fails, or if saving a new photo fails, a leftover file may remain. It is kept until you delete your account, and only you can open it.",
       "technical": "Other periods may apply to technical data at Supabase and Vercel."
     },
     "deleteAll": {
       "title": "Deleting everything",
-      "how": "Go to Profile, tap \"$t(profile.deleteAccount)\" and type $t(delete.word). Your account, ratings, photos and locations then disappear. Groups where you are the only member disappear too.",
-      "stays": "Groups with other members remain. If you were the creator, the member who has been in the group longest becomes the new creator. Beers and bars you added also remain, without your name."
+      "how": "Go to Profile, tap \"$t(profile.deleteAccount)\" and type $t(delete.word). Your account, profile photo, ratings, photos, banners and locations then disappear. Groups where you are the only member disappear too.",
+      "stays": "Groups with other members remain. If you were the creator, the member who has been in the group longest becomes the new creator and the group no longer has a banner. Beers and bars you added also remain, without your name."
     },
     "questions": {
       "title": "Questions?",

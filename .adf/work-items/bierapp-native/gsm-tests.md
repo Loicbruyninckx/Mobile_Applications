@@ -1,4 +1,4 @@
-# Zelf testen op je gsm: taak 1 en 2, en deel 1 tot 3
+# Zelf testen op je gsm: taak 1 en 2, en deel 1 tot 4
 
 Vul bij elke test **ok** of **fout** in, met kort wat je zag. Geef je antwoorden daarna aan de rol `adf-testing`, die verwerkt ze in `test-results.md`.
 
@@ -73,6 +73,57 @@ Een keuze in de app gaat altijd voor op de taal van je gsm. Wis voor test 69 dus
 | 76 | Zet TalkBack aan en ga in het Frans en in het Engels door login, de tabbalk, een rating met sterren en Instellingen | Elke knop heeft een naam in de gekozen taal, zonder Nederlands. Na een keuze op login blijf je bij de taalknop. Noteer of de stem de tekst verstaanbaar uitspreekt: TalkBack kan de stem van je gsm-taal gebruiken | |
 | 77 | Zet de letters van je gsm op de grootste stand en de app in het Frans. Bekijk login en registreren (het vakje "J'accepte la déclaration de confidentialité"), de tabbalk ("Noter une bière"), Groupes, Paramètres, de fout over de locatie, "Supprimer le compte" en de privacyverklaring | Geen afgekapte of overlappende tekst, en elke knop is bereikbaar | |
 | 78 | Bekijk in het Frans en Engels de datums bij je groep, de tijd in de feed en een score met een komma | Frans: "23 déc. 2026" en 4,5. Engels: "23 Dec 2026" en 4.5. Geen Nederlandse maanden | |
+
+## Deel 4: profielfoto en groepsbanner
+
+Vooraf:
+
+- [ ] Voer eerst `supabase/migrations/008_group_banner.sql` uit in de SQL Editor van Supabase. Zonder 008 mislukken test 86, 89 en 95.
+- [ ] Je hebt drie accounts nodig: **maker**, **lid** en **buitenstaander**. Neem voor de maker een **nieuw wegwerpaccount**, want test 95 verwijdert het. Gebruik nooit het demo-account.
+- [ ] De maker test op je gsm. Het lid en de buitenstaander mogen in een browser, elk in een eigen privévenster.
+- [ ] De maker maakt een groep en het lid wordt lid met de code. De buitenstaander deelt geen enkele groep met hen.
+
+### Maker
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 79 | Tik op Profiel op "Foto toevoegen" en maak een foto met de camera | De ronde foto staat er meteen, met "Je profielfoto is bewaard." Ze staat ook op Home en bij de leden van je groep | |
+| 80 | Weiger de camera, en weiger daarna nog eens. Open daarna de galerij en ga terug zonder te kiezen | Uitleg, en na de tweede keer een knop naar de instellingen. Annuleren verandert niets | |
+| 81 | Vervang de foto, veeg de app weg en open ze opnieuw | De nieuwe foto staat er, niet de oude | |
+| 82 | Open je groep en tik op "Banner toevoegen" | De banner staat op het groepsdetail en in de lijst op Groepen, in kleur | |
+| 83 | Vervang de banner en ga meteen terug naar Groepen | Na het laden zie je de nieuwe banner | |
+| 84 | Zet vliegtuigmodus aan en vervang je foto en de banner | Telkens een melding, en de oude foto blijft staan | |
+| 85 | Zet een traag of wegvallend netwerk op: deel wifi van een ander toestel en zet daar het internet uit. Kies een banner, ga terug en open Profiel. Wijzig daar je foto | Na hoogstens enkele minuten een melding. Geen enkele knop blijft voor altijd uit | |
+
+### Lid
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 86 | Open Groepen en de groep | De banner en de profielfoto van de maker, maar geen knop om de banner te wijzigen | |
+| 87 | Laat de maker een rating delen en open Home | De ronde foto van de maker staat in de feed. Wie geen foto heeft, toont de eerste letter van zijn naam | |
+
+### Buitenstaander
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 88 | Kopieer als lid in de browser het adres van de groep en open het als buitenstaander | "Groep niet gevonden", zonder banner of leden | |
+| 89 | Word lid met de code. Kijk naar de banner. Laat de maker de banner daarna nog eens vervangen | Je ziet de banner pas als je lid bent, en ook de nieuwe | |
+
+### Weergave, talen en TalkBack
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 90 | Bekijk Profiel, Home, Groepen en de groep in Zwart op wit en Wit op zwart | De foto's blijven in kleur, al de rest is zwart en wit | |
+| 91 | Open beide fotokaarten in het Frans en het Engels, met de letters op de grootste stand | Geen Nederlands en geen afgekapte tekst | |
+| 92 | Zet TalkBack aan en ga door beide fotokaarten | Elke knop heeft een naam. "Bezig met bewaren" en de meldingen worden voorgelezen | |
+
+### Verwijderen en overdragen
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 93 | Verwijder als maker de banner en voeg daarna een nieuwe toe | Eerst het groepsicoon, ook bij het lid, daarna de nieuwe banner | |
+| 94 | Verwijder als maker je profielfoto | Overal je eerste letter, ook bij het lid | |
+| 95 | **Definitief, alleen met het wegwerpaccount.** De groep heeft een banner. Verwijder als maker je account. Open daarna de groep als lid | De groep bestaat nog, zonder banner. Het langste lid is nu de maker en kan zelf een banner toevoegen | |
 
 ## Gaat er iets mis?
 

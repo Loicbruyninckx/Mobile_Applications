@@ -67,7 +67,7 @@ before(async () => {
       {
         name: 'mocks',
         setup(pluginBuild) {
-          pluginBuild.onResolve({ filter: /^(react-native|\.\/supabaseClient)$/ }, ({ path }) => ({ path, namespace: 'mock' }));
+          pluginBuild.onResolve({ filter: /^(react-native|expo-.*|\.\/supabaseClient)$/ }, ({ path }) => ({ path, namespace: 'mock' }));
           pluginBuild.onLoad({ filter: /.*/, namespace: 'mock' }, ({ path }) => ({
             contents: `module.exports = globalThis.usernameTestMocks[${JSON.stringify(path)}];`,
           }));

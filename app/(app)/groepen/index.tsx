@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import type { Message } from '../../../src/i18n';
 import { toMessage } from '../../../src/i18n/AppError';
@@ -6,7 +6,7 @@ import { useLanguage } from '../../../src/hooks/useLanguage';
 import { canScanQrCode } from '../../../src/services/cameraService';
 import {
   createGroup,
-  getMyGroups,
+  getMyGroupList,
   GROUP_NAME_MAX,
   INVITE_CODE_LENGTH,
   joinGroupByCode,
@@ -27,7 +27,7 @@ import { CardSkeleton } from '../../../src/components/CardSkeleton';
 import { useJoinResult } from '../../../src/hooks/useJoinResult';
 import { useLoadOnFocus } from '../../../src/hooks/useLoadOnFocus';
 import { useColors, useIsLargeText } from '../../../src/hooks/useTheme';
-import type { GroupWithMemberCount, JoinGroupResult } from '../../../src/types/Group';
+import type { GroupListItem, JoinGroupResult } from '../../../src/types/Group';
 
 interface ToastState {
   message: Message;
@@ -51,7 +51,7 @@ export default function GroepenScreen() {
   const colors = useColors();
   const isLargeText = useIsLargeText();
   const { joinResult, setJoinResult } = useJoinResult();
-  const [groups, setGroups] = useState<GroupWithMemberCount[] | undefined>();
+  const [groups, setGroups] = useState<GroupListItem[] | undefined>();
   const [loadError, setLoadError] = useState<Message | undefined>();
 
   const [joinCode, setJoinCode] = useState('');
@@ -63,11 +63,19 @@ export default function GroepenScreen() {
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState<Message | undefined>();
 
+  const requestId = useRef(0);
+
+  /** Laadt de groepen met hun banner. Alleen het antwoord op de laatste aanvraag telt, anders kan een oude banner terugkomen (Story_017, AC1). */
   const load = useCallback(() => {
+    const request = ++requestId.current;
     setLoadError(undefined);
-    getMyGroups()
-      .then(setGroups)
-      .catch((e: unknown) => setLoadError(toMessage(e, 'errors.loadFailed')));
+    getMyGroupList()
+      .then((loaded) => {
+        if (request === requestId.current) setGroups(loaded);
+      })
+      .catch((e: unknown) => {
+        if (request === requestId.current) setLoadError(toMessage(e, 'errors.loadFailed'));
+      });
   }, []);
 
   useLoadOnFocus(load);
@@ -150,6 +158,8 @@ export default function GroepenScreen() {
             key={group.id}
             name={group.name}
             memberCount={group.memberCount}
+            bannerUri={group.bannerUri}
+            bannerTestID={`group-banner-thumb-${group.id}`}
             onPress={() => openGroup(group.id)}
             testID={`group-card-${group.id}`}
           />

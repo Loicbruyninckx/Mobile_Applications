@@ -58,6 +58,28 @@ export interface ThrowawayAccount {
   username: string;
 }
 
+/** De groep van `photo-banner-database.cy.ts`, met de code om lid te worden (Story_017). */
+export interface E2eGroup {
+  id: string;
+  code: string;
+}
+
+/** Wat `photo-banner-database.cy.ts` vooraf las. Een veld dat ontbreekt, is niet gelezen en wordt dus niet gewijzigd. */
+export interface PhotoTestStart {
+  avatars?: { test1: string; test2: string };
+  wasMember?: boolean;
+  /** Paden in de map van test1 die tijdens de test ontstonden. */
+  seenPaths: string[];
+}
+
+/** Een groep nadat de maker zijn account verwijderde (Story_017, AC6). */
+export interface HandedOverGroup {
+  bannerBefore: string;
+  bannerAfter: string;
+  /** test1 is de nieuwe maker. */
+  isTest1Creator: boolean;
+}
+
 export interface TestContext {
   groupId: string;
   test1Id: string;

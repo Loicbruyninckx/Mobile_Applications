@@ -11,6 +11,9 @@ if (supabaseUrl === undefined || supabaseAnonKey === undefined) {
   );
 }
 
+/** Het adres en de openbare sleutel van Supabase, ook voor `photoChangeClient` (review N63). */
+export const supabaseConfig = { url: supabaseUrl, anonKey: supabaseAnonKey };
+
 const isNative = Platform.OS !== 'web';
 
 /** De naam waaronder de sessie bewaard wordt. Dit is de standaardnaam van Supabase, zodat bestaande logins blijven werken. */

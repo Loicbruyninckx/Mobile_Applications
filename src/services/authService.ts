@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import type { AuthError, PostgrestError, User as SupabaseUser } from '@supabase/supabase-js';
 import { AppError } from '../i18n/AppError';
+import { readOptionalString } from './rowParsers';
 import { removeStoredSession, supabase } from './supabaseClient';
 import type { User } from '../types/User';
 
@@ -27,10 +28,11 @@ function toUsernameError(error: PostgrestError): AppError {
   return new AppError('errors.usernameUpdate');
 }
 
+/** Vult de gebruiker aan met zijn profiel. De link van de profielfoto volgt pas als een scherm ze toont (Story_016). */
 async function toAppUser(authUser: SupabaseUser): Promise<User> {
   const { data, error } = await supabase
     .from('profiles')
-    .select('username')
+    .select('username, avatar_url')
     .eq('id', authUser.id)
     .maybeSingle();
 
@@ -42,6 +44,7 @@ async function toAppUser(authUser: SupabaseUser): Promise<User> {
     id: authUser.id,
     email: authUser.email ?? '',
     username: typeof username === 'string' ? username : fallbackName,
+    avatar: { path: data ? readOptionalString(data, 'avatar_url') : undefined },
   };
 }
 

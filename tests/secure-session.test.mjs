@@ -48,6 +48,10 @@ globalThis.fakeSecureStore = {
 
 const mocks = {
   'react-native': `module.exports = { Platform: { OS: 'android' }, AppState: { addEventListener: () => ({ remove() {} }) } };`,
+  // Sinds Story_016 laadt deze code ook photoService. De test gebruikt geen foto's.
+  'expo-crypto': 'module.exports = {};',
+  'expo-image-manipulator': 'module.exports = {};',
+  'expo-image-picker': 'module.exports = {};',
   'expo-secure-store': 'module.exports = globalThis.fakeSecureStore;',
 };
 
@@ -121,7 +125,7 @@ before(async () => {
       {
         name: 'mocks',
         setup(pluginBuild) {
-          pluginBuild.onResolve({ filter: /^(react-native|expo-secure-store)$/ }, ({ path }) => ({ path, namespace: 'mock' }));
+          pluginBuild.onResolve({ filter: /^(react-native|expo-.*)$/ }, ({ path }) => ({ path, namespace: 'mock' }));
           pluginBuild.onLoad({ filter: /.*/, namespace: 'mock' }, ({ path }) => ({ contents: mocks[path] }));
         },
       },

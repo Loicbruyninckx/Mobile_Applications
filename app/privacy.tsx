@@ -43,6 +43,8 @@ const SECTIONS: PrivacySection[] = [
       'privacy.data.username',
       'privacy.data.ratings',
       'privacy.data.photos',
+      'privacy.data.profilePhoto',
+      'privacy.data.banner',
       'privacy.data.location',
       'privacy.data.groups',
       'privacy.data.beers',
@@ -53,6 +55,8 @@ const SECTIONS: PrivacySection[] = [
     bullets: [
       'privacy.who.email',
       'privacy.who.username',
+      'privacy.who.profilePhoto',
+      'privacy.who.banner',
       'privacy.who.taken',
       'privacy.who.ratings',
       'privacy.who.newMembers',

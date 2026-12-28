@@ -2,6 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { normalizeInviteCode, parseGroupQrText, toGroupQrText } from '../../src/services/groupService';
 
 vi.mock('react-native', () => ({ Platform: { OS: 'android' } }));
+// groupService laadt ook photoService (Story_017). Deze tests gebruiken geen foto's.
+vi.mock('expo-crypto', () => ({}));
+vi.mock('expo-image-manipulator', () => ({}));
+vi.mock('expo-image-picker', () => ({}));
 vi.mock('../../src/services/supabaseClient', () => ({ supabase: {}, removeStoredSession: vi.fn() }));
 
 describe('normalizeInviteCode', () => {

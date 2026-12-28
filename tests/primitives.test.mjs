@@ -24,6 +24,7 @@ let app;
 let views;
 let pressables;
 let inputs;
+let images;
 
 /** Voegt een stijl uit React Native samen, zoals het toestel dat doet: de laatste wint. */
 const flatten = (style) => Object.assign({}, ...[style].flat(Infinity).filter(Boolean));
@@ -39,6 +40,10 @@ before(async () => {
     findNodeHandle: () => undefined,
     StyleSheet: { create: (styles) => styles },
     Text: ({ children }) => children,
+    Image: (props) => {
+      images.push(props);
+      return undefined;
+    },
     View: recordView,
     TextInput: (props) => {
       inputs.push(props);
@@ -68,9 +73,12 @@ before(async () => {
         import { RadioGroup } from './src/components/primitives/RadioGroup';
         import { Spinner } from './src/components/primitives/Spinner';
         import { Toast } from './src/components/primitives/Toast';
+        import { Avatar } from './src/components/primitives/Avatar';
+        import { MenuRow } from './src/components/MenuRow';
+        import { PhotoManager } from './src/components/PhotoManager';
         import { StyledButton } from './src/components/StyledButton';
         import { DisplayModeContext } from './src/hooks/useTheme';
-        const components = { Card, Checkbox, ErrorText, InputField, Menu, Radio, RadioGroup, Row, Spinner, Stack, StyledButton, Tag, Toast };
+        const components = { Avatar, Card, Checkbox, ErrorText, InputField, Menu, MenuRow, PhotoManager, Radio, RadioGroup, Row, Spinner, Stack, StyledButton, Tag, Toast };
         export const renderIn = (mode, name, props) =>
           renderToStaticMarkup(
             createElement(DisplayModeContext.Provider, { value: { mode, setMode: () => {} } }, createElement(components[name], props)),
@@ -109,6 +117,7 @@ beforeEach(() => {
   views = [];
   pressables = [];
   inputs = [];
+  images = [];
 });
 
 after(() => {
@@ -251,4 +260,79 @@ test('Story_014, AC10: in Normaal staat de voorbeeldtekst in het veld en draait 
   app.render('InputField', { label: 'E-mail', value: '', onChangeText: () => {}, placeholder: 'naam@voorbeeld.be' });
   assert.equal(inputs[0].placeholder, 'naam@voorbeeld.be');
   assert.equal(app.render('Spinner', {}), '[wiel]');
+});
+
+test('Story_016, BR-61: Avatar toont één hoofdletter, ook met spaties vooraan, een emoji of zonder naam', () => {
+  const letters = ['Niels Jacobs', '  loïc', 'élise', '🍺bier', '', undefined].map((name) => app.render('Avatar', { name }));
+  assert.deepEqual(letters, ['N', 'L', 'É', '🍺', '?', '?']);
+});
+
+test('Story_016: Avatar is verborgen voor de schermlezer, behalve met een label', () => {
+  app.render('Avatar', { name: 'Niels', testID: 'foto' });
+  app.render('Avatar', { name: 'Niels', testID: 'foto', accessibilityLabel: 'Je profielfoto' });
+  app.render('Avatar', { name: 'Niels', testID: 'foto', uri: 'https://x/a.jpg' });
+  app.render('Avatar', { name: 'Niels', testID: 'foto', uri: 'https://x/a.jpg', accessibilityLabel: 'Je profielfoto' });
+  const summary = [...views, ...images].map((item) => [item.testID, item['aria-hidden'], item.accessibilityRole, item.accessibilityLabel]);
+  assert.deepEqual(summary, [
+    ['foto-letter', true, undefined, undefined],
+    ['foto-letter', undefined, 'image', 'Je profielfoto'],
+    ['foto-image', true, undefined, undefined],
+    ['foto-image', undefined, 'image', 'Je profielfoto'],
+  ]);
+  assert.equal(flatten(images[0].style).borderRadius, 999);
+});
+
+/** De kaart van PhotoManager zoals op Android, met camera. */
+const managerProps = (photo = {}, props = {}) => ({
+  photo: { isOpen: true, ...photo },
+  hasPhoto: true,
+  canTakePhoto: true,
+  addLabel: 'Toevoegen',
+  changeLabel: 'Wijzigen',
+  removeLabel: 'Verwijder',
+  title: 'Titel',
+  hint: 'Uitleg',
+  testID: 'foto',
+  ...props,
+});
+const buttonIds = () => pressables.map((item) => item.testID);
+
+test('Story_016, BR-60: PhotoManager toont dicht één knop, en open alleen de keuzes die kunnen', () => {
+  app.render('PhotoManager', managerProps({ isOpen: false }));
+  app.render('PhotoManager', managerProps({ isOpen: false }, { hasPhoto: false }));
+  assert.deepEqual(pressables.map((item) => item.accessibilityLabel), ['Wijzigen', 'Toevoegen']);
+  pressables = [];
+  app.render('PhotoManager', managerProps());
+  assert.deepEqual(buttonIds(), ['foto-camera', 'foto-gallery', 'foto-remove', 'foto-cancel']);
+  assert.ok(pressables.every((item) => item.accessibilityRole === 'button' && flatten(item.style).minHeight >= 48));
+  pressables = [];
+  app.render('PhotoManager', managerProps({}, { hasPhoto: false, canTakePhoto: false }));
+  assert.deepEqual(buttonIds(), ['foto-gallery', 'foto-cancel']);
+});
+
+test('Story_016, AC6: tijdens het bewaren zijn alle knoppen uit, met één wiel en een tekst', () => {
+  for (const [busy, text] of [['camera', 'Bezig met bewaren…'], ['gallery', 'Bezig met bewaren…'], ['remove', 'Bezig met verwijderen…']]) {
+    pressables = [];
+    const html = app.render('PhotoManager', managerProps({ busy }));
+    assert.deepEqual(pressables.map((item) => item.disabled), [true, true, true, true]);
+    assert.equal(html.split('[wiel]').length, 2);
+    assert.ok(html.includes(text));
+  }
+});
+
+test('Story_016, AC5: een geweigerde camera geeft uitleg, en alleen "Open instellingen" als vragen niet meer kan', () => {
+  const html = app.render('PhotoManager', managerProps({ denial: { canAskAgain: true } }));
+  assert.ok(html.includes('Geen toegang tot je camera. Kies een foto uit je galerij.'));
+  assert.ok(!buttonIds().includes('foto-settings'));
+  app.render('PhotoManager', managerProps({ denial: { canAskAgain: false } }));
+  assert.ok(buttonIds().includes('foto-settings'));
+});
+
+test('Story_016, AC6: een uitgeschakelde MenuRow is gedimd, en in zwart-wit een streepjesrand', () => {
+  const row = { label: 'Uitloggen', onPress: () => {}, disabled: true };
+  app.render('MenuRow', row);
+  app.renderIn('black-on-white', 'MenuRow', row);
+  const [normal, contrast] = pressables.map((item) => ({ ...flatten(item.style), disabled: item.disabled }));
+  assert.deepEqual([normal.disabled, normal.opacity, normal.borderStyle], [true, 0.7, undefined]);
+  assert.deepEqual([contrast.disabled, contrast.opacity, contrast.borderStyle], [true, undefined, 'dashed']);
 });

@@ -44,3 +44,5 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Story_014: gebouwd op 28 december 2026, nog te testen op toestel (statusbalk, grote letters, TalkBack, QR-code scannen). Geen databasewijziging. De privacytekst (Story_013, AC5) is aangevuld. Zie `development-summary.md`.
 - Story_015: gebouwd op 28 december 2026, nog te testen op toestel met een **nieuwe Android-build** (`expo-localization` is native). Geen databasewijziging. Loïc leest de Franse en Engelse teksten nog na. Zie `development-summary.md`.
 - Story_013: na Story_015 opnieuw vergeleken met de code. De taalkeuze is toegevoegd en de tekst is er in drie talen.
+- Story_016 en Story_017: gebouwd op 28 december 2026, nog te testen op toestel. **`008_group_banner.sql` is nog uit te voeren door Loïc in Supabase**, vóór hij deze code start of publiceert. Tot dan slaan drie tests in `photo-banner-database.cy.ts` zichzelf over. N63 tot N67 uit de review zijn opgelost. Zie `development-summary.md`.
+- Story_013: na Story_016 en Story_017 opnieuw vergeleken met de code. De zinnen over de banner kloppen pas na 008.

@@ -30,6 +30,9 @@ export default function HomeScreen() {
   const { t } = useLanguage();
   const myUserId = useAuthStore((state) => state.user?.id);
   const myName = useAuthStore((state) => state.user?.username);
+  /** De eigen foto komt altijd uit de store, zodat een net gewijzigde foto overal meteen klopt (Story_016, AC1 en AC3). */
+  const myAvatarUri = useAuthStore((state) => state.user?.avatar.uri);
+  const startAvatarLoad = useAuthStore((state) => state.startAvatarLoad);
   const [data, setData] = useState<HomeData | undefined>();
   const [error, setError] = useState<Message | undefined>();
   const [refreshing, setRefreshing] = useState(false);
@@ -41,9 +44,11 @@ export default function HomeScreen() {
     setError(undefined);
     if (showSpinner) setRefreshing(true);
 
+    const finishAvatarLoad = startAvatarLoad();
     getHomeData()
       .then((result) => {
         if (id !== requestId.current) return;
+        if (result.myAvatar !== undefined) finishAvatarLoad(result.myAvatar);
         setData(result);
         setFilter((current) => (current === 'all' || result.groups.some((g) => g.id === current) ? current : 'all'));
       })
@@ -54,7 +59,7 @@ export default function HomeScreen() {
       .finally(() => {
         if (id === requestId.current) setRefreshing(false);
       });
-  }, []);
+  }, [startAvatarLoad]);
 
   useLoadOnFocus(useCallback(() => load(false), [load]));
   const refresh = useCallback(() => load(true), [load]);
@@ -88,6 +93,7 @@ export default function HomeScreen() {
             key={rating.id}
             rating={rating}
             imageUri={rating.imageUri}
+            avatarUri={rating.userId === myUserId ? myAvatarUri : rating.authorAvatarUri}
             groupLabel={home.groups.length > 1 ? groupLabel(rating) : undefined}
             isMine={rating.userId === myUserId}
             onOpenMap={openInMap}
@@ -188,7 +194,7 @@ export default function HomeScreen() {
   return (
     <Screen padding="lg" onRefresh={refresh} refreshing={refreshing} testID="home-screen">
       <Stack gap="lg">
-        <HomeHeader dayPart={formatDayPart()} username={myName} onAvatarPress={() => router.navigate('/profiel')} />
+        <HomeHeader dayPart={formatDayPart()} username={myName} avatarUri={myAvatarUri} onAvatarPress={() => router.navigate('/profiel')} />
         {renderContent()}
       </Stack>
     </Screen>

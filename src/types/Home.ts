@@ -1,6 +1,7 @@
 import type { Beer } from './Beer';
 import type { Cafe } from './Cafe';
 import type { GroupWithMemberCount } from './Group';
+import type { StoredPhoto } from './Photo';
 import type { FeedRating } from './Rating';
 
 export interface ActiveFriend {
@@ -36,9 +37,13 @@ export interface Hotspot {
 
 export interface HomeFeedRating extends FeedRating {
   imageUri?: string;
+  /** Een tijdelijke link naar de profielfoto van de auteur (Story_016). */
+  authorAvatarUri?: string;
 }
 
 export interface HomeData {
+  /** De eigen profielfoto, of undefined als ze niet geladen kon worden (Story_016). */
+  myAvatar?: StoredPhoto;
   groups: GroupWithMemberCount[];
   activeFriends: ActiveFriend[];
   week: WeekStats;

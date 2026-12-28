@@ -28,7 +28,12 @@
 2. Het huidige pad lezen en het nieuwe pad bewaren. Geen gewijzigde rij is een fout, want de database weigert zonder fout.
 3. Pas daarna de oude foto verwijderen. Mislukt dat, dan blijft een los bestand achter dat alleen de eigenaar leest (AF-05).
 
-Mislukt stap 2, dan leest de app het pad opnieuw. Staat de nieuwe foto er toch, dan is het gelukt. Staat ze er zeker niet, dan verwijdert de app de nieuwe foto. Is dat niet te weten, dan blijft ze staan: een los bestand is beter dan een kapotte profielfoto.
+Mislukt stap 2, dan hangt het af van het antwoord:
+
+- **De server weigert:** de nieuwe foto staat er zeker niet. De app verwijdert ze.
+- **Geen antwoord** (netwerk weg of afgebroken): de app leest het pad opnieuw. Staat de nieuwe foto er, dan is het gelukt. Anders volgt een fout, maar blijft het nieuwe bestand staan. De database kan de wijziging nog later verwerken, en een los bestand is beter dan een kapotte foto (review N67).
+
+Elke aanvraag van een fotowijziging heeft een tijdslimiet: 60 seconden voor de upload, 30 seconden voor de rest (review N63). Zo houdt een hangende upload het verwijderen van een account niet tegen.
 
 Verwijderen: eerst het pad leegmaken, dan het bestand verwijderen.
 
