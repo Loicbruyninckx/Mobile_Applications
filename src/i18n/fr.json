@@ -18,6 +18,7 @@
     "showMore": "Afficher plus",
     "showLess": "Afficher moins",
     "loadMore": "Charger plus",
+    "toHome": "Vers l'accueil",
     "required": "{{label}} (obligatoire)",
     "removeItem": "Supprimer {{label}}",
     "closeMenu": "Fermer le menu",
@@ -35,6 +36,7 @@
   "count": {
     "members": { "one": "{{number}} membre", "many": "{{number}} membres" },
     "beers": { "one": "{{number}} bière", "many": "{{number}} bières" },
+    "ratings": { "one": "{{number}} note", "many": "{{number}} notes" },
     "stars": { "one": "{{number}} étoile", "many": "{{number}} étoiles" },
     "weekBeers": { "one": "bière", "many": "bières" },
     "weekStyles": { "one": "nouveau style", "many": "nouveaux styles" },
@@ -248,6 +250,13 @@
     "bannerSaved": "La bannière est enregistrée.",
     "bannerRemoved": "La bannière est supprimée."
   },
+  "cafe": {
+    "header": "Café",
+    "ratings": "Notes dans tes groupes",
+    "noneText": "Personne dans tes groupes n'a encore noté de bière ici.",
+    "notFound": "Café introuvable",
+    "notFoundText": "Ce café n'existe pas ou a été supprimé."
+  },
   "scan": {
     "title": "Scanner un code QR",
     "typeCode": "Taper le code",
@@ -365,6 +374,7 @@
     "myWeekLoad": "Ton aperçu de la semaine n'a pas pu être chargé. Vérifie ta connexion internet.",
     "ratingsLoad": "Tes notes n'ont pas pu être chargées. Vérifie ta connexion internet.",
     "feedLoad": "Les notes de tes groupes n'ont pas pu être chargées. Vérifie ta connexion internet.",
+    "cafeLoad": "Le café n'a pas pu être chargé. Vérifie ta connexion internet.",
     "offlinePost": "Pas d'internet. Ta note n'est pas publiée, mais tout est encore là. Réessaie quand tu auras à nouveau du réseau.",
     "shareFailed": "Ta note est enregistrée, mais le partage avec tes groupes a échoué.",
     "beerInvalid": "Ajout de la bière : un des champs n'est pas valide.",

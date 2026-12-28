@@ -30,7 +30,7 @@ const TABS: TabConfig[] = [
 ];
 
 /** Schermen die geen tab zijn, met de tab die dan actief blijft (Story_014, AC1). */
-const PARENT_TABS: Partial<Record<string, string>> = { instellingen: 'profiel' };
+const PARENT_TABS: Partial<Record<string, string>> = { instellingen: 'profiel', 'cafe/[id]': 'index' };
 
 function TabBar({ state, navigation }: TabBarProps) {
   const { t } = useLanguage();
@@ -77,6 +77,8 @@ export default function AppLayout() {
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
+      // Terug gaat naar het vorige scherm, en niet altijd naar Home (Story_021, AC5).
+      backBehavior="history"
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
     >
       {TABS.map((tab) => (

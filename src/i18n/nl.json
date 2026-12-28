@@ -18,6 +18,7 @@
     "showMore": "Meer tonen",
     "showLess": "Minder tonen",
     "loadMore": "Meer laden",
+    "toHome": "Naar Home",
     "required": "{{label}} (verplicht)",
     "removeItem": "{{label}} verwijderen",
     "closeMenu": "Menu sluiten",
@@ -35,6 +36,7 @@
   "count": {
     "members": { "one": "{{number}} lid", "many": "{{number}} leden" },
     "beers": { "one": "{{number}} bier", "many": "{{number}} bieren" },
+    "ratings": { "one": "{{number}} rating", "many": "{{number}} ratings" },
     "stars": { "one": "{{number}} ster", "many": "{{number}} sterren" },
     "weekBeers": { "one": "bier", "many": "bieren" },
     "weekStyles": { "one": "nieuwe stijl", "many": "nieuwe stijlen" },
@@ -248,6 +250,13 @@
     "bannerSaved": "De banner is bewaard.",
     "bannerRemoved": "De banner is verwijderd."
   },
+  "cafe": {
+    "header": "Café",
+    "ratings": "Ratings in je groepen",
+    "noneText": "Niemand in je groepen ratete hier al een bier.",
+    "notFound": "Café niet gevonden",
+    "notFoundText": "Dit café bestaat niet of is verwijderd."
+  },
   "scan": {
     "title": "QR-code scannen",
     "typeCode": "Code intypen",
@@ -365,6 +374,7 @@
     "myWeekLoad": "Je weekoverzicht kon niet geladen worden. Controleer je internetverbinding.",
     "ratingsLoad": "Je ratings konden niet geladen worden. Controleer je internetverbinding.",
     "feedLoad": "De feed kon niet geladen worden. Controleer je internetverbinding.",
+    "cafeLoad": "Het café kon niet geladen worden. Controleer je internetverbinding.",
     "offlinePost": "Geen internet. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je weer verbinding hebt.",
     "shareFailed": "Je rating is opgeslagen, maar delen met je groepen is mislukt.",
     "beerInvalid": "Bier toevoegen: een van de velden is ongeldig.",

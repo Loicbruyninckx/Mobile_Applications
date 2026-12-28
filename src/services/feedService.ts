@@ -20,20 +20,22 @@ function toAfterFilter({ createdAt, id }: FeedCursor): string {
  * Er wordt één rij meer gevraagd dan nodig. Komt die mee, dan is er een volgend stuk.
  */
 export async function readFeedRatings(
-  { groupIds }: FeedSource,
+  { groupIds, cafeId }: FeedSource,
   { after, count = FEED_PAGE_SIZE }: FeedPageOptions = {},
 ): Promise<{ ratings: FeedRating[]; nextCursor?: FeedCursor }> {
   if (groupIds.length === 0) return { ratings: [] };
 
   const size = Math.min(count, MAX_ROWS - 1);
-  const query = supabase
+  let query = supabase
     .from('ratings')
     .select(FEED_RATING_COLUMNS)
     .in('rating_shares.group_id', groupIds)
     .order('created_at', { ascending: false })
     .order('id', { ascending: false })
     .limit(size + 1);
-  const { data, error } = await (after !== undefined ? query.or(toAfterFilter(after)) : query);
+  if (cafeId !== undefined) query = query.eq('cafe_id', cafeId);
+  if (after !== undefined) query = query.or(toAfterFilter(after));
+  const { data, error } = await query;
   if (error) {
     throw new AppError('errors.feedLoad');
   }

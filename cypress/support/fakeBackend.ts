@@ -13,6 +13,8 @@ const groupRows = FAKE_GROUPS.map((group) => ({
   group_members: [{ count: 1 }],
 }));
 
+const FAKE_CAFE = { id: 'cafe', name: 'Testcafé', city: 'Leuven', created_at: '2026-01-01T12:00:00Z' };
+
 /** Acht ratings bij hetzelfde café in Alfa. Zo is er een hotspot op Home en is elke lijst lang genoeg om te scrollen. */
 function ratingRows() {
   return Array.from({ length: 8 }, (_, index) => ({
@@ -24,7 +26,7 @@ function ratingRows() {
     review: `Review ${index}`,
     created_at: new Date(Date.now() - (index + 1) * 60 * 60 * 1000).toISOString(),
     beer: { id: 'bier', name: 'Testbier', style: 'Tripel', created_at: '2026-01-01T12:00:00Z' },
-    cafe: { id: 'cafe', name: 'Testcafé', city: 'Leuven', created_at: '2026-01-01T12:00:00Z' },
+    cafe: FAKE_CAFE,
     author: { username: 'test' },
     profile: { username: 'test' },
     rating_shares: [{ group_id: 'groep-a' }],
@@ -78,6 +80,8 @@ export function stubBackend() {
 
   cy.intercept('**/rest/v1/**', { body: [] });
   cy.intercept('**/rest/v1/ratings*', (req) => req.reply(selectRatings(ratingRows(), req.query)));
+  // Alleen het café op id, voor het caféscherm. Zoeken vindt niets.
+  cy.intercept('GET', '**/rest/v1/cafes*', (req) => req.reply(req.query.id === `eq.${FAKE_CAFE.id}` ? [FAKE_CAFE] : []));
   cy.intercept('**/rest/v1/profiles*', (req) => {
     const wantsObject = String(req.headers.accept).includes('vnd.pgrst.object');
     req.reply(wantsObject ? profile : [profile]);

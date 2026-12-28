@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FEED_PAGE_SIZE, getGroupFeed } from '../../src/services/feedService';
 import { getGroupDetail } from '../../src/services/groupService';
+import { getCafeDetail } from '../../src/services/cafeService';
 import { getHomeData } from '../../src/services/homeService';
 import { getMyRatings } from '../../src/services/ratingService';
 import { MAX_ROWS, readAllRows } from '../../src/services/readAllRows';
@@ -14,6 +15,7 @@ const fake = vi.hoisted(() => ({
   signs: [] as string[][],
   error: undefined as unknown,
   hasSession: true,
+  cafe: {} as { data?: unknown; error?: unknown },
 }));
 
 vi.mock('react-native', () => ({ Platform: { OS: 'android' }, Linking: {} }));
@@ -32,7 +34,7 @@ vi.mock('../../src/services/supabaseClient', () => {
         return query;
       };
     });
-    query.maybeSingle = async () => ({ data: { id: 'g1', name: 'Alfa', photo_url: 'banner.jpg' } });
+    query.maybeSingle = async () => (table === 'cafes' ? fake.cafe : { data: { id: 'g1', name: 'Alfa', photo_url: 'banner.jpg' } });
     query.single = async () => ({ data: { avatar_url: '' } });
     query.then = (resolve: (answer: unknown) => void) => {
       const data = table === 'groups' ? [{ id: 'g1', name: 'Alfa' }, { id: 'g2', name: 'Beta' }] : fake.answers.shift() ?? [];
@@ -60,7 +62,7 @@ const row = (id: string, values: object = {}) => ({
 const rows = (count: number, prefix = 'r') => Array.from({ length: count }, (_, index) => row(`${prefix}${String(index).padStart(4, '0')}`));
 const ratingQueries = () => fake.queries.filter(({ table }) => table === 'ratings').map(({ calls }) => calls);
 
-beforeEach(() => Object.assign(fake, { queries: [], answers: [], signs: [], error: undefined, hasSession: true }));
+beforeEach(() => Object.assign(fake, { queries: [], answers: [], signs: [], error: undefined, hasSession: true, cafe: { data: { id: 'c', name: 'De Kroeg', city: 'Leuven' } } }));
 
 describe('Een stuk van de feed (Story_022)', () => {
   it('BR-76: vraagt 21 rijen, geeft er 20, en maakt alleen voor die 20 een link', async () => {
@@ -155,5 +157,37 @@ describe('Home en Mijn ratings (Story_022)', () => {
     const readPage = vi.fn(async () => [{ id: 'a' }]);
     expect(await readAllRows(readPage)).toEqual([{ id: 'a' }]);
     expect(readPage).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Het café (Story_021)', () => {
+  const score = (id: string, value: number) => ({ id, score: value, rating_shares: [{ group_id: 'g1' }, { group_id: 'g2' }] });
+
+  it('BR-74, BR-75: het gemiddelde en het aantal gaan over alle ratings in mijn groepen, ook voorbij 1000 rijen', async () => {
+    // De scores en de feed worden samen gevraagd. Daarna volgt de rest van de scores.
+    fake.answers = [Array.from({ length: MAX_ROWS }, (_, index) => score(`s${String(index).padStart(4, '0')}`, 3)), rows(1), [score('z1', 5), score('z2', 1)]];
+    const detail = await getCafeDetail('c');
+    expect(detail).toMatchObject({ cafe: { name: 'De Kroeg' }, ratingCount: 1002, averageScore: 3 });
+    expect(detail?.feed.ratings).toHaveLength(1);
+    ratingQueries().forEach((calls) => {
+      expect(calls).toContainEqual(['in', 'rating_shares.group_id', ['g1', 'g2']]);
+      expect(calls).toContainEqual(['eq', 'cafe_id', 'c']);
+    });
+    expect(ratingQueries()[2]).toContainEqual(['gt', 'id', 's0999']);
+    expect(fake.signs).toHaveLength(1);
+  });
+
+  it('zonder ratings is er geen gemiddelde', async () => {
+    expect(await getCafeDetail('c')).toMatchObject({ ratingCount: 0, averageScore: undefined });
+  });
+
+  it('AC4: een onbekend of ongeldig id is geen fout, een andere fout wel', async () => {
+    fake.cafe = {};
+    expect(await getCafeDetail('weg')).toBeUndefined();
+    fake.cafe = { error: { code: '22P02' } };
+    expect(await getCafeDetail('geen-uuid')).toBeUndefined();
+    expect(ratingQueries()).toEqual([]);
+    fake.cafe = { error: { code: '500' } };
+    await expect(getCafeDetail('c')).rejects.toMatchObject({ text: { key: 'errors.cafeLoad' } });
   });
 });

@@ -174,7 +174,6 @@ function computeHotspot(ratings: FeedRating[], groups: GroupWithMemberCount[]): 
     cafe: best.cafe,
     averageScore: best.averageScore,
     ratingCount: best.ratingCount,
-    groupId: topGroup.group.id,
     groupName: topGroup.group.name,
     groupRatingCount: topGroup.count,
   };

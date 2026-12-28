@@ -2,7 +2,7 @@ export type { User } from './User';
 export type { Item } from './Item';
 export type { Profile } from './Profile';
 export type { Beer, NewBeer } from './Beer';
-export type { Cafe, NewCafe } from './Cafe';
+export type { Cafe, CafeDetail, NewCafe } from './Cafe';
 export type { Rating, RatingWithDetails, MyRating, FeedRating, NewRating, NewRatingInput, BeerChoice, CafeChoice, Score } from './Rating';
 export type { PhotoPickResult, PhotoDenial, StoredPhoto } from './Photo';
 export type { CameraAccess } from './Camera';

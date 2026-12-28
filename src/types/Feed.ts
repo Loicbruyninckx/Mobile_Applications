@@ -10,6 +10,8 @@ export interface HomeFeedRating extends FeedRating {
 /** Waarvan de feed de ratings toont: gedeeld met minstens één van deze groepen (Story_022). */
 export interface FeedSource {
   groupIds: string[];
+  /** Alleen ratings bij dit café (Story_021, AC2). */
+  cafeId?: string;
 }
 
 /** De laatste rating van een stuk. `createdAt` is de ruwe tekst uit de database, want een `Date` verliest de microseconden (Story_022, BR-77). */

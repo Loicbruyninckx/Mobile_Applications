@@ -18,6 +18,7 @@
     "showMore": "Show more",
     "showLess": "Show less",
     "loadMore": "Load more",
+    "toHome": "Go to Home",
     "required": "{{label}} (required)",
     "removeItem": "Remove {{label}}",
     "closeMenu": "Close menu",
@@ -35,6 +36,7 @@
   "count": {
     "members": { "one": "{{number}} member", "many": "{{number}} members" },
     "beers": { "one": "{{number}} beer", "many": "{{number}} beers" },
+    "ratings": { "one": "{{number}} rating", "many": "{{number}} ratings" },
     "stars": { "one": "{{number}} star", "many": "{{number}} stars" },
     "weekBeers": { "one": "beer", "many": "beers" },
     "weekStyles": { "one": "new style", "many": "new styles" },
@@ -248,6 +250,13 @@
     "bannerSaved": "The banner has been saved.",
     "bannerRemoved": "The banner has been removed."
   },
+  "cafe": {
+    "header": "Bar",
+    "ratings": "Ratings in your groups",
+    "noneText": "Nobody in your groups has rated a beer here yet.",
+    "notFound": "Bar not found",
+    "notFoundText": "This bar does not exist or was removed."
+  },
   "scan": {
     "title": "Scan QR code",
     "typeCode": "Type the code",
@@ -365,6 +374,7 @@
     "myWeekLoad": "Your weekly overview could not be loaded. Check your internet connection.",
     "ratingsLoad": "Your ratings could not be loaded. Check your internet connection.",
     "feedLoad": "The feed could not be loaded. Check your internet connection.",
+    "cafeLoad": "The bar could not be loaded. Check your internet connection.",
     "offlinePost": "No internet. Your rating was not posted, but everything is still here. Try again when you are back online.",
     "shareFailed": "Your rating has been saved, but sharing it with your groups failed.",
     "beerInvalid": "Adding the beer: one of the fields is not valid.",

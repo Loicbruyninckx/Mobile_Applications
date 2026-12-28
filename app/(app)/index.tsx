@@ -160,7 +160,7 @@ export default function HomeScreen() {
                 hotspot={data.hotspot}
                 onPress={() => {
                   if (data.hotspot !== undefined) {
-                    router.push({ pathname: '/groepen/[id]', params: { id: data.hotspot.groupId } });
+                    router.navigate({ pathname: '/cafe/[id]', params: { id: data.hotspot.cafe.id } });
                   }
                 }}
                 testID="home-hotspot"

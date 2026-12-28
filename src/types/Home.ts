@@ -30,7 +30,6 @@ export interface Hotspot {
   cafe: Cafe;
   averageScore: number;
   ratingCount: number;
-  groupId: string;
   groupName: string;
   groupRatingCount: number;
 }
