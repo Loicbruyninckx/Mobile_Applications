@@ -21,6 +21,55 @@ describe('Elk scherm heeft een kop voor de schermlezer (Story_027, AC5)', () => 
   });
 });
 
+describe('Elke knop is groot genoeg en heeft een rol en een label (Story_027, AC5)', () => {
+  /** Meet alles wat je op het scherm kan aanraken. Een invoerveld telt niet mee, want daar is het hele vak eromheen klikbaar. */
+  const expectAllGood = (screen: string) => {
+    cy.wait(300);
+    cy.get('button:visible, a:visible, [tabindex="0"]:visible').not('input, textarea').should(($items) => {
+      expect($items.length, `knoppen op ${screen}`).to.be.greaterThan(0);
+      const wrong = $items.toArray().filter((item) => {
+        const label = item.getAttribute('aria-label') ?? '';
+        return item.getBoundingClientRect().height < 48 || label === '' || (item.getAttribute('role') ?? '') === '';
+      });
+      expect(wrong.map((item) => `${item.getAttribute('data-testid')} "${item.textContent}" ${item.getBoundingClientRect().height}`), screen).to.deep.equal([]);
+    });
+  };
+
+  it('op login, registreren en privacy', () => {
+    cy.viewport(360, 740);
+    cy.visit('/login');
+    get('login-button').should('be.visible');
+    expectAllGood('login');
+    get('switch-mode-button').click();
+    expectAllGood('registreren');
+    cy.visit('/privacy');
+    get('privacy-screen').should('be.visible');
+    expectAllGood('privacy');
+  });
+
+  it('op alle schermen na het inloggen', () => {
+    stubPhotoBackend();
+    openApp();
+    get('home-week').should('be.visible');
+    expectAllGood('home');
+    get('tab-groepen').click();
+    expectAllGood('groepen');
+    get(`group-card-${ALFA.id}`).click();
+    get('copy-code-button').should('exist');
+    expectAllGood('groep');
+    get('tab-toevoegen').click();
+    expectAllGood('toevoegen');
+    get('tab-mijn-ratings').click();
+    expectAllGood('mijn ratings');
+    get('tab-profiel').click();
+    expectAllGood('profiel');
+    get('settings-button').click();
+    expectAllGood('instellingen');
+    get('settings-intro').click();
+    expectAllGood('uitleg');
+  });
+});
+
 describe('Een groep heeft dezelfde lege staat en fout als de andere detailschermen (Story_027, AC5)', () => {
   const openGroupWith = (answer: object) => {
     stubPhotoBackend();
