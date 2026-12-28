@@ -20,7 +20,7 @@ const DISPLAY_OPTIONS: { value: DisplayMode; label: TranslationKey }[] = [
 
 /** Kiest de weergave en de taal. Een keuze gaat meteen in en blijft op het toestel staan, dus er is geen knop "Opslaan" (Story_014, Story_015). */
 export default function InstellingenScreen() {
-  const goBack = useGoBack('/profiel');
+  const goBack = useGoBack();
   const colors = useColors();
   const { mode, setMode } = useDisplayMode();
   const { language, setLanguage, t } = useLanguage();

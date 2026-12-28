@@ -34,6 +34,7 @@ import { useRatingFeed } from '../../../src/hooks/useRatingFeed';
 import { usePhotoManager } from '../../../src/hooks/usePhotoManager';
 import type { GroupDetail } from '../../../src/types/Group';
 import type { StoredPhoto } from '../../../src/types/Photo';
+import { backToGroups } from '../../../src/utils/backNavigation';
 import { openRating } from '../../../src/utils/openRating';
 
 interface ToastState {
@@ -52,8 +53,7 @@ export default function GroepsdetailScreen() {
  * Alleen de maker ziet de knop om de banner te beheren (Story_017, AC2).
  */
 function Groepsdetail({ id }: { id: string }) {
-  /** Wie een link naar de groep opende, komt op Groepen (Story_002, AC4). */
-  const goBack = useGoBack('/groepen');
+  const goBack = useGoBack(backToGroups);
   const { t } = useLanguage();
   const colors = useColors();
   const isLargeText = useIsLargeText();

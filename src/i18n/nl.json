@@ -137,7 +137,8 @@
     "rateFirst": "Rate je eerste bier",
     "noResultTitle": "Geen resultaten",
     "noResultText": "Niets gevonden voor “{{query}}”.",
-    "photoOf": "Foto van {{beer}}"
+    "photoOf": "Foto van {{beer}}",
+    "rank": "plaats {{rank}} in je top"
   },
   "add": {
     "header": "Nieuwe rating",

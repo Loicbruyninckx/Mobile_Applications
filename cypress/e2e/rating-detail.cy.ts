@@ -74,10 +74,33 @@ const expectOpen = (id: string, beer: string) => {
 const feedButton = (index: number) => get('home-feed').find('[data-testid="feed-card-open"]').eq(index);
 
 describe('Een rating in detail (Story_023)', () => {
+  it('review N73: in Mijn ratings zegt het label van de knop ook de plaats in de top en de datum', () => {
+    stubRatings();
+    openApp();
+    get('tab-mijn-ratings').click();
+    const labels = (texts: string[]) =>
+      get('rating-card-open').should(($buttons) => {
+        const found = $buttons.toArray().map((button) => button.getAttribute('aria-label') ?? '');
+        texts.forEach((text, index) => expect(found[index]).to.contain(text));
+      });
+    labels([nl.ratings.rank.replace('{{rank}}', '1'), nl.ratings.rank.replace('{{rank}}', '2')]);
+    get('ratings-sort-recent').click();
+    // Op datum: de datum in het label is die van de kaart.
+    get('rating-card-open').first().should(($button) => {
+      const date = /\d{1,2} [a-z]{3}/.exec($button.text())?.[0];
+      expect(date, 'datum op de kaart').to.match(/\d/);
+      expect($button.attr('aria-label')).to.contain(date);
+    });
+  });
+
   it('AC1: een tik op een kaart toont de foto groot en alles over de rating', () => {
     stubRatings();
     openApp();
-    feedButton(0).should('have.attr', 'aria-label', 'Open de rating van Vriend voor Duvel, 5 van 5 sterren').and('have.attr', 'role', 'button');
+    // Het label vervangt voor TalkBack alle tekst in de knop, dus ook stijl, café, groep en tijdstip staan erin (review N73).
+    const time = nl.time.hours.replace('{{number}}', '1');
+    feedButton(0)
+      .should('have.attr', 'aria-label', `Open de rating van Vriend voor Duvel, 5 van 5 sterren, Sterk blond, @ De Kroeg, Leuven, ${ALFA.name}, ${time}`)
+      .and('have.attr', 'role', 'button');
     feedButton(0).click();
     expectOpen('vol', 'Duvel');
     get('detail-beer-name').should('have.attr', 'role', 'heading');

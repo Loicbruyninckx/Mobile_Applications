@@ -937,3 +937,41 @@ N63 en N64 zijn gevonden door de code te lezen, ook die van React Native en expo
 ### Uitgevoerde controles
 
 N68 en N69 zijn nagespeeld met een los script buiten de repo, met de geïnstalleerde `TabRouter` (7.6.4) en de echte `mergeRefreshed`. N70 en N71 komen uit de code. Niet gedraaid: unit tests, Cypress, tsc, de webexport en een toestel. De tester draait de tests apart.
+
+## Story_023 en Story_024, en hercontrole van N68 tot N71 (deel 2)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** `git diff cddd763..51188b6`
+- **Advies:** **geslaagd met opmerkingen**. Niets blokkeert deel 3. Los N72 en N73 op vóór het einde
+
+### Hercontrole
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N68 terugknop in een lus | **Opgelost** | Nagespeeld met de echte `TabRouter`: Instellingen, detail na detail, een tabknop tijdens een detail, en topbier, detail, Home, ander topbier. Alles eindigt op Home en verlaat daar de app. `exitApp` staat alleen op Home en alleen zolang Home in beeld is. Er blijft één zeldzaam geval, zie N74 |
+| N69 gat na het joinen | **Opgelost** | Andere groepen geven een nieuwe lijst, en een "Meer laden" dat nog liep telt dan niet |
+| N70 trage post | **Opgelost** | Geen sprong uit een ander scherm. Een ander account ziet de melding niet |
+| N71 test van AC5 | **Opgelost** | De aanvraag van "Meer laden" is nu 1,5 seconde vertraagd, en de test wacht 2 seconden |
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N72 | Belangrijk | **Na het verversen van een groepspagina op web is de lijst met groepen niet meer te bereiken via de app.** De Stack van Groepen kent dan alleen die ene groep. Scenario: ververs `/groepen/<id>`, tik op Home, tik op Groepen (de groep staat er) en tik op de pijl. `canGoBack()` is waar door de tabs, dus je belandt op Home in plaats van op Groepen. Opnieuw proberen geeft hetzelfde. Vóór deze ronde ging de pijl altijd naar Groepen (Story_002, AC4). De bestaande test tikt meteen na het openen op de pijl en ziet dit niet | `app/(app)/groepen/[id].tsx:56`, `src/utils/backNavigation.ts:12` | Zet voor de groep `router.dismissTo('/groepen')` terug, voor de pijl en de Android-knop. Dat blijft binnen de Stack en geeft geen lus. Voeg dit scenario toe aan `safe-area.cy.ts` |
+| N73 | Belangrijk | **TalkBack leest minder voor op de kaarten dan vroeger.** De kop van de kaart is nu één knop, en haar label vervangt alle tekst erin. In de feed vallen stijl, café, groep en tijdstip weg, in Mijn ratings ook de rang en de datum. De groep staat ook niet op het detailscherm. Bij een topper ontbreekt het aantal ratings | `src/components/OpenRatingButton.tsx:28`, `src/components/TopBeerCard.tsx:32` | Geef de zichtbare details mee in het label, bijvoorbeeld de regel met stijl, café en groep, en het tijdstip. Test dat het label het café bevat |
+| N74 | Klein | **Een rechtstreekse link naar Instellingen geeft op Android nog een lus.** Terug opent Profiel met `replace`, maar bij tabs blijft Instellingen dan in de geschiedenis: Profiel, terug, Instellingen, terug, Profiel. De unit test drukt maar één keer op terug en mist dit. Alleen via een link van buiten de app | `src/utils/backNavigation.ts:14`, `tests/unit/backNavigation.test.ts`, test "een link rechtstreeks" | Laat Instellingen zonder vorig scherm naar Home gaan, zoals de andere schermen. Druk in de test door tot de app sluit |
+
+### Nagekeken en in orde
+
+- **Toegang:** het detail filtert niet zelf op groepen, maar RLS geeft alleen eigen of gedeelde ratings. Geen toegang, verwijderd en een ongeldig id geven dezelfde tekst.
+- **Vorige rating of gebruiker:** een ander id is een nieuw scherm, late antwoorden tellen niet, en uitloggen breekt de tabs met hun gegevens af.
+- **Topper en lijst:** dezelfde functie, dezelfde groepen en het begin van Home. Staat Home langer dan een dag open zonder te laden, dan geldt nu min 7 dagen en kan de lijst afwijken. Dat is de gedocumenteerde keuze.
+- **Niet gevonden, fout en offline:** alleen een geldig antwoord zonder rij is "niet gevonden". Een netwerkfout of verlopen sessie geeft "Opnieuw proberen". Wat er stond, blijft staan.
+- **Kaarten:** geen knop in een knop. De reviewtekst is geen knop en geen stop voor de Tab-toets. TalkBack kan hem volgens de code wel als gewone tekst lezen.
+- **Terugkeren:** de lijst blijft bestaan en ververst zonder skelet, dus ook de scrollpositie blijft.
+
+**Uitgevoerd:** een los script buiten de repo met de echte `TabRouter` en `StackRouter`, voor N68, N72 en N74. De rest komt uit de code. Niet gedraaid: unit tests, Cypress, tsc, de webexport en een toestel met TalkBack.

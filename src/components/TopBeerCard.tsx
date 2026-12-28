@@ -25,13 +25,15 @@ export function TopBeerCard({ top, width, onPress, testID }: TopBeerCardProps) {
   const colors = useColors();
   const styles = useStyles();
   const isHighContrast = useIsHighContrast();
-  const details = [top.beer.style, t('home.timesRated', { number: top.ratingCount })].filter((part) => part !== undefined).join(' · ');
+  const details = [top.beer.style, t('home.timesRated', { number: top.ratingCount })].filter((part) => part !== undefined);
+  const openLabel = t('home.topOpen', { beer: top.beer.name, score: formatScore(top.averageScore) });
 
   return (
     <View style={{ width }}>
       <Card
         onPress={onPress}
-        accessibilityLabel={t('home.topOpen', { beer: top.beer.name, score: formatScore(top.averageScore) })}
+        // Het label vervangt voor de schermlezer alle tekst op de kaart, dus ook de stijl en het aantal (review N73).
+        accessibilityLabel={[openLabel, ...details].join(', ')}
         testID={testID}
       >
         <Stack padding="sm" gap="sm">
@@ -49,7 +51,7 @@ export function TopBeerCard({ top, width, onPress, testID }: TopBeerCardProps) {
             <Text weight="bold" font="display" testID={testID !== undefined ? `${testID}-name` : undefined}>
               {top.beer.name}
             </Text>
-            <Text size="sm" color={colors.textSecondary}>{details}</Text>
+            <Text size="sm" color={colors.textSecondary}>{details.join(' · ')}</Text>
           </Stack>
         </Stack>
       </Card>

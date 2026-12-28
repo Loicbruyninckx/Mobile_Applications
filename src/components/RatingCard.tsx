@@ -31,10 +31,10 @@ interface RatingCardProps {
   testID?: string;
 }
 
-function subtitle(rating: RatingWithDetails, showDate: boolean): string {
+function subtitle(rating: RatingWithDetails, showDate: boolean): string[] {
   const cafe = rating.cafe !== undefined ? `${rating.cafe.name}, ${rating.cafe.city}` : undefined;
   const date = showDate ? formatDate(rating.createdAt) : undefined;
-  return [rating.beer.style, cafe, date].filter((part) => part !== undefined).join(' · ');
+  return [rating.beer.style, cafe, date].filter((part) => part !== undefined);
 }
 
 /** Een van je eigen ratings, groot (`hero`) of als rij. Een tik opent haar (Story_023). Bij grote letters staat de score onder de tekst (Story_014, AC7). */
@@ -52,7 +52,7 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, au
       {rating.beer.name}
     </Text>
   );
-  const detailsText = details !== '' && <Text color={colors.textSecondary}>{details}</Text>;
+  const detailsText = details.length > 0 && <Text color={colors.textSecondary}>{details.join(' · ')}</Text>;
   const review = rating.review !== undefined && (
     <ExpandableText text={t('common.quote', { text: rating.review })} color={colors.textSecondary} onPress={onOpen} testID={childID('review')} />
   );
@@ -70,7 +70,8 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, au
 
   const plainScore = <StarDisplay score={rating.score} variant="plain" testID={childID('stars')} />;
 
-  const openButton = { rating, authorName, onPress: onOpen, testID: childID('open') };
+  const rankLabel = rank !== undefined ? t('ratings.rank', { rank }) : undefined;
+  const openButton = { rating, authorName, details: [rankLabel, ...details], onPress: onOpen, testID: childID('open') };
 
   if (variant === 'hero') {
     return (

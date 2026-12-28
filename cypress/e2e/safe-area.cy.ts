@@ -132,6 +132,17 @@ describe('Terug van groepsdetail naar Groepen (Story_002, AC4)', () => {
     cy.waitForHydration();
     goBackToGroepen();
   });
+
+  it('na het verversen van de groep, via Home en terug naar de tab Groepen (review N72)', () => {
+    cy.visit(`/groepen/${ALFA.id}`);
+    cy.waitForHydration();
+    cy.get('[data-testid="group-back"]').should('be.visible');
+    cy.get('[data-testid="tab-index"]').click();
+    cy.location('pathname').should('eq', '/');
+    cy.get('[data-testid="tab-groepen"]').click();
+    cy.location('pathname').should('eq', `/groepen/${ALFA.id}`);
+    goBackToGroepen();
+  });
 });
 
 /**

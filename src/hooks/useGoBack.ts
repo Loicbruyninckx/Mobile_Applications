@@ -1,15 +1,14 @@
 import { useCallback } from 'react';
-import { useFocusEffect, type Href } from 'expo-router';
-import { goBackOr, leaveApp, onAndroidBack } from '../utils/backNavigation';
+import { useFocusEffect } from 'expo-router';
+import { goBackOrHome, leaveApp, onAndroidBack } from '../utils/backNavigation';
 
 /**
  * Geeft de functie voor de terugknop van een scherm. De Android-terugknop doet hetzelfde zolang het scherm in beeld is.
  * Elk scherm met een terugknop gebruikt deze hook, zodat "terug" overal hetzelfde betekent (Story_021 AC5, review N68).
  *
- * @param parent Het scherm dat opent als er geen vorig scherm is.
+ * @param goBack Alleen voor een scherm dat altijd naar dezelfde plaats gaat. Moet stabiel zijn.
  */
-export function useGoBack(parent: Href = '/'): () => void {
-  const goBack = useCallback(() => goBackOr(parent), [parent]);
+export function useGoBack(goBack: () => void = goBackOrHome): () => void {
   useFocusEffect(useCallback(() => onAndroidBack(goBack), [goBack]));
   return goBack;
 }

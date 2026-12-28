@@ -137,7 +137,8 @@
     "rateFirst": "Note ta première bière",
     "noResultTitle": "Aucun résultat",
     "noResultText": "Rien trouvé pour « {{query}} ».",
-    "photoOf": "Photo de {{beer}}"
+    "photoOf": "Photo de {{beer}}",
+    "rank": "place {{rank}} de ton top"
   },
   "add": {
     "header": "Nouvelle note",

@@ -1,6 +1,6 @@
 import { type CommonNavigationAction, CommonActions, TabActions, type TabActionType, type TabNavigationState, TabRouter, type ParamListBase } from '@react-navigation/routers';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { goBackOr, leaveApp, onAndroidBack, TAB_BACK_BEHAVIOR } from '../../src/utils/backNavigation';
+import { backToGroups, goBackOrHome, leaveApp, onAndroidBack, TAB_BACK_BEHAVIOR } from '../../src/utils/backNavigation';
 
 /**
  * De echte `TabRouter` van de app met de echte terugfuncties. Alleen expo-router en react-native zijn nagebootst,
@@ -8,7 +8,7 @@ import { goBackOr, leaveApp, onAndroidBack, TAB_BACK_BEHAVIOR } from '../../src/
  */
 const device = vi.hoisted(() => {
   const listeners: (() => boolean)[] = [];
-  return { listeners, exitApp: vi.fn(), router: { canGoBack: vi.fn(), back: vi.fn(), replace: vi.fn() } };
+  return { listeners, exitApp: vi.fn(), router: { canGoBack: vi.fn(), back: vi.fn(), replace: vi.fn(), dismissTo: vi.fn() } };
 });
 vi.mock('expo-router', () => ({ router: device.router }));
 vi.mock('react-native', () => ({
@@ -23,9 +23,8 @@ vi.mock('react-native', () => ({
 
 const SCREENS = ['index', 'mijn-ratings', 'toevoegen', 'groepen', 'profiel', 'cafe/[id]', 'details/[id]', 'instellingen', 'topbier/[id]'];
 const HOME = 'index';
-/** Schermen met een eigen terugknop, met het scherm dat opent als er geen vorig is. */
-const PARENTS: Partial<Record<string, '/' | '/profiel'>> = { 'cafe/[id]': '/', 'details/[id]': '/', 'topbier/[id]': '/', instellingen: '/profiel' };
-const PATHS: Partial<Record<string, string>> = { '/': HOME, '/profiel': 'profiel' };
+/** Schermen met een eigen terugknop. */
+const WITH_BACK_BUTTON = ['cafe/[id]', 'details/[id]', 'topbier/[id]', 'instellingen'];
 
 /** Zoals expo-router: een ander id in de link is een ander scherm. */
 const getId = ({ params }: { params?: Record<string, unknown> }) => String(params?.id ?? '');
@@ -48,14 +47,13 @@ function openAppOn(name: string, id?: string) {
   /** Wat het scherm in beeld met de Android-knop doet. Zonder eigen functie doet React Navigation het gewone. */
   const focus = () => {
     stopListening?.();
-    const parent = PARENTS[current().name];
     if (current().name === HOME) stopListening = onAndroidBack(leaveApp);
-    else if (parent !== undefined) stopListening = onAndroidBack(() => goBackOr(parent));
+    else if (WITH_BACK_BUTTON.includes(current().name)) stopListening = onAndroidBack(goBackOrHome);
     else stopListening = undefined;
   };
   device.router.canGoBack.mockImplementation(() => state.history.length > 1);
   device.router.back.mockImplementation(() => dispatch(CommonActions.goBack()));
-  device.router.replace.mockImplementation((path: string) => dispatch(TabActions.jumpTo(PATHS[path] ?? path)));
+  device.router.replace.mockImplementation((path: string) => dispatch(TabActions.jumpTo(path === '/' ? HOME : path)));
   focus();
 
   const where = () => {
@@ -113,11 +111,17 @@ describe('De Android-terugknop (review N68)', () => {
     expect([app.back(), app.back(), app.back()]).toEqual(['groepen', HOME, 'weg']);
   });
 
-  it('een link rechtstreeks: terug gaat naar het bovenliggende scherm en daarna niet meer terug naar de link', () => {
-    const settings = openAppOn('instellingen');
-    expect(settings.back()).toBe('profiel');
-    const cafe = openAppOn('cafe/[id]', 'kroeg');
-    expect([cafe.back(), cafe.back()]).toEqual([HOME, 'weg']);
+  it.each(['instellingen', 'cafe/[id]', 'details/[id]', 'topbier/[id]'])('een link naar %s: terug gaat naar Home en daarna weg, zonder lus (review N74)', (name) => {
+    const app = openAppOn(name, 'x');
+    expect([app.back(), app.back()]).toEqual([HOME, 'weg']);
+  });
+
+  it('vanuit een groep gaat terug altijd naar de lijst met groepen, ook als er een vorige tab is (review N72)', () => {
+    device.router.canGoBack.mockReturnValue(true);
+    onAndroidBack(backToGroups);
+    device.listeners[0]();
+    expect(device.router.dismissTo).toHaveBeenCalledWith('/groepen');
+    expect(device.router.back).not.toHaveBeenCalled();
   });
 
   it('is het scherm uit beeld, dan luistert het niet meer', () => {

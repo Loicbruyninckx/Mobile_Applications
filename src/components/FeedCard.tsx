@@ -29,9 +29,9 @@ interface FeedCardProps {
   testID?: string;
 }
 
-function details(rating: FeedRating, groupLabel?: string): string {
+function details(rating: FeedRating, groupLabel?: string): string[] {
   const cafe = rating.cafe !== undefined ? `@ ${rating.cafe.name}, ${rating.cafe.city}` : undefined;
-  return [rating.beer.style, cafe, groupLabel].filter((part) => part !== undefined && part !== '').join(' · ');
+  return [rating.beer.style, cafe, groupLabel].filter((part) => part !== undefined).filter((part) => part !== '');
 }
 
 /** Een rating in de feed, met de profielfoto van de auteur. Een tik opent haar (Story_023). Bij grote letters staat de score onder de tekst (Story_014, AC7). */
@@ -40,6 +40,7 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
   const colors = useColors();
   const isLargeText = useIsLargeText();
   const authorName = rating.authorName ?? t('common.unknown');
+  const timeAgo = formatTimeAgo(rating.createdAt);
   const beerDetails = details(rating, groupLabel);
   const photo = usePhotoFallback(imageUri);
   const id = (suffix: string) => (testID !== undefined ? `${testID}-${suffix}` : undefined);
@@ -48,7 +49,7 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
   const author = (
     <Text color={colors.textSecondary}>
       <Text weight="bold">{isMine ? t('common.you') : authorName}</Text>
-      {` · ${formatTimeAgo(rating.createdAt)}`}
+      {` · ${timeAgo}`}
     </Text>
   );
   const text = (
@@ -56,13 +57,14 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
       <Text size="lg" weight="bold" font="display" testID={id('beer-name')}>
         {rating.beer.name}
       </Text>
-      {beerDetails !== '' && <Text color={colors.textSecondary}>{beerDetails}</Text>}
+      {beerDetails.length > 0 && <Text color={colors.textSecondary}>{beerDetails.join(' · ')}</Text>}
     </>
   );
   const review = rating.review !== undefined && (
     <ExpandableText text={t('common.quote', { text: rating.review })} onPress={onOpen} testID={id('review')} />
   );
 
+  const openButton = { rating, authorName: rating.authorName, details: [...beerDetails, timeAgo], onPress: onOpen, testID: id('open') };
   const score = <StarDisplay score={rating.score} testID={id('stars')} />;
   const location = rating.location !== undefined && (
     <LocationRow location={rating.location} onOpenMap={onOpenMap} testID={id('location')} />
@@ -72,7 +74,7 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
     return (
       <Card testID={testID}>
         <Stack padding="sm" gap="sm">
-          <OpenRatingButton rating={rating} authorName={rating.authorName} onPress={onOpen} testID={id('open')}>
+          <OpenRatingButton {...openButton}>
             <Stack gap="sm">
               <PhotoBox
                 uri={photo.uri}
@@ -104,7 +106,7 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
   return (
     <Card testID={testID}>
       <Stack padding="md" gap="sm">
-        <OpenRatingButton rating={rating} authorName={rating.authorName} onPress={onOpen} testID={id('open')}>
+        <OpenRatingButton {...openButton}>
           <Row gap="md" align="flex-start">
             {avatar}
             <Stack flex={1} gap="none">

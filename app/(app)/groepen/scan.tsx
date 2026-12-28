@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CameraView } from 'expo-camera';
-import { Redirect, router, useFocusEffect } from 'expo-router';
+import { Redirect, useFocusEffect } from 'expo-router';
 import type { Message } from '../../../src/i18n';
 import { toMessage } from '../../../src/i18n/AppError';
 import { useGoBack } from '../../../src/hooks/useGoBack';
@@ -19,6 +19,7 @@ import { useJoinResult } from '../../../src/hooks/useJoinResult';
 import { ScreenHeader } from '../../../src/components/ScreenHeader';
 import { StyledButton } from '../../../src/components/StyledButton';
 import { createThemedStyles, useColors } from '../../../src/hooks/useTheme';
+import { backToGroups } from '../../../src/utils/backNavigation';
 import type { CameraAccess } from '../../../src/types/Camera';
 import type { JoinGroupResult } from '../../../src/types/Group';
 
@@ -31,11 +32,6 @@ type ScanPhase =
   | { kind: 'joining'; code: string }
   | { kind: 'joined'; result: JoinGroupResult }
   | { kind: 'failed'; message: Message };
-
-/** Opent Groepen, waar je de code kan intypen of het resultaat ziet (Story_006, AC3, AC4 en BR-21). Sluiten gebruikt `useGoBack`. */
-function goToGroepen() {
-  router.dismissTo('/groepen');
-}
 
 /** Zegt of dit scherm zichtbaar is. Een scherm onder een andere tab blijft bestaan, dus de camera moet dan zelf uit (AC9). */
 function useIsScreenVisible(): boolean {
@@ -52,7 +48,7 @@ function useIsScreenVisible(): boolean {
 /** Scant de QR-code van een groep en maakt je lid na bevestiging (Story_006, design hoofdstuk 4C). */
 function GroupScanner() {
   const { t } = useLanguage();
-  const goBack = useGoBack('/groepen');
+  const goBack = useGoBack(backToGroups);
   const colors = useColors();
   const styles = useStyles();
   const [access, setAccess] = useState<CameraAccess | undefined>();
@@ -75,7 +71,7 @@ function GroupScanner() {
     useCallback(() => {
       if (phase.kind !== 'joined') return;
       setJoinResult(phase.result);
-      goToGroepen();
+      backToGroups();
     }, [phase, setJoinResult]),
   );
 
@@ -106,7 +102,7 @@ function GroupScanner() {
   };
 
   const typeCodeButton = (variant: 'primary' | 'secondary') => (
-    <StyledButton label={t('scan.typeCode')} variant={variant} onPress={goToGroepen} testID="scan-type-code" />
+    <StyledButton label={t('scan.typeCode')} variant={variant} onPress={goBack} testID="scan-type-code" />
   );
 
   const retryButtons = (

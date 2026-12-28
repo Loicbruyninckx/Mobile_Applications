@@ -73,7 +73,7 @@ describe('Wie ratete deze topper (Story_024)', () => {
     stubDrinks();
     openApp();
     // (5 + 4 + 2) / 3 = 3,7. De vreemde en de te oude rating tellen niet.
-    get('top-beer-1').should('have.attr', 'role', 'button').and('have.attr', 'aria-label', 'Duvel, gemiddeld 3,7 van 5 sterren. Toon wie dit bier ratete');
+    get('top-beer-1').should('have.attr', 'role', 'button').and('have.attr', 'aria-label', `Duvel, gemiddeld 3,7 van 5 sterren. Toon wie dit bier ratete, ${DUVEL.style}, ${nl.home.timesRated.replace('{{number}}', '3')}`);
     get('top-beer-1').should('contain.text', nl.home.timesRated.replace('{{number}}', '3'));
     get('top-beer-1-score').invoke('attr', 'aria-label').then((label) => {
       openDuvel();
