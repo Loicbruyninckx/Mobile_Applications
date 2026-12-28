@@ -1149,3 +1149,39 @@ Met dezelfde vertraging slagen ze nu, en ook drie keer na elkaar zonder (3 keer 
 ### Alleen op een gsm te testen
 
 De Android-terugknop vanaf het café, Instellingen en na het posten (na N68), "Meer tonen" met de grootste letters van Android, de toppers met de vinger, en TalkBack op de pijl, "Meer tonen" en de melding op Home.
+
+## Story_023 en Story_024, en hertest van N69 en N70 (deel 2)
+
+- **Datum:** 28 december 2026, op commit `51188b6` van `feedback-testers`. Alleen specs gewijzigd
+- **Stand:** alle criteria slagen op web, en N69 en N70 zijn opgelost. **Een nieuwe fout: N72.** Op een gsm is niets getest
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 316 van 316 en 112 van 112 |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| Cypress volledig, met 8 nieuwe tests | 396 geslaagd, 0 gefaald, 3 overgeslagen (008), van 399 |
+| `npx expo export -p web` | Niet zelf gedraaid. Development meldt geslaagd |
+
+| Punt | Automatisch | Bewijs |
+| --- | --- | --- |
+| N69 en 022 AC1, BR-77 na het joinen | **Opgelost** | `feeds.cy.ts`: na het joinen van Beta zijn alle 60 ratings te bereiken |
+| N70 trage post | **Opgelost** | `after-post.cy.ts`: geen sprong uit een groep, en geen melding voor een ander account |
+| N68 en 021 AC5, Android-terugknop | Alleen in unit tests | `backNavigation.test.ts` met de echte router. De knop zelf niet |
+| 023 AC1 | Geslaagd | `rating-detail.cy.ts` |
+| 023 AC2 | Geslaagd | `rating-detail.cy.ts`. Nieuw: zonder foto, commentaar of café valt alleen dat deel weg, zonder leeg vak |
+| 023 AC3, BR-80 | Geslaagd | `rating-detail.cy.ts`. Nieuw: een weggevallen verbinding geeft "Opnieuw proberen", en dat lukt daarna |
+| 023 AC4 | Web geslaagd, Android niet | `rating-detail.cy.ts` |
+| 023 AC5 | Geslaagd | Nieuw: ook een laat antwoord van de eerste rating komt niet op het scherm van de tweede |
+| 023 AC6 | Geslaagd | `rating-detail.cy.ts` |
+| 023 BR-79, echte database | Geslaagd | Nieuw, `rating-detail-database.cy.ts`: een buitenstaander en een groepsgenoot krijgen een leeg antwoord voor wat ze niet mogen zien. De auteur opent ook zijn niet gedeelde rating |
+| 024 AC1, AC2, AC4, AC5, BR-81, BR-82 | Geslaagd | `top-beer.cy.ts` |
+| 024 AC3 | Geslaagd | `top-beer.cy.ts`. Nieuw, echte database: een buitenstaander ziet niemand bij het bier, een groepsgenoot wel |
+| DoD-3, DoD-9 | Geslaagd | Beide schermen in alle 9 combinaties van taal en weergave, op 320 en 360 breed, met inhoud, fout en niet gevonden. Nieuw: ook een kale rating, en kaarten van minstens 48 hoog |
+
+### Fout in de app
+
+**N72, nagespeeld op web:** ververs `/groepen/<id>`, tik op Home, dan op Groepen en dan op de pijl. Verwacht: de lijst met groepen (Story_002, AC4). Resultaat: Home. Volgens de review helpt opnieuw proberen niet, dat is hier niet getest. De proef faalt en staat daarom niet in git.
+
+### Alleen op een gsm te testen
+
+De Android-terugknop: vanaf een detail naar de lijst, van detail naar topbier naar Home, en op Home uit de app. TalkBack op de kaarten en toppers (N73).

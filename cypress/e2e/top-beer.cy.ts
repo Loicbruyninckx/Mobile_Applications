@@ -225,6 +225,7 @@ describe('Wie ratete deze topper (Story_024)', () => {
         };
         openApp({ language, displayMode });
         get('top-beer-1').should('have.attr', 'aria-label').and('contain', texts.home.topOpen.split('. ')[1]);
+        get('top-beer-1').invoke('outerHeight').should('be.gte', 48);
         if (displayMode !== 'normal') expectOnlyBlackAndWhite();
         openDuvel();
         cy.contains(new RegExp(`^${texts.topBeer.header}$`)).should('be.visible');

@@ -108,6 +108,31 @@ describe('Een rating in detail (Story_023)', () => {
     ['detail-photo', 'detail-review', 'detail-cafe', 'detail-location', 'detail-beer-info'].forEach((id) => get(id).should('not.exist'));
   });
 
+  (
+    [
+      ['foto', 'detail-photo', { photo_url: undefined }],
+      ['commentaar', 'detail-review', { review: undefined }],
+      ['café', 'detail-cafe', { cafe: undefined, cafe_id: undefined }],
+    ] as const
+  ).forEach(([part, testId, without]) => {
+    it(`AC2: zonder ${part} valt alleen dat deel weg, zonder leeg vak`, () => {
+      stubRatings([{ ...FULL, ...without }]);
+      openApp();
+      feedButton(0).click();
+      expectOpen('vol', 'Duvel');
+      const parts = ['detail-photo', 'detail-author', 'detail-review', 'detail-cafe', 'detail-location'];
+      parts.filter((id) => id !== testId).forEach((id) => get(id).should('exist'));
+      get(testId).should('not.exist');
+      // De ruimte tussen twee delen blijft overal klein: er staat nergens een leeg vak.
+      get('detail-screen').should(($screen) => {
+        const boxes = ['detail-photo', 'detail-beer-name', 'detail-stars', 'detail-author', 'detail-review', 'detail-cafe', 'detail-location']
+          .flatMap((id) => $screen.find(`[data-testid="${id}"]`).toArray())
+          .map((element) => element.getBoundingClientRect());
+        boxes.slice(1).forEach((box, index) => expect(box.top - boxes[index].bottom, `ruimte voor deel ${index + 1}`).to.be.lessThan(60));
+      });
+    });
+  });
+
   it('AC2: een foto die niet laadt, valt ook weg', () => {
     stubRatings();
     cy.intercept('GET', '**/storage/v1/goed/**', { statusCode: 404, body: '' });
@@ -199,6 +224,43 @@ describe('Een rating in detail (Story_023)', () => {
     cy.location('pathname').should('equal', '/');
   });
 
+  it('AC5: een laat antwoord van de vorige rating komt niet op het scherm van de tweede', () => {
+    const backend = stubRatings();
+    openApp();
+    cy.then(() => {
+      backend.detailDelay = 2000;
+    });
+    feedButton(0).click();
+    get('detail-skeleton').should('be.visible');
+    get('detail-back').click();
+    cy.then(() => {
+      backend.detailDelay = 0;
+    });
+    feedButton(1).click();
+    expectOpen('kaal', 'Orval');
+    cy.wait(2500);
+    expectOpen('kaal', 'Orval');
+    get('detail-photo').should('not.exist');
+  });
+
+  it('AC3: zonder internet volgt een melding, en daarna lukt "Opnieuw proberen"', () => {
+    stubRatings();
+    openApp();
+    feedButton(0).should('exist');
+    let isOffline = true;
+    cy.intercept({ method: 'GET', url: /\/ratings\?(.*&)?id=eq\./, middleware: true }, (req) => {
+      if (isOffline) req.destroy();
+    });
+    feedButton(0).click();
+    cy.contains(nl.errors.ratingLoad, { timeout: 20000 }).should('be.visible');
+    get('detail-missing').should('not.exist');
+    cy.then(() => {
+      isOffline = false;
+    });
+    get('detail-retry').click();
+    expectOpen('vol', 'Duvel');
+  });
+
   [
     { situation: 'een rating die weg is of waar je geen toegang toe hebt', id: 'weg', error: undefined },
     { situation: 'een ongeldig id', id: 'geen-uuid', error: { code: '22P02', message: 'invalid input syntax for type uuid' } },
@@ -287,6 +349,17 @@ describe('Een rating in detail (Story_023)', () => {
         get('detail-retry').click();
         get('detail-beer-name').should('contain.text', 'Westmalle');
         get('detail-location').should('contain.text', texts.location.openMap);
+        checkScreen();
+
+        // Zonder foto, commentaar en café, en met kaarten die minstens 48 hoog zijn.
+        cy.then(() => {
+          backend.rows = [BARE];
+        });
+        cy.visit('/');
+        feedButton(0).should('contain.text', texts.common.you).invoke('outerHeight').should('be.gte', 48);
+        cy.waitForHydration();
+        feedButton(0).click();
+        get('detail-author').should('contain.text', texts.common.you);
         checkScreen();
 
         cy.visit('/details/weg');
