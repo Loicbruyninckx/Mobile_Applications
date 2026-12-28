@@ -1,7 +1,7 @@
 # Stories: bierapp-native
 
 - **Datum:** 22 december 2026
-- **Status:** lijst goedgekeurd door Loïc op 22 december 2026. Story_012 tot Story_017 toegevoegd op zijn vraag op 28 december 2026
+- **Status:** lijst goedgekeurd door Loïc op 22 december 2026. Story_012 tot Story_027 toegevoegd op zijn vraag op 28 december 2026
 - **Basis:** `analysis.md`, `.adf/architecture/architecture.md` en ADR001 tot ADR006
 - **Levering:** alles hoort bij opdracht 2, deadline 31 december 2026. Er is geen verdere indeling in releases.
 - **Status per story:** `story-execution-tracker.md`
@@ -27,6 +27,16 @@
 | Story_015 | Deel 3 | De app in het Nederlands, Frans of Engels | Story_012, Story_013, Story_014 |
 | Story_016 | Deel 4 | Een profielfoto toevoegen, vervangen en verwijderen | Story_003, Story_009, Story_014, Story_015 |
 | Story_017 | Deel 4 | Een banner voor je groep | Story_016 |
+| Story_018 | Deel feedback 1 | Lang commentaar inklappen | None |
+| Story_019 | Deel feedback 1 | Na het opslaan naar Home | None |
+| Story_020 | Deel feedback 1 | Zien dat er meer toppers zijn | None |
+| Story_021 | Deel feedback 1 | Info over het café van de hotspot | Story_018, Story_022 |
+| Story_022 | Deel feedback 2 | De feed van al mijn groepen en van één groep | Story_018 |
+| Story_023 | Deel feedback 2 | Een rating in detail | Story_022 |
+| Story_024 | Deel feedback 2 | Wie ratete deze topper | Story_020, Story_023 |
+| Story_025 | Deel feedback 3 | Een rating liken | Story_009, Story_013, Story_023 |
+| Story_026 | Deel feedback 3 | Uitleg bij de eerste keer inloggen | Story_014, Story_025 |
+| Story_027 | Deel feedback 4 | De eisen van de opdracht | Story_018 tot Story_026 |
 
 ## Geldt voor elke story
 
@@ -957,6 +967,299 @@ Als maker van een groep wil ik een banner, zodat de groep meteen herkenbaar is.
 
 ---
 
+## Epic: Feedback van testers
+
+- **Doel:** de app doet wat de testers verwachtten: sneller zien wat vrienden dronken, erop tikken en reageren.
+- **Scope:** lijsten, een detailscherm, een caféscherm, wie een topper ratete, likes, een uitleg en de eisen van de opdracht. Eén databasewijziging: `009_likes.sql`.
+- **Bron:** E5, vraag van Loïc van 28 december 2026
+- **Stories:** Story_018 tot Story_027
+
+Voor deze tien stories geldt ook DoD-7 en DoD-8, en:
+
+- **DoD-9:** alles werkt in de drie talen en de drie weergaven. Foto's blijven in kleur.
+- **DoD-10:** elke story heeft minstens één automatische test. Een test die het oude gedrag vastlegt dat een story bewust vervangt, controleert daarna het nieuwe gedrag even streng.
+- **DoD-11:** geen nieuwe pakketten en geen meldingen.
+
+"Mijn groepen" betekent hier: de groepen waar je nu lid van bent. Een rating hoort daarbij als ze met minstens één van die groepen gedeeld is. Je eigen gedeelde ratings tellen mee.
+
+---
+
+### Story_018: Lang commentaar inklappen
+
+- **Deel:** feedback 1
+- **Layer tags:** Front-End
+- **Afhankelijk van:** None
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik dat lang commentaar ingeklapt is, zodat ik vlot door een lijst scrol.
+
+**Regels**
+
+- BR-69: in elke lijst toont een review hoogstens 3 regels: feed, Mijn ratings, café en topbier.
+- BR-70: de grens is wat op het scherm past, niet een aantal tekens. Ze klopt dus ook op een smal scherm en met grote letters.
+
+**Acceptatiecriteria**
+
+- AC1: Als een review langer is dan 3 regels, dan staan er 3 regels met de knop "Meer tonen".
+- AC2: Een tik toont alles, met de knop "Minder tonen". Die klapt weer in.
+- AC3: Een review van 3 regels of minder heeft geen knop.
+- AC4: Uitklappen geldt voor één kaart en opent het detailscherm niet.
+
+**Buiten scope:** onthouden wat uitgeklapt was.
+
+---
+
+### Story_019: Na het opslaan naar Home
+
+- **Deel:** feedback 1
+- **Layer tags:** Front-End
+- **Afhankelijk van:** None
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik na het posten op Home komen, zodat ik mijn rating meteen zie staan.
+
+**Regels**
+
+- BR-71: is de rating bewaard, dan ga je naar Home en is het formulier leeg. Dat geldt ook als alleen het delen mislukte.
+- BR-72: is de rating niet bewaard, dan blijf je op het formulier en blijft alles staan (BR-23 tot BR-26).
+
+**Acceptatiecriteria**
+
+- AC1: Als de rating bewaard is, dan opent Home met de bevestiging en staat de rating in de feed als ze gedeeld is.
+- AC2: Als alleen het delen mislukt, dan opent Home met de bestaande melding daarover.
+- AC3: Als de gebruiker daarna op Toevoegen tikt, dan is het formulier leeg en staat het bovenaan.
+- AC4: Bij een andere fout, of zonder internet, blijft hij op het formulier met al zijn invoer.
+- AC5: De bevestiging verschijnt één keer en komt niet terug bij een volgend bezoek aan Home.
+
+**Buiten scope:** het delen opnieuw proberen.
+
+---
+
+### Story_020: Zien dat er meer toppers zijn
+
+- **Deel:** feedback 1
+- **Layer tags:** Front-End
+- **Afhankelijk van:** None
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik zien dat er nog toppers volgen, zodat ik er geen mis.
+
+**Regels**
+
+- BR-73: zolang er rechts meer is, staat er een pijl en is de volgende kaart deels zichtbaar.
+
+**Acceptatiecriteria**
+
+- AC1: Als niet alle toppers passen, dan staat er een pijl naar rechts en is een deel van de volgende kaart te zien, op elke schermbreedte.
+- AC2: Een tik op de pijl schuift door naar de volgende kaarten.
+- AC3: Aan het einde, of als alles past, is er geen pijl. Scrolt de gebruiker terug, dan komt ze terug.
+- AC4: Met de vinger scrollen blijft werken.
+
+**Buiten scope:** een pijl naar links, vanzelf doorschuiven.
+
+---
+
+### Story_021: Info over het café van de hotspot
+
+- **Deel:** feedback 1
+- **Layer tags:** Front-End, Back-End
+- **Afhankelijk van:** Story_018, Story_022
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik op de hotspot tikken en info over het café krijgen, zodat ik weet of ik erheen wil.
+
+**Regels**
+
+- BR-74: het caféscherm toont alleen ratings uit mijn groepen.
+- BR-75: het gemiddelde en het aantal gaan over al die ratings, niet alleen die van deze week of die al geladen zijn.
+
+**Acceptatiecriteria**
+
+- AC1: Een tik op de hotspot opent het café met naam, stad, gemiddelde en aantal. Niet meer de groep of de QR-code.
+- AC2: Daaronder staan de ratings, de nieuwste eerst, in stukken zoals in Story_022.
+- AC3: Een rating van iemand buiten mijn groepen staat er niet en telt niet mee.
+- AC4: Bestaat het café niet, dan staat er "Café niet gevonden". Bij een andere fout kan de gebruiker opnieuw proberen.
+- AC5: Terug gaat naar het vorige scherm, ook met de Android-knop.
+
+**Buiten scope:** een kaart, openingsuren, een lijst van alle cafés.
+
+---
+
+### Story_022: De feed van al mijn groepen en van één groep
+
+- **Deel:** feedback 2
+- **Layer tags:** Front-End, Back-End
+- **Afhankelijk van:** Story_018
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik op Home alles van mijn groepen zien en in een groep alleen die groep, zodat ik niets mis.
+
+**Regels**
+
+- BR-76: een feed komt per 20 ratings, de nieuwste eerst. "Meer laden" haalt de volgende 20.
+- BR-77: de volgende 20 beginnen na de laatste getoonde rating (tijd en id). Een nieuwe rating zorgt dus niet voor dubbels of gaten.
+- BR-78: een rating die met meer groepen gedeeld is, staat één keer in de feed van Home.
+
+**Acceptatiecriteria**
+
+- AC1: Home toont onder "Alles" de ratings van al mijn groepen. Een filterchip toont de feed van die groep, ook oudere ratings.
+- AC2: Het groepsdetail toont de volledige feed van alleen die groep.
+- AC3: Zijn er meer dan 20, dan staat er "Meer laden". Is alles geladen, dan is de knop weg.
+- AC4: Mislukt "Meer laden", dan blijft de lijst staan met een melding en kan de gebruiker opnieuw proberen.
+- AC5: Wie snel van chip wisselt, ziet nooit ratings van de vorige keuze.
+- AC6: Mijn ratings toont lange lijsten ook per 20. Zoeken, sorteren en het aantal gaan over al je ratings.
+- AC7: Wie een rating opent en teruggaat, vindt de al geladen ratings terug.
+
+**Buiten scope:** vanzelf laden bij het scrollen, nieuwe ratings live tonen.
+
+---
+
+### Story_023: Een rating in detail
+
+- **Deel:** feedback 2
+- **Layer tags:** Front-End, Back-End
+- **Afhankelijk van:** Story_022
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik een rating openen, zodat ik de foto groot zie en alles kan lezen.
+
+**Regels**
+
+- BR-79: je opent alleen een rating die je nu al mag zien. De database dwingt dat al af.
+- BR-80: de app zegt niet of een rating verwijderd is of dat je geen toegang hebt.
+
+**Acceptatiecriteria**
+
+- AC1: Een tik op een rating in een lijst opent haar met grote foto, bier, score, volledig commentaar, café, auteur en datum. Een gedeelde locatie staat er ook.
+- AC2: Zonder foto, commentaar of café valt dat deel weg, zonder leeg vak.
+- AC3: Is de rating weg of heb je geen toegang, dan staat er "Rating niet gevonden". Zonder internet volgt een melding met "Opnieuw proberen".
+- AC4: Terug gaat naar waar je vandaan kwam, ook met de Android-knop. Wie de link rechtstreeks opende, gaat naar Home.
+- AC5: Wie na elkaar twee ratings opent, ziet nooit even de vorige.
+- AC6: Wie uitgelogd is, komt op login.
+
+**Buiten scope:** een rating wijzigen of verwijderen, zoomen op de foto.
+
+---
+
+### Story_024: Wie ratete deze topper
+
+- **Deel:** feedback 2
+- **Layer tags:** Front-End, Back-End
+- **Afhankelijk van:** Story_020, Story_023
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik op een topper tikken, zodat ik zie wie dat bier ratete en met welke score.
+
+**Regels**
+
+- BR-81: de lijst telt precies de ratings waarmee de topper berekend is: 7 dagen, alleen uit mijn groepen.
+- BR-82: ratete iemand het bier twee keer, dan staan beide ratings er.
+
+**Acceptatiecriteria**
+
+- AC1: Een tik op een topper toont het bier met zijn gemiddelde en aantal, en per rating wie en welke score.
+- AC2: Aantal en gemiddelde zijn gelijk aan die op de kaart, tenzij er intussen een rating bijkwam of verdween.
+- AC3: Een rating van buiten mijn groepen of van langer dan 7 dagen geleden staat er niet.
+- AC4: Een tik op een rating opent het detailscherm. Terug gaat eerst naar deze lijst en dan naar Home.
+- AC5: Laden, leeg en fout werken zoals op het caféscherm.
+
+**Buiten scope:** alle ratings van een bier, buiten deze week.
+
+---
+
+### Story_025: Een rating liken
+
+- **Deel:** feedback 3
+- **Layer tags:** Front-End, Back-End, Database, Security
+- **Afhankelijk van:** Story_009, Story_013, Story_023
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik een rating liken, zodat mijn vriend weet dat ik ze goed vind.
+
+**Regels**
+
+- BR-83: één like per persoon per rating. De database dwingt dat af.
+- BR-84: likes zien, plaatsen en weghalen kan alleen bij een rating die je mag zien, en alleen in je eigen naam. De database dwingt dat af.
+- BR-85: likes verdwijnen mee met de rating of met het account van wie likete.
+- BR-86: wie een like gaf maar niet in jouw groepen zit, heet "Onbekend" en telt mee.
+- BR-87: zijn de likes niet beschikbaar, bijvoorbeeld omdat `009_likes.sql` nog niet uitgevoerd is, dan toont de app geen hartjes en werkt al de rest.
+
+**Acceptatiecriteria**
+
+- AC1: In elke feed en op het detailscherm staat een hartje met het aantal. Een tik vult het hartje en telt één bij, ook na herladen. Nog een tik haalt de like weg.
+- AC2: Snel na elkaar tikken geeft nooit twee likes of een verkeerd aantal.
+- AC3: Mislukt het bewaren, dan springt het hartje terug en volgt een melding.
+- AC4: Een tik op het aantal toont wie likete. Staat het aantal op 0, dan is er niets om op te tikken.
+- AC5: Een buitenstaander kan geen likes zien of plaatsen, en niemand kan liken in de naam van een ander, ook niet rechtstreeks in de database.
+- AC6: Zonder de migratie zijn er geen hartjes en geen foutmelding. De migratie kan twee keer uitgevoerd worden.
+- AC7: De privacytekst noemt likes en wie ze ziet, met een nieuwe versiedatum. De uitleg bij "Account verwijderen" noemt ze ook.
+
+**Buiten scope:** meldingen bij een like, andere reacties, likes op Mijn ratings (wel via het detailscherm).
+
+---
+
+### Story_026: Uitleg bij de eerste keer inloggen
+
+- **Deel:** feedback 3
+- **Layer tags:** Front-End, Back-End
+- **Afhankelijk van:** Story_014, Story_025
+- **Regressie:** ja
+
+**Beschrijving**
+Als nieuwe gebruiker wil ik een korte uitleg, zodat ik weet wat de app doet en wat de symbolen betekenen.
+
+**Regels**
+
+- BR-88: de uitleg komt vanzelf één keer per account, ook bij bestaande accounts. Dat ze gezien is, staat in de metadata van het account bij Supabase Auth. Er is geen migratie nodig.
+- BR-89: de uitleg houdt niemand tegen. Weet de app niet of ze al gezien is, bijvoorbeeld zonder internet, dan toont ze niets.
+
+**Acceptatiecriteria**
+
+- AC1: Wie voor het eerst inlogt, ziet de uitleg over de app en de symbolen.
+- AC2: "Overslaan", "Aan de slag" en de Android-terugknop gaan naar Home. Daarna komt de uitleg niet meer vanzelf, ook niet op een ander toestel.
+- AC3: Mislukt het bewaren, dan gaat de gebruiker toch naar Home. De uitleg komt bij een volgende start terug, niet eerder.
+- AC4: Via Instellingen opent hij de uitleg opnieuw. Terug gaat dan naar Instellingen.
+- AC5: De uitleg noemt alleen wat er echt in de app zit.
+- AC6: De privacytekst zegt dat we bewaren dat je de uitleg zag.
+
+**Buiten scope:** filmpjes, tips op andere schermen.
+
+---
+
+### Story_027: De eisen van de opdracht
+
+- **Deel:** feedback 4
+- **Layer tags:** Front-End
+- **Afhankelijk van:** Story_018 tot Story_026
+- **Regressie:** ja
+
+**Beschrijving**
+Als lector wil ik de app kunnen starten en elke eis kunnen nakijken, zodat ik ze kan beoordelen.
+
+**Regels**
+
+- BR-90: ontbreekt een link of wachtwoord, dan staat er `[INVULLEN]`. Er staan geen geheime sleutels in git.
+
+**Acceptatiecriteria**
+
+- AC1: De README klopt met de app: wat het is, installeren, starten, testaccount, functies en tests uitvoeren.
+- AC2: De README beschrijft camera en foto, locatie en instellingen (taal en weergave), telkens met stappen om ze te testen.
+- AC3: `.adf` en de agents voor stories, bouwen en testen staan in git en worden niet genegeerd.
+- AC4: Vanuit Instellingen kan de gebruiker weergave en taal wijzigen, en ook zijn naam en profielfoto.
+- AC5: De nieuwe schermen hebben dezelfde kop, terugknop, kaarten, laadstaat, lege staat en foutmelding als de bestaande.
+
+**Buiten scope:** publiceren, een nieuwe build, SQL uitvoeren.
+
+---
+
 ## Traceerbaarheid
 
 | Requirement | Regels en alternatieven | Story |
@@ -976,8 +1279,13 @@ Als maker van een groep wil ik een banner, zodat de groep meteen herkenbaar is.
 | E2 Instellingen en weergave | BR-48 tot BR-53 | Story_014 |
 | E3 Taal | BR-54 tot BR-59 | Story_015 |
 | E4 Profielfoto en groepsbanner | BR-60 tot BR-68, ADR006 | Story_016, Story_017 |
+| E5 Feedback: lijsten en Home | BR-69 tot BR-73 | Story_018, Story_019, Story_020 |
+| E5 Feedback: café, feeds, detail en topper | BR-74 tot BR-82 | Story_021, Story_022, Story_023, Story_024 |
+| E5 Feedback: likes | BR-83 tot BR-87 | Story_025 |
+| E5 Feedback: uitleg | BR-88, BR-89 | Story_026 |
+| E5 Feedback: eisen van de opdracht | BR-90 | Story_027 |
 
-E1 tot E4 en BR-41 tot BR-68 komen uit de opdrachten van Loïc van 28 december 2026. Ze staan niet in `analysis.md`.
+E1 tot E5 en BR-41 tot BR-90 komen uit de opdrachten van Loïc van 28 december 2026. Ze staan niet in `analysis.md`.
 
 ## Beslissingen en open vragen
 
@@ -993,3 +1301,7 @@ E1 tot E4 en BR-41 tot BR-68 komen uit de opdrachten van Loïc van 28 december 2
 | B4 | Beslist door Loïc op 28 december 2026 | De app komt in drie talen. Dit gaat voor op "alle teksten in het Nederlands" in `CLAUDE.md` |
 | B5 | Beslist door Loïc op 28 december 2026 | Geen aparte datum van akkoord en geen migratie (BR-42) |
 | B6 | Keuze van story-writer op 28 december 2026 | Weergave en taal worden per toestel bewaard, niet per account. Wie hetzelfde toestel gebruikt, krijgt dezelfde keuze |
+| B7 | Keuze van story-writer op 28 december 2026 | Story_023 vervangt Story_011 AC1 (`/details/<id>` ging naar Home) en Story_021 vervangt de bestemming in Story_011 AC3 (de hotspot opende de groep). Story_011 zelf blijft staan zoals ze was |
+| B8 | Keuze van story-writer op 28 december 2026 | Het caféscherm telt alle ratings uit je groepen, de hotspotkaart alleen die van deze week in één groep. De aantallen kunnen dus verschillen |
+| B9 | Keuze van story-writer op 28 december 2026 | Je mag je eigen rating liken. Wie uit een groep gaat, laat zijn likes daar staan en kan ze niet meer weghalen, tot hij zijn account verwijdert |
+| B10 | Keuze van story-writer op 28 december 2026 | Ook bestaande accounts zien de uitleg één keer, want de app weet niet wie de symbolen al kent |

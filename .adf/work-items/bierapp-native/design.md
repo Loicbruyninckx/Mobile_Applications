@@ -2,7 +2,7 @@
 
 - **Datum:** 22 december 2026
 - **Status:** goedgekeurd door Loïc op 22 december 2026
-- **Bijgewerkt:** 23 december 2026, gelijkgezet met de gebouwde code na de code review (N25, N33, N34, N36 en N37). 28 december 2026: hoofdstuk 7 toegevoegd voor Story_012 tot Story_015 en hoofdstuk 8 voor Story_016 en Story_017, op vraag van Loïc
+- **Bijgewerkt:** 23 december 2026, gelijkgezet met de gebouwde code na de code review (N25, N33, N34, N36 en N37). 28 december 2026: hoofdstuk 7 toegevoegd voor Story_012 tot Story_015 en hoofdstuk 8 voor Story_016 en Story_017, en hoofdstuk 9 voor Story_018 tot Story_027, op vraag van Loïc
 - **Basis:** `stories.md`, `.adf/architecture/`, `docs/wireframes`, `src/theme/colors.ts` en de bestaande schermen
 - **Ontwerpprincipes:** de 9 uit de cursus (hoofdstuk 3.2), zoals ze in `docs/stappenplan.md` bij stap 10 staan
 
@@ -24,6 +24,16 @@
 | Story_015 | Nederlands, Frans en Engels | Login, registreren, Instellingen, alle schermen |
 | Story_016 | Profielfoto | Profiel, Home, groepsdetail, Privacy |
 | Story_017 | Groepsbanner | Groepsdetail, Groepen, Privacy |
+| Story_018 | Commentaar inklappen | Home, groepsdetail, Mijn ratings, café, topbier |
+| Story_019 | Na het opslaan naar Home | Toevoegen, Home |
+| Story_020 | Pijl bij de toppers | Home |
+| Story_021 | Café van de hotspot | Nieuw scherm Café |
+| Story_022 | Feeds in stukken | Home, groepsdetail, Mijn ratings |
+| Story_023 | Rating in detail | Detailscherm |
+| Story_024 | Wie ratete een topper | Nieuw scherm Topbier |
+| Story_025 | Likes | Alle feeds, detailscherm, Privacy, account verwijderen |
+| Story_026 | Uitleg | Nieuw scherm Uitleg, Instellingen, Privacy |
+| Story_027 | Profiel via Instellingen | Instellingen, Profiel |
 
 **Geen ontwerp nodig:** Story_001 (login bewaren) en Story_011 (code opruimen) veranderen niets aan het uiterlijk. Story_002 (veilige zones) houdt de lay-out gelijk en wordt centraal in `Screen` opgelost.
 
@@ -993,7 +1003,215 @@ Nieuw: `privacy.data.profilePhoto` en `privacy.data.banner` na `privacy.data.pho
 
 ---
 
-## 9. Controle tegen de acceptatiecriteria
+## 9. Feedback van testers
+
+Toegevoegd op 28 december 2026 voor Story_018 tot Story_027. Waar dit hoofdstuk afwijkt van hoofdstuk 2 tot 8, geldt dit hoofdstuk.
+
+### Nieuwe en aangepaste componenten
+
+| Component | Wat | Voor |
+| --- | --- | --- |
+| `src/components/ExpandableText.tsx` (nieuw) | Review van 3 regels met een knop. Bestaat nog niet en komt terug in elke kaart | Story_018 |
+| `src/components/RatingFeed.tsx` (nieuw) | Lijst van `FeedCard` met lege staat, "Meer laden" en fout. Zo werken Home, groep, café en topbier gelijk | Story_021, 022, 024 |
+| `src/components/TopBeerRow.tsx` (nieuw) | De schuifbare rij `TopBeerCard` met pijl. `Row scroll` weet niet of er nog meer is | Story_020 |
+| `src/components/LikeButton.tsx` (nieuw) | Hartje en aantal: twee knoppen naast elkaar | Story_025 |
+| `FeedCard`, `RatingCard` | Een vlak dat het detailscherm opent, `ExpandableText`, en bij `FeedCard` ook `LikeButton` | Story_018, 023, 025 |
+| `TopBeerCard` | `onPress` met label, en een breedte die `TopBeerRow` bepaalt | Story_020, 024 |
+
+### Geldt voor deze stories
+
+**Geen knop in een knop.** De kaart zelf is geen knop. In een `FocusPressable` (testID `<kaart>-open`) zitten foto, auteur, bier, details en score. Daaronder staan los: review, locatie en likes. Een knop in een knop is op web ongeldig en onbereikbaar voor TalkBack. Een tik op de reviewtekst opent ook het detailscherm, maar die tekst is geen extra stop voor de schermlezer of de Tab-toets.
+
+**Nieuwe schermen:** `Screen padding="lg"`, `Stack gap="lg"` en bovenaan `ScreenHeader` met `chevron-back` en `common.back`. De tabbalk blijft staan. Tab Home blijft actief, behalve bij Uitleg (geen tabbalk).
+
+**Terug:** pijl en Android-knop gaan naar het vorige scherm. Is er geen vorig scherm, dan naar Home. Bij tabs vraagt dat `backBehavior="history"`. De bestaande terugknoppen van groep, Instellingen en scanner blijven zoals ze zijn.
+
+**Ander id op hetzelfde scherm:** eerst leegmaken en laden, en bovenaan beginnen. Een laat antwoord van het vorige id telt niet.
+
+| Staat | Café, topbier en detail | Feed op Home en groep |
+| --- | --- | --- |
+| Laden | `CardSkeleton` | `CardSkeleton`, de rest van het scherm staat er al |
+| Leeg | `EmptyState` | `EmptyState` |
+| Niet gevonden | `EmptyState` met knop "Naar Home" | n.v.t. |
+| Fout of offline | `EmptyState` met de fout en `common.retry`. Offline ook de bestaande balk | `ErrorText` met `common.retry` op de plaats van de lijst |
+| Opnieuw laden mislukt | Wat er stond, blijft staan | Wat er stond, blijft staan |
+
+### Story_018: commentaar inklappen
+
+`Text` met hoogstens 3 regels en daaronder een tekstknop van 48 hoog, links uitgelijnd, `accent`, met `chevron-down` of `chevron-up`.
+
+- **Meten:** `onTextLayout` werkt niet op web. Vergelijk de hoogte van de volledige tekst (onzichtbaar, verborgen voor de schermlezer) met die van 3 regels. Meet opnieuw als breedte of lettergrootte verandert.
+- **Toegankelijkheid:** rol `button`, met `accessibilityState.expanded`.
+- testID's: `<kaart>-review` (blijft) en `<kaart>-review-toggle`.
+
+### Story_019: na het opslaan naar Home
+
+**Scherm:** `toevoegen.tsx` en `index.tsx`. De `Toast` (`rating-toast`) verhuist naar Home, met dezelfde teksten, varianten en 3 seconden. Hij wordt één keer doorgegeven via een store in het geheugen, niet via de URL: anders komt hij terug na herladen. Fouten op het formulier blijven waar ze staan.
+
+### Story_020: toppers van de week
+
+- **Pijl:** `BackButton` met `chevron-forward`, 48 groot, rechts over de rand van de rij, halverwege de foto. Het dekkende vlak houdt ze leesbaar op elke foto.
+- **Breedte:** passen alle kaarten op hun gewone breedte (172, bij grote letters 240), dan verandert er niets. Anders worden de kaarten zo breed dat er een aantal volledig past, minstens één, plus 40% van de volgende. Bij grote letters 20%.
+- **Tik:** schuift door met het aantal volledig zichtbare kaarten.
+- **Weg:** aan het einde, met een marge van enkele pixels.
+- testID's: `home-tops-row`, `home-tops-next`. `top-beer-<rang>` blijft.
+
+### Story_021: café
+
+**Scherm:** nieuw, `app/(app)/cafe/[id].tsx`. Bereikbaar via `home-hotspot`. De tekst op de kaart zelf blijft.
+
+1. `ScreenHeader` "Café" (`cafe-back`)
+2. `Card raised`: naam (`Text` xl, rol `header`, `cafe-name`), stad (`cafe-city`), dan `StarDisplay` met het gemiddelde (`cafe-score`) en het aantal (`cafe-count`)
+3. `HomeSection` "Ratings in je groepen" met `RatingFeed` (`cafe-feed`, kaarten `feed-card`)
+
+Zonder ratings vallen score en aantal weg en volgt de lege staat. Niet gevonden: `cafe-missing`. Fout: `cafe-retry`.
+
+### Story_022: feeds
+
+- **Home:** de chips blijven. Een andere chip toont eerst `CardSkeleton` en dan die feed. Vernieuwen door te trekken begint weer bij de eerste 20.
+- **Groepsdetail:** onder de leden komt `HomeSection` "Ratings in deze groep" (`group-feed`). Onderaan, want de feed wordt lang en leden en code moeten vindbaar blijven. Mislukt alleen de feed, dan blijft de rest van de groep staan.
+- **Mijn ratings:** alles wordt geladen, want zoeken en rang gaan over alles. Er worden er 20 getoond. Zoeken of sorteren begint weer bij 20.
+- **"Meer laden":** `StyledButton` secondary onder de lijst, met `Spinner` tijdens het laden. Fout: `ErrorText` erboven, de knop blijft.
+- **Terug van een detail:** de app ververst zoveel ratings als er al stonden, zonder skelet.
+- testID's: `feed-more`, `feed-more-error`, `feed-retry`, `ratings-more`.
+
+### Story_023: rating in detail
+
+**Scherm:** `app/(app)/details/[id].tsx`, nu een doorverwijzing naar Home.
+
+1. `ScreenHeader` "Rating" (`detail-back`)
+2. `PhotoBox` over de volle breedte, 4 op 3 (`detail-photo`). Zonder foto, of als ze niet laadt: weg
+3. Biernaam (`Text` xl, rol `header`, `detail-beer-name`), brouwerij en stijl, `StarDisplay` (`detail-stars`)
+4. `Avatar` md, naam of "Jij", en de datum (`detail-author`)
+5. Volledig commentaar, zonder inklappen (`detail-review`)
+6. Café en stad met `location-outline` (`detail-cafe`), en `LocationRow` als er een locatie is
+7. `LikeButton` (`detail-like`), met daaronder de likers als die open zijn
+
+Niet gevonden: `detail-missing`. Fout: `detail-retry`. Een ongeldig id in de URL is ook "niet gevonden".
+
+### Story_024: wie ratete deze topper
+
+**Scherm:** nieuw, `app/(app)/topbier/[id].tsx`. `TopBeerCard` wordt een knop. Home geeft het begin van de periode mee, zodat lijst en kaart dezelfde ratings tellen. Ontbreekt dat, dan geldt nu min 7 dagen.
+
+1. `ScreenHeader` "Topper van de week" (`topbeer-back`)
+2. `Card raised`: biernaam (`topbeer-name`), stijl, gemiddelde (`topbeer-score`) en aantal (`topbeer-count`)
+3. `HomeSection` "Wie ratete dit bier?" met `FeedCard` (`topbeer-feed`), de nieuwste eerst
+
+Alles in één keer, zonder "Meer laden": het is maar één week. Niet gevonden: `topbeer-missing`. Fout: `topbeer-retry`.
+
+### Story_025: likes
+
+**`LikeButton`:** hartje van 24 in een vlak van 48 op 48, met het aantal ernaast in een eigen vlak van 48 hoog.
+
+| Toestand | Uiterlijk |
+| --- | --- |
+| Niet geliket | `heart-outline` in `textSecondary` |
+| Geliket | `heart` in `accent`. Vol of leeg maakt het verschil, niet alleen de kleur |
+| Aantal 0 | "0" als gewone tekst, geen knop |
+| Bezig | Hartje en aantal veranderen meteen. Tikken tijdens het bewaren doen niets |
+| Mislukt of offline | Springt terug, met `ErrorText` onder de knop (`<id>-error`) |
+| Niet beschikbaar | Geen `LikeButton`, geen melding |
+
+**Wie likete:** het aantal op het detailscherm opent en sluit een `Card` onder de knop, met kop "Leuk gevonden door" en per persoon `Avatar` md en naam. In een feed opent het aantal het detailscherm met die kaart al open. Zo is er geen venster over het scherm nodig. Jezelf heet "Jij" en staat bovenaan. Laden: `Spinner`. Fout: `ErrorText` met `common.retry`.
+
+**Toegankelijkheid:** het label van het hartje zegt wat een tik doet, met bier en auteur, want er staan veel hartjes in een lijst.
+
+testID's: `feed-card-like`, `feed-card-like-count`, `detail-like`, `detail-like-count`, `detail-likers`, `liker-<user-id>`.
+
+### Story_026: uitleg
+
+**Scherm:** nieuw, `app/(app)/uitleg.tsx`, zonder tabbalk. Eén scherm om te scrollen, geen reeks pagina's: korter en eenvoudiger met TalkBack.
+
+1. Eerste keer: rechtsboven `StyledButton` secondary "Overslaan" (`intro-skip`). Via Instellingen: `ScreenHeader` met terugknop (`intro-back`)
+2. Titel (`Text` xl, rol `header`) en één zin
+3. `Card` "Wat kan je doen?" met `BulletList`: `intro.do1` tot `intro.do4`
+4. `Card` "Wat betekenen de symbolen?": per rij `Icon` 24 in `accent` en de uitleg
+5. `StyledButton` primary "Aan de slag" (`intro-done`). Via Instellingen: "Sluiten" (`common.close`)
+
+Icoon per symbool: `star`, `heart`, `add`, `location-outline`, `people-outline`, `settings-outline`.
+
+- **Wanneer:** de app vraagt het account vers op bij Supabase, want een bewaarde login kan verouderd zijn. Tot het antwoord er is, staat Home er gewoon. Bij een fout gebeurt er niets.
+- **Bewaren** gebeurt op de achtergrond, zonder spinner of foutmelding. testID van het scherm: `intro-screen`.
+
+### Story_027: Instellingen en README
+
+**Scherm:** `instellingen.tsx`. Bovenaan een nieuwe `Card` met kop "Profiel" (`tabs.profile`) en twee `MenuRow`: "Wijzig gebruikersnaam" (`settings-username`) en "Foto toevoegen" of "Foto wijzigen" (`settings-photo`). Ze openen Profiel met de juiste kaart al open. Er komt geen tweede formulier. Een later bezoek aan Profiel opent geen kaart. Onderaan een `Card` met `MenuRow` "Uitleg over de app" (`settings-intro`).
+
+De README is tekst en heeft geen ontwerp nodig.
+
+### Ontwerpprincipes
+
+- **Progressive disclosure:** kort in de lijst, alles op het detailscherm.
+- **Feedback:** een hartje reageert meteen, en een pijl of "Meer laden" toont dat er meer is.
+- **Consistentie:** elke lijst gebruikt dezelfde kaart, knop en foutmelding.
+- **Toegankelijkheid:** aparte knoppen met een eigen label, vorm naast kleur.
+
+### Teksten
+
+Bestaande sleutels blijven, zoals `add.saved`, `errors.shareFailed`, `common.retry` en `common.unknown`. `count.*` heeft een vorm `one` en `many`, hier met een schuine streep.
+
+| Sleutel | Nederlands | Frans | Engels |
+| --- | --- | --- | --- |
+| `common.showMore` | Meer tonen | Afficher plus | Show more |
+| `common.showLess` | Minder tonen | Afficher moins | Show less |
+| `common.loadMore` | Meer laden | Charger plus | Load more |
+| `common.toHome` | Naar Home | Vers l'accueil | Go to Home |
+| `home.topNext` | Meer toppers tonen | Afficher plus de favoris | Show more top beers |
+| `home.topOpen` | {{beer}}, gemiddeld {{score}} van 5 sterren. Toon wie dit bier ratete | {{beer}}, {{score}} étoiles sur 5 en moyenne. Voir qui a noté cette bière | {{beer}}, average {{score}} out of 5 stars. Show who rated this beer |
+| `count.ratings` | {{number}} rating / {{number}} ratings | {{number}} note / {{number}} notes | {{number}} rating / {{number}} ratings |
+| `cafe.header` | Café | Café | Bar |
+| `cafe.ratings` | Ratings in je groepen | Notes dans tes groupes | Ratings in your groups |
+| `cafe.noneText` | Niemand in je groepen ratete hier al een bier. | Personne dans tes groupes n'a encore noté de bière ici. | Nobody in your groups has rated a beer here yet. |
+| `cafe.notFound` | Café niet gevonden | Café introuvable | Bar not found |
+| `cafe.notFoundText` | Dit café bestaat niet of is verwijderd. | Ce café n'existe pas ou a été supprimé. | This bar does not exist or was removed. |
+| `group.feed` | Ratings in deze groep | Notes dans ce groupe | Ratings in this group |
+| `group.noFeedText` | Zodra iemand een bier deelt met deze groep, verschijnt het hier. | Dès que quelqu'un partage une bière avec ce groupe, elle apparaît ici. | As soon as someone shares a beer with this group, it appears here. |
+| `detail.header` | Rating | Note | Rating |
+| `detail.open` | Open de rating van {{name}} voor {{beer}}, {{score}} van 5 sterren | Ouvrir la note de {{name}} pour {{beer}}, {{score}} étoiles sur 5 | Open the rating by {{name}} for {{beer}}, {{score}} out of 5 stars |
+| `detail.notFound` | Rating niet gevonden | Note introuvable | Rating not found |
+| `detail.notFoundText` | Deze rating is verwijderd of je hebt er geen toegang toe. | Cette note a été supprimée ou tu n'y as pas accès. | This rating was removed or you do not have access to it. |
+| `topBeer.header` | Topper van de week | Favori de la semaine | Top beer of the week |
+| `topBeer.who` | Wie ratete dit bier? | Qui a noté cette bière ? | Who rated this beer? |
+| `topBeer.period` | De laatste 7 dagen, in je groepen | Les 7 derniers jours, dans tes groupes | The last 7 days, in your groups |
+| `topBeer.noneText` | Er zijn geen ratings meer van de laatste 7 dagen. | Il n'y a plus de notes des 7 derniers jours. | There are no ratings from the last 7 days anymore. |
+| `topBeer.notFound` | Bier niet gevonden | Bière introuvable | Beer not found |
+| `topBeer.notFoundText` | Dit bier bestaat niet of is verwijderd. | Cette bière n'existe pas ou a été supprimée. | This beer does not exist or was removed. |
+| `likes.add` | Like de rating van {{name}} voor {{beer}} | Aimer la note de {{name}} pour {{beer}} | Like the rating by {{name}} for {{beer}} |
+| `likes.remove` | Haal je like weg bij de rating van {{name}} voor {{beer}} | Retirer ton j'aime de la note de {{name}} pour {{beer}} | Remove your like from the rating by {{name}} for {{beer}} |
+| `count.likesShow` | {{number}} like. Toon wie / {{number}} likes. Toon wie | {{number}} j'aime. Voir qui / {{number}} j'aime. Voir qui | {{number}} like. Show who / {{number}} likes. Show who |
+| `likes.title` | Leuk gevonden door | Aimé par | Liked by |
+| `settings.intro` | Uitleg over de app | Présentation de l'app | About the app |
+| `intro.skip` | Overslaan | Passer | Skip |
+| `intro.title` | Welkom bij Bierapp | Bienvenue sur Bierapp | Welcome to Bierapp |
+| `intro.text` | Onthoud welke bieren je lekker vond en zie wat je vrienden drinken. | Retiens les bières que tu as aimées et vois ce que boivent tes amis. | Remember which beers you liked and see what your friends drink. |
+| `intro.doTitle` | Wat kan je doen? | Que peux-tu faire ? | What can you do? |
+| `intro.do1` | Rate een bier, met een foto, een café en je commentaar als je wil. | Note une bière, avec une photo, un café et ton commentaire si tu veux. | Rate a beer, with a photo, a bar and your comment if you like. |
+| `intro.do2` | Maak een groep of word lid met een code van een vriend. | Crée un groupe ou rejoins-en un avec le code d'un ami. | Create a group or join one with a friend's code. |
+| `intro.do3` | Zie op Home wat je groepen dronken. Tik op een rating voor meer. | Vois sur l'accueil ce que tes groupes ont bu. Appuie sur une note pour en savoir plus. | See on Home what your groups drank. Tap a rating for more. |
+| `intro.do4` | Vind al je eigen bieren terug bij je ratings. | Retrouve toutes tes bières dans tes notes. | Find all your own beers under your ratings. |
+| `intro.symbolsTitle` | Wat betekenen de symbolen? | Que signifient les symboles ? | What do the symbols mean? |
+| `intro.star` | Een score van 1 tot 5 sterren | Une note de 1 à 5 étoiles | A score from 1 to 5 stars |
+| `intro.heart` | Een like. Tik op het aantal om te zien wie. | Un j'aime. Appuie sur le nombre pour voir qui. | A like. Tap the number to see who. |
+| `intro.add` | Een nieuwe rating toevoegen | Ajouter une note | Add a new rating |
+| `intro.location` | Een café of een gedeelde locatie | Un café ou une position partagée | A bar or a shared location |
+| `intro.groups` | Je groepen | Tes groupes | Your groups |
+| `intro.settings` | Instellingen, via Profiel: weergave, taal en deze uitleg | Paramètres, via Profil : affichage, langue et cette présentation | Settings, via Profile: display, language and this guide |
+| `intro.done` | Aan de slag | C'est parti | Get started |
+| `errors.cafeLoad` | Het café kon niet geladen worden. Controleer je internetverbinding. | Le café n'a pas pu être chargé. Vérifie ta connexion internet. | The bar could not be loaded. Check your internet connection. |
+| `errors.ratingLoad` | De rating kon niet geladen worden. Controleer je internetverbinding. | La note n'a pas pu être chargée. Vérifie ta connexion internet. | The rating could not be loaded. Check your internet connection. |
+| `errors.topBeerLoad` | Het bier kon niet geladen worden. Controleer je internetverbinding. | La bière n'a pas pu être chargée. Vérifie ta connexion internet. | The beer could not be loaded. Check your internet connection. |
+| `errors.likeSave` | Je like is niet aangepast. Controleer je internet en probeer opnieuw. | Ton j'aime n'a pas été modifié. Vérifie ta connexion internet et réessaie. | Your like was not changed. Check your internet and try again. |
+| `errors.likersLoad` | We konden niet laden wie dit leuk vindt. Controleer je internetverbinding. | Impossible de charger qui aime cette note. Vérifie ta connexion internet. | We could not load who likes this. Check your internet connection. |
+| `delete.goesLikes` | Je likes, en de likes bij je ratings | Tes j'aime, et les j'aime de tes notes | Your likes, and the likes on your ratings |
+| `privacy.data.likes` | Je likes: welke rating je leuk vindt en wanneer je dat aangaf. Je kan een like weer weghalen. | Tes j'aime : quelle note tu aimes et quand tu l'as indiqué. Tu peux retirer un j'aime. | Your likes: which rating you like and when you liked it. You can remove a like. |
+| `privacy.data.intro` | Dat je de uitleg van de app gezien hebt. | Le fait que tu as vu la présentation de l'app. | That you have seen the guide to the app. |
+| `privacy.who.likes` | Wie een rating mag zien, ziet ook hoeveel likes ze heeft en wie ze gaf. Zit die persoon niet in een van je groepen, dan zie je geen naam. | Toute personne qui peut voir une note voit aussi le nombre de j'aime et qui les a donnés. Si cette personne n'est dans aucun de tes groupes, tu ne vois pas son nom. | Anyone who can see a rating also sees how many likes it has and who gave them. If that person is not in any of your groups, you do not see a name. |
+
+**Aangepast:** in `privacy.deleteAll.how` komt na "ratings" ook "likes" (NL "ratings, likes, foto's", FR "tes notes, tes j'aime, tes photos", EN "ratings, likes, photos"). Versiedatum: 29 december 2026, want 28 december is al gebruikt. Development legt elke zin naast de code.
+
+---
+
+## 10. Controle tegen de acceptatiecriteria
 
 Alleen criteria die de gebruiker op het scherm ziet. De rest hoort bij het bouwen en testen.
 
@@ -1015,10 +1233,11 @@ Alleen criteria die de gebruiker op het scherm ziet. De rest hoort bij het bouwe
 | Story_015 | AC1 tot AC4, AC6, AC8, AC9 | Taalkeuze, teksten en bevestigingswoord |
 | Story_016 | AC1, AC3 tot AC7, AC9 | Foto beheren, profielfoto, teksten en privacytekst |
 | Story_017 | AC1, AC2, AC3, AC6 tot AC9 | Foto beheren, groepsbanner, teksten en privacytekst |
+| Story_018 tot Story_027 | Alle zichtbare criteria | Hoofdstuk 9, onder de naam van de story |
 
-## 10. Keuzes en beslissingen
+## 11. Keuzes en beslissingen
 
-De stories laten deze keuzes open. Loïc keurde K1 tot K4 goed op 22 december 2026. K5 tot K20 zijn keuzes van de designer op 28 december 2026, nog na te kijken door Loïc.
+De stories laten deze keuzes open. Loïc keurde K1 tot K4 goed op 22 december 2026. K5 tot K27 zijn keuzes van de designer op 28 december 2026, nog na te kijken door Loïc.
 
 | ID | Keuze | Waarom |
 | --- | --- | --- |
@@ -1042,5 +1261,12 @@ De stories laten deze keuzes open. Loïc keurde K1 tot K4 goed op 22 december 20
 | K18 | De knop kijkt of er een foto bewaard is, niet of ze laadt | Een foto die niet laadt, moet je nog kunnen verwijderen |
 | K19 | De terugknop houdt zijn dekkend vlak, zonder verloop over de foto | Leesbaar op elke foto, in elke weergave |
 | K20 | De privacytekst zegt ook dat een oud bestand kan blijven staan als het verwijderen mislukt | Zo werkt het volgens ADR006 |
+| K21 | De kaart is geen knop, wel een vlak erin. Een tik op de reviewtekst opent het detail dus niet | Knoppen in een knop werken niet met TalkBack en op web |
+| K22 | "Meer laden" is een knop, niet vanzelf bij het scrollen | Eenvoudig, en de gebruiker bepaalt zelf |
+| K23 | De feed van een groep staat onder de leden | Anders zijn leden en code onvindbaar onder een lange lijst |
+| K24 | De likers staan in een kaart op het detailscherm, ook vanuit de feed | Geen extra venster of scherm nodig |
+| K25 | De uitleg is één scherm zonder tabbalk | Korter dan een reeks pagina's, en er zijn duidelijke uitgangen |
+| K26 | Instellingen opent de bestaande kaarten op Profiel | Geen tweede formulier om te onderhouden |
+| K27 | Terug volgt de volgorde van bezoek, ook tussen tabs met de Android-knop | Nodig om van een detail terug te keren naar waar je was |
 
 **Beslist:** OQ-02, het contactadres in de privacyverklaring is loic.bruyninckx@gmail.com (Loïc, 22 december 2026). Dit vervangt het invulveld `[CONTACTADRES]` uit `stories.md` en `taak-6c.md`.
