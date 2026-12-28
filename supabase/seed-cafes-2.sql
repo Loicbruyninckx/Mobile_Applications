@@ -1,4 +1,4 @@
--- Belgische cafés voor de Bierapp, deel 2 van 2: 5717 van de 11447 cafés (Knokke-Heist tot Антверпен).
+-- Belgische cafés voor de Bierapp, deel 2 van 2: 5715 van de 11445 cafés (Knokke-Heist tot Zwevegem, en onderaan enkele losse cafés).
 -- Voer beide delen uit. De volgorde maakt niet uit.
 --
 -- Bron: Overture Maps Foundation (overturemaps.org), thema Places, versie 2026-12-16.0.
@@ -298,7 +298,22 @@ from (values
   ('Zutendaal', array['''t Kostershuys', 'De Keu-Velaer', 'De Sjètterèi', 'Dorpsgenot', 'El Caravaño', 'Lindehof', 'Run Rudolph Run']),
   ('Zwalm', array['''t Spaans Hof', 'Cafe De Kraai', 'Cafe De Vliegende Hollander', 'Café De Wachtzaal', 'Café De Weegbrug', 'Café The Pub', 'Café Ysebaert', 'De Casino', 'De patrijs', 'De Stoasie', 'De Valk', 'Klein Zwitserland', 'KOER', 'Muziekcafe De Giraf', 'ThePub Zwalm']),
   ('Zwevegem', array['''t Damberd', 'A Szoba', 'Bar Elektriek', 'Bij Julo', 'Boldershof', 'Cafe '' au casino ''zwevegem', 'Cafe De Voerman Moen', 'Café Belvère', 'Café Den Beer X Jeugdhuis De Harp', 'Café Légumes', 'Café T Leeuwke', 'Centrum', 'De Canard', 'De Krote', 'De Stokerie', 'De Waterhoek', 'De Zon', 'Drewiezz', 'Driwiski', 'Hoeve Ten Rooden Duifhuize', 'Jeugdhuis De Harp', 'Koebar', 'LuckyLIANO', 'Mama''s café', 'Maurice', 'Nieuwenhuyse', 'Panorama', 'Pop-Up Banhout', 'sebaszwevegem', 'St. Pietershof', 'Stef''s Placetennis Zwevegem', 'Thoekske', 'Trekteurke', 'Vadebar']),
-  ('Антверпен', array['''t Forum', '''t Pleintje', 'Agua 2.0', 'Aux Portes De La Gaume', 'Cafe Svelta', 'Café Century', 'Café De Paris', 'Café/Restaurant De Zwaan', 'Den Arend', 'Den Ekster', 'Den Engel', 'Falco', 'Jupiler Sports Bar', 'La Rose Noire', 'Le Bar a Vin la Hulpe', 'Le St Martin', 'The Bull', 'Wrangler''s Café'])
+  -- Bij deze cafés ontbrak de stad in de bron. De gemeente is bepaald met hun coördinaten.
+  ('Antwerpen', array['''t Forum', 'Agua 2.0']),
+  ('Beveren-Kruibeke-Zwijndrecht', array['Cafe Svelta']),
+  ('Bilzen-Hoeselt', array['The Bull']),
+  ('Boechout', array['Falco']),
+  ('Etalle', array['Aux Portes De La Gaume']),
+  ('Geraardsbergen', array['Café De Paris']),
+  ('Heist-op-den-Berg', array['Wrangler''s Café']),
+  ('Heuvelland', array['Den Ekster']),
+  ('La Hulpe', array['Le Bar a Vin la Hulpe']),
+  ('Sint-Katelijne-Waver', array['''t Pleintje']),
+  ('Steenokkerzeel', array['Jupiler Sports Bar']),
+  ('Tongeren-Borgloon', array['Café Century']),
+  ('Villers-la-Ville', array['Le St Martin']),
+  ('Vorselaar', array['Den Engel']),
+  ('Zulte', array['Café/Restaurant De Zwaan'])
 ) as steden (city, names)
 cross join lateral unnest(steden.names) as nieuw (name)
 where not exists (

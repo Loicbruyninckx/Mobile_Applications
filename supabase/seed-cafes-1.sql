@@ -1,4 +1,4 @@
--- Belgische cafés voor de Bierapp, deel 1 van 2: 5730 van de 11447 cafés (Aalst tot Kluisbergen).
+-- Belgische cafés voor de Bierapp, deel 1 van 2: 5730 van de 11445 cafés (Aalst tot Kluisbergen).
 -- Voer beide delen uit. De volgorde maakt niet uit.
 --
 -- Bron: Overture Maps Foundation (overturemaps.org), thema Places, versie 2026-12-16.0.
