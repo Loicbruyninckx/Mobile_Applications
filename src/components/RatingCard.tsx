@@ -11,6 +11,7 @@ import { Icon } from './primitives/Icon';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
+import { ExpandableText } from './ExpandableText';
 import { LocationRow } from './LocationRow';
 import { PhotoBox } from './PhotoBox';
 import { StarDisplay } from './StarDisplay';
@@ -48,9 +49,7 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, on
   );
   const detailsText = details !== '' && <Text color={colors.textSecondary}>{details}</Text>;
   const review = rating.review !== undefined && (
-    <Text color={colors.textSecondary} testID={childID('review')}>
-      {t('common.quote', { text: rating.review })}
-    </Text>
+    <ExpandableText text={t('common.quote', { text: rating.review })} color={colors.textSecondary} testID={childID('review')} />
   );
 
   const location = rating.location !== undefined && (

@@ -15,6 +15,8 @@
     "somethingWrong": "Er ging iets mis",
     "unknown": "Onbekend",
     "you": "Jij",
+    "showMore": "Meer tonen",
+    "showLess": "Minder tonen",
     "required": "{{label}} (verplicht)",
     "removeItem": "{{label}} verwijderen",
     "closeMenu": "Menu sluiten",

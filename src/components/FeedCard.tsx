@@ -9,6 +9,7 @@ import { Card } from './primitives/Card';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
 import { Text } from './primitives/Text';
+import { ExpandableText } from './ExpandableText';
 import { LocationRow } from './LocationRow';
 import { PhotoBox } from './PhotoBox';
 import { StarDisplay } from './StarDisplay';
@@ -53,7 +54,7 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
         {rating.beer.name}
       </Text>
       {beerDetails !== '' && <Text color={colors.textSecondary}>{beerDetails}</Text>}
-      {rating.review !== undefined && <Text testID={id('review')}>{t('common.quote', { text: rating.review })}</Text>}
+      {rating.review !== undefined && <ExpandableText text={t('common.quote', { text: rating.review })} testID={id('review')} />}
     </>
   );
 
