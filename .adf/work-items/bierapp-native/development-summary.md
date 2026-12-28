@@ -1299,3 +1299,41 @@ De Android-terugknop (vanaf het café, een groep en Instellingen), "Meer tonen" 
 | Cypress, alles | 314 geslaagd, 1 gefaald, 3 overgeslagen omdat 008 ontbreekt |
 
 De ene fout was `group-qr.cy.ts`: het groepsdetail is langer door de feed, dus de code schoof uit beeld. De test scrolt er nu naartoe en slaagt (3 van 3). De volledige suite is daarna niet opnieuw gedraaid.
+
+## Story_023 en Story_024: feedback van testers (deel 2)
+
+Gebouwd op 28 december 2026, na de reviewpunten van deel 1. Geen databasewijziging en geen nieuwe pakketten.
+
+| Punt | Oplossing | Tests |
+| --- | --- | --- |
+| N68 | Elk scherm met een terugknop gebruikt `useGoBack(parent)`. Op Home verlaat de Android-knop de app | `backNavigation.test.ts`, met de echte `TabRouter` |
+| N69 | `useRatingFeed` onthoudt de groepen achter de lijst. Zijn ze anders, dan begint de lijst opnieuw | `feeds.cy.ts`, `feedPages.test.ts` |
+| N70 | Een trage post springt niet meer weg uit een ander scherm. De melding hoort bij wie postte | `after-post.cy.ts` |
+| 023 | Detailscherm `details/[id]`. `OpenRatingButton` is het deel van een kaart dat opent | `rating-detail.cy.ts`, `feedService.test.ts` |
+| 024 | Nieuw scherm `topbier/[id]` met `topBeerService`. `TopBeerCard` is een knop | `top-beer.cy.ts`, `feedService.test.ts`, `topBeerPeriod.test.ts` |
+
+### Keuzes en aandachtspunten
+
+- **Detail blijft in de tabs, zonder extra Stack.** Een ander id krijgt een nieuw scherm, en terug gaat telkens naar de lijst. De unit tests bewijzen dat, ook voor Home, topbier, detail en twee keer terug.
+- **De tests van N68** gebruiken de echte router en de echte terugfuncties. Alleen expo-router en het toestel zijn nagebootst. De knop zelf test je op een gsm.
+- **Terug vanaf een groep** gaat naar het vorige scherm. Meestal is dat Groepen, en na een rechtstreekse link altijd.
+- **De reviewtekst staat nu onder de kop van de kaart**, over de volle breedte. Zo staat er geen knop in een knop. Een tik erop opent ook het detail, maar is geen extra stop voor de schermlezer.
+- **Topper en lijst** gebruiken dezelfde functie (`readRatingsSince`) en hetzelfde begin, dat Home in de link meegeeft. Wijkt dat meer dan een dag af, zoals in een oude link, dan gelden de laatste 7 dagen.
+- **`DetailStatus` en `useDetail`** zijn gedeeld: niet gevonden, fout en skelet zijn op elk detailscherm gelijk.
+- **Bij een detail blijft de tab Home actief**, ook als je vanuit een groep of Mijn ratings kwam.
+
+### Aangepaste tests
+
+- **`cleanup.cy.ts`:** `/details/1` toont nu "Rating niet gevonden" in plaats van door te sturen. Uitgelogd blijft het login.
+- **`ratingToastStore.test.ts`:** de meldingen hebben nu een gebruiker. **`translations.test.ts`:** "Rating" is ook Engels.
+
+### Controle
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 316 van 316 en 112 van 112 geslaagd |
+| Cypress, alles | 388 geslaagd, 0 gefaald, 3 overgeslagen omdat 008 ontbreekt |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+
+Nog te testen op toestel: de Android-terugknop vanaf elk scherm, en TalkBack op de kaarten.

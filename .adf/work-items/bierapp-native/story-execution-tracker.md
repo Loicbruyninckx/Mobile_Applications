@@ -26,8 +26,8 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 | 20 | Story_020 | Zien dat er meer toppers zijn | Feedback van testers | Doing | Deel feedback 1 |
 | 21 | Story_022 | De feed van al mijn groepen en van één groep | Feedback van testers | Doing | Deel feedback 2 |
 | 22 | Story_021 | Info over het café van de hotspot | Feedback van testers | Doing | Deel feedback 1 |
-| 23 | Story_023 | Een rating in detail | Feedback van testers | ToDo | Deel feedback 2 |
-| 24 | Story_024 | Wie ratete deze topper | Feedback van testers | ToDo | Deel feedback 2 |
+| 23 | Story_023 | Een rating in detail | Feedback van testers | Doing | Deel feedback 2 |
+| 24 | Story_024 | Wie ratete deze topper | Feedback van testers | Doing | Deel feedback 2 |
 | 25 | Story_025 | Een rating liken | Feedback van testers | ToDo | Deel feedback 3 |
 | 26 | Story_026 | Uitleg bij de eerste keer inloggen | Feedback van testers | ToDo | Deel feedback 3 |
 | 27 | Story_027 | De eisen van de opdracht | Feedback van testers | ToDo | Deel feedback 4 |
@@ -58,3 +58,4 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Story_013: na Story_016 en Story_017 opnieuw vergeleken met de code. De zinnen over de banner kloppen pas na 008.
 - Story_018 tot Story_027: toegevoegd op 28 december 2026 op vraag van Loïc, branch `feedback-testers`. Story_022 komt vóór Story_021, want het caféscherm gebruikt dezelfde lijst. Story_025 brengt `009_likes.sql` mee, die Loïc zelf uitvoert. Story_013 wordt opnieuw nagekeken na Story_025 en Story_026.
 - Story_018 tot Story_022: gebouwd op 28 december 2026, nog na te kijken door `adf-code-reviewer` en te testen op toestel (Android-terugknop, grote letters, TalkBack). Geen databasewijziging. Zie `development-summary.md`.
+- Story_023 en Story_024: gebouwd op 28 december 2026, met de reviewpunten N68 tot N70. Nog na te kijken door `adf-code-reviewer` en te testen op toestel (Android-terugknop, TalkBack). Geen databasewijziging.
