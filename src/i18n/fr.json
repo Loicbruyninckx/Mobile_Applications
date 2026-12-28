@@ -116,6 +116,7 @@
     "topTitle": "Le top de la semaine",
     "topAside": "dans tes groupes",
     "topNext": "Afficher plus de favoris",
+    "topOpen": "{{beer}}, {{score}} étoiles sur 5 en moyenne. Voir qui a noté cette bière",
     "noTopTitle": "Pas encore de top cette semaine",
     "noTopText": "Une bière apparaît ici dès qu'elle a été notée au moins 2 fois. Et si on allait boire un verre ?",
     "timesRated": "{{number}} notes",
@@ -263,6 +264,14 @@
     "notFound": "Note introuvable",
     "notFoundText": "Cette note a été supprimée ou tu n'y as pas accès."
   },
+  "topBeer": {
+    "header": "Favori de la semaine",
+    "who": "Qui a noté cette bière ?",
+    "period": "Les 7 derniers jours, dans tes groupes",
+    "noneText": "Il n'y a plus de notes des 7 derniers jours.",
+    "notFound": "Bière introuvable",
+    "notFoundText": "Cette bière n'existe pas ou a été supprimée."
+  },
   "scan": {
     "title": "Scanner un code QR",
     "typeCode": "Taper le code",
@@ -382,6 +391,7 @@
     "feedLoad": "Les notes de tes groupes n'ont pas pu être chargées. Vérifie ta connexion internet.",
     "cafeLoad": "Le café n'a pas pu être chargé. Vérifie ta connexion internet.",
     "ratingLoad": "La note n'a pas pu être chargée. Vérifie ta connexion internet.",
+    "topBeerLoad": "La bière n'a pas pu être chargée. Vérifie ta connexion internet.",
     "offlinePost": "Pas d'internet. Ta note n'est pas publiée, mais tout est encore là. Réessaie quand tu auras à nouveau du réseau.",
     "shareFailed": "Ta note est enregistrée, mais le partage avec tes groupes a échoué.",
     "beerInvalid": "Ajout de la bière : un des champs n'est pas valide.",

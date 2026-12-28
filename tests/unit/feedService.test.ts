@@ -3,6 +3,7 @@ import { FEED_PAGE_SIZE, getGroupFeed, getRatingDetail } from '../../src/service
 import { getGroupDetail } from '../../src/services/groupService';
 import { getCafeDetail } from '../../src/services/cafeService';
 import { getHomeData } from '../../src/services/homeService';
+import { getTopBeerDetail } from '../../src/services/topBeerService';
 import { getMyRatings } from '../../src/services/ratingService';
 import { MAX_ROWS, readAllRows } from '../../src/services/readAllRows';
 
@@ -18,6 +19,7 @@ const fake = vi.hoisted(() => ({
   cafe: {} as { data?: unknown; error?: unknown },
   /** Het antwoord op de vraag naar één rating. */
   rating: {} as { data?: unknown; error?: unknown },
+  beer: {} as { data?: unknown; error?: unknown },
 }));
 
 vi.mock('react-native', () => ({ Platform: { OS: 'android' }, Linking: {} }));
@@ -36,7 +38,7 @@ vi.mock('../../src/services/supabaseClient', () => {
         return query;
       };
     });
-    const one: Record<string, () => unknown> = { cafes: () => fake.cafe, ratings: () => fake.rating };
+    const one: Record<string, () => unknown> = { cafes: () => fake.cafe, ratings: () => fake.rating, beers: () => fake.beer };
     query.maybeSingle = async () => one[table]?.() ?? { data: { id: 'g1', name: 'Alfa', photo_url: 'banner.jpg' } };
     query.single = async () => ({ data: { avatar_url: '' } });
     query.then = (resolve: (answer: unknown) => void) => {
@@ -65,7 +67,7 @@ const row = (id: string, values: object = {}) => ({
 const rows = (count: number, prefix = 'r') => Array.from({ length: count }, (_, index) => row(`${prefix}${String(index).padStart(4, '0')}`));
 const ratingQueries = () => fake.queries.filter(({ table }) => table === 'ratings').map(({ calls }) => calls);
 
-beforeEach(() => Object.assign(fake, { queries: [], answers: [], signs: [], error: undefined, hasSession: true, rating: {}, cafe: { data: { id: 'c', name: 'De Kroeg', city: 'Leuven' } } }));
+beforeEach(() => Object.assign(fake, { queries: [], answers: [], signs: [], error: undefined, hasSession: true, rating: {}, beer: { data: { id: 'b', name: 'Bier' } }, cafe: { data: { id: 'c', name: 'De Kroeg', city: 'Leuven' } } }));
 
 describe('Een stuk van de feed (Story_022)', () => {
   it('BR-76: vraagt 21 rijen, geeft er 20, en maakt alleen voor die 20 een link', async () => {
@@ -187,6 +189,42 @@ describe('Eén rating (Story_023)', () => {
     await expect(getRatingDetail('r1')).rejects.toMatchObject({ text: { key: 'errors.ratingLoad' } });
     Object.assign(fake, { rating: {}, hasSession: false });
     await expect(getRatingDetail('r1')).rejects.toMatchObject({ text: { key: 'errors.ratingLoad' } });
+  });
+});
+
+describe('Wie ratete een topper (Story_024)', () => {
+  const NOW = new Date('2026-12-28T12:00:00Z');
+
+  it('BR-81, AC2: de kaart op Home en de lijst stellen dezelfde vraag, met hetzelfde begin, en komen op hetzelfde uit', async () => {
+    const drinks = [row('r1', { score: 5 }), row('r2', { score: 4 }), row('r3', { score: 2 })];
+    fake.answers = [drinks];
+    const home = await getHomeData({ now: NOW });
+    const [homeQuery] = ratingQueries();
+    fake.queries = [];
+    fake.answers = [drinks];
+    const detail = await getTopBeerDetail('b', new Date(home.weekStart));
+    expect(home.weekStart).toBe('2026-12-21T12:00:00.000Z');
+    expect(ratingQueries()).toEqual([[...homeQuery, ['eq', 'beer_id', 'b']]]);
+    expect(detail?.averageScore).toBe(home.topBeers[0].averageScore);
+    expect(detail?.ratings).toHaveLength(home.topBeers[0].ratingCount);
+  });
+
+  it('AC1, BR-82: elke rating komt met auteur en links, ook twee van dezelfde persoon', async () => {
+    fake.answers = [[row('r1'), row('r2')]];
+    const detail = await getTopBeerDetail('b', NOW);
+    expect(detail?.ratings.map(({ id, authorName, imageUri }) => [id, authorName, imageUri])).toEqual([['r1', 'Vriend', 'link:r1.jpg'], ['r2', 'Vriend', 'link:r2.jpg']]);
+  });
+
+  it('AC5: zonder ratings is er geen gemiddelde, een onbekend of ongeldig id is geen fout, een andere fout wel', async () => {
+    expect(await getTopBeerDetail('b', NOW)).toMatchObject({ beer: { name: 'Bier' }, ratings: [], averageScore: undefined });
+    for (const answer of [{}, { error: { code: '22P02' } }]) {
+      fake.beer = answer;
+      expect(await getTopBeerDetail('weg', NOW)).toBeUndefined();
+    }
+    fake.beer = { error: { code: '500' } };
+    await expect(getTopBeerDetail('b', NOW)).rejects.toMatchObject({ text: { key: 'errors.topBeerLoad' } });
+    Object.assign(fake, { beer: { data: { id: 'b' } }, error: { message: 'x' } });
+    await expect(getTopBeerDetail('b', NOW)).rejects.toMatchObject({ text: { key: 'errors.topBeerLoad' } });
   });
 });
 

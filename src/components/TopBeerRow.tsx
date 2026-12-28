@@ -15,6 +15,8 @@ const PHOTO_INSET = 8;
 
 interface TopBeerRowProps {
   topBeers: TopBeer[];
+  /** Toont wie dit bier ratete (Story_024, AC1). */
+  onOpen: (top: TopBeer) => void;
   testID?: string;
 }
 
@@ -22,7 +24,7 @@ interface TopBeerRowProps {
  * De toppers van de week naast elkaar, met een pijl zolang er rechts meer is (Story_020, BR-73).
  * Bij grote letters zijn de kaarten breder en is er minder van de volgende te zien (Story_014, AC7).
  */
-export function TopBeerRow({ topBeers, testID }: TopBeerRowProps) {
+export function TopBeerRow({ topBeers, onOpen, testID }: TopBeerRowProps) {
   const { t } = useLanguage();
   const isLargeText = useIsLargeText();
   const scroller = useRef<ScrollView>(null);
@@ -54,7 +56,7 @@ export function TopBeerRow({ topBeers, testID }: TopBeerRowProps) {
         testID={testID !== undefined ? `${testID}-row` : undefined}
       >
         {topBeers.map((top) => (
-          <TopBeerCard key={top.beer.id} top={top} width={cardWidth} testID={`top-beer-${top.rank}`} />
+          <TopBeerCard key={top.beer.id} top={top} width={cardWidth} onPress={() => onOpen(top)} testID={`top-beer-${top.rank}`} />
         ))}
       </ScrollView>
       {hasMore && (

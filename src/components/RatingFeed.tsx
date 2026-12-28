@@ -1,13 +1,11 @@
 import { useLanguage } from '../hooks/useLanguage';
 import type { RatingFeedState } from '../hooks/useRatingFeed';
-import { useAuthStore } from '../state/useAuthStore';
-import type { HomeFeedRating } from '../types/Feed';
 import type { Group } from '../types/Group';
 import type { RatingLocation } from '../types/Location';
 import { ErrorText } from './primitives/ErrorText';
 import { Stack } from './primitives/Stack';
 import { CardSkeleton } from './CardSkeleton';
-import { FeedCard } from './FeedCard';
+import { RatingList } from './RatingList';
 import { StyledButton } from './StyledButton';
 
 interface RatingFeedProps {
@@ -22,20 +20,9 @@ interface RatingFeedProps {
   onOpenMap: (location: RatingLocation) => Promise<void>;
 }
 
-/** De groepen waarmee een rating gedeeld is, als dat iets toevoegt. */
-function groupLabel(rating: HomeFeedRating, groups: Group[]): string | undefined {
-  if (groups.length < 2) return undefined;
-  return groups.filter((group) => rating.groupIds.includes(group.id)).map((group) => group.name).join(', ');
-}
-
-/**
- * Een lijst ratings met "Meer laden", een lege staat en een fout (Story_022, AC3 en AC4).
- * De eigen foto komt altijd uit de store, zodat een net gewijzigde foto overal meteen klopt (Story_016, AC1 en AC3).
- */
-export function RatingFeed({ feed, groups = [], empty, onRetry, onLoadMore, onOpenRating, onOpenMap }: RatingFeedProps) {
+/** Een lijst ratings met "Meer laden", een lege staat en een fout (Story_022, AC3 en AC4). */
+export function RatingFeed({ feed, groups, empty, onRetry, onLoadMore, onOpenRating, onOpenMap }: RatingFeedProps) {
   const { t } = useLanguage();
-  const myUserId = useAuthStore((state) => state.user?.id);
-  const myAvatarUri = useAuthStore((state) => state.user?.avatar.uri);
   const { page, error, isLoadingMore, moreError } = feed;
 
   if (page === undefined && error !== undefined) {
@@ -61,19 +48,7 @@ export function RatingFeed({ feed, groups = [], empty, onRetry, onLoadMore, onOp
 
   return (
     <Stack gap="md">
-      {page.ratings.map((rating) => (
-        <FeedCard
-          key={rating.id}
-          rating={rating}
-          imageUri={rating.imageUri}
-          avatarUri={rating.userId === myUserId ? myAvatarUri : rating.authorAvatarUri}
-          groupLabel={groupLabel(rating, groups)}
-          isMine={rating.userId === myUserId}
-          onOpen={() => onOpenRating(rating.id)}
-          onOpenMap={onOpenMap}
-          testID="feed-card"
-        />
-      ))}
+      <RatingList ratings={page.ratings} groups={groups} onOpenRating={onOpenRating} onOpenMap={onOpenMap} />
       {moreError !== undefined && <ErrorText testID="feed-more-error">{t(moreError)}</ErrorText>}
       {page.nextCursor !== undefined && (
         <StyledButton label={t('common.loadMore')} variant="secondary" isLoading={isLoadingMore} onPress={onLoadMore} testID="feed-more" />

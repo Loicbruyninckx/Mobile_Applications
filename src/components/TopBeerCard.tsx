@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useLanguage } from '../hooks/useLanguage';
 import { createThemedStyles, useColors, useIsHighContrast } from '../hooks/useTheme';
 import type { TopBeer } from '../types/Home';
+import { formatScore } from '../utils/formatScore';
 import { Card } from './primitives/Card';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
@@ -13,11 +14,13 @@ interface TopBeerCardProps {
   top: TopBeer;
   /** `TopBeerRow` kiest de breedte, zodat te zien is dat er meer volgt (Story_020). */
   width: number;
+  /** Toont wie dit bier ratete (Story_024, AC1). */
+  onPress: () => void;
   testID?: string;
 }
 
-/** Een topper van de week. */
-export function TopBeerCard({ top, width, testID }: TopBeerCardProps) {
+/** Een topper van de week. Een tik toont wie het bier ratete (Story_024, AC1). */
+export function TopBeerCard({ top, width, onPress, testID }: TopBeerCardProps) {
   const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
@@ -26,7 +29,11 @@ export function TopBeerCard({ top, width, testID }: TopBeerCardProps) {
 
   return (
     <View style={{ width }}>
-      <Card testID={testID}>
+      <Card
+        onPress={onPress}
+        accessibilityLabel={t('home.topOpen', { beer: top.beer.name, score: formatScore(top.averageScore) })}
+        testID={testID}
+      >
         <Stack padding="sm" gap="sm">
           <PhotoBox uri={top.imageUri}>
             <Stack flex={1} justify="space-between">

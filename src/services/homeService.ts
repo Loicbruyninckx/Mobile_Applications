@@ -4,18 +4,18 @@ import { getCurrentUserId } from './authService';
 import { readAvatarPath } from './avatarService';
 import { getMyGroups } from './groupService';
 import { getSignedPhotoUrls } from './photoService';
-import { addPhotoLinks, getFeedPhotoPaths, readFeedRatings } from './feedService';
-import { FEED_RATING_COLUMNS, readNestedRow, readOptionalString, readString, type Row, toFeedRating } from './rowParsers';
+import { addPhotoLinks, getFeedPhotoPaths, readFeedRatings, readRatingsSince } from './feedService';
+import { readNestedRow, readOptionalString, readString, type Row } from './rowParsers';
 import type { Beer } from '../types/Beer';
 import type { Cafe } from '../types/Cafe';
 import type { GroupWithMemberCount } from '../types/Group';
 import type { ActiveFriend, HomeData, Hotspot, TopBeer, WeekStats } from '../types/Home';
 import type { FeedRating } from '../types/Rating';
+import { averageScore } from '../utils/averageScore';
+import { weekStartOf } from '../utils/topBeerPeriod';
 
 const HOUR = 60 * 60 * 1000;
-const DAY = 24 * HOUR;
 const ACTIVE_WINDOW = 3 * HOUR;
-const WEEK_WINDOW = 7 * DAY;
 const MIN_RATINGS = 2;
 const TOP_BEER_COUNT = 5;
 
@@ -23,21 +23,6 @@ interface MyRatingSummary {
   style?: string;
   cafeId?: string;
   createdAt: string;
-}
-
-async function getSharedRatingsSince(groupIds: string[], since: Date): Promise<FeedRating[]> {
-  if (groupIds.length === 0) return [];
-
-  const { data, error } = await supabase
-    .from('ratings')
-    .select(FEED_RATING_COLUMNS)
-    .in('rating_shares.group_id', groupIds)
-    .gte('created_at', since.toISOString())
-    .order('created_at', { ascending: false });
-  if (error) {
-    throw new AppError('errors.weekLoad');
-  }
-  return data.flatMap((row: Row) => toFeedRating(row) ?? []);
 }
 
 async function getMyRatingSummaries(userId: string): Promise<MyRatingSummary[]> {
@@ -63,10 +48,6 @@ type ToUri = (path: string | undefined) => string | undefined;
 
 function isAfter(iso: string, since: Date): boolean {
   return new Date(iso).getTime() >= since.getTime();
-}
-
-function average(ratings: FeedRating[]): number {
-  return ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length;
 }
 
 function groupBy<T>(items: T[], keyOf: (item: T) => string | undefined): Map<string, T[]> {
@@ -130,7 +111,7 @@ function computeTopBeers(ratings: FeedRating[], toUri: ToUri): TopBeer[] {
       return {
         beer,
         name: beer.name,
-        averageScore: average(beerRatings),
+        averageScore: averageScore(beerRatings),
         ratingCount: beerRatings.length,
         photoPath: beerRatings.find((rating) => rating.photoUrl !== undefined)?.photoUrl,
       };
@@ -155,7 +136,7 @@ function computeHotspot(ratings: FeedRating[], groups: GroupWithMemberCount[]): 
     .flatMap((cafeRatings) => {
       const cafe: Cafe | undefined = cafeRatings[0].cafe;
       if (cafe === undefined) return [];
-      return [{ cafe, name: cafe.name, averageScore: average(cafeRatings), ratingCount: cafeRatings.length, cafeRatings }];
+      return [{ cafe, name: cafe.name, averageScore: averageScore(cafeRatings), ratingCount: cafeRatings.length, cafeRatings }];
     })
     .sort(compareRanking)[0];
   if (best === undefined) return undefined;
@@ -202,14 +183,14 @@ interface HomeOptions {
  */
 export async function getHomeData({ groupId, feedCount, now = new Date() }: HomeOptions = {}): Promise<HomeData> {
   const userId = await getCurrentUserId();
-  const weekStart = new Date(now.getTime() - WEEK_WINDOW);
+  const weekStart = weekStartOf(now);
 
   const groups = await getMyGroups();
   const groupIds = groups.map((group) => group.id);
   const feedGroupId = groupIds.find((id) => id === groupId);
 
   const [weekRatings, myRatings, feed, myAvatar] = await Promise.all([
-    getSharedRatingsSince(groupIds, weekStart),
+    readRatingsSince(groupIds, weekStart),
     getMyRatingSummaries(userId),
     readFeedRatings({ groupIds: feedGroupId !== undefined ? [feedGroupId] : groupIds }, { count: feedCount }),
     readMyAvatar(userId),
@@ -223,6 +204,7 @@ export async function getHomeData({ groupId, feedCount, now = new Date() }: Home
     groups,
     activeFriends: findActiveFriends(weekRatings, userId, now, toUri),
     week: computeWeekStats(myRatings, weekStart),
+    weekStart: weekStart.toISOString(),
     topBeers: computeTopBeers(weekRatings, toUri),
     hotspot: computeHotspot(weekRatings, groups),
     feed: addPhotoLinks(feed.ratings, signed),

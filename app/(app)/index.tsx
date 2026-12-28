@@ -157,7 +157,11 @@ export default function HomeScreen() {
                   description={t('home.noTopText')}
                 />
               ) : (
-                <TopBeerRow topBeers={data.topBeers} testID="home-tops" />
+                <TopBeerRow
+                  topBeers={data.topBeers}
+                  onOpen={({ beer }) => router.navigate({ pathname: '/topbier/[id]', params: { id: beer.id, since: data.weekStart } })}
+                  testID="home-tops"
+                />
               )}
             </HomeSection>
 

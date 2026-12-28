@@ -116,6 +116,7 @@
     "topTitle": "Top beers this week",
     "topAside": "in your groups",
     "topNext": "Show more top beers",
+    "topOpen": "{{beer}}, average {{score}} out of 5 stars. Show who rated this beer",
     "noTopTitle": "No top beers yet this week",
     "noTopText": "A beer appears here once it has been rated at least twice. Time for a pint?",
     "timesRated": "{{number}} ratings",
@@ -263,6 +264,14 @@
     "notFound": "Rating not found",
     "notFoundText": "This rating was removed or you do not have access to it."
   },
+  "topBeer": {
+    "header": "Top beer of the week",
+    "who": "Who rated this beer?",
+    "period": "The last 7 days, in your groups",
+    "noneText": "There are no ratings from the last 7 days anymore.",
+    "notFound": "Beer not found",
+    "notFoundText": "This beer does not exist or was removed."
+  },
   "scan": {
     "title": "Scan QR code",
     "typeCode": "Type the code",
@@ -382,6 +391,7 @@
     "feedLoad": "The feed could not be loaded. Check your internet connection.",
     "cafeLoad": "The bar could not be loaded. Check your internet connection.",
     "ratingLoad": "The rating could not be loaded. Check your internet connection.",
+    "topBeerLoad": "The beer could not be loaded. Check your internet connection.",
     "offlinePost": "No internet. Your rating was not posted, but everything is still here. Try again when you are back online.",
     "shareFailed": "Your rating has been saved, but sharing it with your groups failed.",
     "beerInvalid": "Adding the beer: one of the fields is not valid.",

@@ -116,6 +116,7 @@
     "topTitle": "Toppers deze week",
     "topAside": "in je groepen",
     "topNext": "Meer toppers tonen",
+    "topOpen": "{{beer}}, gemiddeld {{score}} van 5 sterren. Toon wie dit bier ratete",
     "noTopTitle": "Nog geen toppers deze week",
     "noTopText": "Een bier komt hier zodra het minstens 2 keer geraten is. Tijd voor een pint?",
     "timesRated": "{{number}}× geraten",
@@ -263,6 +264,14 @@
     "notFound": "Rating niet gevonden",
     "notFoundText": "Deze rating is verwijderd of je hebt er geen toegang toe."
   },
+  "topBeer": {
+    "header": "Topper van de week",
+    "who": "Wie ratete dit bier?",
+    "period": "De laatste 7 dagen, in je groepen",
+    "noneText": "Er zijn geen ratings meer van de laatste 7 dagen.",
+    "notFound": "Bier niet gevonden",
+    "notFoundText": "Dit bier bestaat niet of is verwijderd."
+  },
   "scan": {
     "title": "QR-code scannen",
     "typeCode": "Code intypen",
@@ -382,6 +391,7 @@
     "feedLoad": "De feed kon niet geladen worden. Controleer je internetverbinding.",
     "cafeLoad": "Het café kon niet geladen worden. Controleer je internetverbinding.",
     "ratingLoad": "De rating kon niet geladen worden. Controleer je internetverbinding.",
+    "topBeerLoad": "Het bier kon niet geladen worden. Controleer je internetverbinding.",
     "offlinePost": "Geen internet. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je weer verbinding hebt.",
     "shareFailed": "Je rating is opgeslagen, maar delen met je groepen is mislukt.",
     "beerInvalid": "Bier toevoegen: een van de velden is ongeldig.",

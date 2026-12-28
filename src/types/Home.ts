@@ -1,6 +1,6 @@
 import type { Beer } from './Beer';
 import type { Cafe } from './Cafe';
-import type { GroupWithMemberCount } from './Group';
+import type { Group, GroupWithMemberCount } from './Group';
 import type { StoredPhoto } from './Photo';
 import type { FeedCursor, HomeFeedRating } from './Feed';
 
@@ -26,6 +26,17 @@ export interface TopBeer {
   imageUri?: string;
 }
 
+/** Een topper met de ratings waarmee hij berekend is (Story_024). */
+export interface TopBeerDetail {
+  beer: Beer;
+  /** Je eigen groepen, waar de ratings uit komen. */
+  groups: Group[];
+  /** Ontbreekt zonder ratings. */
+  averageScore?: number;
+  /** Allemaal, de nieuwste eerst. */
+  ratings: HomeFeedRating[];
+}
+
 export interface Hotspot {
   cafe: Cafe;
   averageScore: number;
@@ -40,6 +51,8 @@ export interface HomeData {
   groups: GroupWithMemberCount[];
   activeFriends: ActiveFriend[];
   week: WeekStats;
+  /** Vanaf wanneer de toppers tellen. Het scherm van een topper gebruikt hetzelfde begin (Story_024, BR-81). */
+  weekStart: string;
   topBeers: TopBeer[];
   hotspot?: Hotspot;
   /** Het begin van de feed: van `feedGroupId`, of van alle groepen als die ontbreekt (Story_022, AC1). */

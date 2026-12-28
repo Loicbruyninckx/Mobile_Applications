@@ -1,3 +1,4 @@
+import type { TranslationKey } from '../i18n';
 import { AppError } from '../i18n/AppError';
 import { getCurrentUserId } from './authService';
 import { getSignedPhotoUrls } from './photoService';
@@ -47,6 +48,31 @@ export async function readFeedRatings(
     ratings: rows.flatMap((row) => toFeedRating(row) ?? []),
     nextCursor: hasMore ? { createdAt: readString(last, 'created_at'), id: readString(last, 'id') } : undefined,
   };
+}
+
+/**
+ * Leest alle ratings uit deze groepen sinds een tijdstip, de nieuwste eerst, nog zonder links.
+ * Home berekent er de toppers mee en Story_024 toont ze. Door dezelfde functie tellen ze altijd dezelfde ratings (BR-81).
+ */
+export async function readRatingsSince(
+  groupIds: string[],
+  since: Date,
+  { beerId, errorKey = 'errors.weekLoad' }: { beerId?: string; errorKey?: TranslationKey } = {},
+): Promise<FeedRating[]> {
+  if (groupIds.length === 0) return [];
+
+  let query = supabase
+    .from('ratings')
+    .select(FEED_RATING_COLUMNS)
+    .in('rating_shares.group_id', groupIds)
+    .gte('created_at', since.toISOString())
+    .order('created_at', { ascending: false });
+  if (beerId !== undefined) query = query.eq('beer_id', beerId);
+  const { data, error } = await query;
+  if (error) {
+    throw new AppError(errorKey);
+  }
+  return data.flatMap((row: Row) => toFeedRating(row) ?? []);
 }
 
 /** De paden van alle foto's bij deze ratings: van het bier en van de auteur. */
