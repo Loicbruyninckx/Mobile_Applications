@@ -54,7 +54,7 @@ export function RatingCard({ rating, rank, variant = 'row', showDate = false, au
   );
   const detailsText = details.length > 0 && <Text color={colors.textSecondary}>{details.join(' · ')}</Text>;
   const review = rating.review !== undefined && (
-    <ExpandableText text={t('common.quote', { text: rating.review })} color={colors.textSecondary} onPress={onOpen} testID={childID('review')} />
+    <ExpandableText text={rating.review} color={colors.textSecondary} onPress={onOpen} testID={childID('review')} />
   );
 
   const location = rating.location !== undefined && (

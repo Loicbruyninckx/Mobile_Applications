@@ -19,7 +19,11 @@ Deze punten komen mee in versie 2.0.0.
 - Een review van meer dan 3 regels is ingeklapt, met "Meer tonen" en "Minder tonen".
 - Lange lijsten komen per 20 ratings, met "Meer laden".
 - Na het posten opent Home en is het formulier leeg.
-- Bij de toppers van de week toont een pijl dat er nog meer zijn.
+- Bij de toppers van de week zie je een stuk van de volgende kaart. Zo weet je dat je kan vegen.
+- Kies op Home van hoelang geleden je ratings ziet: altijd, dag, week, maand of jaar. Dit vervangt de keuze per groep.
+- Een knop brengt je terug naar boven in een lange lijst.
+- Rond je review staan geen aanhalingstekens meer.
+- Bij Bier raten staat alleen nog een * bij wat verplicht is.
 - De terugknop gaat naar het vorige scherm.
 - De privacyverklaring noemt nu ook likes en de uitleg.
 - Alle schermen hebben dezelfde koppen en meldingen.

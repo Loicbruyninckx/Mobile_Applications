@@ -175,7 +175,7 @@ describe('Instellingen en weergave (Story_014)', () => {
     get('login-button').click();
     get('login-error').parent().parent().find(icon).should('be.visible');
     openApp();
-    get('feed-filter-all').find(icon).should('exist');
+    get('feed-period-all').find(icon).should('exist');
     get('tab-toevoegen').click();
     get(`group-chip-${ALFA.id}`).find(icon).should('exist');
     get(`group-chip-${ALFA.id}`).click().find(icon).should('not.exist');

@@ -108,7 +108,7 @@ Het account zit in een groep met een paar ratings, zodat de feed meteen gevuld i
 | --- | --- |
 | **Inloggen en registreren** | Inloggen of een account maken, met akkoord voor de privacyverklaring. Je kiest er ook je taal |
 | **Uitleg** | Een korte uitleg van de app en de symbolen. Ze komt één keer per account en je kan ze overslaan |
-| **Home** | Wie nu actief is, je week in cijfers, de toppers en de hotspot van de week. Daaronder de ratings van al je groepen, met een filter per groep |
+| **Home** | Wie nu actief is, je week in cijfers, de toppers en de hotspot van de week. Daaronder de ratings van al je groepen, die je per periode kan kiezen: altijd, dag, week, maand of jaar |
 | **Bier raten** | Een bier zoeken of toevoegen, met een score van 1 tot 5. Een review, café, foto en locatie zijn niet verplicht. Je kiest met welke groepen je deelt. Daarna opent Home en is het formulier leeg |
 | **Rating** | Een tik op een rating toont de grote foto, de volledige review, de score, het café en de likes |
 | **Café** | Een tik op de hotspot toont het café, met het gemiddelde en de ratings van je groepen |

@@ -14,7 +14,6 @@ export function usePullToRefresh(onRefresh: (() => void) | undefined) {
   const fingerY = (event: GestureResponderEvent): number | undefined => event.nativeEvent.touches[0]?.pageY;
 
   const handlers = {
-    scrollEventThrottle: 16,
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
       scrollTop.current = event.nativeEvent.contentOffset.y;
     },

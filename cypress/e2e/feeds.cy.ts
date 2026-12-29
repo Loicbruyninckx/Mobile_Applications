@@ -25,12 +25,22 @@ const toRow = (index: number, groupIds: string[], id = `r${String(500 - index)}`
 const ALFA_ROWS = Array.from({ length: 45 }, (_, index) => toRow(index, index % 3 === 0 ? [ALFA.id, BETA.id] : [ALFA.id]));
 const BETA_ROWS = Array.from({ length: 5 }, (_, index) => toRow(45 + index, [BETA.id]));
 
+const DAY = 24 * 60 * 60 * 1000;
+/** Telkens één rating die net in een kortere periode niet meer past. */
+const [THIS_WEEK, THIS_MONTH, THIS_YEAR, OLDER] = [3, 20, 200, 500].map((days, index) => ({
+  ...toRow(60 + index, [ALFA.id], `oud${days}`),
+  created_at: new Date(Date.now() - days * DAY).toISOString(),
+}));
+const PERIOD_ROWS = [...ALFA_ROWS.slice(0, 5), THIS_WEEK, THIS_MONTH, THIS_YEAR, OLDER];
+
 interface Feeds {
   rows: ReturnType<typeof toRow>[];
   /** Alle vragen naar een feed: het eerste stuk of een volgend. */
   limits: string[];
   /** Wacht zo lang met de feed van Beta. */
   betaDelay: number;
+  /** Wacht zo lang met een feed die een periode heeft. */
+  periodDelay: number;
   /** Wacht zo lang met "Meer laden". */
   moreDelay: number;
   failMore: boolean;
@@ -38,7 +48,7 @@ interface Feeds {
 }
 
 function stubFeeds(rows = [...ALFA_ROWS, ...BETA_ROWS]): Feeds {
-  const feeds: Feeds = { rows, limits: [], betaDelay: 0, moreDelay: 0, failMore: false, failFeed: false };
+  const feeds: Feeds = { rows, limits: [], betaDelay: 0, periodDelay: 0, moreDelay: 0, failMore: false, failFeed: false };
   stubBackend();
   cy.intercept('GET', '**/rest/v1/ratings*', (req) => {
     const isFeed = req.query['rating_shares.group_id'] !== undefined && req.query.limit !== undefined;
@@ -48,7 +58,8 @@ function stubFeeds(rows = [...ALFA_ROWS, ...BETA_ROWS]): Feeds {
       return;
     }
     const isBetaOnly = isFeed && !String(req.query['rating_shares.group_id']).includes(ALFA.id);
-    const firstDelay = isBetaOnly ? feeds.betaDelay : 0;
+    const hasPeriod = isFeed && req.query.created_at !== undefined;
+    const firstDelay = (isBetaOnly ? feeds.betaDelay : 0) + (hasPeriod ? feeds.periodDelay : 0);
     const delay = req.query.or !== undefined ? feeds.moreDelay : firstDelay;
     req.reply({ body: selectRatings(feeds.rows, req.query), delay });
   });
@@ -67,7 +78,7 @@ const expectNames = (rows: ReturnType<typeof toRow>[], section = 'home-feed') =>
 };
 const loadMore = (section = 'home-feed') => get(section).find('[data-testid="feed-more"]').click();
 
-describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
+describe('De feed van al mijn groepen, per periode, en van één groep (Story_022 en Story_029)', () => {
   it('AC1, AC3, BR-76 tot BR-78: Home laadt alles per 20, zonder dubbels, en dan is de knop weg', () => {
     stubFeeds();
     openApp();
@@ -92,41 +103,77 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
     cy.then(() => expectNames(feeds.rows.slice(1, 41)));
   });
 
-  it('AC1: een chip toont de feed van die groep, ook oudere ratings', () => {
-    stubFeeds();
+  it('Story_029: elke periode toont alleen ratings die niet ouder zijn, over al mijn groepen', () => {
+    stubFeeds(PERIOD_ROWS);
     openApp();
-    get(`feed-filter-${BETA.id}`).click();
-    const beta = [...ALFA_ROWS.filter((_, index) => index % 3 === 0), ...BETA_ROWS];
-    expectNames(beta);
-    get('feed-card').first().should('not.contain.text', BETA.name);
+    get('feed-period-all').should('have.attr', 'aria-checked', 'true');
+    expectNames(PERIOD_ROWS);
+    ([['day', 5], ['week', 6], ['month', 7], ['year', 8], ['all', 9]] as const).forEach(([period, count]) => {
+      get(`feed-period-${period}`).click().should('have.attr', 'aria-checked', 'true');
+      cy.get('[data-testid^="feed-period-"][aria-checked="true"]').should('have.length', 1);
+      expectNames(PERIOD_ROWS.slice(0, count));
+    });
+    cy.get('[data-testid^="feed-filter-"]').should('not.exist');
+  });
+
+  it('Story_029: "Meer laden" en terugkeren houden de gekozen periode', () => {
+    stubFeeds([...ALFA_ROWS, THIS_WEEK]);
+    openApp();
+    get('feed-period-day').click();
+    expectNames(ALFA_ROWS.slice(0, 20));
+    loadMore();
+    expectNames(ALFA_ROWS.slice(0, 40));
+    get('tab-profiel').click();
+    get('tab-index').click();
+    get('feed-period-day').should('have.attr', 'aria-checked', 'true');
+    expectNames(ALFA_ROWS.slice(0, 40));
+    loadMore();
+    expectNames(ALFA_ROWS);
     get('feed-more').should('not.exist');
   });
 
-  it('AC5: wie snel van chip wisselt, ziet eerst een skelet en nooit de vorige keuze', () => {
-    const feeds = stubFeeds([...ALFA_ROWS.map((row) => ({ ...row, rating_shares: [{ group_id: ALFA.id }] })), ...BETA_ROWS]);
+  it('Story_029: een periode zonder ratings zegt dat, en niet dat er nog nooit een rating was', () => {
+    stubFeeds([OLDER]);
     openApp();
-    expectNames(ALFA_ROWS.slice(0, 20));
+    expectNames([OLDER]);
+    get('feed-period-week').click();
+    get('home-feed').should('contain.text', nl.home.noPeriodTitle).and('contain.text', nl.home.noPeriodText).and('not.contain.text', nl.ratings.noneTitle);
+  });
+
+  it('AC5: wie snel van periode wisselt, ziet eerst een skelet en nooit de vorige keuze', () => {
+    const rows = [...ALFA_ROWS, THIS_WEEK];
+    const feeds = stubFeeds(rows);
+    openApp();
+    expectNames(rows.slice(0, 20));
     cy.then(() => {
-      feeds.betaDelay = 1500;
+      feeds.periodDelay = 1500;
+      feeds.rows = [...ALFA_ROWS.slice(0, 3), THIS_WEEK];
     });
-    get(`feed-filter-${BETA.id}`).click();
+    get('feed-period-day').click();
     get('feed-skeleton').should('be.visible');
     get('feed-card').should('not.exist');
-    get(`feed-filter-${ALFA.id}`).click();
-    expectNames(ALFA_ROWS.slice(0, 20));
+    get('feed-period-all').click();
+    expectNames([...ALFA_ROWS.slice(0, 3), THIS_WEEK]);
     cy.wait(2000);
-    expectNames(ALFA_ROWS.slice(0, 20));
+    expectNames([...ALFA_ROWS.slice(0, 3), THIS_WEEK]);
 
     // Ook "Meer laden" van de vorige keuze komt er niet meer bij, al is het antwoord later dan de tik (review N71).
     cy.then(() => {
-      feeds.betaDelay = 0;
+      feeds.periodDelay = 0;
       feeds.moreDelay = 1500;
+      feeds.rows = rows;
     });
+    get('tab-profiel').click();
+    get('tab-index').click();
+    expectNames(rows.slice(0, 20));
     loadMore();
-    get(`feed-filter-${BETA.id}`).click();
-    expectNames(BETA_ROWS);
+    cy.then(() => {
+      feeds.rows = [...ALFA_ROWS.slice(0, 3), THIS_WEEK];
+    });
+    get('feed-period-day').click();
+    expectNames(ALFA_ROWS.slice(0, 3));
     cy.wait(2000);
-    expectNames(BETA_ROWS);
+    expectNames(ALFA_ROWS.slice(0, 3));
   });
 
   it('AC4: mislukt "Meer laden", dan blijft de lijst staan en kan je opnieuw proberen', () => {
@@ -144,14 +191,14 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
     expectNames(ALFA_ROWS.slice(0, 40));
   });
 
-  it('mislukt de feed van een chip, dan staat er een fout met een knop om opnieuw te proberen', () => {
+  it('mislukt de feed van een periode, dan staat er een fout met een knop om opnieuw te proberen', () => {
     const feeds = stubFeeds();
     openApp();
     get('feed-card').should('exist');
     cy.then(() => {
       feeds.failFeed = true;
     });
-    get(`feed-filter-${ALFA.id}`).click();
+    get('feed-period-week').click();
     get('feed-error').should('contain.text', nl.errors.feedLoad);
     get('home-week').should('exist');
     cy.then(() => {
@@ -159,6 +206,33 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
     });
     get('feed-retry').click();
     expectNames(ALFA_ROWS.slice(0, 20));
+  });
+
+  it('Story_029: een knop brengt je terug naar boven, op Home, in een groep en bij Ratings', () => {
+    stubFeeds();
+    openApp();
+    const expectScrollTop = (screen: () => Cypress.Chainable<JQuery<HTMLElement>>) => {
+      screen().scrollTo(0, 200);
+      get('scroll-top').should('not.exist');
+      screen().scrollTo(0, 1500);
+      get('scroll-top').should('be.visible').and('have.attr', 'aria-label', nl.common.toTop);
+      expectGoodButtons(['scroll-top']);
+      get('scroll-top').click();
+      screen().should(($screen) => expect($screen[0].scrollTop).to.equal(0));
+      get('scroll-top').should('not.exist');
+    };
+    /** Het vak dat scrolt rond een element. */
+    const scrollerOf = (testId: string) => () =>
+      get(testId).first().parents().filter((_, parent) => getComputedStyle(parent).overflowY === 'auto' && parent.scrollHeight > parent.clientHeight + 1).first();
+    get('feed-card').should('have.length', 20);
+    expectScrollTop(() => get('home-screen'));
+    get('tab-groepen').click();
+    get(`group-card-${ALFA.id}`).click();
+    get('group-feed').find('[data-testid="feed-card"]').should('have.length', 20);
+    expectScrollTop(scrollerOf('group-members-button'));
+    get('tab-mijn-ratings').click();
+    get('rating-card').should('have.length', 20);
+    expectScrollTop(scrollerOf('ratings-search'));
   });
 
   it('AC7: wie weggaat en terugkomt, vindt alles terug op dezelfde plaats, ook met een nieuwe rating', () => {
@@ -310,7 +384,7 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
         const beer = { id: 'lang', name: 'Westmalle Trappist Tripel Oude Geuze Extra', created_at: CREATED };
         const feeds = stubFeeds(ALFA_ROWS.map((row) => ({ ...row, beer, rating_shares: [{ group_id: ALFA.id }, { group_id: BETA.id }] })));
         openApp({ language, displayMode });
-        ['feed-filter-all', `feed-filter-${ALFA.id}`].forEach((id) => {
+        ['all', 'day', 'week', 'month', 'year'].map((period) => `feed-period-${period}`).forEach((id) => {
           get(id).should('have.attr', 'role', 'checkbox').and('have.attr', 'aria-label').and('match', /\S/);
           get(id).invoke('outerHeight').should('be.gte', 48);
         });
@@ -325,7 +399,7 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
         cy.then(() => {
           feeds.failFeed = true;
         });
-        get(`feed-filter-${BETA.id}`).click();
+        get('feed-period-week').click();
         get('feed-error').should('contain.text', texts.errors.feedLoad);
         get('feed-retry').should('have.text', texts.common.retry);
         expectGoodButtons(['feed-retry']);

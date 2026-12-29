@@ -137,6 +137,16 @@ describe('Bier en café toevoegen', () => {
     get('tab-toevoegen').click();
   });
 
+  it('Story_029: een sterretje staat alleen bij wat verplicht is, en nergens staat nog "(optioneel)"', () => {
+    cy.contains('Velden met * zijn verplicht.').should('exist');
+    [/^Welk bier\? \*$/, /^Jouw score \*$/, /^Foto$/].forEach((label) => cy.contains(label).should('exist'));
+    get('review-input').should('have.attr', 'placeholder', 'Hoe smaakt hij?');
+    get('beer-search').type('Onbekend');
+    get('beer-add').click();
+    [/^Naam \*$/, /^Brouwerij$/, /^Stijl$/].forEach((label) => cy.contains(label).should('exist'));
+    cy.contains('optioneel').should('not.exist');
+  });
+
   it('een nieuw bier en een nieuw café worden pas bij het posten bewaard, en hangen aan de rating', () => {
     get('beer-search').type('Nieuwbier');
     get('beer-add').click();
@@ -374,16 +384,16 @@ describe('Home', () => {
     get('home-week-ratings').should('have.text', '3');
   });
 
-  it('de filter toont alleen de ratings van die groep', () => {
+  it('een periode toont alleen de ratings van die tijd', () => {
     stubRatings([
       { id: '1', beer: 'Alfabier', score: 5, hoursAgo: 1, groupId: 'groep-a' },
-      { id: '2', beer: 'Betabier', score: 4, hoursAgo: 2, groupId: 'groep-b' },
+      { id: '2', beer: 'Betabier', score: 4, hoursAgo: 48, groupId: 'groep-b' },
     ]);
     openApp();
     get('feed-card').should('have.length', 2);
-    get('feed-filter-groep-b').click();
-    get('feed-card').should('have.length', 1).and('contain.text', 'Betabier');
-    get('feed-filter-all').click();
+    get('feed-period-day').click();
+    get('feed-card').should('have.length', 1).and('contain.text', 'Alfabier');
+    get('feed-period-all').click();
     get('feed-card').should('have.length', 2);
   });
 

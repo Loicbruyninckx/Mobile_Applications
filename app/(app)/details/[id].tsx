@@ -98,7 +98,7 @@ function RatingInfo({ rating, showLikers }: { rating: HomeFeedRating; showLikers
           <Text color={colors.textSecondary}>{formatDate(rating.createdAt)}</Text>
         </Stack>
       </Row>
-      {rating.review !== undefined && <Text testID="detail-review">{t('common.quote', { text: rating.review })}</Text>}
+      {rating.review !== undefined && <Text testID="detail-review">{rating.review}</Text>}
       {rating.cafe !== undefined && (
         <Row gap="sm">
           <Icon name="location-outline" size={20} color={colors.textSecondary} />

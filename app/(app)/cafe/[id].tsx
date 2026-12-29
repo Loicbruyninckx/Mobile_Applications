@@ -95,7 +95,7 @@ function CafeInfo({ id }: { id: string }) {
   };
 
   return (
-    <Screen padding="lg" testID="cafe-screen">
+    <Screen padding="lg" showScrollTop testID="cafe-screen">
       <Stack gap="lg">
         <ScreenHeader title={t('cafe.header')} onButtonPress={goBack} buttonLabel={t('common.back')} buttonIcon="chevron-back" testID="cafe-back" />
         {detail !== undefined ? (

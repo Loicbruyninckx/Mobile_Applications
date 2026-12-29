@@ -2,7 +2,7 @@ export const TOP_BEER_GAP = 16;
 
 interface TopBeerLayout {
   cardWidth: number;
-  /** Hoeveel kaarten volledig passen. Met zoveel schuift een tik op de pijl door. */
+  /** Hoeveel kaarten volledig passen. */
   visibleCount: number;
 }
 

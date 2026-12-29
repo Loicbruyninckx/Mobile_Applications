@@ -12,6 +12,8 @@ export interface FeedSource {
   groupIds: string[];
   /** Alleen ratings bij dit café (Story_021, AC2). */
   cafeId?: string;
+  /** Alleen ratings vanaf dit tijdstip (Story_029). */
+  since?: Date;
 }
 
 /** De laatste rating van een stuk. `createdAt` is de ruwe tekst uit de database, want een `Date` verliest de microseconden (Story_022, BR-77). */

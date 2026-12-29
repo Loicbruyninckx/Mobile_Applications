@@ -1,8 +1,13 @@
-import { ScrollView, View, StyleSheet, RefreshControl } from 'react-native';
+import { useRef, useState } from 'react';
+import { ScrollView, View, StyleSheet, RefreshControl, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { createThemedStyles, useColors, useIsHighContrast } from '../../hooks/useTheme';
 import { usePullToRefresh } from '../../hooks/usePullToRefresh';
+import { ScrollTopButton } from './ScrollTopButton';
 import { Spinner } from './Spinner';
+
+/** Zo ver naar beneden, in pixels, verschijnt de knop om terug naar boven te gaan. */
+const SCROLL_TOP_FROM = 400;
 
 interface ScreenProps {
   children: React.ReactNode;
@@ -10,6 +15,8 @@ interface ScreenProps {
   scrollable?: boolean;
   /** Zet dit aan op schermen zonder tabbalk. De tabbalk houdt de ruimte onderaan anders zelf vrij. */
   safeAreaBottom?: boolean;
+  /** Toont een knop om terug naar boven te gaan, zodra je ver genoeg naar beneden bent. Voor schermen met een lange lijst (Story_029). */
+  showScrollTop?: boolean;
   onRefresh?: () => void;
   refreshing?: boolean;
   testID?: string;
@@ -29,6 +36,7 @@ export function Screen({
   padding = 'md',
   scrollable = true,
   safeAreaBottom = false,
+  showScrollTop = false,
   onRefresh,
   refreshing = false,
   testID,
@@ -38,6 +46,9 @@ export function Screen({
   const isHighContrast = useIsHighContrast();
   const pull = usePullToRefresh(onRefresh);
   const insets = useSafeAreaInsets();
+  // React verplicht `null` als beginwaarde van een ref naar een element.
+  const scroller = useRef<ScrollView>(null);
+  const [isFarDown, setIsFarDown] = useState(false);
   const safeArea = { paddingTop: insets.top, paddingBottom: safeAreaBottom ? insets.bottom : 0 };
 
   if (!scrollable) {
@@ -50,11 +61,17 @@ export function Screen({
     );
   }
 
+  const handleScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+    if (pull.enabled) pull.handlers.onScroll(event);
+    if (showScrollTop) setIsFarDown(event.nativeEvent.contentOffset.y > SCROLL_TOP_FROM);
+  };
+
   const webIndicatorHeight = refreshing ? 48 : pull.pullDistance;
 
   return (
     <View style={[styles.container, safeArea]}>
       <ScrollView
+        ref={scroller}
         style={styles.scroll}
         contentContainerStyle={[styles.content, styles[padding]]}
         testID={testID}
@@ -72,6 +89,8 @@ export function Screen({
           ) : undefined
         }
         {...(pull.enabled ? pull.handlers : {})}
+        onScroll={handleScroll}
+        scrollEventThrottle={16}
       >
         {pull.enabled && webIndicatorHeight > 0 && (
           <View style={[styles.indicator, { height: webIndicatorHeight }]}>
@@ -80,6 +99,7 @@ export function Screen({
         )}
         {children}
       </ScrollView>
+      {isFarDown && <ScrollTopButton onPress={() => scroller.current?.scrollTo({ y: 0, animated: true })} />}
     </View>
   );
 }

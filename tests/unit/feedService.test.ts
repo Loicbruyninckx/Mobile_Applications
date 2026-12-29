@@ -121,18 +121,25 @@ describe('Een stuk van de feed (Story_022)', () => {
 });
 
 describe('Home en Mijn ratings (Story_022)', () => {
-  it('AC1, AC7: Home vraagt de feed van de gekozen groep, met zoveel ratings als er al stonden, en één keer links', async () => {
-    const home = await getHomeData({ groupId: 'g2', feedCount: 40 });
-    expect(home.feedGroupId).toBe('g2');
+  it('AC1, AC7: Home vraagt de feed van al je groepen, met zoveel ratings als er al stonden, en één keer links', async () => {
+    await getHomeData({ feedCount: 40 });
     expect(ratingQueries()).toHaveLength(3);
-    expect(ratingQueries().flat()).toContainEqual(['in', 'rating_shares.group_id', ['g2']]);
-    expect(ratingQueries().flat()).toContainEqual(['limit', 41]);
+    expect(ratingQueries().flat().filter(([name]) => name === 'in')).toEqual(Array(2).fill(['in', 'rating_shares.group_id', ['g1', 'g2']]));
+    const feedQuery = ratingQueries().find((calls) => calls.some(([name]) => name === 'limit'));
+    expect(feedQuery).toContainEqual(['limit', 41]);
+    expect(feedQuery?.some(([name]) => name === 'gte'), 'zonder periode is er geen grens').toBe(false);
     expect(fake.signs.length).toBeLessThanOrEqual(1);
   });
 
-  it('een groep waar je geen lid meer van bent, geeft de feed van al je groepen', async () => {
-    expect((await getHomeData({ groupId: 'weg' })).feedGroupId).toBeUndefined();
-    expect(ratingQueries().flat().filter(([name]) => name === 'in')).toEqual(Array(2).fill(['in', 'rating_shares.group_id', ['g1', 'g2']]));
+  it('Story_029: een periode geldt voor de feed van Home en voor elk volgend stuk', async () => {
+    const since = new Date('2026-12-28T12:00:00Z');
+    const limit = ['gte', 'created_at', since.toISOString()];
+    await getHomeData({ feedSince: since });
+    expect(ratingQueries().find((calls) => calls.some(([name]) => name === 'limit'))).toContainEqual(limit);
+    fake.queries = [];
+    await getGroupFeed({ groupIds: ['g1'], since }, { after: { createdAt: MICROSECONDS, id: 'r1' } });
+    expect(ratingQueries()[0]).toContainEqual(limit);
+    expect(ratingQueries()[0].some(([name]) => name === 'or')).toBe(true);
   });
 
   it('AC2: het groepsdetail haalt de feed van alleen die groep mee op, met alle links in één keer', async () => {

@@ -64,7 +64,7 @@ export function FeedCard({ rating, imageUri, avatarUri, groupLabel, isMine = fal
     </>
   );
   const review = rating.review !== undefined && (
-    <ExpandableText text={t('common.quote', { text: rating.review })} onPress={onOpen} testID={id('review')} />
+    <ExpandableText text={rating.review} onPress={onOpen} testID={id('review')} />
   );
 
   const openButton = { rating, authorName: rating.authorName, details: [...beerDetails, timeAgo], onPress: onOpen, testID: id('open') };

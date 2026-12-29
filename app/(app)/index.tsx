@@ -30,16 +30,15 @@ import { HotspotCard } from '../../src/components/HotspotCard';
 import { formatDayPart } from '../../src/utils/formatDate';
 import type { FeedSource } from '../../src/types/Feed';
 import type { HomeData } from '../../src/types/Home';
+import { FEED_PERIODS, feedPeriodStart, type FeedPeriod } from '../../src/utils/feedPeriod';
 import { openRating } from '../../src/utils/openRating';
 
-type GroupFilter = 'all' | string;
-
-/** De groepen achter de feed van een filterchip. */
-function toSource(home: HomeData, choice: GroupFilter): FeedSource {
-  return { groupIds: choice === 'all' ? home.groups.map((group) => group.id) : [choice] };
+/** De groepen en de periode achter de feed. */
+function toSource(home: HomeData, period: FeedPeriod): FeedSource {
+  return { groupIds: home.groups.map((group) => group.id), since: feedPeriodStart(period, new Date()) };
 }
 
-/** Home: wat vrienden deze week dronken en de feed van alle groepen, of van één groep via een filterchip (Story_022, AC1). */
+/** Home: wat vrienden deze week dronken en de feed van al je groepen, van altijd of van een kortere periode (Story_022 en Story_029). */
 export default function HomeScreen() {
   const { t } = useLanguage();
   const myName = useAuthStore((state) => state.user?.username);
@@ -55,73 +54,66 @@ export default function HomeScreen() {
 
   const feed = useRatingFeed();
   const { reset, show, fail, getCount, clearError, loadMore } = feed;
-  const [filter, setFilter] = useState<GroupFilter>('all');
+  const [period, setPeriod] = useState<FeedPeriod>('all');
   /** Dezelfde keuze, voor antwoorden die later binnenkomen. */
-  const latestFilter = useRef<GroupFilter>('all');
+  const latestPeriod = useRef<FeedPeriod>('all');
 
-  /** Kiest een filter en maakt de feed leeg, zodat er nooit ratings van de vorige keuze staan (Story_022, AC5). */
-  const selectFilter = useCallback((next: GroupFilter) => {
-    if (next === latestFilter.current) return;
-    latestFilter.current = next;
-    setFilter(next);
-    reset();
-  }, [reset]);
-
-  // Dit staat vóór het laden hieronder: na het posten laadt Home zo meteen de feed van alle groepen (Story_019, AC1).
-  const toast = useRatingToast(useCallback(() => selectFilter('all'), [selectFilter]));
+  const toast = useRatingToast();
 
   /** Laadt alles opnieuw. Bij trekken begint de feed weer bij het eerste stuk, anders blijft staan wat er al geladen was (Story_022, AC7). */
   const load = useCallback((isPull: boolean) => {
     const id = ++requestId.current;
-    const requested = latestFilter.current;
+    const requested = latestPeriod.current;
     setError(undefined);
     if (isPull) setRefreshing(true);
 
     const finishAvatarLoad = startAvatarLoad();
     getHomeData({
-      groupId: requested === 'all' ? undefined : requested,
+      feedSince: feedPeriodStart(requested, new Date()),
       feedCount: isPull ? FEED_PAGE_SIZE : Math.max(FEED_PAGE_SIZE, getCount()),
     })
       .then((result) => {
         if (id !== requestId.current) return;
         if (result.myAvatar !== undefined) finishAvatarLoad(result.myAvatar);
         setData(result);
-        // Koos de gebruiker intussen een andere chip, dan hoort deze feed er niet meer bij.
-        if (requested !== latestFilter.current) return;
-        selectFilter(result.feedGroupId ?? 'all');
-        const { groupIds } = toSource(result, latestFilter.current);
+        // Koos de gebruiker intussen een andere periode, dan hoort deze feed er niet meer bij.
+        if (requested !== latestPeriod.current) return;
+        const { groupIds } = toSource(result, requested);
         show({ ratings: result.feed, nextCursor: result.feedCursor }, groupIds, { keepRest: !isPull });
       })
       .catch((e: unknown) => {
         if (id !== requestId.current) return;
         setError(toMessage(e, 'errors.loadFailed'));
-        if (requested === latestFilter.current) fail(e);
+        if (requested === latestPeriod.current) fail(e);
       })
       .finally(() => {
         if (id === requestId.current) setRefreshing(false);
       });
-  }, [startAvatarLoad, getCount, selectFilter, show, fail]);
+  }, [startAvatarLoad, getCount, show, fail]);
 
   useLoadOnFocus(useCallback(() => load(false), [load]));
   const refresh = useCallback(() => load(true), [load]);
 
-  /** Laadt het eerste stuk van de gekozen feed, na een andere chip of na een fout. */
+  /** Laadt het eerste stuk van de gekozen feed, na een andere periode of na een fout. */
   const loadFeed = (home: HomeData) => {
-    const requested = latestFilter.current;
+    const requested = latestPeriod.current;
     clearError();
     const source = toSource(home, requested);
     getGroupFeed(source)
       .then((page) => {
-        if (requested === latestFilter.current) show(page, source.groupIds);
+        if (requested === latestPeriod.current) show(page, source.groupIds);
       })
       .catch((e: unknown) => {
-        if (requested === latestFilter.current) fail(e);
+        if (requested === latestPeriod.current) fail(e);
       });
   };
 
-  const changeFilter = (home: HomeData, next: GroupFilter) => {
-    if (next === filter) return;
-    selectFilter(next);
+  /** Kiest een periode en maakt de feed leeg, zodat er nooit ratings van de vorige keuze staan (Story_022, AC5). */
+  const changePeriod = (home: HomeData, next: FeedPeriod) => {
+    if (next === latestPeriod.current) return;
+    latestPeriod.current = next;
+    setPeriod(next);
+    reset();
     loadFeed(home);
   };
 
@@ -183,21 +175,14 @@ export default function HomeScreen() {
               title={t('home.recent')}
               aside={
                 <Row gap="sm" scroll>
-                  <ChoiceChip
-                    label={t('home.all')}
-                    variant="accent"
-                    selected={filter === 'all'}
-                    onPress={() => changeFilter(data, 'all')}
-                    testID="feed-filter-all"
-                  />
-                  {data.groups.map((group) => (
+                  {FEED_PERIODS.map((option) => (
                     <ChoiceChip
-                      key={group.id}
-                      label={group.name}
+                      key={option}
+                      label={t(`home.period.${option}`)}
                       variant="accent"
-                      selected={filter === group.id}
-                      onPress={() => changeFilter(data, group.id)}
-                      testID={`feed-filter-${group.id}`}
+                      selected={period === option}
+                      onPress={() => changePeriod(data, option)}
+                      testID={`feed-period-${option}`}
                     />
                   ))}
                 </Row>
@@ -206,16 +191,16 @@ export default function HomeScreen() {
             >
               <RatingFeed
                 feed={feed}
-                groups={filter === 'all' ? data.groups : []}
+                groups={data.groups}
                 empty={
                   <EmptyState
-                    title={t('ratings.noneTitle')}
-                    description={t('home.noFeedText')}
+                    title={t(period === 'all' ? 'ratings.noneTitle' : 'home.noPeriodTitle')}
+                    description={t(period === 'all' ? 'home.noFeedText' : 'home.noPeriodText')}
                     action={<StyledButton label={t('home.rateBeer')} onPress={() => router.navigate('/toevoegen')} testID="feed-add" />}
                   />
                 }
                 onRetry={() => loadFeed(data)}
-                onLoadMore={() => loadMore((after) => getGroupFeed(toSource(data, filter), { after }))}
+                onLoadMore={() => loadMore((after) => getGroupFeed(toSource(data, period), { after }))}
                 onOpenRating={openRating}
                 onOpenMap={openInMap}
               />
@@ -228,7 +213,7 @@ export default function HomeScreen() {
 
   return (
     <Stack flex={1}>
-      <Screen padding="lg" onRefresh={refresh} refreshing={refreshing} testID="home-screen">
+      <Screen padding="lg" onRefresh={refresh} refreshing={refreshing} showScrollTop testID="home-screen">
         <Stack gap="lg">
           <HomeHeader dayPart={formatDayPart()} username={myName} avatarUri={myAvatarUri} onAvatarPress={() => router.navigate('/profiel')} />
           {renderContent()}

@@ -36,7 +36,7 @@ function TopBeerPage({ id, since }: { id: string; since?: string }) {
   const { detail, isMissing, error, retry } = useDetail(loadDetail, 'errors.topBeerLoad');
 
   return (
-    <Screen padding="lg" testID="topbeer-screen">
+    <Screen padding="lg" showScrollTop testID="topbeer-screen">
       <Stack gap="lg">
         <ScreenHeader title={t('topBeer.header')} onButtonPress={goBack} buttonLabel={t('common.back')} buttonIcon="chevron-back" testID="topbeer-back" />
         {detail !== undefined ? (

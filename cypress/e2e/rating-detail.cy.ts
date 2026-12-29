@@ -191,7 +191,7 @@ describe('Een rating in detail (Story_023)', () => {
     cy.location('pathname').should('equal', '/mijn-ratings');
     get('rating-card-open').eq(1).click();
     expectOpen('prive', 'Geheim bier');
-    get('detail-review').should('contain.text', 'Enkel voor mij');
+    get('detail-review').should('have.text', 'Enkel voor mij');
     get('detail-back').click();
     cy.location('pathname').should('equal', '/mijn-ratings');
   });

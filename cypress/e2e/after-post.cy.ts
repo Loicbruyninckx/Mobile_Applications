@@ -58,8 +58,8 @@ describe('Na het opslaan naar Home (Story_019)', () => {
   it('AC1, AC3, AC5: Home toont de melding en de rating, en het formulier is leeg en staat bovenaan', () => {
     stubPosting();
     openApp();
-    // De rating is met Beta niet gedeeld. Ook dan staat ze meteen in de feed, want Home gaat terug naar "Alles".
-    get(`feed-filter-${BETA.id}`).click();
+    // De gekozen periode blijft staan. Een nieuwe rating past in elke periode.
+    get('feed-period-day').click();
     fillForm();
     get('cafe-search').scrollIntoView();
     scrollTopAround('beer-selected').should('be.greaterThan', 0);
@@ -67,8 +67,9 @@ describe('Na het opslaan naar Home (Story_019)', () => {
 
     cy.location('pathname').should('equal', '/');
     get('rating-toast').should('be.visible').and('contain.text', nl.add.saved);
-    get('feed-filter-all').should('have.attr', 'aria-checked', 'true');
+    get('feed-period-day').should('have.attr', 'aria-checked', 'true');
     get('feed-card').should('have.length', 1).and('contain.text', REVIEW);
+    get('feed-card-review').should('have.text', REVIEW);
     get('rating-toast').should('not.exist');
 
     get('tab-toevoegen').click();

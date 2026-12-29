@@ -32,6 +32,7 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 | 26 | Story_026 | Uitleg bij de eerste keer inloggen | Feedback van testers | Doing | Deel feedback 3 |
 | 27 | Story_027 | De eisen van de opdracht | Feedback van testers | Doing | Deel feedback 4 |
 | 28 | Story_028 | Een korter groepsscherm | Feedback van testers | Doing | Vraag van 29 december |
+| 29 | Story_029 | Periode op Home en kleine verbeteringen | Feedback van testers | Doing | Vraag van 29 december |
 
 ## Opmerkingen
 
@@ -65,3 +66,4 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Story_018 tot Story_027: nagekeken en automatisch getest op 29 december 2026, N68 tot N78 zijn afgehandeld. Ze blijven op `Doing` tot de gsm-tests 96 tot 108 gedaan zijn, en Story_025 ook tot `009_likes.sql` uitgevoerd is.
 - Story_028: gebouwd en automatisch getest op 29 december 2026, niet nagekeken door `adf-code-reviewer`. Blijft op `Doing` tot de gsm-tests 109 tot 111 gedaan zijn.
 - `008_group_banner.sql` en `009_likes.sql`: uitgevoerd in Supabase, gezien op 29 december 2026. De oudere opmerkingen hierboven die zeggen dat dit nog moet, gelden niet meer.
+- Story_029: gebouwd en automatisch getest op 29 december 2026, niet nagekeken door `adf-code-reviewer`. Blijft op `Doing` tot de gsm-tests 112 en 113 gedaan zijn.

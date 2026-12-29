@@ -167,7 +167,7 @@ function Groepsdetail({ id }: { id: string }) {
 
   return (
     <Stack flex={1}>
-      <Screen padding="lg">
+      <Screen padding="lg" showScrollTop>
         <Stack gap="lg">
           <Stack gap="md">
             <GroupBanner

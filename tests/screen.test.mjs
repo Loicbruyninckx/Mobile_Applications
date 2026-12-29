@@ -58,6 +58,8 @@ before(async () => {
         name: 'mocks',
         setup(pluginBuild) {
           pluginBuild.onResolve({ filter: /^react-native(-safe-area-context)?$/ }, ({ path }) => ({ path, namespace: 'mock' }));
+          pluginBuild.onResolve({ filter: /^@expo\/vector-icons\/Ionicons$/ }, ({ path }) => ({ path, namespace: 'icons' }));
+          pluginBuild.onLoad({ filter: /.*/, namespace: 'icons' }, () => ({ contents: 'export default () => undefined;' }));
           pluginBuild.onLoad({ filter: /.*/, namespace: 'mock' }, ({ path }) => ({
             contents: `module.exports = globalThis.screenTestMocks[${JSON.stringify(path)}];`,
           }));

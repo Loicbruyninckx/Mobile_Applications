@@ -55,9 +55,8 @@ export interface HomeData {
   weekStart: string;
   topBeers: TopBeer[];
   hotspot?: Hotspot;
-  /** Het begin van de feed: van `feedGroupId`, of van alle groepen als die ontbreekt (Story_022, AC1). */
+  /** Het begin van de feed: van alle groepen, in de gekozen periode (Story_022 en Story_029). */
   feed: HomeFeedRating[];
   /** Waar het volgende stuk begint. Ontbreekt als alles geladen is. */
   feedCursor?: FeedCursor;
-  feedGroupId?: string;
 }

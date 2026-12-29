@@ -1282,6 +1282,29 @@ Als lid wil ik een groepsscherm met alleen het nodige, zodat ik sneller bij de r
 
 ---
 
+### Story_029: Periode op Home en kleine verbeteringen
+
+- **Deel:** vraag van Loïc, 29 december 2026
+- **Layer tags:** Front-End, Back-End
+- **Afhankelijk van:** Story_020, Story_022
+- **Regressie:** ja
+
+**Beschrijving**
+Als gebruiker wil ik kiezen van hoelang geleden ik ratings zie, zodat ik snel vind wat recent is.
+
+**Acceptatiecriteria**
+
+- AC1: Boven de feed op Home staan Altijd, Dag, Week, Maand en Jaar. Dat zijn de laatste 1, 7, 30 en 365 dagen. Home begint met Altijd. Dit vervangt de keuze per groep uit Story_022, AC1.
+- AC2: "Meer laden", vernieuwen en terugkeren houden de gekozen periode. Een periode zonder ratings zegt dat.
+- AC3: De pijl bij de toppers is weg. Een stuk van de volgende kaart blijft zichtbaar. Dit vervangt de pijl uit BR-73.
+- AC4: Rond een review staan geen aanhalingstekens.
+- AC5: Op Home, een groep, Ratings, een café en een topper verschijnt een knop om terug naar boven te gaan, zodra je naar beneden scrolt.
+- AC6: "(optioneel)" is weg op Bier raten. Alleen verplichte velden hebben een `*`, zoals bovenaan het formulier staat.
+
+**Buiten scope:** de periode onthouden na het sluiten van de app.
+
+---
+
 ## Traceerbaarheid
 
 | Requirement | Regels en alternatieven | Story |
@@ -1306,6 +1329,7 @@ Als lid wil ik een groepsscherm met alleen het nodige, zodat ik sneller bij de r
 | E5 Feedback: likes | BR-83 tot BR-87 | Story_025 |
 | E5 Feedback: uitleg | BR-88, BR-89 | Story_026 |
 | E5 Feedback: eisen van de opdracht | BR-90 | Story_027 |
+| E5 Periode op Home en kleine verbeteringen | vervangt delen van BR-73 en Story_022 AC1 | Story_029 |
 | E5 Korter groepsscherm | geen aparte regel | Story_028 |
 
 E1 tot E5 en BR-41 tot BR-90 komen uit de opdrachten van Loïc van 28 december 2026. Ze staan niet in `analysis.md`.

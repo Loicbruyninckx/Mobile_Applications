@@ -140,7 +140,7 @@ Vooraf:
 | 96 | Open een rating vanaf Home, vanuit een groep en vanaf Ratings. Druk telkens op de Android-terugknop | Je komt terug waar je was, en de lijst staat er nog | |
 | 97 | Tik op de hotspot, open daar een rating en druk twee keer op de Android-terugknop | Eerst het café, dan Home | |
 | 98 | Tik op een topper, open een rating en druk drie keer op de Android-terugknop | Eerst de topper, dan Home, en dan sluit de app. Je zit nooit vast in een lus | |
-| 99 | Veeg met je vinger door de toppers. Tik daarna op de pijl | Beide schuiven door. De pijl verdwijnt aan het einde | |
+| 99 | Veeg met je vinger door de toppers | Ze schuiven door tot de laatste | |
 | 100 | Post een rating met een foto en een lange review | Home opent met "Rating opgeslagen!". De review is ingeklapt en "Meer tonen" werkt. Op Bier raten is het formulier leeg | |
 
 ### Groepsscherm
@@ -150,6 +150,13 @@ Vooraf:
 | 109 | Open een groep en tik op "Toevoegen". Scan de QR-code met een andere gsm | De code en de QR-code klappen open, en de code wordt herkend | |
 | 110 | Tik op het aantal leden en druk op de Android-terugknop. Doe het ook met TalkBack | De leden staan in een pop-up. De terugknop sluit alleen de pop-up. TalkBack leest niet wat erachter staat | |
 | 111 | Tik als maker op het potlood in de banner | De keuzes voor de banner openen. Een ander lid ziet geen potlood | |
+
+### Home en lange lijsten
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 112 | Kies op Home Dag, Week, Maand, Jaar en Altijd | De feed toont alleen ratings uit die periode | |
+| 113 | Scrol naar beneden op Home, in een groep en bij Ratings, en tik op de pijl naar boven | De lijst schuift naar boven en de pijl verdwijnt | |
 
 ### Likes, met twee accounts en na 009
 

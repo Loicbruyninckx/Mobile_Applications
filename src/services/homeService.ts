@@ -170,8 +170,8 @@ async function readMyAvatar(userId: string): Promise<{ path?: string } | undefin
 }
 
 interface HomeOptions {
-  /** De groep van de gekozen filterchip. Ben je er geen lid meer van, dan komt de feed van alle groepen. */
-  groupId?: string;
+  /** De feed begint niet vroeger dan dit tijdstip. Zonder komt alles (Story_029). */
+  feedSince?: Date;
   /** Hoeveel ratings van de feed, bijvoorbeeld zoveel als er al stonden (Story_022, AC7). */
   feedCount?: number;
   now?: Date;
@@ -181,18 +181,17 @@ interface HomeOptions {
  * Haalt alles voor Home op, met het begin van de feed (Story_022, AC1).
  * Alle foto's krijgen hun link in één aanvraag, ook de eigen profielfoto (Story_016, AC1).
  */
-export async function getHomeData({ groupId, feedCount, now = new Date() }: HomeOptions = {}): Promise<HomeData> {
+export async function getHomeData({ feedSince, feedCount, now = new Date() }: HomeOptions = {}): Promise<HomeData> {
   const userId = await getCurrentUserId();
   const weekStart = weekStartOf(now);
 
   const groups = await getMyGroups();
   const groupIds = groups.map((group) => group.id);
-  const feedGroupId = groupIds.find((id) => id === groupId);
 
   const [weekRatings, myRatings, feed, myAvatar] = await Promise.all([
     readRatingsSince(groupIds, weekStart),
     getMyRatingSummaries(userId),
-    readFeedRatings({ groupIds: feedGroupId !== undefined ? [feedGroupId] : groupIds }, { count: feedCount }),
+    readFeedRatings({ groupIds, since: feedSince }, { count: feedCount }),
     readMyAvatar(userId),
   ]);
 
@@ -209,6 +208,5 @@ export async function getHomeData({ groupId, feedCount, now = new Date() }: Home
     hotspot: computeHotspot(weekRatings, groups),
     feed: addPhotoLinks(feed.ratings, signed),
     feedCursor: feed.nextCursor,
-    feedGroupId,
   };
 }

@@ -159,7 +159,7 @@ export default function MijnRatingsScreen() {
   };
 
   return (
-    <Screen padding="lg">
+    <Screen padding="lg" showScrollTop>
       <Stack gap="lg">
         <Row justify="space-between" gap="md" wrap>
           <Text size="xl" weight="bold" accessibilityRole="header">{t('ratings.title')}</Text>

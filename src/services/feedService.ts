@@ -21,7 +21,7 @@ function toAfterFilter({ createdAt, id }: FeedCursor): string {
  * Er wordt één rij meer gevraagd dan nodig. Komt die mee, dan is er een volgend stuk.
  */
 export async function readFeedRatings(
-  { groupIds, cafeId }: FeedSource,
+  { groupIds, cafeId, since }: FeedSource,
   { after, count = FEED_PAGE_SIZE }: FeedPageOptions = {},
 ): Promise<{ ratings: FeedRating[]; nextCursor?: FeedCursor }> {
   if (groupIds.length === 0) return { ratings: [] };
@@ -35,6 +35,7 @@ export async function readFeedRatings(
     .order('id', { ascending: false })
     .limit(size + 1);
   if (cafeId !== undefined) query = query.eq('cafe_id', cafeId);
+  if (since !== undefined) query = query.gte('created_at', since.toISOString());
   if (after !== undefined) query = query.or(toAfterFilter(after));
   const { data, error } = await query;
   if (error) {

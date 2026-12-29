@@ -45,9 +45,9 @@ describe('De vertaalbestanden (Story_015, AC7)', () => {
 
   it('Frans en Engels zijn echt vertaald: alleen deze teksten zijn gelijk aan het Nederlands', () => {
     const same = (language: Language) => dutchKeys.filter((key) => texts[language].get(key) === texts.nl.get(key));
-    expect(same('fr')).toEqual(['add.alcoholExample', 'cafe.header', 'count.weekCafes.many', 'count.weekCafes.one', 'time.minutes']);
+    expect(same('fr')).toEqual(['add.alcoholExample', 'add.cafe', 'cafe.header', 'count.weekCafes.many', 'count.weekCafes.one', 'time.minutes']);
     expect(same('en')).toEqual([
-      'add.alcohol', 'add.post', 'common.percent', 'common.quote', 'count.ratings.many', 'count.ratings.one', 'detail.header', 'groups.join', 'home.greeting', 'home.recent', 'login.registerTitleAccent', 'privacy.header', 'score.label', 'tabs.home', 'tabs.ratings', 'time.days', 'time.minutes',
+      'add.alcohol', 'add.post', 'add.review', 'common.percent', 'common.quote', 'count.ratings.many', 'count.ratings.one', 'detail.header', 'groups.join', 'home.greeting', 'home.period.week', 'home.recent', 'login.registerTitleAccent', 'privacy.header', 'score.label', 'tabs.home', 'tabs.ratings', 'time.days', 'time.minutes',
     ]);
   });
 
@@ -164,7 +164,7 @@ describe('De teksten in de code (Story_015, AC4)', () => {
   it('elke sleutel wordt gebruikt', () => {
     const code = sourceFiles.map((path) => readFileSync(path, 'utf8')).join('\n');
     /** Sleutels die de code samenstelt, zoals `score.${score}`. */
-    const built = /^(count\.\w+\.(one|many)|score\.[1-5]|errors\.(beer|cafe|rating)(Invalid|Save))$/;
+    const built = /^(count\.\w+\.(one|many)|home\.period\.(all|day|week|month|year)|score\.[1-5]|errors\.(beer|cafe|rating)(Invalid|Save))$/;
     const unused = dutchKeys.filter((key) => !built.test(key) && !code.includes(`'${key}'`));
     expect(unused).toEqual([]);
     const counts = new Set(dutchKeys.filter((key) => key.startsWith('count.')).map((key) => key.split('.')[1]));
