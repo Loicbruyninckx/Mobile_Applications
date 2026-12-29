@@ -1,8 +1,8 @@
 # Wijzigingen
 
-## Nog niet uitgebracht: feedback van testers
+Versie 2.0.0 staat sinds 29 december 2026 live op het web. De nieuwe Android-build volgt nog.
 
-Deze punten komen mee in versie 2.0.0.
+## 2.0.0: feedback van testers
 
 **Nieuw**
 
@@ -30,7 +30,7 @@ Deze punten komen mee in versie 2.0.0.
 - Alle schermen hebben dezelfde koppen en meldingen.
 - Het groepsscherm is korter: *Toevoegen* toont de code en de QR-code, een tik op het aantal leden toont wie lid is, en de maker wijzigt de banner met een potlood.
 
-## 2.0.0: native app voor Android (nog niet uitgebracht)
+## 2.0.0: native app voor Android
 
 **Nieuw**
 

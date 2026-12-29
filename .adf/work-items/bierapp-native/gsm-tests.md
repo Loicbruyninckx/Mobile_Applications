@@ -61,6 +61,8 @@ Test 13 tot 59 staan in `test-results.md`. Gebruik voor test 60 een nieuw wegwer
 | 61 | Vul registreren in, zet het vinkje aan en open de privacyverklaring. Ga terug met de pijl, en nog eens met de Android-terugknop | Alles staat er nog, ook het wachtwoord en het vinkje. In de verklaring staat "Versie van 28 december 2026" | ok, gemeld door Loïc op 29 december 2026 |
 | 62 | Zet TalkBack aan, veeg naar het vakje en dubbeltik | Je hoort de naam, dat het een selectievakje is, en of het aan of uit staat | ok, gemeld door Loïc op 29 december 2026 |
 
+Bij test 61: de app toont intussen "Versie van 29 december 2026". De datum veranderde toen de likes in de privacyverklaring kwamen (`c08173a`).
+
 ## Deel 2: instellingen en weergave
 
 | # | Doe dit | Je moet dit zien | Resultaat |

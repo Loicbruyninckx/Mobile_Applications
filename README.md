@@ -5,7 +5,18 @@ Bierapp is een app voor studenten die met vrienden op café gaan. Je geeft de sp
 - **Live PWA (opdracht 1):** https://bierapp-loic.vercel.app
 - **Android-app (opdracht 2, versie 2.0.0):** [INVULLEN: link naar de Android-build]
 
-De app is gemaakt met Expo, React Native, TypeScript en Supabase. De PWA en de Android-app gebruiken dezelfde database. De live PWA draait op `main` en gebruikt dezelfde code. De camera om foto's te maken en het scannen van QR-codes werken alleen in de Android-app.
+De app is gemaakt met Expo, React Native, TypeScript en Supabase. De PWA en de Android-app gebruiken dezelfde code en dezelfde database. De camera om foto's te maken en het scannen van QR-codes werken alleen in de Android-app.
+
+## Eisen van de opdracht
+
+| # | Eis | Hoe ingevuld | Waar je het ziet | Nog open |
+| --- | --- | --- | --- | --- |
+| 1 | Werkende app | Een Android-app, en dezelfde app als PWA | [Installeren](#installeren), [Starten](#starten), [Tests](#tests-uitvoeren) | De link naar de nieuwe Android-build |
+| 2 | Inloggen met een account uit de README | Een testaccount met een groep en ratings | [Testaccount](#testaccount) | De login nakijken in de nieuwe build |
+| 3 | `.adf` en agents in git | Features, ontwikkeling en tests staan elk in een document. De 9 agents staan in `.github/agents/` en `.claude/agents/` | [Features](.adf/work-items/bierapp-native/stories.md), [ontwikkeling](.adf/work-items/bierapp-native/development-summary.md), [tests](.adf/work-items/bierapp-native/test-results.md), [uitleg](#gebouwd-met-adf-en-ai-agents) | Niets |
+| 4 | Minstens 1 native functie | Camera, locatie en QR-codes scannen. De app start ook in de taal van je gsm | [Native functies testen](#native-functies-testen) | Niets |
+| 5 | Consistente UX en UI | Eén set basiscomponenten, kleuren uit één bestand, drie weergaven en drie talen | [Basiscomponenten](src/components/primitives/), [kleuren](src/theme/colors.ts), [ontwerp](.adf/work-items/bierapp-native/design.md) | Kleine punten, zie [de controle van de eisen](.adf/work-items/bierapp-native/test-results.md#de-zes-eisen-van-de-opdracht) |
+| 6 | Scherm voor instellingen en profiel | *Instellingen*: naam, profielfoto, weergave, taal en uitleg. *Profiel*: ook uitloggen en je account verwijderen | Tik op *Profiel* en dan op het tandwiel. Zie [Functies](#functies) | Niets |
 
 ## Installeren
 
@@ -54,7 +65,8 @@ Voer de bestanden uit `supabase/migrations/` uit in de SQL Editor van Supabase, 
 | `008_group_banner.sql` | Alleen leden zien de banner van een groep, alleen de maker beheert hem | Uitgevoerd |
 | `009_likes.sql` | Likes bij ratings, met de rechten erbij | Uitgevoerd |
 
-- Gebruik je een eigen database, voer dan ook 008 en 009 uit. Zonder 008 ziet alleen de maker zijn banner. Zonder 009 zijn er geen hartjes en werkt de rest, maar de uitleg noemt het hartje dan wel al.
+- Zonder 008 ziet alleen de maker zijn banner. Zonder 009 zijn er geen hartjes en werkt de rest, maar de uitleg noemt het hartje dan wel al.
+- Het [testaccount](#testaccount) bestaat alleen in de database van Bierapp. Maak in een eigen database zelf een account via de app.
 - 002 tot 009 mag je opnieuw uitvoeren. Voer je 004 opnieuw uit, voer dan daarna ook 005 opnieuw uit.
 - **Testdata:** `seed-bieren.sql`, `seed-cafes-1.sql` en `seed-cafes-2.sql` in `supabase/` voegen Belgische bieren en cafés toe. `seed.sql` is alleen voor de Cypress-tests.
 
@@ -95,7 +107,7 @@ Dit account werkt op de live PWA en in de Android-app:
 | E-mail | `loic@test.be` |
 | Wachtwoord | `Loic1234!` |
 
-Het account zit in een groep met een paar ratings, zodat de feed meteen gevuld is. Je kan ook zelf een account maken via *Maak een account*.
+Het account zit in een groep met een paar ratings, zodat de feed meteen gevuld is. De toppers en de hotspot van de week zie je pas als een bier of café de laatste 7 dagen minstens 2 ratings kreeg. Je kan ook zelf een account maken via *Maak een account*.
 
 > **Verwijder het testaccount niet.** "Account verwijderen" is definitief en geldt ook voor de live PWA. Wil je die functie testen, maak dan eerst een eigen account.
 
@@ -126,7 +138,7 @@ Het account zit in een groep met een paar ratings, zodat de feed meteen gevuld i
 
 ## Native functies testen
 
-Doe dit in de Android-app. In de browser kan je geen foto maken met de camera en geen QR-code scannen.
+Doe dit in de Android-app.
 
 Android onthoudt je antwoord op een vraag om toestemming. Wil je opnieuw beginnen, open dan de app-info van Bierapp in Android en zet de toestemming terug.
 
@@ -173,12 +185,14 @@ Voor deze functie vraagt de app geen toestemming.
 
 Je hebt een tweede scherm nodig, bijvoorbeeld een browser met een ander account.
 
+Stond je de camera al toe, bijvoorbeeld bij de cameratest, dan zie je na stap 2 meteen het camerabeeld. Ga dan verder met stap 5. Wil je de vraag toch zien, zet de toestemming dan eerst terug.
+
 | Stap | Verwacht resultaat |
 | --- | --- |
 | 1. Open op het tweede scherm een groep waar je op je gsm nog geen lid van bent, en tik op *Toevoegen* naast de titel | De groepscode en de QR-code klappen open |
-| 2. Tik op je gsm op *Groepen* en dan op *Scan QR-code* | De eerste keer vraagt Android toestemming voor de camera |
+| 2. Tik op je gsm op *Groepen* en dan op *Scan QR-code* | Android vraagt toestemming voor de camera |
 | 3. Weiger | "Geen toegang tot je camera", met de knoppen *Code intypen* en *Camera toestaan* |
-| 4. Tik op *Camera toestaan* en sta de camera toe | Je ziet het camerabeeld. Weiger je nog eens, dan zegt de app dat je de camera in de instellingen moet toestaan |
+| 4. Tik op *Camera toestaan* en sta de camera toe | Je ziet het camerabeeld. Weiger je nog eens, dan zegt de app dat je de camera in de instellingen moet toestaan. Open de scanner daarna opnieuw |
 | 5. Richt op een QR-code die niet van Bierapp is | "Geen QR-code van Bierapp". Tik op *Opnieuw scannen* |
 | 6. Richt op de QR-code van de groep | "Code herkend", met de code en de vraag of je lid wil worden |
 | 7. Tik op *Join groep* | Je bent lid en de groep staat in je lijst |
@@ -203,7 +217,10 @@ Voor Cypress:
 
 Een deel van de tests schrijft in de database uit je `.env` en ruimt daarna op. Gebruik dus alleen testaccounts. Tests die 008 of 009 nodig hebben, slaan zichzelf over zolang die niet uitgevoerd zijn.
 
-De resultaten staan in [test-results.md](.adf/work-items/bierapp-native/test-results.md), de tests voor een gsm in [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md).
+**Resultaten**
+
+- **Automatisch:** zie [test-results.md](.adf/work-items/bierapp-native/test-results.md).
+- **Op een gsm:** Loïc testte de app zelf op een OnePlus Nord 3 5G (Android 16) en op twee Samsungs en een Nokia (modellen niet genoteerd). Op 29 december 2026 meldde Loïc alle tests uit [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md) als in orde. Wat er per test te zien was en met welke build, is niet genoteerd.
 
 ## Idee en doelgroep
 
@@ -237,29 +254,27 @@ Ze gebruiken de app op café, met de gsm in één hand en vaak een slechte verbi
 
 De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework (ADF) v1.3, uit de gastlezing. Elke rol schrijft een document dat de volgende rol gebruikt.
 
-| # | Agent | Taak |
-| --- | --- | --- |
-| 1 | `adf-context` | De projectcontext bijhouden |
-| 2 | `adf-analysis` | Wensen omzetten in requirements |
-| 3 | `adf-architecture` | Technische keuzes vastleggen |
-| 4 | `adf-story-writer` | Features beschrijven in kleine, testbare stories |
-| 5 | `adf-designer` | De schermen ontwerpen. Deze rol voegde ik zelf toe |
-| 6 | `adf-development` | Bouwen |
-| 7 | `adf-code-reviewer` | De code nakijken |
-| 8 | `adf-testing` | Testen |
-| 9 | `adf-documenter` | Documenteren |
+| # | Agent | Taak | Document |
+| --- | --- | --- | --- |
+| 1 | `adf-context` | De projectcontext bijhouden | [project-context.md](.adf/project-context.md) |
+| 2 | `adf-analysis` | Wensen omzetten in requirements | [analysis.md](.adf/work-items/bierapp-native/analysis.md) |
+| 3 | `adf-architecture` | Technische keuzes vastleggen | [architecture.md](.adf/architecture/architecture.md) en ADR's |
+| 4 | `adf-story-writer` | Features beschrijven in kleine, testbare stories | [stories.md](.adf/work-items/bierapp-native/stories.md) en [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) |
+| 5 | `adf-designer` | De schermen ontwerpen. Deze rol voegde ik zelf toe | [design.md](.adf/work-items/bierapp-native/design.md) |
+| 6 | `adf-development` | Bouwen | [development-summary.md](.adf/work-items/bierapp-native/development-summary.md) |
+| 7 | `adf-code-reviewer` | De code nakijken | [code-review.md](.adf/work-items/bierapp-native/code-review.md) |
+| 8 | `adf-testing` | Testen | [test-results.md](.adf/work-items/bierapp-native/test-results.md) |
+| 9 | `adf-documenter` | Documenteren | [documentation.md](.adf/work-items/bierapp-native/documentation.md) |
 
 - Start een rol in Claude Code met `claude --agent <naam>`.
 - De rollen staan in `.github/agents/`, de startbestanden voor Claude Code in `.claude/agents/`.
-- De documenten van de native app staan in `.adf/work-items/bierapp-native/`.
 - Jira en Confluence gebruik ik niet. De invoer gebeurt met de hand.
 
 ## Bekende beperkingen
 
 **Nog niet bewezen**
 
-- Loïc testte de app zelf op een OnePlus Nord 3 5G (Android 16) en op twee Samsungs en een Nokia (modellen niet genoteerd), en meldde alle tests uit [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md) als in orde.
-- Een account met foto's, ratings en groepen verwijderen is nog niet automatisch getest in de echte database.
+- Een account met foto's, ratings en groepen verwijderen is nog niet automatisch getest in de echte database. Wel met de hand: Loïc meldde die tests als in orde (test 51 tot 54 in [test-results.md](.adf/work-items/bierapp-native/test-results.md) en test 95 in [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md)).
 - De Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.
 
 **In de app**
@@ -268,6 +283,8 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 - Je formulier gaat verloren als je de app afsluit.
 - Een geposte rating, foto of locatie kan je niet aanpassen of apart verwijderen.
 - Er zijn geen meldingen, ook niet bij een like. Nieuwe ratings en likes zie je pas na het vernieuwen.
+- Trekken om te vernieuwen kan alleen op Home. De andere schermen laden opnieuw als je ze opent.
+- Mislukt het vernieuwen door een fout van de server, dan blijven de oude gegevens staan zonder melding.
 - Je kan een groep in de app niet verlaten of verwijderen.
 - Op een heel trage verbinding kan posten of laden lang blijven draaien.
 - Zonder internet starten met een verlopen login duurt ongeveer 25 seconden. Daarna zie je het loginscherm, tot de verbinding terug is.
@@ -291,7 +308,6 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 ## Roadmap
 
 - **Opdracht 1, de PWA (1.0.0):** live.
-- **Opdracht 2, de native app (2.0.0):** gebouwd. De webversie staat op `main`, de nieuwe Android-build volgt nog. Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) op `Done`. Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten, waarvan 7 open (N79 tot N85).
+- **Opdracht 2, de native app (2.0.0):** gebouwd. De webversie staat op `main`, de nieuwe Android-build volgt nog. Wat er nieuw is, staat in [CHANGELOG.md](CHANGELOG.md). Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) op `Done`. Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten, waarvan 7 open (N79 tot N85).
 - **Gebruikerstest:** testers gebruikten de app op 28 december 2026, hun feedback is verwerkt (Story_018 tot Story_027), en op 29 december testten ze de aangepaste versie opnieuw.
-- **Nog te doen:** een nieuwe Android-build maken.
 - **Niet in deze versie:** pushmeldingen, publicatie in de stores, ratings bewaren zonder internet, e-mail of wachtwoord wijzigen, en iOS.

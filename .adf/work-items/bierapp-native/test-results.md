@@ -1333,12 +1333,12 @@ Nog te testen op een gsm: test 99, 112 en 113 in `gsm-tests.md`.
 | # | Ernst | Punt | Waar |
 | --- | --- | --- | --- |
 | V1 | **Belangrijk, voor het indienen** | De link naar de Android-build ontbreekt. Stap 1 van het installeren verwijst ernaar | `README.md:6`. Haal na de build ook de melding op regel 20 weg |
-| V2 | Klein | Wie eerst de cameratest doet, krijgt bij het scannen geen vraag om toestemming meer. Stap 2 tot 4 kloppen dan niet. Bij de locatie staat zo een zin er wel | `README.md:179` |
+| V2 | Klein | Wie eerst de cameratest doet, krijgt bij het scannen geen vraag om toestemming meer. Stap 2 tot 4 kloppen dan niet. Bij de locatie staat zo een zin er wel **Opgelost op 29 december 2026** | `README.md:179` |
 | V3 | Klein | Mislukt het verversen terwijl er al gegevens staan, dan blijven die staan zonder melding. Zonder internet is er wel de balk, bij een fout van de server niets. Oude gegevens laten staan is een keuze, de stilte valt op bij trekken op Home | `app/(app)/index.tsx:121`, `mijn-ratings.tsx:95`, `groepen/index.tsx:127`, `groepen/[id].tsx:147`, `src/hooks/useRatingFeed.ts:72` |
 | V4 | Klein | Trekken om te verversen werkt alleen op Home, niet op Ratings, Groepen, een groep of een café. Die laden wel opnieuw als je ze opent | `app/(app)/index.tsx:216` |
 | V5 | Klein | Titels zijn niet overal een kop voor de schermlezer: niet in de kaarten van de scanner en niet in lege staten | `app/(app)/groepen/scan.tsx:152` en `:168`, `src/components/primitives/EmptyState.tsx:16` |
 | V6 | Klein | Na een definitieve weigering heeft de foto een knop "Open instellingen". De scanner en de locatie hebben alleen tekst. De scanner merkt een nieuwe toestemming pas als je hem opnieuw opent (al bekend als N15) | `app/(app)/groepen/scan.tsx:67` en `:119`, `src/components/LocationField.tsx` |
-| V7 | Klein | `documentation.md` noemt Story_028 en Story_029 niet. In de README staat de melding van de gsm-tests onder "Nog niet bewezen" | `documentation.md:3`, `:20` en `:39`, `README.md:261` |
+| V7 | Klein. **Opgelost op 29 december 2026** | `documentation.md` noemt Story_028 en Story_029 niet. In de README staat de melding van de gsm-tests onder "Nog niet bewezen" | `documentation.md:3`, `:20` en `:39`, `README.md:261` |
 | V8 | Klein | Drie vergelijkingen met `null` hebben geen reden erbij. Expo geeft daar `null` terug | `src/services/secureSessionStorage.ts:39`, `:53` en `:63` |
 
 V2 tot V6 komen uit het lezen van de code en zijn niet nagespeeld.
