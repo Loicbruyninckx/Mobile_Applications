@@ -2,7 +2,7 @@
 
 - **Datum:** 22 december 2026
 - **Status:** goedgekeurd door Loïc op 22 december 2026
-- **Bijgewerkt:** 23 december 2026, gelijkgezet met de gebouwde code na de code review (N25, N33, N34, N36 en N37). 28 december 2026: hoofdstuk 7 toegevoegd voor Story_012 tot Story_015 en hoofdstuk 8 voor Story_016 en Story_017, en hoofdstuk 9 voor Story_018 tot Story_027, op vraag van Loïc
+- **Bijgewerkt:** 23 december 2026, gelijkgezet met de gebouwde code na de code review (N25, N33, N34, N36 en N37). 28 december 2026: hoofdstuk 7 toegevoegd voor Story_012 tot Story_015 en hoofdstuk 8 voor Story_016 en Story_017, en hoofdstuk 9 voor Story_018 tot Story_027, op vraag van Loïc. 29 december 2026: hoofdstuk 12 toegevoegd voor Story_028, Story_029 en de inlogpagina, achteraf beschreven na de bouw. De goedkeuring hierboven geldt niet voor dat hoofdstuk
 - **Basis:** `stories.md`, `.adf/architecture/`, `docs/wireframes`, `src/theme/colors.ts` en de bestaande schermen
 - **Ontwerpprincipes:** de 9 uit de cursus (hoofdstuk 3.2), zoals ze in `docs/stappenplan.md` bij stap 10 staan
 
@@ -34,6 +34,8 @@
 | Story_025 | Likes | Alle feeds, detailscherm, Privacy, account verwijderen |
 | Story_026 | Uitleg | Nieuw scherm Uitleg, Instellingen, Privacy |
 | Story_027 | Profiel via Instellingen | Instellingen, Profiel |
+| Story_028 | Korter groepsscherm (achteraf beschreven, hoofdstuk 12) | Groepsdetail |
+| Story_029 | Periode op Home en kleine verbeteringen (achteraf beschreven, hoofdstuk 12) | Home, groepsdetail, Mijn ratings, café, topbier, detailscherm, Toevoegen |
 
 **Geen ontwerp nodig:** Story_001 (login bewaren) en Story_011 (code opruimen) veranderen niets aan het uiterlijk. Story_002 (veilige zones) houdt de lay-out gelijk en wordt centraal in `Screen` opgelost.
 
@@ -78,7 +80,7 @@ Afwijking van het wireframe: daar staat één fototegel naast de review. De stor
 
 **Layout zonder foto**
 
-1. `Text` lg, medium, `textSecondary`: "Foto (optioneel)"
+1. `Text` lg, medium, `textSecondary`: "Foto (optioneel)". Sinds 29 december 2026 "Foto", zie Story_029 in hoofdstuk 12
 2. `StyledButton` secondary: "Maak foto" (niet op web)
 3. `StyledButton` secondary: "Kies uit galerij"
 
@@ -190,6 +192,8 @@ De #1 en de score staan bij `hero` niet op de foto. Zo blijven ze leesbaar bij e
 #### A. QR-code tonen
 
 **Scherm:** `app/(app)/groepen/[id].tsx`, in de bestaande kaart met stippellijn, op Android en web.
+
+> **Vervangen op 29 december 2026:** de kaart staat eerst dicht en opent met "Toevoegen". De QR-code is 200 breed in plaats van 240. Zie Story_028 in hoofdstuk 12.
 
 **Layout**
 
@@ -530,6 +534,8 @@ Geen van beide fouten zegt dat het account nog bestaat. Viel de verbinding bij e
 > **Vragen?**
 > Mail naar loic.bruyninckx@gmail.com.
 
+**Later aangepast:** de zin over Frankfurt is voorzichtiger geworden, want alleen de regio van de database is nagekeken (N48 in `code-review.md`). In de app staat nu: "Supabase verwerkt je gegevens voor ons. De database staat in Frankfurt, Duitsland (EU)."
+
 Elke zin moet kloppen met de gebouwde code (Story_010, AC5). Kijk bij het bouwen vooral na:
 
 - welke dienst de plaatsnaam zoekt, op Android en op web;
@@ -708,7 +714,9 @@ Lege vlakken vallen weg tegen de achtergrond. Ze krijgen daarom een rand van 2 i
 | `Divider` | 1, in `border` |
 | Emoji in teksten van de app (🍻, 🍺, ⚠) | Weg in zwart-wit, want ze zijn gekleurd. ⚠ wordt in elke weergave het icoon van `ErrorText`. Emoji van gebruikers blijven |
 
-**Foto's** blijven in kleur, zonder filter. **QR-code:** in elke weergave `qrDark` op `qrLight`, met de bestaande witte rand van 48.
+**Foto's** blijven in kleur, zonder filter. **QR-code:** in elke weergave `qrDark` op `qrLight`, met de bestaande witte rand van 48. Sinds 29 december 2026 is die rand 40 (hoofdstuk 12).
+
+> **Vervangen op 29 december 2026:** `LoginHero`, met "@ Je stamcafé", is weg van de inlogpagina. `AvatarStack`, met "+3", is weg van het groepsscherm. Hun regels hierboven, en `LoginHero` in deel E, gelden niet meer. Zie hoofdstuk 12.
 
 **Focus:** `FocusRing` ligt binnen de rand van elk klikbaar element en veld: 3 `text`, 2 `background`, 3 `text`. Die dubbele lijn is zichtbaar op een leeg én op een vol vlak, en `Card` knipt ze niet af. Zet in zwart-wit de standaard focuslijn van de browser uit. In Normaal blijft de focus zoals nu.
 
@@ -824,6 +832,8 @@ Toegevoegd op 28 december 2026 voor Story_016 en Story_017, volgens ADR006. Waar
 
 `PhotoField` op Toevoegen verandert niet.
 
+> **Vervangen op 29 december 2026:** `AvatarStack` bestaat niet meer, en de gesloten knop zit niet meer in `PhotoManager`. Bij de banner is die knop nu een potlood. Zie Story_028 in hoofdstuk 12.
+
 ### Een foto beheren (`PhotoManager`)
 
 Gelijk voor de profielfoto en de banner. Alleen de teksten en het voorvoegsel van de testID's verschillen.
@@ -913,6 +923,8 @@ testID's: `profile-photo-edit` (gesloten knop), `profile-photo-camera`, `profile
 3. Naam, aantal leden, `AvatarStack` en de rest, zoals nu
 
 Een gewoon lid ziet geen knop en ook geen uitleg daarover.
+
+> **Vervangen op 29 december 2026:** de gesloten knop is een potlood op de banner, `AvatarStack` is weg en de leden staan in een pop-up. Zie Story_028 in hoofdstuk 12.
 
 **Groepenlijst:** het vakje van 76 in `GroupCard` toont dezelfde foto, met radius 20. Er zijn daar geen knoppen.
 
@@ -1050,6 +1062,8 @@ Toegevoegd op 28 december 2026 voor Story_018 tot Story_027. Waar dit hoofdstuk 
 
 ### Story_020: toppers van de week
 
+> **Vervangen op 29 december 2026:** de pijl is weg, met "Tik", "Weg", `home-tops-next` en de tekst `home.topNext`. De breedte van de kaarten blijft. Zie Story_029 in hoofdstuk 12.
+
 - **Pijl:** `BackButton` met `chevron-forward`, 48 groot, rechts over de rand van de rij, halverwege de foto. Het dekkende vlak houdt ze leesbaar op elke foto.
 - **Breedte:** passen alle kaarten op hun gewone breedte (172, bij grote letters 240), dan verandert er niets. Anders worden de kaarten zo breed dat er een aantal volledig past, minstens één, plus 40% van de volgende. Bij grote letters 20%.
 - **Tik:** schuift door met het aantal volledig zichtbare kaarten.
@@ -1067,6 +1081,8 @@ Toegevoegd op 28 december 2026 voor Story_018 tot Story_027. Waar dit hoofdstuk 
 Zonder ratings vallen score en aantal weg en volgt de lege staat. Niet gevonden: `cafe-missing`. Fout: `cafe-retry`.
 
 ### Story_022: feeds
+
+> **Vervangen op 29 december 2026:** de chips op Home kiezen een periode in plaats van een groep (Story_029). Op het groepsdetail staan geen leden meer boven de feed (Story_028). Zie hoofdstuk 12.
 
 - **Home:** de chips blijven. Een andere chip toont eerst `CardSkeleton` en dan die feed. Vernieuwen door te trekken begint weer bij de eerste 20.
 - **Groepsdetail:** onder de leden komt `HomeSection` "Ratings in deze groep" (`group-feed`). Onderaan, want de feed wordt lang en leden en code moeten vindbaar blijven. Mislukt alleen de feed, dan blijft de rest van de groep staan.
@@ -1234,6 +1250,7 @@ Alleen criteria die de gebruiker op het scherm ziet. De rest hoort bij het bouwe
 | Story_016 | AC1, AC3 tot AC7, AC9 | Foto beheren, profielfoto, teksten en privacytekst |
 | Story_017 | AC1, AC2, AC3, AC6 tot AC9 | Foto beheren, groepsbanner, teksten en privacytekst |
 | Story_018 tot Story_027 | Alle zichtbare criteria | Hoofdstuk 9, onder de naam van de story |
+| Story_028 en Story_029 | Alle criteria | Hoofdstuk 12, achteraf beschreven |
 
 ## 11. Keuzes en beslissingen
 
@@ -1263,10 +1280,145 @@ De stories laten deze keuzes open. Loïc keurde K1 tot K4 goed op 22 december 20
 | K20 | De privacytekst zegt ook dat een oud bestand kan blijven staan als het verwijderen mislukt | Zo werkt het volgens ADR006 |
 | K21 | De kaart is geen knop, wel een vlak erin. De reviewtekst staat erbuiten, maar een tik erop opent ook het detail | Knoppen in een knop werken niet met TalkBack en op web |
 | K22 | "Meer laden" is een knop, niet vanzelf bij het scrollen | Eenvoudig, en de gebruiker bepaalt zelf |
-| K23 | De feed van een groep staat onder de leden | Anders zijn leden en code onvindbaar onder een lange lijst |
+| K23 | De feed van een groep staat onder de leden. Vervangen op 29 december 2026: de leden staan in een pop-up (hoofdstuk 12) | Anders zijn leden en code onvindbaar onder een lange lijst |
 | K24 | De likers staan in een kaart op het detailscherm, ook vanuit de feed | Geen extra venster of scherm nodig |
 | K25 | De uitleg is één scherm zonder tabbalk | Korter dan een reeks pagina's, en er zijn duidelijke uitgangen |
 | K26 | Instellingen opent de bestaande kaarten op Profiel | Geen tweede formulier om te onderhouden |
 | K27 | Terug volgt de volgorde van bezoek, ook tussen tabs met de Android-knop | Nodig om van een detail terug te keren naar waar je was |
 
 **Beslist:** OQ-02, het contactadres in de privacyverklaring is loic.bruyninckx@gmail.com (Loïc, 22 december 2026). Dit vervangt het invulveld `[CONTACTADRES]` uit `stories.md` en `taak-6c.md`.
+
+---
+
+## 12. Groepsscherm, periode en inlogpagina (achteraf beschreven)
+
+**Beschreven op 29 december 2026, na de bouw.** Story_028, Story_029 en de wijziging aan de inlogpagina zijn niet vooraf ontworpen, en dit hoofdstuk is niet apart goedgekeurd. Het beschrijft de schermen zoals ze gebouwd zijn (`ef8a6c4`, `39fbf2b` en `8d307c2`). Waar het afwijkt van hoofdstuk 2 tot 11, geldt dit hoofdstuk.
+
+### Nieuwe en aangepaste componenten
+
+| Component | Wat | Voor |
+| --- | --- | --- |
+| `src/components/PopUp.tsx` (nieuw) | Kaart boven het scherm, met titel, kruisje en inhoud die kan scrollen | Story_028 |
+| `primitives/ScrollTopButton` (nieuw) | Ronde knop om terug naar boven te gaan | Story_029 |
+| `primitives/Screen` | `showScrollTop` toont die knop | Story_029 |
+| `primitives/Text` | Maat `heading` (24), tussen lg en xl | Story_028 |
+| `StyledButton` | Maat `sm` (48 hoog) en `isExpanded` voor de schermlezer | Story_028 |
+| `GroupBanner` | Potlood rechtsboven, met `BackButton` | Story_028 |
+| `PhotoManager` | Alleen nog de open kaart. Het scherm heeft zelf de knop: een potlood bij de banner, de bestaande knop op Profiel | Story_028 |
+| `GroupQrCode` | 200 breed, met een lichte rand van 40 | Story_028 |
+| `TopBeerRow` | Zonder pijl | Story_029 |
+| `AvatarStack`, `LoginHero` | Verwijderd | Story_028, inlogpagina |
+
+In `src/theme/colors.ts` kwam `overlay` erbij, het vlak achter een pop-up. In Normaal schemert het scherm erdoor, in zwart-wit is het dekkend.
+
+### Story_028: een korter groepsscherm
+
+**Scherm:** `app/(app)/groepen/[id].tsx`.
+
+**Layout, van boven naar onder**
+
+1. `GroupBanner` met de terugknop linksboven. De maker ziet rechtsboven een potlood
+2. Na een tik op het potlood: de kaart van `PhotoManager`, onder de banner. Zolang ze open is, is het potlood weg
+3. `Row`: links de groepsnaam (`Text` heading, rol `header`) met daaronder het aantal leden, onderstreept en met `chevron-forward`. Rechts `StyledButton` primary sm "Toevoegen"
+4. Alleen als de uitnodiging open is: `Card dashed` met de code, "Kopieer", de QR-code en de bestaande uitleg. De knop erboven is dan secondary en heet "Sluiten"
+5. `HomeSection` "Ratings in deze groep" met `RatingFeed`
+
+De uitnodiging en de pop-up zijn dicht als je de groep opent.
+
+**Pop-up met leden:** `PopUp` "Leden", met een `MemberRow` per lid. De kaart staat in het midden, is hoogstens 480 breed en scrolt als ze niet past. Sluiten kan met het kruisje, een tik ernaast, de Android-terugknop of Escape.
+
+**Toestanden**
+
+- **Laden:** de banner met het icoon en de terugknop, met `Skeleton` en `CardSkeleton` eronder. Potlood, "Toevoegen" en leden komen pas als de groep geladen is.
+- **Leeg:** zonder ratings `EmptyState` "Nog geen ratings", met "Zodra iemand een bier deelt met deze groep, verschijnt het hier.". De pop-up is nooit leeg, want je bent zelf lid.
+- **Fout:** laadt de groep niet, dan `ScreenHeader` met `DetailStatus`. Mislukt alleen de feed, dan `ErrorText` met "Opnieuw proberen" op de plaats van de lijst.
+- **Offline:** is de groep al geladen, dan blijven de code, de QR-code en de leden te openen.
+- **Geweigerd:** zie Story_017.
+
+**Teksten**
+
+| Sleutel | Nederlands | Frans | Engels |
+| --- | --- | --- | --- |
+| `group.invite` | Toevoegen | Ajouter | Add |
+| `group.inviteLabel` (schermlezer) | Vrienden toevoegen | Ajouter des amis | Add friends |
+| `group.inviteClose` (schermlezer) | Uitnodiging sluiten | Fermer l'invitation | Close invitation |
+
+Hergebruikt: `common.close`, `group.members`, `count.members`, `group.bannerAdd` en `group.bannerChange`. De laatste twee zijn nu het label van het potlood.
+
+**Toegankelijkheid**
+
+- Elke knop is minstens 48 hoog, met label en rol `button`. "Toevoegen" meldt ook of de uitnodiging open is.
+- De titel van de pop-up krijgt de focus van de schermlezer. De achtergrond is geen stop voor de schermlezer of de Tab-toets.
+- Focusvolgorde: terugknop, potlood, banner, naam, leden, "Toevoegen".
+- **Grote letters:** "Toevoegen" staat onder de naam en "Kopieer" onder de code.
+- testID's: `group-banner-edit` (blijft), `group-members-button`, `group-members`, `group-members-close`, `group-members-backdrop`, `group-invite-button`.
+
+**Zwart-wit:** het potlood en het kruisje hebben een vol vlak met rand 2, zoals de terugknop. De kaart van de pop-up heeft rand 2, en het scherm erachter is niet te zien.
+
+**Open punt:** N80, in de PWA sluit de terugknop van de browser de pop-up niet.
+
+**Ontwerpprincipes**
+
+- **Progressive disclosure:** code en leden verschijnen pas na een tik.
+- **Helderheid en eenvoud:** de ratings staan hoger op het scherm.
+- **Consistentie:** potlood en kruisje zien eruit als de terugknop.
+
+### Story_029: periode op Home en kleine verbeteringen
+
+#### Periode op Home
+
+**Scherm:** `app/(app)/index.tsx`, naast de titel "Recent". Bij grote letters eronder.
+
+**Layout:** `Row scroll` met vijf `ChoiceChip` accent: Altijd, Dag, Week, Maand en Jaar. Home begint met Altijd. De feed komt altijd uit al je groepen.
+
+**Toestanden**
+
+- **Laden:** een andere periode maakt de feed leeg en toont `CardSkeleton`. De rest van Home blijft staan.
+- **Leeg:** `EmptyState` met de tekst hieronder en de bestaande knop om een bier te raten. Bij Altijd blijft de bestaande tekst.
+- **Fout of offline:** `ErrorText` met "Opnieuw proberen", voor de gekozen periode.
+- **Geweigerd:** n.v.t., er is geen toestemming nodig.
+- **Bewaard:** "Meer laden", vernieuwen en terugkeren houden de periode. Na het sluiten van de app is het weer Altijd.
+
+| Sleutel | Nederlands | Frans | Engels |
+| --- | --- | --- | --- |
+| `home.period.all` | Altijd | Toujours | All time |
+| `home.period.day` | Dag | Jour | Day |
+| `home.period.week` | Week | Semaine | Week |
+| `home.period.month` | Maand | Mois | Month |
+| `home.period.year` | Jaar | Année | Year |
+| `home.noPeriodTitle` | Geen ratings in deze periode | Aucune note sur cette période | No ratings in this period |
+| `home.noPeriodText` | Kies een langere periode, of rate zelf een bier. | Choisis une période plus longue, ou note une bière. | Choose a longer period, or rate a beer yourself. |
+
+**Toegankelijkheid:** elke chip is minstens 48 hoog, met zijn tekst als label en rol `checkbox`. testID's: `feed-period-all`, `-day`, `-week`, `-month` en `-year`.
+
+**Zwart-wit:** de gekozen periode is een vol vlak met een vinkje, de andere zijn leeg met rand 2. Het vinkje staat er ook in Normaal.
+
+**Open punt:** N83, de schermlezer noemt de perioden selectievakjes en zegt niet waarvoor ze dienen.
+
+#### Knop naar boven
+
+**Scherm:** Home, groepsdetail, Mijn ratings, café en topbier.
+
+- `ScrollTopButton`, rechtsonder op 16 van de rand, 48 op 48, met `arrow-up` in `text` op `surfaceRaised` en een rand in `accent`.
+- Verschijnt als je meer dan 400 px naar beneden bent. Een tik schuift naar boven, daarna verdwijnt de knop.
+- Laden, leeg, fout, geweigerd en offline: n.v.t., de knop hangt alleen af van het scrollen.
+- Label `common.toTop`: "Terug naar boven" (FR "Retour en haut", EN "Back to top"), rol `button`. testID `scroll-top`.
+- **Zwart-wit:** rand 2 in plaats van 1.
+- **Open punt:** N81, onderaan bedekt de knop een deel van de laatste rating.
+
+#### Toppers, reviews en Bier raten
+
+- **Toppers:** de pijl is weg, je veegt door de rij. Passen niet alle kaarten, dan blijft 40% van de volgende zichtbaar, bij grote letters 20%. Laden, leeg en fout blijven gelijk. **Open punt:** N82, op een computer zijn niet alle toppers met de muis te bereiken.
+- **Reviews:** geen aanhalingstekens meer, in de lijsten en op het detailscherm.
+- **Bier raten (`toevoegen.tsx`):** "(optioneel)" is weg bij Foto, Review, Café, Brouwerij en Stijl, in de drie talen. Verplichte velden houden hun `*`, met de bestaande uitleg bovenaan. De voorbeeldtekst van de review is "Hoe smaakt hij?".
+- Geen eigen regels voor zwart-wit: hoofdstuk 7C blijft gelden.
+
+**Ontwerpprincipes**
+
+- **Helderheid en eenvoud:** minder tekens en teksten rond wat je leest of invult.
+- **Feedback:** een vinkje toont de gekozen periode, en een lege periode zegt dat ze leeg is.
+- **Consistentie:** de knop naar boven is op de vijf schermen dezelfde.
+
+### Inlogpagina
+
+Losse wijziging zonder story (`8d307c2`). Het vak met "@ Je stamcafé" (`LoginHero`) is weg van `app/login.tsx`, met de tekst `login.heroCafe`. Onder de taalkeuze volgt nu meteen de titel. De rest van het scherm blijft gelijk.
