@@ -3,7 +3,7 @@ import { clearSession } from './authService';
 import { deleteAllMyPhotos } from './photoService';
 import { supabase } from './supabaseClient';
 
-/** Verwijdert de login en alle gegevens in de database, met de functie uit 004_delete_account.sql, die 005_delete_account_lock.sql vervangt (Story_009, BR-31 tot BR-35). De melding zegt niet dat het account nog bestaat: valt het antwoord weg, dan kan het al verwijderd zijn (review N29). */
+/** Verwijdert de login en alle gegevens in de database, met de functie `delete_own_account` uit 004_delete_account.sql, later vervangen door de versie in 005_delete_account_lock.sql (Story_009, BR-31 tot BR-35). De melding zegt niet dat het account nog bestaat: valt het antwoord weg, dan kan het al verwijderd zijn (review N29). */
 async function deleteAccountData(): Promise<void> {
   const { error } = await supabase.rpc('delete_own_account');
   if (error) {

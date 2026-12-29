@@ -1295,3 +1295,60 @@ Nog te testen op een gsm: test 99, 112 en 113 in `gsm-tests.md`.
 - **In orde:** alle genummerde gsm-tests, hier en in `gsm-tests.md`
 - **Bron:** de melding van Loïc zelf. `adf-testing` heeft dit niet nagekeken en er zijn geen waarnemingen per test
 - **Oudere verslagen hierboven** blijven staan zoals ze toen waren, ook waar "Niet getest" bij een criterium staat
+
+## De zes eisen van de opdracht
+
+- **Datum:** 29 december 2026, op commit `937e7c7` van `opdracht-2-native`. Alleen dit bestand gewijzigd
+- **Stand:** geen enkele eis is "niet in orde" en de code heeft geen blokkerende fout. **Nog niet klaar om in te dienen:** de link naar de Android-build ontbreekt (V1) en de laatste commits staan nog niet op GitHub
+- **Manier:** de code gelezen en doorzocht. Niet ingelogd, geen build gemaakt en de app niet geopend
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | 25 fouten, allemaal de bekende TS2307 in `*.stories.tsx` |
+| `npm run test:unit` | 375 van 375 geslaagd |
+| `node --test tests/*.test.mjs` | 112 van 112 geslaagd |
+| `npx expo export -p web`, zonder `.env` | Geslaagd. Dat bewijst dat de webversie bouwt, niet dat ze met Supabase werkt |
+| Cypress | **Niet gedraaid.** De review van Story_028 en Story_029 vond geen blokkerend of belangrijk probleem. De laatste volledige run staat bij Story_029: 496 van 496 |
+
+| Eis | Oordeel | Bewijs | Wat ontbreekt |
+| --- | --- | --- | --- |
+| 1 Werkende app | In orde met opmerking | De controles hierboven. Op een gsm geldt alleen de melding van Loïc in `gsm-tests.md`, zonder genoteerde build | De nieuwe Android-build, en een korte controle van die build |
+| 2 Inloggen met het account uit de README | In orde met opmerking | `README.md`, "Testaccount": e-mail, wachtwoord, waar het werkt en de waarschuwing om het niet te verwijderen. De login zit in `app/login.tsx`, `src/state/useAuthStore.ts` en `src/services/authService.ts` | **Loïc moet de login zelf nog proberen**, op de live PWA en in de nieuwe build |
+| 3 `.adf` en agents gecommit | In orde met opmerking | `git ls-files`: 21 bestanden in `.adf`, 9 agents in `.github/agents` en 9 in `.claude/agents`. Features in `stories.md`, ontwikkeling in `development-summary.md`, tests in `test-results.md` en `gsm-tests.md` | 11 commits staan alleen lokaal. De lector ziet ze pas na een push. Zie ook V7 |
+| 4 Native functie, met uitleg in de README | In orde met opmerking | Camera (`photoService.ts`), locatie (`locationService.ts`) en QR (`cameraService.ts`, `scan.tsx`). De stappen en meldingen in de README komen overeen met de code | V2. De stappen zijn hier niet op een gsm uitgevoerd |
+| 5 Consistente UX en UI | In orde met opmerking | Losse kleuren buiten `src/theme`: geen. Vaste maten van knoppen: minstens 48. Elke echte knop heeft een label en een rol. Drie talen met dezelfde sleutels en variabelen. Drie weergaven via één palet. Elk scherm dat gegevens laadt, heeft een laad-, fout- en lege of "niet gevonden"-staat | V3 tot V6, en N79 tot N85 uit `code-review.md` |
+| 6 Instellingenscherm | In orde | `app/(app)/instellingen.tsx`: naam en foto (via Profiel), weergave, taal en de uitleg. Te openen met het tandwiel op Profiel | Niets |
+
+### Schoolregels
+
+| Regel | Resultaat |
+| --- | --- |
+| Geen `never` of `any` | Geen gevonden in `app/` en `src/` |
+| Geen `null` | Alleen waar React, Expo of Supabase het vraagt: 3 refs, `useAppFonts.ts` en `secureSessionStorage.ts`. Zie V8 |
+| Geen `as` zonder reden | Geen type-omzettingen. Wel 5 keer `as const` zonder commentaar, in `DeleteAccountConfirm.tsx`, `Avatar.tsx` en `formatDate.ts`. Story_011 (AC4) telt dat niet mee |
+| Supabase alleen in `src/services` | In orde |
+
+### Gevonden punten
+
+| # | Ernst | Punt | Waar |
+| --- | --- | --- | --- |
+| V1 | **Belangrijk, voor het indienen** | De link naar de Android-build ontbreekt. Stap 1 van het installeren verwijst ernaar | `README.md:6`. Haal na de build ook de melding op regel 20 weg |
+| V2 | Klein | Wie eerst de cameratest doet, krijgt bij het scannen geen vraag om toestemming meer. Stap 2 tot 4 kloppen dan niet. Bij de locatie staat zo een zin er wel | `README.md:179` |
+| V3 | Klein | Mislukt het verversen terwijl er al gegevens staan, dan blijven die staan zonder melding. Zonder internet is er wel de balk, bij een fout van de server niets. Oude gegevens laten staan is een keuze, de stilte valt op bij trekken op Home | `app/(app)/index.tsx:121`, `mijn-ratings.tsx:95`, `groepen/index.tsx:127`, `groepen/[id].tsx:147`, `src/hooks/useRatingFeed.ts:72` |
+| V4 | Klein | Trekken om te verversen werkt alleen op Home, niet op Ratings, Groepen, een groep of een café. Die laden wel opnieuw als je ze opent | `app/(app)/index.tsx:216` |
+| V5 | Klein | Titels zijn niet overal een kop voor de schermlezer: niet in de kaarten van de scanner en niet in lege staten | `app/(app)/groepen/scan.tsx:152` en `:168`, `src/components/primitives/EmptyState.tsx:16` |
+| V6 | Klein | Na een definitieve weigering heeft de foto een knop "Open instellingen". De scanner en de locatie hebben alleen tekst. De scanner merkt een nieuwe toestemming pas als je hem opnieuw opent (al bekend als N15) | `app/(app)/groepen/scan.tsx:67` en `:119`, `src/components/LocationField.tsx` |
+| V7 | Klein | `documentation.md` noemt Story_028 en Story_029 niet. In de README staat de melding van de gsm-tests onder "Nog niet bewezen" | `documentation.md:3`, `:20` en `:39`, `README.md:261` |
+| V8 | Klein | Drie vergelijkingen met `null` hebben geen reden erbij. Expo geeft daar `null` terug | `src/services/secureSessionStorage.ts:39`, `:53` en `:63` |
+
+V2 tot V6 komen uit het lezen van de code en zijn niet nagespeeld.
+
+### Risico
+
+**Alleen Android:** Loïc besliste dat op 22 december 2026 (OQ-03). In de repo staat geen antwoord van de lector. Vraagt de opdracht ook iOS, dan is eis 1 niet volledig.
+
+### Nog te doen door Loïc
+
+1. Maak de Android-build en zet de link in de README.
+2. Log in met het testaccount, op de live PWA en in de nieuwe build.
+3. Zet de laatste commits op GitHub.
