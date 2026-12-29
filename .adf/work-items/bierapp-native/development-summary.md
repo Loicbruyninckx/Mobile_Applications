@@ -1,9 +1,11 @@
 # Development summary: bierapp-native
 
+Bijgewerkt op 29 december 2026. De status bovenaan een story geldt nu. "Nog te testen", "niet getest" en "niet uitgevoerd" verderop in een story beschrijven de stand op het moment van dat verslag. Wat er per gsm-test te zien was, is niet genoteerd (zie `gsm-tests.md`).
+
 ## Story_001: Ingelogd blijven na een herstart (taak 1)
 
 - **Datum:** 22 december 2026
-- **Status:** gebouwd, **nog te testen op toestel**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
 
 ### Wat is er gewijzigd
 
@@ -76,7 +78,7 @@ Het script gebruikte een nagebootste SecureStore en een nagebootst netwerk. Het 
 ## Story_002: Alles zichtbaar naast notch, statusbalk en toetsenbord (taak 2)
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen op toestel**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
 
 ### Wat is er gewijzigd
 
@@ -127,7 +129,7 @@ De nieuwe test faalt op de oude code bij de veilige zones en de hotspot. `join-g
 ### Opgelost: geen lettertypes en iconen op Android
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen op toestel met een nieuwe build**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
 - **Oorzaak:** `expo-asset` downloadt elk lettertype naar een tijdelijke map en heeft daarvoor de native module `expo-file-system` nodig. Dat pakket stond in `node_modules/expo/node_modules`, waar Expo niet naar native modules zoekt. Het zat dus niet in de Android-build. Melding op de gsm: `Module 'expo.modules.interfaces.filesystem.AppDirectories' not found`.
 
 | Bestand | Wijziging |
@@ -181,7 +183,7 @@ De nieuwe test faalt op de oude code bij de veilige zones en de hotspot. `join-g
 ## Story_003 en Story_004: foto bij een rating (taak 3)
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen op toestel en met de echte Supabase**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn. De Cypress-tests met de echte Supabase slaagden die dag ook
 - **Database:** Loïc voerde `supabase/migrations/002_photo_privacy.sql` uit. Een controlequery op de regels, de bucket en RLS gaf 8 keer `ok` (gemeld door Loïc). De test met drie accounts moet nog
 
 ### Wat is er gewijzigd
@@ -279,7 +281,7 @@ Op de gsm ook:
 ## Story_005: locatie bij een foto (taak 4)
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen op toestel en met de echte Supabase**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn. De Cypress-tests met de echte Supabase slaagden die dag ook
 - **Database:** `supabase/migrations/003_rating_location.sql` is uitgevoerd door Loïc. Zonder 003 laden Home en Mijn ratings niet en mislukt posten
 
 ### Wat is er gewijzigd
@@ -352,7 +354,7 @@ Op de gsm ook:
 ## Story_006: groep joinen met een QR-code (taak 5)
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen op toestel en met de echte Supabase**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn. De Cypress-tests met de echte Supabase slaagden die dag ook
 - **Database:** geen wijziging
 - **Pakketten:** geen nieuwe
 
@@ -409,7 +411,7 @@ Op de gsm ook:
 ## Story_007: melding zonder internet (taak 6a)
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen op toestel**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
 - **Database:** geen wijziging
 - **Pakketten:** geen nieuwe, `expo-network` stond er al
 
@@ -498,7 +500,7 @@ Op de gsm ook:
 ## Story_008: gebruikersnaam aanpassen (taak 6b)
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen op toestel en met de echte Supabase**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn. De Cypress-tests met de echte Supabase slaagden die dag ook
 - **Database:** geen wijziging, `profiles_update_self` bestaat al
 - **Pakketten:** geen nieuwe
 
@@ -545,8 +547,8 @@ Op de gsm ook:
 ## Story_009 en Story_010: account verwijderen en privacyverklaring (taak 6c)
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen met een wegwerpaccount, de echte Supabase en op toestel**
-- **Database:** `supabase/migrations/004_delete_account.sql`, uitgevoerd door Loïc. `005_delete_account_lock.sql` is **nog uit te voeren** (review N26, zie onderaan)
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn. De Cypress-tests met de echte Supabase slaagden die dag ook
+- **Database:** `supabase/migrations/004_delete_account.sql`, uitgevoerd door Loïc. Of `005_delete_account_lock.sql` uitgevoerd is, is **niet bevestigd** (review N26, zie onderaan)
 - **Pakketten:** geen nieuwe
 
 ### Wat is er gewijzigd
@@ -615,7 +617,7 @@ Optioneel, met een tweede wegwerpaccount: zet meer dan 100 bestanden in zijn map
 ## Story_011: code opruimen volgens de schoolregels (taak 6d)
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen met TalkBack op toestel**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
 - **Database:** geen wijziging
 - **Pakketten:** geen nieuwe
 
@@ -677,8 +679,8 @@ Gezocht naar `any`, `null`, `never`, `as` en `console`, zonder `import ... as` e
 ## Opgelost na de volledige test en de code reviews
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen op toestel**
-- **Database:** `supabase/migrations/005_delete_account_lock.sql`, **nog uit te voeren door Loïc**. De app werkt ook zonder, maar dan blijft N26 bestaan
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
+- **Database:** `supabase/migrations/005_delete_account_lock.sql`, uitvoering **niet bevestigd**. De app werkt ook zonder, maar dan blijft N26 bestaan
 - **Pakketten:** geen nieuwe
 
 ### Wat is er gewijzigd
@@ -732,7 +734,7 @@ Gezocht naar `any`, `null`, `never`, `as` en `console`, zonder `import ... as` e
 ## Opgelost na de laatste code review: N33 tot N36
 
 - **Datum:** 23 december 2026
-- **Status:** gebouwd, **nog te testen op toestel**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
 - **Database, pakketten, toestemmingen:** niets gewijzigd
 
 ### Wat is er gewijzigd
@@ -816,7 +818,7 @@ Elke nieuwe test faalde eerst op de oude code.
 ## Story_012 en Story_013: akkoord bij het registreren en een juiste privacyverklaring (deel 1)
 
 - **Datum:** 28 december 2026
-- **Status:** gebouwd, **nog te testen op toestel**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
 - **Database en pakketten:** geen wijzigingen
 
 ### Wat is er gewijzigd
@@ -907,7 +909,7 @@ Na de laatste kleine tekstwijziging ("standaard aan") zijn de export, `consent` 
 ## Story_014: instellingen en weergave in zwart-wit (deel 2)
 
 - **Datum:** 28 december 2026
-- **Status:** gebouwd, **nog te testen op toestel**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
 - **Database en pakketten:** geen wijzigingen
 
 ### Hoe het werkt
@@ -989,7 +991,7 @@ Een eerdere run gaf 1 fout in `username`: het nieuwe icoon in `Toast` telde mee 
 ## Story_015: Nederlands, Frans en Engels, en afronding van Story_013 (deel 3)
 
 - **Datum:** 28 december 2026
-- **Status:** gebouwd, **nog te testen op toestel met een nieuwe Android-build**
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
 - **Database:** geen wijzigingen
 - **Pakketten:** `expo-localization` 16.0.1, `i18next` 27.2.17 en `react-i18next` 18.0.5, met `npx expo install`. Ze passen bij SDK 52, React 18 en TypeScript 5.9
 
@@ -1122,8 +1124,8 @@ De volledige suite is na ronde 1 opnieuw gedraaid door testing: 222 van 222, zie
 ## Story_016 en Story_017: profielfoto en groepsbanner (deel 4)
 
 - **Datum:** 28 december 2026
-- **Status:** gebouwd, **nog te testen op toestel**
-- **Database:** `supabase/migrations/008_group_banner.sql` is **nog niet uitgevoerd in Supabase**. Loïc doet dat, vóór hij deze code start of publiceert. Zonder 008 zien leden de banner niet, wordt het pad niet gecontroleerd en wordt de banner niet leeg bij een nieuwe maker. De profielfoto heeft 008 niet nodig.
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
+- **Database:** `supabase/migrations/008_group_banner.sql` is uitgevoerd in Supabase, gezien op 29 december 2026. Zonder 008 zien leden de banner niet, wordt het pad niet gecontroleerd en wordt de banner niet leeg bij een nieuwe maker. De profielfoto heeft 008 niet nodig.
 - **Pakketten:** geen nieuwe
 
 ### Hoe het werkt
@@ -1246,6 +1248,8 @@ Draai `npx cypress run --spec cypress/e2e/photo-banner-database.cy.ts`. Dan moet
 
 ## Story_018 tot Story_022: feedback van testers (deel 1)
 
+**Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn.
+
 Gebouwd op 28 december 2026 op de branch `feedback-testers`, in de volgorde 018, 019, 020, 022, 021. Geen databasewijziging en geen nieuwe pakketten.
 
 ### Wat is er gewijzigd
@@ -1302,6 +1306,8 @@ De ene fout was `group-qr.cy.ts`: het groepsdetail is langer door de feed, dus d
 
 ## Story_023 en Story_024: feedback van testers (deel 2)
 
+**Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn.
+
 Gebouwd op 28 december 2026, na de reviewpunten van deel 1. Geen databasewijziging en geen nieuwe pakketten.
 
 | Punt | Oplossing | Tests |
@@ -1340,7 +1346,9 @@ Nog te testen op toestel: de Android-terugknop vanaf elk scherm, en TalkBack op 
 
 ## Story_025 en Story_026: feedback van testers (deel 3)
 
-Gebouwd op 28 december 2026, na de reviewpunten van deel 2. Eén nieuwe migratie: `009_likes.sql`. Geen nieuwe pakketten.
+**Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn.
+
+Gebouwd op 28 december 2026, na de reviewpunten van deel 2. Eén nieuwe migratie: `009_likes.sql`, uitgevoerd in Supabase, gezien op 29 december 2026. Geen nieuwe pakketten.
 
 | Punt | Oplossing | Tests |
 | --- | --- | --- |
@@ -1380,6 +1388,8 @@ Nog te testen op toestel: de hartjes na het uitvoeren van 009, de uitleg met de 
 
 ## Story_027: de eisen van de opdracht (deel 4)
 
+**Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn.
+
 Gebouwd op 28 december 2026, samen met de reviewpunten N75 en N76. Geen nieuwe migratie of pakketten. De README is voor de documenter.
 
 | Eis | Waar in de code | Resultaat |
@@ -1414,3 +1424,76 @@ Gebouwd op 28 december 2026, samen met de reviewpunten N75 en N76. Geen nieuwe m
 
 De schermen zijn nagekeken met schermafdrukken op 360x740 in Normaal, met een nagebootste backend. Het scanscherm staat daar niet bij, want op web bestaat het niet.
 Nog te testen op toestel: camera, locatie, scanner, TalkBack en de kaart Profiel met de Android-terugknop.
+
+---
+
+## Story_028: een korter groepsscherm
+
+- **Datum:** gebouwd op 29 december 2026 (`ef8a6c4`), dezelfde dag achteraf beschreven uit de commit en de code
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
+- **Database en pakketten:** geen wijzigingen
+
+### Wat is er gewijzigd
+
+| Onderdeel | Wijziging | Criterium |
+| --- | --- | --- |
+| `app/(app)/groepen/[id].tsx` | Kleinere titel zonder profielfoto's. Code, "Kopieer" en QR-code achter "Toevoegen", leden in een pop-up | AC1, AC3, AC4 |
+| `GroupBanner.tsx` | Potlood rechts boven, alleen voor de maker en niet terwijl de keuzes open staan | AC2 |
+| `PopUp.tsx` | Nieuw: een kaart boven het scherm | AC4 |
+| `PhotoManager.tsx`, `profiel.tsx` | `PhotoManager` toont alleen nog de open kaart. De knop staat nu in het scherm zelf | AC2 |
+| `StyledButton.tsx`, `Text.tsx`, `colors.ts` | Maat `sm` (48 hoog), `isExpanded`, tekstmaat `heading` en kleur `overlay` | AC1, AC3 tot AC5 |
+| `GroupQrCode.tsx` | 200 breed in plaats van 240, met een lichte rand van 40 | AC3 |
+| `AvatarStack.tsx` | Verwijderd, nergens meer gebruikt | AC1 |
+
+### Keuzes en aandachtspunten
+
+- **De uitnodiging en de pop-up zijn dicht als je een groep opent.** Onthouden valt buiten de scope.
+- **De achtergrond van de pop-up is geen stop** voor de schermlezer of de Tab-toets, want er is ook een kruisje.
+- **Bij grote letters** staat "Toevoegen" onder de titel.
+
+### Tests
+
+- **Nieuw:** twee tests in `group-qr.cy.ts`, voor het open- en dichtklappen en voor de pop-up (kruisje, tik ernaast en Escape).
+- **Aangepast:** de tests die de code, de leden of de knop van de banner gebruiken, openen die nu eerst. `primitives.test.mjs` verwacht dat een gesloten `PhotoManager` niets toont.
+- **Resultaat:** zie Story_028 in `test-results.md`.
+
+**Open reviewpunt:** N80.
+
+## Story_029: periode op Home en kleine verbeteringen
+
+- **Datum:** gebouwd op 29 december 2026 (`39fbf2b`), dezelfde dag achteraf beschreven uit de commit en de code
+- **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
+- **Database en pakketten:** geen wijzigingen
+
+### Wat is er gewijzigd
+
+| Onderdeel | Wijziging | Criterium |
+| --- | --- | --- |
+| `feedPeriod.ts` | Nieuw: de vijf perioden en hun begin | AC1 |
+| `app/(app)/index.tsx` | Chips per periode in plaats van per groep, met een eigen tekst voor een lege periode | AC1, AC2 |
+| `feedService.ts`, `homeService.ts`, `Feed.ts`, `Home.ts` | De feed kan beginnen vanaf een tijdstip (`since`). `feedGroupId` is weg | AC1, AC2 |
+| `TopBeerRow.tsx` | Zonder pijl. De breedte van de kaarten blijft | AC3 |
+| `FeedCard.tsx`, `RatingCard.tsx`, `details/[id].tsx` | Review zonder aanhalingstekens | AC4 |
+| `Screen.tsx`, `ScrollTopButton.tsx` (nieuw) | `showScrollTop` toont de knop vanaf 400 px, op vijf schermen | AC5 |
+| `src/i18n` | "(optioneel)" weg op Bier raten, en de nieuwe teksten in drie talen | AC1, AC2, AC5, AC6 |
+
+### Keuzes en aandachtspunten
+
+- **"Dag" is de laatste 24 uur, niet vandaag.** Elke periode telt terug vanaf nu.
+- **Een andere periode maakt de feed eerst leeg.** Een laat antwoord van de vorige periode telt niet.
+- **Na het posten blijft de gekozen periode staan**, want een nieuwe rating past in elke periode. Vroeger sprong Home terug naar "Alles". `useRatingToast` heeft daarom geen `onShow` meer.
+
+### Tests
+
+- **Nieuw:** `feedPeriod.test.ts`, vier tests in `feeds.cy.ts` (perioden, "Meer laden" en terugkeren, lege periode, knop naar boven) en één in `regression.cy.ts` (sterretjes en "(optioneel)").
+- **Aangepast:** onder meer `after-post`, `top-beers-row` en `feedService.test.ts`. De tests van de pijl en van de chips per groep zijn weg of vervangen, want die onderdelen bestaan niet meer.
+- **Resultaat:** zie Story_029 in `test-results.md`.
+
+**Open reviewpunten:** N79 en N81 tot N85.
+
+## Losse wijziging: leeg vak weg van de inlogpagina
+
+- **Datum:** gebouwd op 29 december 2026 (`8d307c2`), dezelfde dag achteraf beschreven uit de commit en de code. Geen story
+- **Gewijzigd:** `LoginHero.tsx`, het vak met "Je stamcafé", en de tekst `login.heroCafe` zijn verwijderd. In `app/login.tsx` volgt de titel nu meteen op de taalkeuze
+- **Tests:** geen test gewijzigd in deze commit. Volgens `gsm-tests.md` is het vak weggehaald na het testen op een gsm
+- **Open reviewpunten:** geen

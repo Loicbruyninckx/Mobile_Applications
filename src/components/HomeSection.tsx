@@ -10,7 +10,7 @@ interface HomeSectionProps {
   testID?: string;
 }
 
-/** Een deel van Home met een titel. Bij grote letters staat wat rechts hoort onder de titel (Story_014, AC7). */
+/** Een deel van een scherm met een titel, zoals op Home, in een groep en bij een café. Bij grote letters staat wat rechts hoort onder de titel (Story_014, AC7). */
 export function HomeSection({ title, aside, children, testID }: HomeSectionProps) {
   const colors = useColors();
   const isLargeText = useIsLargeText();
