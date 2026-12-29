@@ -3,7 +3,7 @@
 Bierapp is een app voor studenten die met vrienden op café gaan. Je geeft de speciaalbieren die je drinkt een score en ziet in je vriendengroepen wat anderen lekker vonden, en waar.
 
 - **Live PWA (opdracht 1):** https://bierapp-loic.vercel.app
-- **Android-app (opdracht 2, versie 2.0.0):** [INVULLEN: link naar de Android-build]
+- **Android-app (opdracht 2, versie 2.0.0):** https://expo.dev/accounts/loicbruyninckx/projects/bierapp/builds/bb988d12-3cbb-490e-a7f7-90ec262e5579
 
 De app is gemaakt met Expo, React Native, TypeScript en Supabase. De PWA en de Android-app gebruiken dezelfde code en dezelfde database. De camera om foto's te maken en het scannen van QR-codes werken alleen in de Android-app.
 
@@ -11,8 +11,8 @@ De app is gemaakt met Expo, React Native, TypeScript en Supabase. De PWA en de A
 
 | # | Eis | Hoe ingevuld | Waar je het ziet | Nog open |
 | --- | --- | --- | --- | --- |
-| 1 | Werkende app | Een Android-app, en dezelfde app als PWA | [Installeren](#installeren), [Starten](#starten), [Tests](#tests-uitvoeren) | De link naar de nieuwe Android-build |
-| 2 | Inloggen met een account uit de README | Een testaccount met een groep en ratings | [Testaccount](#testaccount) | De login nakijken in de nieuwe build |
+| 1 | Werkende app | Een Android-app, en dezelfde app als PWA | [Installeren](#installeren), [Starten](#starten), [Tests](#tests-uitvoeren) | Niets |
+| 2 | Inloggen met een account uit de README | Een testaccount met een groep en ratings | [Testaccount](#testaccount) | Niets |
 | 3 | `.adf` en agents in git | Features, ontwikkeling en tests staan elk in een document. De 9 agents staan in `.github/agents/` en `.claude/agents/` | [Features](.adf/work-items/bierapp-native/stories.md), [ontwikkeling](.adf/work-items/bierapp-native/development-summary.md), [tests](.adf/work-items/bierapp-native/test-results.md), [uitleg](#gebouwd-met-adf-en-ai-agents) | Niets |
 | 4 | Minstens 1 native functie | Camera, locatie en QR-codes scannen. De app start ook in de taal van je gsm | [Native functies testen](#native-functies-testen) | Niets |
 | 5 | Consistente UX en UI | Eén set basiscomponenten, kleuren uit één bestand, drie weergaven en drie talen | [Basiscomponenten](src/components/primitives/), [kleuren](src/theme/colors.ts), [ontwerp](.adf/work-items/bierapp-native/design.md) | Kleine punten, zie [de controle van de eisen](.adf/work-items/bierapp-native/test-results.md#de-zes-eisen-van-de-opdracht) |
@@ -27,8 +27,6 @@ De app is gemaakt met Expo, React Native, TypeScript en Supabase. De PWA en de A
 3. Open Bierapp en log in met het [testaccount](#testaccount).
 
 De app staat niet in de Play Store. Een iOS-versie is er niet.
-
-> **Een nieuwe build is nodig** om deze versie op een gsm te zien. Een oudere build toont de laatste functies niet.
 
 ### Het project op je computer
 
@@ -308,6 +306,6 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 ## Roadmap
 
 - **Opdracht 1, de PWA (1.0.0):** live.
-- **Opdracht 2, de native app (2.0.0):** gebouwd. De webversie staat op `main`, de nieuwe Android-build volgt nog. Wat er nieuw is, staat in [CHANGELOG.md](CHANGELOG.md). Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) op `Done`. Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten, waarvan 7 open (N79 tot N85).
+- **Opdracht 2, de native app (2.0.0):** gebouwd. De webversie staat op `main`, de Android-build is gemaakt op 29 december 2026. Wat er nieuw is, staat in [CHANGELOG.md](CHANGELOG.md). Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) op `Done`. Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten, waarvan 7 open (N79 tot N85).
 - **Gebruikerstest:** testers gebruikten de app op 28 december 2026, hun feedback is verwerkt (Story_018 tot Story_027), en op 29 december testten ze de aangepaste versie opnieuw.
 - **Niet in deze versie:** pushmeldingen, publicatie in de stores, ratings bewaren zonder internet, e-mail of wachtwoord wijzigen, en iOS.

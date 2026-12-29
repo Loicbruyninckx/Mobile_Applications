@@ -26,6 +26,8 @@ Loïc testte deze functies zelf op een gsm en meldde dat op 29 december 2026. We
 
 Loïc meldde op 29 december 2026 dat alle genummerde tests hieronder zelf uitgevoerd en in orde zijn. Wat er per test te zien was, is niet genoteerd.
 
+**Preview-build van 29 december 2026** (de link staat in de README): Loïc installeerde hem op een gsm, logde in met het testaccount en postte een rating met een foto, zonder laptop. Loïc meldde dat als ok. De andere tests zijn met deze build niet apart gemeld.
+
 ## Taak 1: ingelogd blijven
 
 | # | Doe dit | Je moet dit zien | Resultaat |

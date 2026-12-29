@@ -1,7 +1,7 @@
 # Documentatie: bierapp-native
 
 - **Datum:** 24 december 2026, aangevuld op 28 december 2026 voor Story_016 en Story_017, en op 29 december 2026 voor Story_018 tot Story_029 en de inlogpagina
-- **Versie:** 2.0.0. De webversie staat sinds 29 december 2026 live op `main`, de nieuwe Android-build volgt nog
+- **Versie:** 2.0.0. De webversie staat sinds 29 december 2026 live op `main`, de Android-build (`preview`) is dezelfde dag gemaakt
 - **Bronnen:** `test-results.md`, `development-summary.md`, `story-execution-tracker.md` en `code-review.md`
 - Dit is geen goedkeuring om uit te brengen. Loïc beslist.
 
@@ -29,7 +29,7 @@
 - **Migraties:** voer op een nieuwe database 001 tot 009 in volgorde uit. 001 mag maar één keer, de andere zijn herhaalbaar. 005 vervangt de functie uit 004. Wie 004 opnieuw uitvoert, voert daarna ook 005 opnieuw uit. 005 is uitgevoerd door Loïc op 29 december 2026. 006 en 007 zijn uitgevoerd. 007 herstelt oude cafés en doet niets op een nieuwe database.
 - **Migratie 008:** uitgevoerd in Supabase, gezien op 29 december 2026. Voor een andere database: voer `008_group_banner.sql` uit vóór je deze code start of publiceert. Zonder 008 ziet alleen de maker zijn banner en kloppen de zinnen over de banner in de privacyverklaring niet.
 - **Migratie 009:** uitgevoerd in Supabase, gezien op 29 december 2026. Voor een andere database: voer `009_likes.sql` uit vóór testers deze versie krijgen. Zonder 009 zijn er geen hartjes en werkt de rest, maar de uitleg noemt het hartje dan toch (N77). Het script is herhaalbaar.
-- **Nieuwe build:** zonder een nieuwe Android-build zie je de feedback van testers niet op een gsm.
+- **Android-build:** gemaakt op 29 december 2026, de link staat in de README. Een oudere build toont de feedback van testers niet.
 - **Gedeelde database:** de app en de live PWA gebruiken dezelfde database. Een databasewijziging geldt voor allebei.
 - **Demo-account:** wie er "Account verwijderen" mee test, sluit de demo voor iedereen af (E3). De README waarschuwt daarvoor. Kijk voor het indienen na of de login nog werkt.
 - **Variabelen:** een preview-build haalt de twee Supabase-variabelen uit de omgeving `preview` op expo.dev, niet uit `.env`.
@@ -56,6 +56,5 @@ Voor gebruikers en lezers staan ze uitgelegd in de README, bij "Bekende beperkin
 | N40 tot N42 | Laadfouten die niet voorgelezen worden, café dat verdwijnt tijdens het posten, onduidelijke tekst bij "Nieuw bier" | `adf-development`, na de build |
 | N79 tot N85 | Kleine punten uit de review van Story_028 en Story_029, zie `code-review.md` | `adf-development`, na de build |
 | V3 tot V6, V8 | Kleine punten uit de controle van de eisen, zie `test-results.md` | `adf-development`, na de build |
-| `[INVULLEN: ...]` | Eén keer in de README: de link naar de Android-build | Loïc, na de build |
 
 **Opgelost:** E3 en E10 (README), E8 en E9 (ADF-documenten bijgewerkt op 29 december 2026), V2 en V7 (README en dit document). N38 en N39 zijn in de code opgelost, gelezen en niet nagespeeld.

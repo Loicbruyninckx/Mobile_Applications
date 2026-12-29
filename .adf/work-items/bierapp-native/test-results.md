@@ -1299,7 +1299,7 @@ Nog te testen op een gsm: test 99, 112 en 113 in `gsm-tests.md`.
 ## De zes eisen van de opdracht
 
 - **Datum:** 29 december 2026, op commit `937e7c7` van `opdracht-2-native`. Alleen dit bestand gewijzigd
-- **Stand:** geen enkele eis is "niet in orde" en de code heeft geen blokkerende fout. **Nog niet klaar om in te dienen:** de link naar de Android-build ontbreekt (V1) en de laatste commits staan nog niet op GitHub
+- **Stand:** geen enkele eis is "niet in orde" en de code heeft geen blokkerende fout. **Nog niet klaar om in te dienen:** de link naar de Android-build ontbreekt (V1) en de laatste commits staan nog niet op GitHub. **Later op 29 december 2026 opgelost:** de build is gemaakt, de link staat in de README, en Loïc meldde inloggen (live site en build) en een rating met foto (build) als ok
 - **Manier:** de code gelezen en doorzocht. Niet ingelogd, geen build gemaakt en de app niet geopend
 
 | Controle | Resultaat |
@@ -1332,7 +1332,7 @@ Nog te testen op een gsm: test 99, 112 en 113 in `gsm-tests.md`.
 
 | # | Ernst | Punt | Waar |
 | --- | --- | --- | --- |
-| V1 | **Belangrijk, voor het indienen** | De link naar de Android-build ontbreekt. Stap 1 van het installeren verwijst ernaar | `README.md:6`. Haal na de build ook de melding op regel 20 weg |
+| V1 | **Belangrijk, voor het indienen**. **Opgelost op 29 december 2026** | De link naar de Android-build ontbreekt. Stap 1 van het installeren verwijst ernaar | `README.md:6`. Haal na de build ook de melding op regel 20 weg |
 | V2 | Klein | Wie eerst de cameratest doet, krijgt bij het scannen geen vraag om toestemming meer. Stap 2 tot 4 kloppen dan niet. Bij de locatie staat zo een zin er wel **Opgelost op 29 december 2026** | `README.md:179` |
 | V3 | Klein | Mislukt het verversen terwijl er al gegevens staan, dan blijven die staan zonder melding. Zonder internet is er wel de balk, bij een fout van de server niets. Oude gegevens laten staan is een keuze, de stilte valt op bij trekken op Home | `app/(app)/index.tsx:121`, `mijn-ratings.tsx:95`, `groepen/index.tsx:127`, `groepen/[id].tsx:147`, `src/hooks/useRatingFeed.ts:72` |
 | V4 | Klein | Trekken om te verversen werkt alleen op Home, niet op Ratings, Groepen, een groep of een café. Die laden wel opnieuw als je ze opent | `app/(app)/index.tsx:216` |

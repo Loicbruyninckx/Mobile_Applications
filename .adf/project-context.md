@@ -12,7 +12,7 @@
 - Doelplatform is **Android** (antwoord van Loïc). Een iOS-build is er niet.
 - De PWA en de native app delen één codebase en één Supabase-database. Een databasewijziging raakt dus ook de live PWA.
 - **Gebruikerstest:** testers gebruikten de app op 28 december 2026. Hun feedback is verwerkt, en op 29 december testten ze de aangepaste versie opnieuw (gemeld door Loïc).
-- **Nog te doen:** de link naar de nieuwe Android-build in `README.md` zetten.
+- **Android-build:** gemaakt op 29 december 2026 met het profiel `preview`. De link staat in `README.md`.
 
 ## Product
 

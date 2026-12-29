@@ -1,6 +1,6 @@
 # Wijzigingen
 
-Versie 2.0.0 staat sinds 29 december 2026 live op het web. De nieuwe Android-build volgt nog.
+Versie 2.0.0 staat sinds 29 december 2026 live op het web. De Android-build is dezelfde dag gemaakt, de link staat in `README.md`.
 
 ## 2.0.0: feedback van testers
 
