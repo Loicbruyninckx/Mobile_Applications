@@ -36,35 +36,51 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 
 ## Opmerkingen
 
-- Story_001: gebouwd op 22 december 2026, nog te testen op toestel. Zie `development-summary.md`.
-- Story_002: gebouwd op 23 december 2026, nog te testen op toestel. De lettertypes en iconen op Android zijn opgelost, maar vragen een nieuwe build. Zie `development-summary.md`.
-- Story_003 en Story_004: gebouwd op 23 december 2026, nog te testen op toestel. `002_photo_privacy.sql` is uitgevoerd in Supabase. Zie `development-summary.md`.
-- Story_005: gebouwd op 23 december 2026, nog te testen op toestel. `003_rating_location.sql` is uitgevoerd in Supabase, dat bewijzen de tests met de echte database. Zie `development-summary.md`.
-- Story_006: gebouwd op 23 december 2026, nog te testen op toestel. Geen databasewijziging. Zie `development-summary.md`.
-- Story_007: gebouwd op 23 december 2026, nog te testen op toestel. Geen databasewijziging. N22 is opgelost. Zie `development-summary.md`.
-- Story_008: gebouwd op 23 december 2026, nog te testen op toestel en met de echte Supabase. Geen databasewijziging. Zie `development-summary.md`.
-- Story_009: gebouwd op 23 december 2026, nog te testen met een wegwerpaccount. `004_delete_account.sql` is uitgevoerd in Supabase. **`005_delete_account_lock.sql` (review N26) is nog uit te voeren door Loïc.** N28 en N29 zijn opgelost, N27 is aanvaard. Zie `development-summary.md`.
-- Story_010: gebouwd op 23 december 2026, nog te testen op toestel. Geen databasewijziging. N31 is aanvaard. Zie `development-summary.md`.
-- Story_011: gebouwd op 23 december 2026, nog te testen met TalkBack op toestel. Geen databasewijziging. Punt 22 en 23 (Storybook) zijn opgelost. Zie `development-summary.md`.
-- Punt 15 (leestekens in bier en café) en punt 16 (café niet bevestigd) van de volledige test: opgelost op 23 december 2026, nog te testen op toestel.
-- Aanvaard door Loïc op 23 december 2026: N27, N31, en punt 5 en 8 van de Tussencontrole.
-- N33, N35 en N36 (Story_007) en N34 (Story_009) uit de laatste review: opgelost op 23 december 2026, nog te testen op toestel.
-- Story_008, melding na een mislukte registratie: opgelost op 28 december 2026. `006_username_taken.sql` is uitgevoerd in Supabase door Loïc, nog te testen met de echte Supabase. Zie `development-summary.md`.
-- Story_012 tot Story_015: toegevoegd op 28 december 2026 op vraag van Loïc. Geen databasewijziging. Story_013 wordt opnieuw nagekeken na Story_014 en na Story_015.
-- N31 is vervangen door Story_012: bij registreren blijven de velden nu wel staan. Voor Toevoegen blijft N31 aanvaard.
-- Story_012 en Story_013: gebouwd op 28 december 2026, nog te testen op toestel. Geen databasewijziging. N30 is verwerkt, OQ-04 staat nog open. Zie `development-summary.md`.
-- Story_014: gebouwd op 28 december 2026, nog te testen op toestel (statusbalk, grote letters, TalkBack, QR-code scannen). Geen databasewijziging. De privacytekst (Story_013, AC5) is aangevuld. Zie `development-summary.md`.
-- Story_015: gebouwd op 28 december 2026, nog te testen op toestel met een **nieuwe Android-build** (`expo-localization` is native). Geen databasewijziging. Loïc leest de Franse en Engelse teksten nog na. Zie `development-summary.md`.
-- Story_013: na Story_015 opnieuw vergeleken met de code. De taalkeuze is toegevoegd en de tekst is er in drie talen.
-- Story_016 en Story_017: gebouwd op 28 december 2026, nog te testen op toestel. **`008_group_banner.sql` is nog uit te voeren door Loïc in Supabase**, vóór hij deze code start of publiceert. Tot dan slaan drie tests in `photo-banner-database.cy.ts` zichzelf over. N63 tot N67 uit de review zijn opgelost. Zie `development-summary.md`.
-- Story_013: na Story_016 en Story_017 opnieuw vergeleken met de code. De zinnen over de banner kloppen pas na 008.
-- Story_018 tot Story_027: toegevoegd op 28 december 2026 op vraag van Loïc, branch `feedback-testers`. Story_022 komt vóór Story_021, want het caféscherm gebruikt dezelfde lijst. Story_025 brengt `009_likes.sql` mee, die Loïc zelf uitvoert. Story_013 wordt opnieuw nagekeken na Story_025 en Story_026.
-- Story_018 tot Story_022: gebouwd op 28 december 2026, nog na te kijken door `adf-code-reviewer` en te testen op toestel (Android-terugknop, grote letters, TalkBack). Geen databasewijziging. Zie `development-summary.md`.
-- Story_023 en Story_024: gebouwd op 28 december 2026, met de reviewpunten N68 tot N70. Nog na te kijken door `adf-code-reviewer` en te testen op toestel (Android-terugknop, TalkBack). Geen databasewijziging.
-- Story_025 en Story_026: gebouwd op 28 december 2026, met de reviewpunten N72 tot N74. Loïc voert `009_likes.sql` nog zelf uit. Tot dan staan er geen hartjes, en slaan 5 tests in `likes-database.cy.ts` zichzelf over. Nog na te kijken door `adf-code-reviewer` en te testen op toestel.
-- Story_027: de code is gebouwd op 28 december 2026, met de reviewpunten N75 en N76. De README (AC1 en AC2) is voor `adf-documenter`. Nog na te kijken door `adf-code-reviewer` en te testen op toestel.
-- Story_018 tot Story_027: nagekeken en automatisch getest op 29 december 2026, N68 tot N78 zijn afgehandeld. Ze blijven op `Doing` tot de gsm-tests 96 tot 108 gedaan zijn, en Story_025 ook tot `009_likes.sql` uitgevoerd is.
-- Story_028: gebouwd en automatisch getest op 29 december 2026, niet nagekeken door `adf-code-reviewer`. Blijft op `Doing` tot de gsm-tests 109 tot 111 gedaan zijn.
-- `008_group_banner.sql` en `009_likes.sql`: uitgevoerd in Supabase, gezien op 29 december 2026. De oudere opmerkingen hierboven die zeggen dat dit nog moet, gelden niet meer.
-- Story_029: gebouwd en automatisch getest op 29 december 2026, niet nagekeken door `adf-code-reviewer`. Blijft op `Doing` tot de gsm-tests 112 en 113 gedaan zijn.
-- **Alle stories op `Done` op 29 december 2026.** Reden: Loïc meldde die dag dat alle gsm-tests uitgevoerd en in orde zijn. De oudere opmerkingen hierboven over `Doing` en "nog te testen op toestel" gelden niet meer. Story_028 en Story_029 zijn niet nagekeken door `adf-code-reviewer`. Of `005_delete_account_lock.sql` (Story_009) in Supabase staat, is niet bevestigd.
+Samengevat op 29 december 2026. De eerdere opmerkingen staan in de git-geschiedenis, de details per story in `development-summary.md`.
+
+**Status**
+
+- **Alle stories op `Done` op 29 december 2026.** Reden: Loïc meldde die dag dat alle gsm-tests uitgevoerd en in orde zijn.
+- Story_018 tot Story_027 zijn op 29 december 2026 nagekeken en automatisch getest. N68 tot N78 zijn afgehandeld.
+- Story_028 en Story_029 zijn op 29 december 2026 automatisch getest.
+- Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten open (N79 tot N86).
+
+**Gebouwd**
+
+| Datum | Stories |
+| --- | --- |
+| 22 december 2026 | Story_001 |
+| 23 december 2026 | Story_002 tot Story_011 |
+| 28 december 2026 | Story_012 tot Story_027. Ook de juiste melding na een mislukte registratie (Story_008). De README van Story_027 volgde op 29 december |
+| 29 december 2026 | Story_028 en Story_029 |
+
+- Story_012 tot Story_027 zijn toegevoegd op vraag van Loïc op 28 december 2026, Story_028 en Story_029 op 29 december 2026.
+- Story_022 komt vóór Story_021, want het caféscherm gebruikt dezelfde lijst.
+- Story_015 vraagt een Android-build die de talen al bevat, want `expo-localization` is native.
+
+**Migraties in Supabase**
+
+| Migratie | Story | Stand |
+| --- | --- | --- |
+| `002_photo_privacy.sql` | Story_003 | Uitgevoerd |
+| `003_rating_location.sql` | Story_005 | Uitgevoerd |
+| `004_delete_account.sql` | Story_009 | Uitgevoerd |
+| `005_delete_account_lock.sql` (review N26) | Story_009 | **Niet bevestigd** |
+| `006_username_taken.sql` | Story_008 | Uitgevoerd |
+| `007_fix_cafe_cities.sql` | Geen story, herstelt de stad van 18 cafés | Uitgevoerd |
+| `008_group_banner.sql` | Story_017 | Uitgevoerd, gezien op 29 december 2026 |
+| `009_likes.sql` | Story_025 | Uitgevoerd, gezien op 29 december 2026 |
+
+**Aanvaard door Loïc op 23 december 2026**
+
+- N27: een foto die tijdens het verwijderen van je account nog geüpload wordt, kan achterblijven.
+- N31: de privacyverklaring openen wist een half ingevuld formulier. Sinds Story_012 geldt dit alleen nog voor Toevoegen.
+- T1 (Story_003): wie een groep verlaat, kan een foto die hij al gedownload had nog even ophalen.
+- Punt 5 van de Tussencontrole: `expo-keep-awake` ontbreekt.
+- Punt 8 van de Tussencontrole (ook N3): het manifest vraagt opslagtoestemmingen en `SYSTEM_ALERT_WINDOW`.
+
+**Nog open, blokkeert niet**
+
+- `005_delete_account_lock.sql`: Loïc kijkt na of het script uitgevoerd is. Opnieuw uitvoeren mag.
+- OQ-04 (Story_013): is `auth.audit_log_entries` gevuld in Supabase?
+- Story_015: de Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.

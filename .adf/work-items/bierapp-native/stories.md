@@ -1,8 +1,8 @@
 # Stories: bierapp-native
 
 - **Datum:** 22 december 2026
-- **Status:** lijst goedgekeurd door Loïc op 22 december 2026. Story_012 tot Story_027 toegevoegd op zijn vraag op 28 december 2026
-- **Basis:** `analysis.md`, `.adf/architecture/architecture.md` en ADR001 tot ADR006
+- **Status:** lijst goedgekeurd door Loïc op 22 december 2026. Story_012 tot Story_027 toegevoegd op zijn vraag op 28 december 2026, Story_028 en Story_029 op 29 december 2026. Die laatste twee zijn op dezelfde dag gevraagd en gebouwd
+- **Basis:** `analysis.md`, `.adf/architecture/architecture.md` en ADR001 tot ADR007. ADR007 (Story_015) is achteraf genoteerd op 29 december 2026
 - **Levering:** alles hoort bij opdracht 2, deadline 31 december 2026. Er is geen verdere indeling in releases.
 - **Status per story:** `story-execution-tracker.md`
 
@@ -37,6 +37,8 @@
 | Story_025 | Deel feedback 3 | Een rating liken | Story_009, Story_013, Story_023 |
 | Story_026 | Deel feedback 3 | Uitleg bij de eerste keer inloggen | Story_014, Story_025 |
 | Story_027 | Deel feedback 4 | De eisen van de opdracht | Story_018 tot Story_026 |
+| Story_028 | Vraag van 29 december | Een korter groepsscherm | Story_006, Story_017, Story_022 |
+| Story_029 | Vraag van 29 december | Periode op Home en kleine verbeteringen | Story_020, Story_022 |
 
 ## Geldt voor elke story
 
@@ -601,10 +603,7 @@ Als bezoeker wil ik de privacyverklaring lezen zonder account, zodat ik weet wat
 **Beslist**
 
 - OQ-01: de gegevens staan bij Supabase in `eu-central-1` (Frankfurt, Duitsland). Nagekeken door Loïc op 22 december 2026. Dit vervangt het invulveld `[REGIO SUPABASE]` uit `taak-6c.md`.
-
-**Open vraag (blokkeert het bouwen niet)**
-
-- OQ-02: welk contactadres komt in de verklaring? Loïc vult dit in.
+- OQ-02: het contactadres in de verklaring is het e-mailadres van Loïc. Beslist door Loïc op 22 december 2026, zie `design.md`.
 
 ---
 
@@ -971,10 +970,10 @@ Als maker van een groep wil ik een banner, zodat de groep meteen herkenbaar is.
 
 - **Doel:** de app doet wat de testers verwachtten: sneller zien wat vrienden dronken, erop tikken en reageren.
 - **Scope:** lijsten, een detailscherm, een caféscherm, wie een topper ratete, likes, een uitleg en de eisen van de opdracht. Eén databasewijziging: `009_likes.sql`.
-- **Bron:** E5, vraag van Loïc van 28 december 2026
-- **Stories:** Story_018 tot Story_027
+- **Bron:** E5, vraag van Loïc van 28 december 2026. Story_028 en Story_029: vraag van Loïc van 29 december 2026
+- **Stories:** Story_018 tot Story_029
 
-Voor deze tien stories geldt ook DoD-7 en DoD-8, en:
+Voor Story_018 tot Story_027 geldt ook DoD-7 en DoD-8, en:
 
 - **DoD-9:** alles werkt in de drie talen en de drie weergaven. Foto's blijven in kleur.
 - **DoD-10:** elke story heeft minstens één automatische test. Een test die het oude gedrag vastlegt dat een story bewust vervangt, controleert daarna het nieuwe gedrag even streng.
@@ -1050,6 +1049,7 @@ Als gebruiker wil ik zien dat er nog toppers volgen, zodat ik er geen mis.
 **Regels**
 
 - BR-73: zolang er rechts meer is, staat er een pijl en is de volgende kaart deels zichtbaar.
+  - Vervangen op 29 december 2026: de pijl is weg, ook in AC1 tot AC3. Zie Story_029, AC3.
 
 **Acceptatiecriteria**
 
@@ -1108,6 +1108,7 @@ Als gebruiker wil ik op Home alles van mijn groepen zien en in een groep alleen 
 **Acceptatiecriteria**
 
 - AC1: Home toont onder "Alles" de ratings van al mijn groepen. Een filterchip toont de feed van die groep, ook oudere ratings.
+  - Vervangen op 29 december 2026: Home heeft een keuze per periode in plaats van per groep. Zie Story_029, AC1.
 - AC2: Het groepsdetail toont de volledige feed van alleen die groep.
 - AC3: Zijn er meer dan 20, dan staat er "Meer laden". Is alles geladen, dan is de knop weg.
 - AC4: Mislukt "Meer laden", dan blijft de lijst staan met een melding en kan de gebruiker opnieuw proberen.
@@ -1332,17 +1333,17 @@ Als gebruiker wil ik kiezen van hoelang geleden ik ratings zie, zodat ik snel vi
 | E5 Periode op Home en kleine verbeteringen | vervangt delen van BR-73 en Story_022 AC1 | Story_029 |
 | E5 Korter groepsscherm | geen aparte regel | Story_028 |
 
-E1 tot E5 en BR-41 tot BR-90 komen uit de opdrachten van Loïc van 28 december 2026. Ze staan niet in `analysis.md`.
+E1 tot E5 en BR-41 tot BR-90 komen uit de opdrachten van Loïc van 28 december 2026, Story_028 en Story_029 uit zijn vraag van 29 december 2026. Ze gingen meteen naar de stories. `analysis.md` vat ze achteraf samen in hoofdstuk 9.
 
 ## Beslissingen en open vragen
 
 | ID | Status | Antwoord |
 | --- | --- | --- |
 | OQ-01 | Beslist door Loïc op 22 december 2026 | Regio `eu-central-1` (Frankfurt), zie Story_010 |
-| OQ-02 | Open, blokkeert niet | Contactadres voor de privacyverklaring, zie Story_010 |
+| OQ-02 | Beslist door Loïc op 22 december 2026 | Het contactadres is het e-mailadres van Loïc, zie Story_010 |
 | OQ-03 | Beslist door Loïc op 22 december 2026 | Alleen Android is goed. Geldt voor alle stories |
 | OQ-04 | Open, blokkeert niet | Is `auth.audit_log_entries` gevuld in Supabase? Zie Story_013 |
-| N30 | Wordt opgelost in Story_013 | Technische gegevens en Vercel komen in de privacytekst |
+| N30 | Opgelost op 28 december 2026 in Story_013 | Technische gegevens en Vercel staan in de privacytekst. Alleen OQ-04 blijft open |
 | N31 | Vervangen op 28 december 2026 | Was aanvaard op 23 december. Bij registreren blijven de velden nu wel staan, ook het wachtwoord, alleen in het geheugen (Story_012). Voor Toevoegen blijft N31 aanvaard |
 | B3 | Beslist door Loïc op 28 december 2026 | Een vakje voor akkoord en een Engelse versie stonden buiten scope in Story_010. Story_012 en Story_015 vervangen dat |
 | B4 | Beslist door Loïc op 28 december 2026 | De app komt in drie talen. Dit gaat voor op "alle teksten in het Nederlands" in `CLAUDE.md` |
