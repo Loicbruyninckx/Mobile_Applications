@@ -11,6 +11,21 @@ Vul bij elke test **ok** of **fout** in, met kort wat je zag. Geef je antwoorden
 
 Toestel en Android-versie: ....................
 
+## Kort nagekeken door Loïc
+
+Loïc testte deze functies zelf op een gsm en meldde dat op 29 december 2026. Welke build dat was, is niet genoteerd. Daarna is alleen het lege vak op de inlogpagina weggehaald (`8d307c2`).
+
+| Functie | Resultaat |
+| --- | --- |
+| Inloggen | ok |
+| Een foto maken | ok |
+| Locatie bij een foto | ok |
+| Een QR-code scannen | ok |
+| Van taal wisselen | ok |
+| Een rating posten | ok |
+
+De genummerde tests hieronder vragen meer dan dit. Ze blijven dus open tot iemand ze uitvoert.
+
 ## Taak 1: ingelogd blijven
 
 | # | Doe dit | Je moet dit zien | Resultaat |
@@ -66,7 +81,7 @@ Een keuze in de app gaat altijd voor op de taal van je gsm. Wis voor test 69 dus
 | 69 | **Preview-build.** Zet je gsm in het Frans, wis de app-gegevens en open de app. Herhaal met Nederlands, Engels en Duits | De app start in de taal van je gsm, en bij Duits in het Engels. Er flitst nooit eerst een andere taal | |
 | 70 | **Preview-build.** Gsm in het Nederlands. Kies Engels in de app, veeg ze weg en open ze opnieuw. Log daarna uit | Meteen Engels, zonder flits, en ook op login | |
 | 71 | Vul registreren half in, zet het vinkje aan en wissel op dat scherm van taal | Alle tekst wisselt meteen. De velden en het vinkje blijven staan | |
-| 72 | Wissel in Instellingen van taal en druk op de Android-terugknop. Doe daarna hetzelfde met de pijl | Je komt op Profiel, in de nieuwe taal, en de tabbalk ook | |
+| 72 | Wissel in Instellingen van taal en druk op de Android-terugknop. Doe daarna hetzelfde met de pijl | Je komt op Profiel, in de nieuwe taal, en de tabbalk ook | Deels ok, 29 december 2026: van taal wisselen getest door Loïc. Niet elke stap hiernaast is genoteerd |
 | 73 | App in het Frans, gsm in het Nederlands. Trek in de app-info de toestemming voor camera en locatie in. Maak een foto, voeg je locatie toe en scan een QR-code. Weiger telkens, en weiger daarna nog eens | Het venster van Android zelf is Nederlands, dat hoort zo. De uitleg van de app is Frans, met een knop "Ouvrir les paramètres". Herhaal kort in het Engels | |
 | 74 | Zet vliegtuigmodus aan in het Frans en in het Engels, en probeer een rating te posten | De offline melding en de foutmelding staan in de gekozen taal | |
 | 75 | Tik in het Frans op Profil op "Supprimer le compte" en typ VERWIJDER, en daarna SUPPRIMER. **Tik niet op de knop**, maar annuleer. In het Engels is het DELETE | De knop gaat alleen aan bij het woord dat op het scherm staat | |
@@ -141,13 +156,13 @@ Vooraf:
 | 97 | Tik op de hotspot, open daar een rating en druk twee keer op de Android-terugknop | Eerst het café, dan Home | |
 | 98 | Tik op een topper, open een rating en druk drie keer op de Android-terugknop | Eerst de topper, dan Home, en dan sluit de app. Je zit nooit vast in een lus | |
 | 99 | Veeg met je vinger door de toppers | Ze schuiven door tot de laatste | |
-| 100 | Post een rating met een foto en een lange review | Home opent met "Rating opgeslagen!". De review is ingeklapt en "Meer tonen" werkt. Op Bier raten is het formulier leeg | |
+| 100 | Post een rating met een foto en een lange review | Home opent met "Rating opgeslagen!". De review is ingeklapt en "Meer tonen" werkt. Op Bier raten is het formulier leeg | Deels ok, 29 december 2026: een foto maken en een rating posten getest door Loïc. Niet elke stap hiernaast is genoteerd |
 
 ### Groepsscherm
 
 | # | Doe dit | Je moet dit zien | Resultaat |
 | --- | --- | --- | --- |
-| 109 | Open een groep en tik op "Toevoegen". Scan de QR-code met een andere gsm | De code en de QR-code klappen open, en de code wordt herkend | |
+| 109 | Open een groep en tik op "Toevoegen". Scan de QR-code met een andere gsm | De code en de QR-code klappen open, en de code wordt herkend | Deels ok, 29 december 2026: een QR-code scannen getest door Loïc. Niet elke stap hiernaast is genoteerd |
 | 110 | Tik op het aantal leden en druk op de Android-terugknop. Doe het ook met TalkBack | De leden staan in een pop-up. De terugknop sluit alleen de pop-up. TalkBack leest niet wat erachter staat | |
 | 111 | Tik als maker op het potlood in de banner | De keuzes voor de banner openen. Een ander lid ziet geen potlood | |
 

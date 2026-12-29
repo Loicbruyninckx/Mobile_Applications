@@ -19,7 +19,7 @@
 - **Nieuw:** foto en locatie bij een rating, joinen met een QR-code, een melding zonder internet, gebruikersnaam wijzigen, account verwijderen, een privacyverklaring, een profielfoto en een groepsbanner.
 - **Feedback van testers (Story_018 tot Story_027):** lange reviews ingeklapt, een feed per groep, detailschermen voor een rating, café en topper, likes, een uitleg bij de eerste keer inloggen, en naam en foto wijzigen vanuit Instellingen.
 - **Op Android:** de login blijft bewaard in SecureStore. De camera en het scannen werken alleen daar.
-- **De live PWA verandert niet**, zolang deze branch niet op `main` staat.
+- **De live PWA draait op `main`** en gebruikt dezelfde code als de Android-app.
 
 ## Aandachtspunten bij het uitbrengen
 

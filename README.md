@@ -5,7 +5,7 @@ Bierapp is een app voor studenten die met vrienden op café gaan. Je geeft de sp
 - **Live PWA (opdracht 1):** https://bierapp-loic.vercel.app
 - **Android-app (opdracht 2, versie 2.0.0):** [INVULLEN: link naar de Android-build]
 
-De app is gemaakt met Expo, React Native, TypeScript en Supabase. De PWA en de Android-app gebruiken dezelfde database. De live PWA draait op `main` en heeft de functies van versie 2.0.0 nog niet.
+De app is gemaakt met Expo, React Native, TypeScript en Supabase. De PWA en de Android-app gebruiken dezelfde database. De live PWA draait op `main` en gebruikt dezelfde code. De camera om foto's te maken en het scannen van QR-codes werken alleen in de Android-app.
 
 ## Installeren
 
@@ -26,11 +26,8 @@ Je hebt nodig: Node.js 22 of hoger met npm, en een Supabase-project. Voor Androi
 ```sh
 git clone https://github.com/Loicbruyninckx/Mobile_Applications.git
 cd Mobile_Applications
-git checkout <branch>
 npm install
 ```
-
-Gebruik als `<branch>`: `opdracht-2-native`. Daar staat deze versie.
 
 Maak in de hoofdmap een bestand `.env`. De waarden staan in je Supabase-project. Gebruik de publieke `anon`-sleutel, nooit de `service_role`-sleutel.
 
@@ -261,7 +258,7 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 
 **Nog niet bewezen**
 
-- **Op een gsm is alleen de locatie bij een foto getest** (OnePlus Nord 3 5G, Android 16). De camera, het scannen, ingelogd blijven, het toetsenbord, de terugknop, grote letters en TalkBack zijn daar nog niet nagekeken.
+- **Op een gsm zijn de belangrijkste functies getest:** inloggen, een foto maken, de locatie, een QR-code scannen, van taal wisselen en een rating posten. De locatie is er volledig getest (OnePlus Nord 3 5G, Android 16). Niet elke test uit [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md) is daar uitgevoerd, bijvoorbeeld die voor TalkBack en grote letters.
 - Een account met foto's, ratings en groepen verwijderen is ook nog niet getest in de echte database.
 - De Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.
 
@@ -283,7 +280,7 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 
 **Privacy en beveiliging**
 
-- Alleen de app controleert het vinkje bij de privacyverklaring, niet de server. De live PWA heeft het vakje nog niet.
+- Alleen de app controleert het vinkje bij de privacyverklaring, niet de server.
 - Een groepscode vervalt niet, en er is geen eigen limiet op het raden van codes.
 - Een link naar een foto blijft tot 1 uur werken, ook voor wie intussen geen toegang meer heeft.
 - Mislukt het bewaren of opruimen van een foto, dan kan een los bestand achterblijven. Andere gebruikers zien het niet.
@@ -294,6 +291,6 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 ## Roadmap
 
 - **Opdracht 1, de PWA (1.0.0):** live.
-- **Opdracht 2, de native app (2.0.0):** gebouwd, maar nog niet uitgebracht. Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) nog op `Doing`, omdat er tests op een gsm openstaan.
-- **Nog te doen:** een nieuwe Android-build maken, de tests op een gsm en de gebruikerstest.
+- **Opdracht 2, de native app (2.0.0):** gebouwd. De webversie staat op `main`, de nieuwe Android-build volgt nog. Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) nog op `Doing`, omdat er tests op een gsm openstaan.
+- **Nog te doen:** een nieuwe Android-build maken, de overige tests op een gsm en de gebruikerstest.
 - **Niet in deze versie:** pushmeldingen, publicatie in de stores, ratings bewaren zonder internet, e-mail of wachtwoord wijzigen, en iOS.

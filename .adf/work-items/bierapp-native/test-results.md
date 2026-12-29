@@ -136,7 +136,7 @@ Geen enkel criterium gefaald. Wel twee opmerkingen:
 
 | # | Test | Verwacht | Resultaat |
 | --- | --- | --- | --- |
-| 13 | Tik op "Maak foto", geef toestemming, maak een foto staand en een liggend, en post ze | De vraag komt pas na de tik. Voorbeeld en geposte foto staan recht, in Mijn ratings en op Home (S4 AC1, S3 AC1) | Niet getest |
+| 13 | Tik op "Maak foto", geef toestemming, maak een foto staand en een liggend, en post ze | De vraag komt pas na de tik. Voorbeeld en geposte foto staan recht, in Mijn ratings en op Home (S4 AC1, S3 AC1) | Deels ok, 29 december 2026: een foto maken en posten getest door Loïc. Niet elke stap hiernaast is genoteerd |
 | 14 | Kies een galerijfoto, vervang ze door een camerafoto, tik op "Verwijder foto" en post | Telkens één voorbeeld, daarna een rating zonder foto (S4 AC2, S3 AC2) | Niet getest |
 | 15 | Sluit de camera en de galerij zonder foto | Niets verandert, geen melding (S4 AC4, S3 AC7) | Niet getest |
 | 16 | Weiger de camera één keer en post zonder foto. Weiger daarna nog eens | Eerst uitleg en posten lukt. Daarna werkt "Open instellingen" (S4 AC3, S3 AC6) | Niet getest |
@@ -255,7 +255,7 @@ Open een groep op je laptop. Log op je gsm in met een ander account, dat nog gee
 | --- | --- | --- | --- |
 | 29 | Trek de cameratoestemming in, open Groepen, tik op "Scan QR-code" en weiger. Tik op "Camera toestaan" en weiger nog eens | De vraag komt pas na de tik. Uitleg, en "Code intypen" werkt. Na de tweede weigering verwijst de uitleg naar je instellingen (AC8) | Niet getest |
 | 30 | Sta de camera toe, scan de code van je laptop en tik op "Annuleren" | "Code herkend" met de juiste code, daarna Groepen zonder die groep (AC1, AC4) | Niet getest |
-| 31 | Scan opnieuw, hou de camera op de code en tik op "Join groep" | Eén bevestiging, dan "Je bent lid van ..." en de groep in je lijst (AC2, AC3, AC7) | Niet getest |
+| 31 | Scan opnieuw, hou de camera op de code en tik op "Join groep" | Eén bevestiging, dan "Je bent lid van ..." en de groep in je lijst (AC2, AC3, AC7) | Deels ok, 29 december 2026: een QR-code scannen getest door Loïc. Niet elke stap hiernaast is genoteerd |
 | 32 | Scan dezelfde code nog eens en bevestig | "Je bent al lid van ...", de groep staat er één keer (AC6) | Niet getest |
 | 33 | Scan de QR-code van een website | "Geen QR-code van Bierapp", zonder knop om te joinen (AC5) | Niet getest |
 | 34 | Maak een QR-code met de tekst `BIERAPP:XXXXXX`, scan ze en bevestig | "Joinen mislukt" en "Deze code bestaat niet." (AC6) | Niet getest |
@@ -1287,3 +1287,9 @@ Nog te testen op een gsm: test 109 tot 111 in `gsm-tests.md`, vooral het scannen
 | `npx expo export -p web` | Geslaagd |
 
 Nog te testen op een gsm: test 99, 112 en 113 in `gsm-tests.md`.
+
+## Kort getest op een gsm door Loïc
+
+- **Gemeld op:** 29 december 2026. De build is niet genoteerd
+- **Werkt:** inloggen, een foto maken, de locatie, een QR-code scannen, van taal wisselen en een rating posten
+- **Stand:** de genummerde gsm-tests zijn niet volledig uitgevoerd en blijven open. Zie `gsm-tests.md`
