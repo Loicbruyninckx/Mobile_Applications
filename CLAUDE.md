@@ -1,7 +1,7 @@
 # Bierapp
 
 Schoolproject (UCLL Mobile Applications) voor studenten die met vrienden op café gaan. Ze raten speciaalbieren en zien in hun vriendengroepen wat anderen lekker vonden en waar.
-De PWA (opdracht 1) is af en staat live vanaf `main`. Nu volgt de native app (opdracht 2) op de branch `opdracht-2-native`.
+De PWA en de native app (opdracht 1 en 2) gebruiken dezelfde code. `main` staat live op Vercel, het werk aan de native app gebeurt op de branch `opdracht-2-native`.
 
 ## Stack
 
