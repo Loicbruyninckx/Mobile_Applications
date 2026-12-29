@@ -24,6 +24,7 @@ Deze punten komen mee in versie 2.0.0.
 - Een knop brengt je terug naar boven in een lange lijst.
 - Rond je review staan geen aanhalingstekens meer.
 - Bij Bier raten staat alleen nog een * bij wat verplicht is.
+- Op de inlogpagina staat geen leeg vak met "Je stamcafé" meer.
 - De terugknop gaat naar het vorige scherm.
 - De privacyverklaring noemt nu ook likes en de uitleg.
 - Alle schermen hebben dezelfde koppen en meldingen.

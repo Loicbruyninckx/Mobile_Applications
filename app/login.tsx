@@ -15,7 +15,6 @@ import { Stack } from '../src/components/primitives/Stack';
 import { Text } from '../src/components/primitives/Text';
 import { BackButton } from '../src/components/BackButton';
 import { LanguagePicker } from '../src/components/LanguagePicker';
-import { LoginHero } from '../src/components/LoginHero';
 import { StyledButton } from '../src/components/StyledButton';
 import { TextLink } from '../src/components/TextLink';
 import { useColors } from '../src/hooks/useTheme';
@@ -107,19 +106,14 @@ export default function LoginScreen() {
             )}
           </LanguagePicker>
           {isRegister ? (
-            <>
-              <Text size="xxl" weight="bold" accessibilityRole="header">
-                {t('login.registerTitleStart')} <Text size="xxl" weight="bold" color={colors.accent}>{t('login.registerTitleAccent')}</Text>
-              </Text>
-            </>
+            <Text size="xxl" weight="bold" accessibilityRole="header">
+              {t('login.registerTitleStart')} <Text size="xxl" weight="bold" color={colors.accent}>{t('login.registerTitleAccent')}</Text>
+            </Text>
           ) : (
-            <>
-              <LoginHero />
-              <Text size="xxl" weight="bold" accessibilityRole="header">
-                {t('login.titleStart')}{'\n'}
-                <Text size="xxl" weight="bold" color={colors.accent}>{t('login.titleAccent')}</Text>
-              </Text>
-            </>
+            <Text size="xxl" weight="bold" accessibilityRole="header">
+              {t('login.titleStart')}{'\n'}
+              <Text size="xxl" weight="bold" color={colors.accent}>{t('login.titleAccent')}</Text>
+            </Text>
           )}
 
           {isRegister && (
