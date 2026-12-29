@@ -1,5 +1,7 @@
 # Code review: bierapp-native
 
+Noot van 29 december 2026: zinnen als "nog te testen op toestel" en "niets is op een toestel getest" zijn de stand van toen. De meldingen van Loïc staan in `gsm-tests.md`. De oordelen zijn niet gewijzigd.
+
 ## Story_001: Ingelogd blijven na een herstart (taak 1)
 
 - **Datum:** 22 december 2026

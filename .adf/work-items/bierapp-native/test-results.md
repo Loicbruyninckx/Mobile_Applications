@@ -2,37 +2,38 @@
 
 - **Geslaagd:** uitgevoerd en in orde. **Gefaald:** uitgevoerd en niet in orde. **Niet getest:** niet uitgevoerd.
 - "Automatisch" draait op de computer. Het bewijst niet dat iets op een echte gsm werkt.
+- **De kolom "Op toestel" is op 29 december 2026 bijgewerkt** met de meldingen van Loïc. Er zijn geen waarnemingen per test genoteerd, en ook niet welke build het was. De automatische resultaten zijn van de datum bij elke story.
 
 ## Story_001: Ingelogd blijven na een herstart (taak 1)
 
 - **Datum:** 23 december 2026, code van commit `c4a1af6`
-- **Stand:** automatisch alles geslaagd, op toestel nog niets getest. De story is nog niet volledig aangetoond.
+- **Stand:** automatisch alles geslaagd, op toestel nog niets getest. De story is nog niet volledig aangetoond. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| AC1 herstart | Geslaagd | Niet getest | `secure-session.test.mjs`: nieuwe start van de app leest de sessie |
-| AC2 grote sessie | Geslaagd | Niet getest | Zelfde test: lengtes rond de grens van een stuk, met emoji. Een kortere sessie laat geen oude stukken achter |
-| AC3 deel ontbreekt | Geslaagd | Niet getest | Zelfde test: elk stuk en het aantal, telkens ontbrekend en onleesbaar. Loginscherm, en opnieuw inloggen lukt |
-| AC4 uitloggen | Geslaagd | Niet getest | Zelfde test: de opslag is leeg en na een herstart ben je uitgelogd |
-| AC5 offline gestart | Geslaagd | Niet getest | Zelfde test, met de store erbij: vanzelf weer ingelogd nadat het netwerk terug is |
+| AC1 herstart | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 1) | `secure-session.test.mjs`: nieuwe start van de app leest de sessie |
+| AC2 grote sessie | Geslaagd | Alleen automatisch getest: een grote sessie is op een gsm niet gericht gemaakt. Test 9 dekt alleen een emoji in de naam | Zelfde test: lengtes rond de grens van een stuk, met emoji. Een kortere sessie laat geen oude stukken achter |
+| AC3 deel ontbreekt | Geslaagd | Alleen automatisch getest: een ontbrekend stuk van de sessie is op een gsm niet na te doen | Zelfde test: elk stuk en het aantal, telkens ontbrekend en onleesbaar. Loginscherm, en opnieuw inloggen lukt |
+| AC4 uitloggen | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 2): het loginscherm na een herstart. Alleen automatisch getest: dat alle delen van de sessie gewist zijn | Zelfde test: de opslag is leeg en na een herstart ben je uitgelogd |
+| AC5 offline gestart | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 3) | Zelfde test, met de store erbij: vanzelf weer ingelogd nadat het netwerk terug is |
 | AC6 web | Geslaagd | Niet van toepassing | `login.cy.ts`, test 1a |
-| Android-build | Bundel en versiecontrole geslaagd | Niet getest | `npx expo export -p android`, `npx expo install --check`. Geen EAS-build uitgevoerd |
-| Geen microfoon of achtergrondlocatie | Geslaagd | Niet getest | Beide staan op "remove" in het berekende manifest |
+| Android-build | Bundel en versiecontrole geslaagd | Ok, gemeld door Loïc op 29 december 2026: de preview-build is geïnstalleerd en gebruikt, zie `gsm-tests.md` | `npx expo export -p android`, `npx expo install --check`. Geen EAS-build uitgevoerd. **29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`) |
+| Geen microfoon of achtergrondlocatie | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 8) | Beide staan op "remove" in het berekende manifest |
 
 `tests/secure-session.test.mjs` is nieuw: 7 van 7 geslaagd. De test gebruikt de echte adapter, Supabase-client en store. SecureStore, AppState en het netwerk zijn nagebootst.
 
 ## Story_002: Alles zichtbaar naast notch, statusbalk en toetsenbord (taak 2)
 
 - **Datum:** 23 december 2026, code van commit `c4a1af6`
-- **Stand:** automatisch geslaagd wat op web te testen is, op toestel nog niets getest. De story is nog niet volledig aangetoond.
+- **Stand:** automatisch geslaagd wat op web te testen is, op toestel nog niets getest. De story is nog niet volledig aangetoond. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 - **Let op:** `code-review.md` bevat nog geen review van deze story.
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| AC1 niets onder een systeembalk | Geslaagd | Niet getest | `safe-area.cy.ts`: zeven schermen met een nagebootste zone van 40 boven en 24 onder |
-| AC2 geen dubbele ruimte | Geslaagd | Niet getest | Zelfde test, bovenaan op de zeven schermen en onderaan op login en de tabbalk |
-| AC3 toetsenbord op Toevoegen | Niet getest | Niet getest | Alleen de indeling is getest: in een venster van 380 hoog kan je een review typen en "Post rating" aantikken. Er was geen echt toetsenbord |
-| AC4 Android-terugknop | Niet getest | Niet getest | Alleen de knop op het scherm is getest, 4 van 4 geslaagd. Beide knoppen gebruiken dezelfde functie |
+| AC1 niets onder een systeembalk | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 4, 12) | `safe-area.cy.ts`: zeven schermen met een nagebootste zone van 40 boven en 24 onder |
+| AC2 geen dubbele ruimte | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 4) | Zelfde test, bovenaan op de zeven schermen en onderaan op login en de tabbalk |
+| AC3 toetsenbord op Toevoegen | Niet getest | Ok, gemeld door Loïc op 29 december 2026 (test 5) | Alleen de indeling is getest: in een venster van 380 hoog kan je een review typen en "Post rating" aantikken. Er was geen echt toetsenbord |
+| AC4 Android-terugknop | Niet getest | Ok, gemeld door Loïc op 29 december 2026 (test 7) | Alleen de knop op het scherm is getest, 4 van 4 geslaagd. Beide knoppen gebruiken dezelfde functie |
 | AC5 web op 360 px | Geslaagd | Niet van toepassing | Schermafbeeldingen van voor (`2f43b8e`) en na (`c4a1af6`): 8 schermen, 0 pixels verschil |
 
 Nieuw in `safe-area.cy.ts` zijn 3 tests voor een klein scherm: Toevoegen, login en registreren, en de laatste kaart op Mijn ratings. **Tegenproef:** op de code van voor Story_002 falen 6 van de 9 tests, op de huidige code geen.
@@ -54,7 +55,7 @@ Geen nieuwe defecten gevonden.
 
 ## Risico's
 
-- Niets is op een Android-toestel getest. SecureStore, het toetsenbord, de terugknop en de echte notch zijn dus niet bewezen.
+- Niets is op een Android-toestel getest. SecureStore, het toetsenbord, de terugknop en de echte notch zijn dus niet bewezen. **Bijgewerkt op 29 december 2026:** Loïc meldde test 1 tot 12 als ok.
 - N3 uit de code review staat nog open: het manifest vraagt ook opslagtoestemmingen en `SYSTEM_ALERT_WINDOW`.
 - Na offline starten met een verlopen token duurt het herstel lang: in de test ongeveer 85 seconden in totaal.
 
@@ -74,20 +75,20 @@ Geen nieuwe defecten gevonden.
 ## Story_003: Een foto uit de galerij bij een rating (taak 3)
 
 - **Datum:** 23 december 2026, code van commit `db0e935`
-- **Stand:** automatisch alles geslaagd, ook de afscherming in de **echte Supabase**. Op toestel nog niets getest. De story is nog niet volledig aangetoond.
+- **Stand:** automatisch alles geslaagd, ook de afscherming in de **echte Supabase**. Op toestel nog niets getest. De story is nog niet volledig aangetoond. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| AC1 posten en tonen | Geslaagd | Niet getest | `photo-privacy.cy.ts`: de eigenaar ziet de foto in Mijn ratings en de feed, een groepsgenoot in de feed |
-| AC2 verwijderen | Geslaagd | Niet getest | `photo.cy.ts`, ook tijdens een trage upload (B1 uit de review) |
+| AC1 posten en tonen | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 13, 19, 20) | `photo-privacy.cy.ts`: de eigenaar ziet de foto in Mijn ratings en de feed, een groepsgenoot in de feed |
+| AC2 verwijderen | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 14) | `photo.cy.ts`, ook tijdens een trage upload (B1 uit de review) |
 | AC3 buitenstaander | Geslaagd | Niet van toepassing | `photo-privacy.cy.ts`: met het juiste pad krijgt test2 geen link en geen bestand. Zonder login ook niet |
 | AC4 vreemd pad in eigen rating | Geslaagd | Niet van toepassing | Zelfde test, en de eigen rating toont geen foto |
-| AC5 geen gps | Geslaagd op web | Niet getest | Zelfde test: het bestand in Supabase heeft geen Exif-blok. Op Android verkleint andere code de foto |
-| AC6 toestemming geweigerd | Geslaagd, nagebootst | Niet getest | Zie Story_004 AC3. De galerij vraagt geen toestemming |
-| AC7 annuleren | Geslaagd | Niet getest | `photo.cy.ts`, `photo-service.test.mjs` |
-| AC8 upload mislukt | Geslaagd | Niet getest | `photo.cy.ts`, `photo-service.test.mjs` |
+| AC5 geen gps | Geslaagd op web | Ok, gemeld door Loïc op 29 december 2026 (test 18) | Zelfde test: het bestand in Supabase heeft geen Exif-blok. Op Android verkleint andere code de foto |
+| AC6 toestemming geweigerd | Geslaagd, nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 16). Dat is de camera, de galerij vraagt geen toestemming | Zie Story_004 AC3. De galerij vraagt geen toestemming |
+| AC7 annuleren | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 15) | `photo.cy.ts`, `photo-service.test.mjs` |
+| AC8 upload mislukt | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 17, 39) | `photo.cy.ts`, `photo-service.test.mjs` |
 | AC9 rating mislukt | Geslaagd | Niet van toepassing | Zelfde tests |
-| AC10 foto niet te laden | Geslaagd | Niet getest | `photo.cy.ts` |
+| AC10 foto niet te laden | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 14): een rating zonder foto. Alleen automatisch getest: een foto die niet te laden is | `photo.cy.ts` |
 
 Ook geslaagd in de echte Supabase: uploaden in of verwijderen uit andermans map (BR-10), een foto zonder groep (BR-09) en geen nieuwe toegang na het verlaten van de groep. Alleen het delen laten mislukken is getest met een nagebootste Supabase.
 
@@ -97,14 +98,14 @@ Ook geslaagd in de echte Supabase: uploaden in of verwijderen uit andermans map 
 ## Story_004: Een foto maken met de camera (taak 3)
 
 - **Datum:** 23 december 2026, code van commit `db0e935`
-- **Stand:** de schermlogica is geslaagd met een nagebootste camera. De echte camera is niet getest. De story is nog niet volledig aangetoond.
+- **Stand:** de schermlogica is geslaagd met een nagebootste camera. De echte camera is niet getest. De story is nog niet volledig aangetoond. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| AC1 foto maken | Geslaagd, nagebootst | Niet getest | Tijdelijke test en `photo-service.test.mjs`: de vraag komt pas na de tik, daarna voorbeeld, verwijderen en posten |
-| AC2 vervangen | Geslaagd, nagebootst | Niet getest | Tijdelijke test: alleen de camerafoto wordt geüpload |
-| AC3 camera geweigerd | Geslaagd, nagebootst | Niet getest | Tijdelijke test: uitleg, posten zonder foto en de galerij werken. "Open instellingen" staat er alleen als vragen niet meer kan |
-| AC4 camera sluiten | Geslaagd, nagebootst | Niet getest | Tijdelijke test: de bestaande foto en het formulier blijven staan |
+| AC1 foto maken | Geslaagd, nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 13, 14) | Tijdelijke test en `photo-service.test.mjs`: de vraag komt pas na de tik, daarna voorbeeld, verwijderen en posten |
+| AC2 vervangen | Geslaagd, nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 14) | Tijdelijke test: alleen de camerafoto wordt geüpload |
+| AC3 camera geweigerd | Geslaagd, nagebootst | Deels ok, gemeld door Loïc op 29 december 2026 (test 16): uitleg, posten zonder foto en "Open instellingen". Alleen automatisch getest: na een weigering een foto uit de galerij kiezen | Tijdelijke test: uitleg, posten zonder foto en de galerij werken. "Open instellingen" staat er alleen als vragen niet meer kan |
+| AC4 camera sluiten | Geslaagd, nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 15) | Tijdelijke test: de bestaande foto en het formulier blijven staan |
 | AC5 web | Geslaagd | Niet van toepassing | `photo.cy.ts` |
 
 De tijdelijke test (6 van 6) draaide op een kopie van de webbuild waarin "Maak foto" aan stond en de toestemming nagebootst was. Hij staat niet in de repo.
@@ -116,7 +117,7 @@ De tijdelijke test (6 van 6) draaide op een kopie van de webbuild waarin "Maak f
 | Cypress op een verse webbuild | 37 van 37 geslaagd: photo 12, photo-privacy 6, safe-area 9, fonts 2, login 3, rate-beer 2, join-group 3 |
 | `node --test` | `photo-service` 11 van 11, `secure-session` 7 van 7 |
 | `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten |
-| `npx expo export` voor web en Android | Geslaagd. Geen EAS-build uitgevoerd |
+| `npx expo export` voor web en Android | Geslaagd. Geen EAS-build uitgevoerd. **29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`) |
 | Fotoknoppen (DoD-3) | Minstens 48 hoog, met label en rol |
 
 Twee nieuwe tests faalden bij de eerste run. De test voor vervangen gebruikte twee keer dezelfde foto: een fout in de test. De andere toonde bevinding T1.
@@ -130,7 +131,7 @@ Geen enkel criterium gefaald. Wel twee opmerkingen:
 | T1 | **Wie de groep verlaat, kan een foto die hij al gedownload had nog even ophalen.** De cache van Supabase geeft ze terug, hoewel de leesregels ze weigeren. Gemeten tot 75 seconden na het verlaten. De cache-instelling staat op 1 uur. Een nieuwe link wordt wel meteen geweigerd, en de app gebruikt alleen links. Wie de foto nooit mocht zien, krijgt ze niet | Laag | **Aanvaard door Loïc op 23 december 2026**, net als het risico voor links in ADR002. Kijk bij Story_009 na of een verwijderde foto ook zo lang blijft |
 | T2 | `cypress/e2e/fonts.cy.ts` geeft 3 typefouten met `npx tsc --noEmit -p cypress/tsconfig.json`. De gewone typecheck slaat `cypress/` over. De tests zelf slagen | Laag | Meenemen in Story_011 |
 
-**Risico's:** de camera, het verkleinen op Android en de echte toestemmingen zijn niet bewezen. Uit de review blijven N3, N6 en N8 tot N12 open. N10 (grote foto's) en N12 (groep uitvinken tijdens het posten) zijn hier niet getest.
+**Risico's:** de camera, het verkleinen op Android en de echte toestemmingen zijn niet bewezen. **Bijgewerkt op 29 december 2026:** Loïc meldde test 13 tot 20 als ok. Uit de review blijven N3, N6 en N8 tot N12 open. N10 (grote foto's) en N12 (groep uitvinken tijdens het posten) zijn hier niet getest.
 
 ### Zelf te testen op toestel (taak 3)
 
@@ -157,8 +158,8 @@ Geen enkel criterium gefaald. Wel twee opmerkingen:
 | AC1 eerst uitleg, dan de vraag | Geslaagd, nagebootst | Geslaagd (21) | `location.cy.ts`: vóór de tik op "Locatie toevoegen" vraagt de app niets aan de browser |
 | AC2 locatie zichtbaar, met verwijderknop | Geslaagd, nagebootst | Geslaagd (22) | `location.cy.ts`, `location-service.test.mjs` |
 | AC3 locatie verwijderen | Geslaagd, nagebootst | Geslaagd (23) | `location.cy.ts`: de foto gaat mee, de locatie niet |
-| AC4 foto verwijderen of vervangen | Geslaagd, nagebootst | Geslaagd voor verwijderen (24), vervangen niet getest | `location.cy.ts`, ook als de oude locatie te laat binnenkomt |
-| AC5 weigering, gps uit, time-out | Geslaagd, nagebootst | Geslaagd voor weigering en gps uit (25, 26), time-out niet apart getest | `location.cy.ts` (weigering, time-out), `location-service.test.mjs` (alle drie) |
+| AC4 foto verwijderen of vervangen | Geslaagd, nagebootst | Geslaagd voor verwijderen (24). Alleen automatisch getest: vervangen, en een locatie die te laat binnenkomt | `location.cy.ts`, ook als de oude locatie te laat binnenkomt |
+| AC5 weigering, gps uit, time-out | Geslaagd, nagebootst | Geslaagd voor weigering en gps uit (25, 26). Alleen automatisch getest: de time-out | `location.cy.ts` (weigering, time-out), `location-service.test.mjs` (alle drie) |
 | AC6 plaatsnaam en juiste plek | Geslaagd | Geslaagd (22) | `location-privacy.cy.ts`: eigenaar en groepsgenoot zien "Leuven", en de link bevat de juiste coördinaten. De kaart zelf is niet geopend |
 | AC7 geen plaatsnaam | Geslaagd | Test 27 geslaagd, maar niet gemeld of er een locatie zonder plaatsnaam was | `location-privacy.cy.ts`: gepost via het formulier, coördinaten bewaard, kaartlink klopt |
 | AC8 database weigert | Geslaagd | Niet van toepassing | `location-privacy.cy.ts`: 9 ongeldige ratings geweigerd door de juiste check, 5 geldige aanvaard (ook de grenswaarden) |
@@ -176,7 +177,7 @@ Ook geslaagd in de echte Supabase (BR-16): een buitenstaander en iemand zonder l
 | Cypress op een verse webbuild | **51 van 52 geslaagd, 1 gefaald.** Gefaald: de tweede test van `fonts.cy.ts`, zie T3. Daarna 5 keer opnieuw gedraaid en 5 keer geslaagd |
 | `node --test` | `location-service` 10 van 10, `photo-service` 11 van 11, `secure-session` 7 van 7 |
 | `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten. In `cypress/` alleen de 3 fouten van T2 |
-| `npx expo export` voor web en Android | Geslaagd. Geen EAS-build uitgevoerd |
+| `npx expo export` voor web en Android | Geslaagd. Geen EAS-build uitgevoerd. **29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`) |
 | Geen achtergrondlocatie | Staat op "remove" in het berekende Android-manifest |
 
 De groepsgenoottest van AC6 faalde bij de eerste run: hij logde twee keer in binnen één test. Dat was een fout in de test. Na het opsplitsen slaagt hij.
@@ -209,20 +210,20 @@ Gebruik een groep met een tweede account. Zet de locatietoestemming van de app v
 ## Story_006: Een groep joinen met een QR-code (taak 5)
 
 - **Datum:** 23 december 2026, code van commit `ad39ead`
-- **Stand:** automatisch alles geslaagd, ook het joinen in de **echte Supabase**. De camera was nagebootst. Op toestel nog niets getest. De story is nog niet volledig aangetoond.
+- **Stand:** automatisch alles geslaagd, ook het joinen in de **echte Supabase**. De camera was nagebootst. Op toestel nog niets getest. De story is nog niet volledig aangetoond. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 - **Let op:** `code-review.md` bevat nog geen review van deze story.
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| AC1 QR-code op het groepsdetail | Geslaagd op web | Niet getest | `group-qr.cy.ts`. Een QR-lezer (`jsqr`) las `BIERAPP:TEST01` uit een schermafbeelding van Testgroep |
-| AC2 pas lid na bevestiging | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test: na de scan staat test2 nog niet in de database, na "Join groep" wel |
-| AC3 melding en groep in de lijst | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test: "Je bent lid van Testgroep!", de groep staat er één keer |
-| AC4 annuleren | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test: terug op Groepen, geen lid in de database, geen poging |
-| AC5 andere QR-code | Geslaagd, camera nagebootst | Niet getest | `group-qr.test.mjs` (15 teksten). Tijdelijke test met 5 teksten: melding, geen poging |
-| AC6 onbekende code of al lid | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test en `join-group.cy.ts` (3b, 3c): juiste melding, lidmaatschap ongewijzigd |
-| AC7 één bevestiging | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test: 50 meldingen na elkaar en een dubbele tik geven één bevestiging en één poging |
-| AC8 cameratoestemming | Geslaagd, nagebootst | Niet getest | Tijdelijke test en `group-qr.test.mjs`: geen vraag op Groepen, wel bij het openen. Weigeren geeft uitleg en intypen werkt |
-| AC9 camera uit, geen tab | Geslaagd, camera nagebootst | Niet getest | Tijdelijke test: het camerabeeld verdwijnt op een andere tab en komt terug, de tabbalk houdt 5 knoppen. De app op de achtergrond is niet getest |
+| AC1 QR-code op het groepsdetail | Geslaagd op web | Ok, gemeld door Loïc op 29 december 2026 (test 30, 36) | `group-qr.cy.ts`. Een QR-lezer (`jsqr`) las `BIERAPP:TEST01` uit een schermafbeelding van Testgroep |
+| AC2 pas lid na bevestiging | Geslaagd, camera nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 30, 31) | Tijdelijke test: na de scan staat test2 nog niet in de database, na "Join groep" wel |
+| AC3 melding en groep in de lijst | Geslaagd, camera nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 31) | Tijdelijke test: "Je bent lid van Testgroep!", de groep staat er één keer |
+| AC4 annuleren | Geslaagd, camera nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 30) | Tijdelijke test: terug op Groepen, geen lid in de database, geen poging |
+| AC5 andere QR-code | Geslaagd, camera nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 33) | `group-qr.test.mjs` (15 teksten). Tijdelijke test met 5 teksten: melding, geen poging |
+| AC6 onbekende code of al lid | Geslaagd, camera nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 32, 34) | Tijdelijke test en `join-group.cy.ts` (3b, 3c): juiste melding, lidmaatschap ongewijzigd |
+| AC7 één bevestiging | Geslaagd, camera nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 31) | Tijdelijke test: 50 meldingen na elkaar en een dubbele tik geven één bevestiging en één poging |
+| AC8 cameratoestemming | Geslaagd, nagebootst | Ok, gemeld door Loïc op 29 december 2026 (test 29) | Tijdelijke test en `group-qr.test.mjs`: geen vraag op Groepen, wel bij het openen. Weigeren geeft uitleg en intypen werkt |
+| AC9 camera uit, geen tab | Geslaagd, camera nagebootst | Deels ok, gemeld door Loïc op 29 december 2026 (test 35): de camera gaat uit op een andere tab en op de achtergrond. Alleen automatisch getest: dat het scanscherm geen tab is | Tijdelijke test: het camerabeeld verdwijnt op een andere tab en komt terug, de tabbalk houdt 5 knoppen. De app op de achtergrond is niet getest |
 
 Ook geslaagd: een gewoon lid ziet de QR-code (BR-18, `join-group.cy.ts`), geen scanner op web (BR-22, `group-qr.cy.ts`), en in de tijdelijke test een camera die niet start en van tab wisselen tijdens het joinen.
 
@@ -236,7 +237,7 @@ Ook geslaagd: een gewoon lid ziet de QR-code (BR-18, `join-group.cy.ts`), geen s
 | Cypress op een verse webbuild | **53 van 55 geslaagd, 2 gefaald:** test 3a van `join-group.cy.ts` en de tweede test van `fonts.cy.ts` (T3). Na de aanpassing slaagt `join-group.cy.ts` 3 van 3. De hele suite is daarna niet opnieuw gedraaid |
 | `node --test` | 34 van 34: `group-qr` 6, `location-service` 10, `photo-service` 11, `secure-session` 7 |
 | `npx tsc --noEmit` | Alleen de 21 bekende TS2307-fouten. In `cypress/` alleen de 3 fouten van T2 |
-| `npx expo export` voor web en Android | Geslaagd. Geen EAS-build uitgevoerd |
+| `npx expo export` voor web en Android | Geslaagd. Geen EAS-build uitgevoerd. **29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`) |
 | Knoppen op het scanscherm en "Scan QR-code" (DoD-3) | Minstens 48 hoog, met label en rol. Niet nagemeten: "Camera toestaan" |
 
 Test 3a faalde omdat de ledenlijst nu onder de QR-code staat, buiten beeld. De leden waren wel geladen. Dat was een verouderde test, geen fout in de app. De test scrolt nu naar de leden en kijkt ook of de QR-code zichtbaar is.
@@ -245,7 +246,7 @@ Test 3a faalde omdat de ledenlijst nu onder de QR-code staat, buiten beeld. De l
 
 Geen enkel criterium gefaald en geen nieuwe defecten. **T3 kwam terug:** `fonts.cy.ts` faalde opnieuw 1 keer op 6, weer in de volledige run en niet in de 5 losse runs erna. De oorzaak is nog niet onderzocht.
 
-**Risico's:** het echte scannen, de toestemmingsvraag van Android, de camera op de achtergrond en TalkBack zijn niet bewezen.
+**Risico's:** het echte scannen, de toestemmingsvraag van Android, de camera op de achtergrond en TalkBack zijn niet bewezen. **Bijgewerkt op 29 december 2026:** Loïc meldde test 29 tot 37 als ok.
 
 ### Zelf te testen op toestel (taak 5)
 
@@ -266,34 +267,34 @@ Open een groep op je laptop. Log op je gsm in met een ander account, dat nog gee
 ## Story_007: Een melding zonder internet (taak 6a)
 
 - **Datum:** 23 december 2026, code van commit `cd632b5`
-- **Stand:** automatisch geslaagd op web, ook posten in de **echte Supabase** met een browser die echt offline staat. Alleen het voorlezen (AC7) is niet volledig aangetoond. Op toestel nog niets getest.
+- **Stand:** automatisch geslaagd op web, ook posten in de **echte Supabase** met een browser die echt offline staat. Alleen het voorlezen (AC7) is niet volledig aangetoond. Op toestel nog niets getest. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 - **Let op:** `code-review.md` bevat nog geen review van deze story.
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| AC1 balk op elk scherm | Geslaagd | Niet getest | `offline.cy.ts`, ook op login. `offline-database.cy.ts` op de vijf tabs. `safe-area.cy.ts` voor de statusbalk |
-| AC2 balk weg, één keer herladen | Geslaagd | Niet getest | `offline.cy.ts` telt de aanvragen van Home, Mijn ratings en Groepen |
-| AC3 geen balk bij het opstarten | Geslaagd | Niet getest | `offline.cy.ts` |
-| AC4 fout, en alles blijft staan | Geslaagd | Niet getest | `offline-database.cy.ts`: bier, score, foto, locatie, review en groep. Ook `photo-service.test.mjs` |
-| AC5 opnieuw posten geeft één rating | Geslaagd | Niet getest | `offline-database.cy.ts`: precies 1 rating in Supabase |
-| AC6 niets vanzelf verstuurd | Geslaagd | Niet getest | Zelfde test: 0 ratings in Supabase nadat de verbinding terug is |
-| AC7 schermlezer | Deels | Niet getest | Alleen `role="alert"` en `aria-live` zijn nagekeken. Er draaide geen schermlezer |
+| AC1 balk op elk scherm | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 38): de balk op elke tab, onder de statusbalk. Alleen automatisch getest: login | `offline.cy.ts`, ook op login. `offline-database.cy.ts` op de vijf tabs. `safe-area.cy.ts` voor de statusbalk |
+| AC2 balk weg, één keer herladen | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 38): de balk verdwijnt vanzelf. Alleen automatisch getest: dat het scherm precies één keer herlaadt | `offline.cy.ts` telt de aanvragen van Home, Mijn ratings en Groepen |
+| AC3 geen balk bij het opstarten | Geslaagd | Alleen automatisch getest: geen gsm-test let op de balk bij het opstarten | `offline.cy.ts` |
+| AC4 fout, en alles blijft staan | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 39) | `offline-database.cy.ts`: bier, score, foto, locatie, review en groep. Ook `photo-service.test.mjs` |
+| AC5 opnieuw posten geeft één rating | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 39) | `offline-database.cy.ts`: precies 1 rating in Supabase |
+| AC6 niets vanzelf verstuurd | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 39) | Zelfde test: 0 ratings in Supabase nadat de verbinding terug is |
+| AC7 schermlezer | Deels | Ok, gemeld door Loïc op 29 december 2026 (test 40) | Alleen `role="alert"` en `aria-live` zijn nagekeken. Er draaide geen schermlezer |
 
 **Nieuw:** `offline-database.cy.ts` (2 tests). De test zet de browser offline zoals "Offline" in de Chrome DevTools.
 
 ## Story_008: Je gebruikersnaam aanpassen (taak 6b)
 
 - **Datum:** 23 december 2026, code van commit `cd632b5`
-- **Stand:** automatisch alles geslaagd, ook in de **echte Supabase**. Op toestel nog niets getest.
+- **Stand:** automatisch alles geslaagd, ook in de **echte Supabase**. Op toestel nog niets getest. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 - **Let op:** `code-review.md` bevat nog geen review van deze story.
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| AC1 nieuwe naam op Profiel en Home, ook na een herstart | Geslaagd | Niet getest | `username-database.cy.ts`: ook na herladen, en als de database onbereikbaar is |
-| AC2 groepsleden zien de naam | Geslaagd | Niet getest | Zelfde test: test2 ziet de naam in de feed en bij de leden |
-| AC3 te kort of te lang | Geslaagd | Niet getest | `username.cy.ts`, `username.test.mjs`. De database weigert zelf ook 2 en 31 tekens, en aanvaardt 3 en 30 |
-| AC4 bezette naam | Geslaagd | Niet getest | `username-database.cy.ts`: de naam van test2 met andere hoofdletters. De hoofdletters van je eigen naam wijzigen lukt wel |
-| AC5 annuleren | Geslaagd | Niet getest | `username.cy.ts` |
+| AC1 nieuwe naam op Profiel en Home, ook na een herstart | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 41, 42) | `username-database.cy.ts`: ook na herladen, en als de database onbereikbaar is |
+| AC2 groepsleden zien de naam | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 41) | Zelfde test: test2 ziet de naam in de feed en bij de leden |
+| AC3 te kort of te lang | Geslaagd | Alleen automatisch getest: geen gsm-test met een te korte of te lange naam | `username.cy.ts`, `username.test.mjs`. De database weigert zelf ook 2 en 31 tekens, en aanvaardt 3 en 30 |
+| AC4 bezette naam | Geslaagd | Alleen automatisch getest: geen gsm-test met een bezette naam | `username-database.cy.ts`: de naam van test2 met andere hoofdletters. De hoofdletters van je eigen naam wijzigen lukt wel |
+| AC5 annuleren | Geslaagd | Alleen automatisch getest: geen gsm-test voor annuleren | `username.cy.ts` |
 | AC6 naam van een ander | Geslaagd | Niet van toepassing | `username-database.cy.ts`: buitenstaander, groepsgenoot en iemand zonder login wijzigen 0 rijen |
 
 **Nieuw:** `username-database.cy.ts` (6 tests). De test herstelt de namen, de testrating en het lidmaatschap.
@@ -340,7 +341,7 @@ Gebruik voor test 39 en 42 de preview-build.
 | 6 | Berekend Android-manifest | Camera en locatie staan erin. Microfoon en achtergrondlocatie staan op "remove". Ook aanwezig: opslagtoestemmingen en `SYSTEM_ALERT_WINDOW` (N3) |
 | 7 | `eas.json` | `development` en `preview` kiezen elk hun eigen omgeving, en `preview` maakt een `.apk`. Beide omgevingen op EAS hebben de twee Supabase-variabelen. Alleen de namen zijn bekeken, niet de waarden |
 | 8 | Stil genegeerde fouten bij het laden | Zie punt 1, 2, 6 en 7 in de tabel hieronder. De andere plaatsen tonen een melding of zijn bewust zo gekozen en beschreven |
-| 9 | Native wijzigingen sinds `cad73a0` | Ja, één: commit `2b912cb` (`expo-file-system`). `app.json` en `eas.json` zijn niet gewijzigd. De enige Android-build op EAS is van `2f43b8e`, dus van daarvoor. **Er is nu al een nieuwe development build nodig.** De commits na `2b912cb` vragen geen extra build |
+| 9 | Native wijzigingen sinds `cad73a0` | Ja, één: commit `2b912cb` (`expo-file-system`). `app.json` en `eas.json` zijn niet gewijzigd. De enige Android-build op EAS is van `2f43b8e`, dus van daarvoor. **Er is nu al een nieuwe development build nodig.** De commits na `2b912cb` vragen geen extra build. **Bijgewerkt op 29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`) |
 
 ### Punten
 
@@ -360,7 +361,7 @@ Gebruik voor test 39 en 42 de preview-build.
 
 ### Niet getest
 
-- **Er is geen EAS-build gemaakt en niets op een gsm getest.** Deze controle bewijst niet dat de app op een echt toestel werkt. Het samenvoegen van het manifest door Gradle is ook niet uitgevoerd.
+- **Er is geen EAS-build gemaakt en niets op een gsm getest.** Deze controle bewijst niet dat de app op een echt toestel werkt. Het samenvoegen van het manifest door Gradle is ook niet uitgevoerd. **Bijgewerkt op 29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`), en Loïc meldde de gsm-tests als ok.
 - De waarden van de Supabase-variabelen op EAS. Zijn die fout, dan start de app niet goed.
 - Echte lettertypes en iconen op Android, de camera, het scannen, vliegtuigmodus en TalkBack.
 
@@ -378,9 +379,9 @@ Gebruik voor test 39 en 42 de preview-build.
 | Punt | Oordeel | Bewijs |
 | --- | --- | --- |
 | Punt 1 groepen laden | **Opgelost op web**, op één zeldzaam geval na (punt 12) | Nagebootst: traag laden, geen internet, en serverfouten 400, 401, 500 en 503. "Geen groep" verscheen nooit. Eerst "Je groepen laden…", dan de fout met "Opnieuw proberen". Met internet komen de groepen vanzelf |
-| Punt 2 lettertypes | **Opgelost op web**, op Android nog te testen | Mislukt: meteen een melding in de console. Te traag: een melding na 5 seconden. Lukt het, dan geen melding. In een webbuild die net als Android op de lettertypes wacht, start de app nog altijd: meteen na een fout, en na 5 seconden als het traag gaat |
+| Punt 2 lettertypes | **Opgelost op web**, op Android nog te testen. Ok, gemeld door Loïc op 29 december 2026 (test 47) | Mislukt: meteen een melding in de console. Te traag: een melding na 5 seconden. Lukt het, dan geen melding. In een webbuild die net als Android op de lettertypes wacht, start de app nog altijd: meteen na een fout, en na 5 seconden als het traag gaat |
 | N12 groepen tijdens het posten | **Opgelost op web** | Klik, spatie en Enter doen niets tijdens het posten. De verstuurde groepen zijn die van het scherm. Mislukt het posten, dan werkt de keuze weer en is ze bewaard |
-| N13 eerste tik | **Opgelost in de code, nog te testen op toestel** | `Screen` geeft `handled` door. In de broncode van React Native 0.76.9 gaat de tik dan naar de knop, en sluit een tik ernaast het toetsenbord |
+| N13 eerste tik | **Opgelost in de code, nog te testen op toestel**. Ok, gemeld door Loïc op 29 december 2026 (test 43) | `Screen` geeft `handled` door. In de broncode van React Native 0.76.9 gaat de tik dan naar de knop, en sluit een tik ernaast het toetsenbord |
 
 ### Wat apart is nagekeken
 
@@ -422,11 +423,11 @@ Van de vorige lijst zijn punt 1, 2 en 4 afgehandeld. Punt 3 en 5 tot 11 blijven 
 | 46 | **Preview-build.** Open de app met internet, ga in vliegtuigmodus en open pas dan Toevoegen. Zet internet weer aan | Laden, na enkele seconden een fout met "Opnieuw proberen", en daarna vanzelf je groepen (punt 1) | ok, gemeld door Loïc op 29 december 2026 |
 | 47 | Bekijk bij het opstarten de console van een development build | Geen melding "De lettertypes", en de iconen zijn zichtbaar (punt 2) | ok, gemeld door Loïc op 29 december 2026 |
 
-Test 1 tot 20 en 29 tot 42 staan ook nog open.
+Test 1 tot 20 en 29 tot 42 staan ook nog open. **Bijgewerkt op 29 december 2026:** Loïc meldde ze allemaal als ok.
 
 ### Niet getest
 
-- Niets op een gsm, en geen EAS-build. Het toetsenbord en de lettertypes op Android zijn dus niet bewezen.
+- Niets op een gsm, en geen EAS-build. Het toetsenbord en de lettertypes op Android zijn dus niet bewezen. **Bijgewerkt op 29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`), en Loïc meldde test 43 tot 47 als ok.
 - Een echte fout van de server. Die is nagebootst.
 
 **Aannames:** het oude gedrag voor de tegenproef is teruggezet in een kopie van de webbuild, niet door de oude commit te bouwen. De blokkering bij het posten blijft een keuze voor Loïc. Achteraf gecontroleerd: de namen en het lidmaatschap van de testaccounts zijn zoals voordien, en er bleven geen ratings of foto's achter.
@@ -485,11 +486,11 @@ De huidige eindzin staat onderaan bij de hercontrole van punt 12.
 | 48 | **Preview-build, account zonder groep.** Open Toevoegen, vul bier en score in en ga naar Groepen. Join een groep, zet vliegtuigmodus aan en open Toevoegen. Zet internet weer aan en post | Eerst laden, dan een fout met "Opnieuw proberen", nooit "geen groep". Daarna komt de groep vanzelf, het formulier staat er nog en de rating is gedeeld | ok, gemeld door Loïc op 29 december 2026 |
 | 49 | **Account zonder groep.** Vul Toevoegen in, wissel enkele keren van tab en post | Even laden, dan "geen groep", en de rating wordt gepost | ok, gemeld door Loïc op 29 december 2026 |
 
-Test 1 tot 20 en 29 tot 47 staan ook nog open. Test 46 verandert niet.
+Test 1 tot 20 en 29 tot 47 staan ook nog open. Test 46 verandert niet. **Bijgewerkt op 29 december 2026:** Loïc meldde ze allemaal als ok.
 
 ### Niet getest bij punt 12
 
-- Niets op een gsm, en geen EAS-build.
+- Niets op een gsm, en geen EAS-build. **Bijgewerkt op 29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`), en Loïc meldde test 48 en 49 als ok.
 - Een echte serverfout, en een echt netwerk dat nooit antwoordt. Die zijn nagebootst.
 
 **Aannames:** het oude gedrag is teruggezet in een kopie van de webbuild, niet door de oude commit te bouwen. Achteraf gecontroleerd in de database: de namen, het lidmaatschap en het aantal ratings van test1 zijn zoals voordien. De testrating van test2 is verwijderd en er bleven geen foto's achter.
@@ -504,14 +505,14 @@ De huidige eindzin staat onderaan bij de volledige test van de app.
 ## Hertest van Story_007 en Story_008 (taak 6a en 6b)
 
 - **Datum:** 23 december 2026, code van commit `10bc9ee`, op een verse webbuild
-- **Stand:** de resultaten per criterium in de tabellen hierboven blijven gelden. Alle tests van beide stories zijn opnieuw uitgevoerd en geslaagd, ook met de echte database. S7 AC7 blijft "deels": er draaide geen schermlezer. Op toestel nog niets getest.
+- **Stand:** de resultaten per criterium in de tabellen hierboven blijven gelden. Alle tests van beide stories zijn opnieuw uitgevoerd en geslaagd, ook met de echte database. S7 AC7 blijft "deels": er draaide geen schermlezer. Op toestel nog niets getest. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel" bij beide stories.
 - **Nieuw:** een test die post terwijl de groepen laden (review N23). Er wordt niets bewaard en het formulier blijft.
 - **N22 bestaat nog.** Nagebootst: geeft de database na een verlopen sessie een lege lijst, dan staat er "geen groep" en wordt de rating met niemand gedeeld.
 
 ## Story_009: Je account en foto's verwijderen (taak 6c)
 
 - **Datum:** 23 december 2026, code van commit `10bc9ee`
-- **Stand:** automatisch geslaagd met een nagebootste Supabase en een lokale Postgres. Sinds taak 8 is ook een leeg wegwerpaccount echt verwijderd via de app, zie onderaan. Een account met foto's, ratings en groepen is nog niet getest in de echte Supabase.
+- **Stand:** automatisch geslaagd met een nagebootste Supabase en een lokale Postgres. Sinds taak 8 is ook een leeg wegwerpaccount echt verwijderd via de app, zie onderaan. Een account met foto's, ratings en groepen is nog niet getest in de echte Supabase. **Bijgewerkt op 29 december 2026:** dat is gebeurd met test 51 tot 54, gemeld door Loïc als ok. Die tests dekken op een gsm ook AC1, AC2 en AC3.
 - **`004_delete_account.sql` staat al in Supabase.** De functie bestaat en weigert een aanroep zonder login. Of de inhoud gelijk is aan het bestand, is niet nagekeken. De tracker zegt nog dat 004 niet uitgevoerd is.
 
 | Criterium | Automatisch | Echte Supabase | Bewijs |
@@ -519,25 +520,25 @@ De huidige eindzin staat onderaan bij de volledige test van de app.
 | AC1 uitleg, en VERWIJDER typen | Geslaagd | Niet van toepassing | `account.cy.ts`. Zie N28 |
 | AC2 annuleren of iets anders typen | Geslaagd | Niet van toepassing | `account.cy.ts`: geen enkele aanvraag |
 | AC3 loginscherm, sessie gewist | Geslaagd | **Geslaagd (taak 8)** | `account.cy.ts`, `account.test.mjs`, `register-database.cy.ts`: opnieuw inloggen lukt niet meer |
-| AC4 alles weg, ook meer dan 100 foto's | Geslaagd | Niet getest | 250 nagebootste foto's in `account.test.mjs`, de rijen in Postgres |
-| AC5 de groep blijft, oudste lid wordt maker | Geslaagd, **behalve N26** | Niet getest | Postgres. N26 is niet opnieuw nagebootst, maar de SQL is niet gewijzigd |
-| AC6 groep zonder andere leden is weg | Geslaagd | Niet getest | Postgres |
-| AC7 fout bij de foto's | Geslaagd | Niet getest | `account.cy.ts`, `account.test.mjs` |
-| AC8 fout bij het account | Geslaagd | Niet getest | Idem |
-| AC9 niet zonder login, niet voor een ander | Geslaagd | **Zonder login: geslaagd.** Rest niet getest | `account-database.cy.ts` (nieuw), Postgres |
-| AC10 bieren en cafés blijven | Geslaagd | Niet getest | Postgres, nu ook voor cafés |
+| AC4 alles weg, ook meer dan 100 foto's | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 53, 54): de rating is weg, de fotomap is leeg. Alleen automatisch getest: meer dan 100 foto's | 250 nagebootste foto's in `account.test.mjs`, de rijen in Postgres |
+| AC5 de groep blijft, oudste lid wordt maker | Geslaagd, **behalve N26** | Deels ok, gemeld door Loïc op 29 december 2026 (test 53, 54): de groep en de leden blijven, het langste lid is maker. Alleen automatisch getest: dat de ratings van de andere leden blijven, want dat staat niet in het verwachte resultaat | Postgres. N26 is niet opnieuw nagebootst, maar de SQL is niet gewijzigd |
+| AC6 groep zonder andere leden is weg | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 54) | Postgres |
+| AC7 fout bij de foto's | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 52). De fout kwam door vliegtuigmodus | `account.cy.ts`, `account.test.mjs` |
+| AC8 fout bij het account | Geslaagd | Alleen automatisch getest: een fout na het wissen van de foto's is op een gsm niet gericht na te doen | Idem |
+| AC9 niet zonder login, niet voor een ander | Geslaagd | **Zonder login: geslaagd.** Alleen automatisch getest, in een lokale Postgres: niet voor een ander account | `account-database.cy.ts` (nieuw), Postgres |
+| AC10 bieren en cafés blijven | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 53) | Postgres, nu ook voor cafés |
 
 De Postgres-test (15 van 15) voerde migraties 001 tot 004 uit met nagebootste `auth` en `storage`. Hij staat niet in de repo.
 
 ## Story_010: De privacyverklaring lezen zonder account (taak 6c)
 
 - **Datum:** 23 december 2026, code van commit `10bc9ee`
-- **Stand:** automatisch geslaagd op web. Op toestel nog niets getest.
+- **Stand:** automatisch geslaagd op web. Op toestel nog niets getest. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| AC1 vanaf registreren en terug | Geslaagd | Niet getest | `account.cy.ts`. De ingevulde velden zijn daarna leeg (N31, bevestigd) |
-| AC2 vanaf Profiel en terug | Geslaagd | Niet getest | `account.cy.ts`. Zie punt 18 voor een rechtstreekse link |
+| AC1 vanaf registreren en terug | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 50) | `account.cy.ts`. De ingevulde velden zijn daarna leeg (N31, bevestigd) |
+| AC2 vanaf Profiel en terug | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 50) | `account.cy.ts`. Zie punt 18 voor een rechtstreekse link |
 | AC3, AC4 inhoud | Geslaagd | Niet van toepassing | `account.cy.ts` |
 | AC5 klopt met de code | Geslaagd | Niet van toepassing | Tekst gelezen naast de services en de migraties. Zie N30 voor wat ontbreekt |
 | AC6 Frankfurt en contactadres | Geslaagd | Niet van toepassing | Beide staan erin |
@@ -598,11 +599,11 @@ Gebruik voor test 50 tot 54 **een nieuw wegwerpaccount W**, nooit je eigen, demo
 | 54 | Kijk in Supabase bij Authentication, `groups` en Storage, map `photos/<id van W>` | W is weg, A is maker van "Samen", "Alleen" is weg, de map is leeg (S9 AC4, AC5, AC6) | ok, gemeld door Loïc op 29 december 2026 |
 | 55 | Kies VERWIJDER uit de suggesties van je toetsenbord | De knop werkt (N28). Bevestig niet met een echt account | ok, gemeld door Loïc op 29 december 2026 |
 
-Voor 6a en 6b gelden test 38 tot 42, 46, 48 en 49. Ook 1 tot 20, 29 tot 37, 43 tot 45 en 47 staan nog open.
+Voor 6a en 6b gelden test 38 tot 42, 46, 48 en 49. Ook 1 tot 20, 29 tot 37, 43 tot 45 en 47 staan nog open. **Bijgewerkt op 29 december 2026:** Loïc meldde ze allemaal als ok.
 
 ### Niet getest
 
-- Niets op een gsm en geen EAS-build: camera, scannen, toetsenbord, echte lettertypes, vliegtuigmodus en TalkBack.
+- Niets op een gsm en geen EAS-build: camera, scannen, toetsenbord, echte lettertypes, vliegtuigmodus en TalkBack. **Bijgewerkt op 29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`), en Loïc meldde de gsm-tests als ok.
 - Echt registreren en een echt account verwijderen, want dat maakt of wist accounts in je database.
 - De live PWA op Vercel, en andere browsers dan die van Cypress.
 
@@ -616,17 +617,17 @@ Voor 6a en 6b gelden test 38 tot 42, 46, 48 en 49. Ook 1 tot 20, 29 tot 37, 43 t
 ## Story_011: Code opruimen volgens de schoolregels (taak 6d)
 
 - **Datum:** 23 december 2026, code van commit `0450df8`
-- **Stand:** alle criteria automatisch geslaagd op web. TalkBack op toestel is nog niet getest.
+- **Stand:** alle criteria automatisch geslaagd op web. TalkBack op toestel is nog niet getest. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 - **Let op:** voor deze story staat er nog geen review in `code-review.md`.
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
 | AC1 `/details/<id>` naar Home of login | Geslaagd | Niet van toepassing | `cleanup.cy.ts`, en apart op de productiebuild. De map `details` bestaat nog |
 | AC2 `Row`, `Stack` en `Menu` | Geslaagd | Niet van toepassing | Geen enkele `as` of `null` meer in die bestanden. `primitives.test.mjs` |
-| AC3 labels en rollen | Geslaagd | **Niet getest** | `primitives.test.mjs`, `cleanup.cy.ts`. Zelf nagekeken met de TypeScript-parser: elke `Pressable` en klikbare `Card` in `app/` en `src/` heeft een label en rol, ook de sorteerknoppen en bierkaarten |
+| AC3 labels en rollen | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 56, 57, 58, 62, 67): kaarten, "Mijn top", sorteerknoppen, het selectievakje en de keuzes in Instellingen. Alleen automatisch getest: `Menu`, want dat staat op geen enkel scherm | `primitives.test.mjs`, `cleanup.cy.ts`. Zelf nagekeken met de TypeScript-parser: elke `Pressable` en klikbare `Card` in `app/` en `src/` heeft een label en rol, ook de sorteerknoppen en bierkaarten |
 | AC4 zoektocht naar typen en `console.log` | Geslaagd | Niet van toepassing | Zelf herhaald. Er blijven 9 keer `null` en 2 keer `console.error` over, allemaal met reden in de lijst van `development-summary.md` |
 | AC5 API-calls buiten `src/services` | Geslaagd | Niet van toepassing | Zelf herhaald: geen |
-| AC6 zelfde uiterlijk | Geslaagd | Niet getest | Zie hieronder |
+| AC6 zelfde uiterlijk | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 59): Home, Ratings, Toevoegen, Groepen, een groep en Profiel. Alleen automatisch getest: login en registreren | Zie hieronder |
 
 **AC6 in detail:** de webbuild van vóór en na de story vergeleken op 25 schermbeelden (13 op 360 breed, 12 op 1024 breed). Tekst, plaats en stijl van elk element zijn gelijk. De foto's zijn per pixel gelijk, op 8 pixels na aan de rand van één blokje in de QR-code, op 1024 breed. Dat is een afronding van de browser, want het getekende pad is gelijk. Deze vergelijking was tijdelijk en staat niet in de repo.
 
@@ -635,7 +636,7 @@ Voor 6a en 6b gelden test 38 tot 42, 46, 48 en 49. Ook 1 tot 20, 29 tot 37, 43 t
 | Scenario | Resultaat |
 | --- | --- |
 | `/details/1`, ingelogd en uitgelogd | Geslaagd |
-| TalkBack op Home, Groepen en Toevoegen | **Niet getest**, zie test 56 tot 58 |
+| TalkBack op Home, Groepen en Toevoegen | Ok, gemeld door Loïc op 29 december 2026 (test 56 tot 58) |
 | Alle maten van `gap` en `padding` | Geslaagd |
 | `Menu` open en dicht in Storybook | Geslaagd in de gebouwde Storybook. Het sluiten zelf is getest in `primitives.test.mjs`, want de story doet niets bij een tik |
 | Alle bestaande Cypress-tests | **124 van 125.** De ene fout is T3, zie hieronder |
@@ -679,7 +680,7 @@ Zet TalkBack aan bij Instellingen, Toegankelijkheid. Veeg naar rechts voor het v
 
 ### Niet getest
 
-- Niets op een gsm en geen EAS-build. `Checkbox`, `Radio`, `Menu` en `Tag` staan op geen enkel scherm, dus die zijn ook niet met TalkBack te testen in de app.
+- Niets op een gsm en geen EAS-build. `Checkbox`, `Radio`, `Menu` en `Tag` staan op geen enkel scherm, dus die zijn ook niet met TalkBack te testen in de app. **Bijgewerkt op 29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`). `Checkbox` en `Radio` staan intussen wel in de app en zijn getest met TalkBack (test 62 en 67).
 - De live PWA op Vercel.
 
 Na de tests nagekeken in de echte database: geen testratings meer, test2 is geen lid van Testgroep, en de namen van test1 en test2 zijn geen testnamen.
@@ -756,14 +757,14 @@ De nieuwe tests gebruiken de echte database:
 
 ### Niet getest
 
-- Niets op een gsm. De open toesteltests hierboven blijven gelden.
-- Een echt account verwijderen dat foto's, ratings of groepen heeft (test 51 tot 54).
+- Niets op een gsm. De open toesteltests hierboven blijven gelden. **Bijgewerkt op 29 december 2026:** Loïc meldde ze als ok.
+- Een echt account verwijderen dat foto's, ratings of groepen heeft (test 51 tot 54). **Bijgewerkt op 29 december 2026:** gemeld door Loïc als ok.
 - Of `005_delete_account_lock.sql` al in Supabase staat.
 
 ## Eindrapport
 
 - **Datum:** 24 december 2026, code van commit `3e286b1` (taak 9)
-- **Kort:** alle automatische tests slagen. Geen blokkerende punten in de code gevonden. Drie belangrijke punten vragen iets van Loïc, geen van de drie is een codefout. **Op toestel is alleen Story_005 getest**, de andere stories nog niet.
+- **Kort:** alle automatische tests slagen. Geen blokkerende punten in de code gevonden. Drie belangrijke punten vragen iets van Loïc, geen van de drie is een codefout. **Op toestel is alleen Story_005 getest**, de andere stories nog niet. **Bijgewerkt op 29 december 2026:** Loïc meldde alle genummerde gsm-tests als ok.
 
 ### Punten
 
@@ -771,7 +772,7 @@ E1 tot E11 zijn nieuw in dit rapport, of samengevat uit eerdere open punten. "Ge
 
 | # | Punt | Ernst | Bestand | Voorstel |
 | --- | --- | --- | --- | --- |
-| E1 | **Bijna niets is op een gsm getest.** Alleen test 21 tot 28 (Story_005) zijn gedaan. Camera, QR scannen, ingelogd blijven, notch, toetsenbord, vliegtuigmodus en TalkBack zijn op Android onbewezen | Belangrijk | `gsm-tests.md`, en de toesteltabellen hierboven | Loïc: voer de open toesteltests uit met de build, te beginnen met 1, 4, 5, 13, 30, 31 en 39 |
+| E1 | **Bijna niets is op een gsm getest.** Alleen test 21 tot 28 (Story_005) zijn gedaan. Camera, QR scannen, ingelogd blijven, notch, toetsenbord, vliegtuigmodus en TalkBack zijn op Android onbewezen. **Bijgewerkt op 29 december 2026:** Loïc meldde alle genummerde gsm-tests als ok | Belangrijk | `gsm-tests.md`, en de toesteltabellen hierboven | Loïc: voer de open toesteltests uit met de build, te beginnen met 1, 4, 5, 13, 30, 31 en 39 |
 | E2 | **Onbekend of migratie 005 in Supabase staat.** Zonder 005 kan een groep verdwijnen als de maker en zijn opvolger tegelijk hun account verwijderen (N26). De kans is heel klein. De app werkt ook met alleen 004 | Belangrijk | `supabase/migrations/005_delete_account_lock.sql` | Loïc: voer 005 uit. Het script is herhaalbaar, dus twee keer uitvoeren kan geen kwaad |
 | E3 | **Wie het demo-account uit de README gebruikt, kan het definitief verwijderen.** Dat kan sinds Story_009 via Profiel. Een lector die die functie test, sluit daarmee de demo voor iedereen af. Het wachtwoord in de README is een bewuste keuze, dit gevolg is nergens genoteerd. Gelezen, niet uitgeprobeerd | Belangrijk | `README.md`, `app/(app)/profiel.tsx` | Zet in de README dat je daarvoor een nieuw account maakt (`adf-documenter`), en kijk voor het indienen na of de demo-login nog werkt |
 | E4 | `npm audit` meldt 57 kwetsbaarheden, waarvan 7 kritiek. De kritieke zitten in ontwikkel- en bouwtools (`storybook`, `vite`, `vitest`, `tinypool`, `tar`, `shell-quote`, `cross-spawn`). In de webbundel van de app is `decode-uri-component` teruggevonden: een kwaadaardige link kan de app laten vastlopen. Er lekken geen gegevens door | Klein | `package-lock.json` | Niet meer wijzigen vlak voor de build. Draai Storybook niet op een openbaar netwerk. Bekijk `npm audit fix` zonder `--force` na het indienen, met alle tests erna |
@@ -813,7 +814,7 @@ E1 tot E11 zijn nieuw in dit rapport, of samengevat uit eerdere open punten. "Ge
 | RLS op elke tabel | In orde | Staat aan op alle 7 tabellen. `access-database.cy.ts` bewijst dat een bezoeker zonder login niets ziet |
 | Migraties 002 tot 005 | In orde, geen te ruime rechten | Gelezen. `delete_own_account` werkt alleen voor `auth.uid()`, heeft een leeg `search_path` en is niet uitvoerbaar zonder login. Zie E5 tot E7 voor 001 |
 | Foto's en locatie alleen voor eigenaar en gekozen groepen | In orde | `photo-privacy.cy.ts` en `location-privacy.cy.ts` met de echte database, ook met een vreemd fotopad. Een link werkt tot 1 uur, dat is aanvaard (ADR002) |
-| Sessie in SecureStore op native | In orde in de code | `supabaseClient.ts`, en 16 unit tests met een nagebootste opslag. Niet op toestel bewezen |
+| Sessie in SecureStore op native | In orde in de code | `supabaseClient.ts`, en 16 unit tests met een nagebootste opslag. Niet op toestel bewezen. **Bijgewerkt op 29 december 2026:** ingelogd blijven is ok op een gsm (test 1 en 3), een grote sessie is daar niet gericht getest |
 | Alleen gebruikte toestemmingen | In orde, op de aanvaarde N3 na | Berekend manifest: camera en locatie. Microfoon en achtergrondlocatie worden verwijderd. Opslag en `SYSTEM_ALERT_WINDOW` zijn aanvaard. Ook `VIBRATE` staat erin, uit de basis van Expo |
 | Geen e-mails, tokens of locaties in logs | In orde | Alleen 2 keer `console.error`, over lettertypes (`useAppFonts.ts`) |
 
@@ -832,27 +833,27 @@ E1 tot E11 zijn nieuw in dit rapport, of samengevat uit eerdere open punten. "Ge
 
 ### Stories naast de code
 
-Alle 11 stories staan op `Doing`. Dat klopt zolang de toesteltests openstaan. Er ontbreekt geen gebouwd onderdeel.
+Alle 11 stories staan op `Doing`. Dat klopt zolang de toesteltests openstaan. Er ontbreekt geen gebouwd onderdeel. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel" hieronder.
 
 | Story | In de code | Automatisch | Op toestel |
 | --- | --- | --- | --- |
-| 001 Ingelogd blijven | Aanwezig | Geslaagd | Niet getest |
-| 002 Veilige zones en toetsenbord | Aanwezig | Geslaagd op web | Niet getest |
-| 003 Foto uit de galerij | Aanwezig | Geslaagd, met de echte database | Niet getest |
-| 004 Foto maken | Aanwezig | Alleen dat de knop op web ontbreekt, en de unit tests | Niet getest |
+| 001 Ingelogd blijven | Aanwezig | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026. Per criterium: zie de tabel van de story |
+| 002 Veilige zones en toetsenbord | Aanwezig | Geslaagd op web | Ok, gemeld door Loïc op 29 december 2026. Per criterium: zie de tabel van de story |
+| 003 Foto uit de galerij | Aanwezig | Geslaagd, met de echte database | Deels ok, gemeld door Loïc op 29 december 2026. Per criterium: zie de tabel van de story |
+| 004 Foto maken | Aanwezig | Alleen dat de knop op web ontbreekt, en de unit tests | Deels ok, gemeld door Loïc op 29 december 2026. Per criterium: zie de tabel van de story |
 | 005 Locatie | Aanwezig | Geslaagd, met de echte database | **Geslaagd door Loïc** (21 tot 28) |
-| 006 QR-code | Aanwezig | QR tonen en tekst controleren geslaagd. Scannen kan niet op web | Niet getest |
-| 007 Zonder internet | Aanwezig | Geslaagd | Niet getest |
-| 008 Gebruikersnaam | Aanwezig | Geslaagd, met de echte database | Niet getest |
-| 009 Account verwijderen | Aanwezig | Geslaagd. In de echte database alleen met een leeg account | Niet getest |
-| 010 Privacyverklaring | Aanwezig, contactadres ingevuld | Geslaagd | Niet getest |
-| 011 Schoolregels | Aanwezig | Geslaagd | Niet getest (TalkBack) |
+| 006 QR-code | Aanwezig | QR tonen en tekst controleren geslaagd. Scannen kan niet op web | Deels ok, gemeld door Loïc op 29 december 2026. Per criterium: zie de tabel van de story |
+| 007 Zonder internet | Aanwezig | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026. Per criterium: zie de tabel van de story |
+| 008 Gebruikersnaam | Aanwezig | Geslaagd, met de echte database | Deels ok, gemeld door Loïc op 29 december 2026. Per criterium: zie de tabel van de story |
+| 009 Account verwijderen | Aanwezig | Geslaagd. In de echte database alleen met een leeg account | Deels ok, gemeld door Loïc op 29 december 2026. Per criterium: zie de tabel van de story |
+| 010 Privacyverklaring | Aanwezig, contactadres ingevuld | Geslaagd | Ok, gemeld door Loïc op 29 december 2026. Per criterium: zie de tabel van de story |
+| 011 Schoolregels | Aanwezig | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026. Per criterium: zie de tabel van de story |
 
 ### Niet gecontroleerd
 
-- Alles op een gsm behalve Story_005, een EAS-build en het echte manifest daarvan.
+- Alles op een gsm behalve Story_005, een EAS-build en het echte manifest daarvan. **Bijgewerkt op 29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`) en Loïc meldde de gsm-tests als ok. Het manifest van die build is niet nagekeken, alleen de toestemmingen in de app-info (test 8).
 - Welke migraties en instellingen precies in Supabase staan. De tests bewijzen dat 002, 003 en de functie van 004 werken. Voor 005 bestaat geen test.
-- Een account met foto's, ratings en groepen verwijderen in de echte database (test 51 tot 54).
+- Een account met foto's, ratings en groepen verwijderen in de echte database (test 51 tot 54). **Bijgewerkt op 29 december 2026:** gemeld door Loïc als ok.
 - De live PWA op Vercel, het demo-account en Storybook.
 
 **Conclusie:** er is niets gevonden dat de preview-build technisch tegenhoudt. Dit is geen goedkeuring: E1 en E2 staan nog open, en Loïc beslist.
@@ -860,7 +861,7 @@ Alle 11 stories staan op `Doing`. Dat klopt zolang de toesteltests openstaan. Er
 ## Voorlopige eindcontrole
 
 - **Datum:** 24 december 2026, commit `9b3fd19` (controle 1 tot 5 van taak 13)
-- **Kort:** alle opnieuw gedraaide commando's gaven het verwachte resultaat. **Nog niet klaar om in te dienen:** de link naar de build ontbreekt, en bijna alle tests op een gsm en taak 11 en 12 moeten nog gebeuren. Dit is geen goedkeuring, Loïc beslist.
+- **Kort:** alle opnieuw gedraaide commando's gaven het verwachte resultaat. **Nog niet klaar om in te dienen:** de link naar de build ontbreekt, en bijna alle tests op een gsm en taak 11 en 12 moeten nog gebeuren. Dit is geen goedkeuring, Loïc beslist. **Bijgewerkt op 29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`) en Loïc meldde de gsm-tests als ok.
 
 | # | Controle | Oordeel | Bewijs |
 | --- | --- | --- | --- |
@@ -892,9 +893,9 @@ De lijst komt uit taak 13. De officiële opgave staat niet in de repo en is dus 
 | Vereiste | Oordeel | Reden |
 | --- | --- | --- |
 | Lost een echt probleem op | Door Loïc te controleren | Probleem en doelgroep staan in de README. De gebruikerstest (taak 11) en de verwerking (taak 12) zijn nog niet gedaan |
-| Werkt op Android | Door Loïc te controleren | Alleen Story_005 is op een gsm getest. Er is nog geen preview-build van deze code |
+| Werkt op Android | Door Loïc te controleren | Alleen Story_005 is op een gsm getest. Er is nog geen preview-build van deze code. **Bijgewerkt op 29 december 2026:** de preview-build is geslaagd (`bb988d12`, commit `9236a8a`) en Loïc meldde de gsm-tests als ok |
 | Werkt als PWA | In orde op de computer, live door Loïc te controleren | De webbuild lukt en de webtests slaagden op `3e286b1`. De live PWA is niet geopend en draait vanaf `main`, zonder de nieuwe functies |
-| Werkt volledig | Door Loïc te controleren | Alle 11 stories zijn gebouwd en automatisch getest, met de beperkingen uit het Eindrapport. Ze staan op `Doing` tot de gsm-tests gedaan zijn |
+| Werkt volledig | Door Loïc te controleren | Alle 11 stories zijn gebouwd en automatisch getest, met de beperkingen uit het Eindrapport. Ze staan op `Doing` tot de gsm-tests gedaan zijn. **Bijgewerkt op 29 december 2026:** Loïc meldde de gsm-tests als ok |
 | E2E getest | In orde op web | 139 van 139 op `3e286b1`. Cypress test de Android-app zelf niet |
 | Starter-codebase en richtlijnen gevolgd | In orde | Vergeleken met `main` is geen enkel bestand verwijderd of verplaatst. De schoolregels zijn nagekeken in het Eindrapport, en de code is sindsdien gelijk |
 | ADF en agents gecommit | In orde lokaal | Loïc moet de laatste commits nog pushen, anders ziet de lector ze niet |
@@ -907,7 +908,7 @@ Niet nagekeken: of het demo-account nog werkt en in een groep met ratings zit.
 
 ### Wat nog openstaat voor Loïc
 
-- **Blokkeert het indienen:** de preview-build en de link in de README, de open gsm-tests, en taak 11 en 12.
+- **Blokkeert het indienen:** de preview-build en de link in de README, de open gsm-tests, en taak 11 en 12. **Bijgewerkt op 29 december 2026:** de build, de link en de gsm-tests zijn in orde.
 - Migratie 005 uitvoeren in Supabase, als dat nog niet gebeurd is (E2). Doe dat voor test 51 tot 54.
 - De laatste commits pushen, en de live PWA en het demo-account nakijken.
 
@@ -916,7 +917,7 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 ## Story_012 en Story_013: akkoord bij het registreren en de privacytekst (deel 1)
 
 - **Datum:** 28 december 2026, code van commit `9c45dfb`. De webexport is gemaakt vlak voor die commit, met dezelfde app-code
-- **Stand:** automatisch alles geslaagd, geen nieuwe defecten. Op een gsm nog niets getest.
+- **Stand:** automatisch alles geslaagd, geen nieuwe defecten. Op een gsm nog niets getest. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 
 | Commando | Resultaat |
 | --- | --- |
@@ -928,26 +929,26 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| 012 AC1 vakje uit, niet op inloggen | Geslaagd | Niet getest | `consent.cy.ts` |
-| 012 AC2 zonder vinkje | Geslaagd | Niet getest | `consent.cy.ts`: melding, velden blijven, geen enkele aanvraag naar Auth, ook na uitvinken |
-| 012 AC3 met vinkje | Geslaagd | Niet getest | `consent.cy.ts`, en `register-database.cy.ts` met een echt wegwerpaccount |
-| 012 AC4 verklaring en terug | Geslaagd | Niet getest | `consent.cy.ts`: pijl en terugknop van de browser. De terugknop van Android niet |
-| 012 AC5 leeg na wisselen of uitloggen | Geslaagd | Niet getest | `consent.cy.ts`, `registerForm.test.ts` |
-| 012 AC6 link en schermlezer | Geslaagd | Niet getest | `consent.cy.ts` en `primitives.test.mjs`: naam, rol en stand. Geen echte schermlezer gebruikt |
+| 012 AC1 vakje uit, niet op inloggen | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 60): het vakje staat uit op registreren. Alleen automatisch getest: dat er op inloggen geen vakje staat | `consent.cy.ts` |
+| 012 AC2 zonder vinkje | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 60): de melding, en de velden blijven staan. Alleen automatisch getest: dat er niets naar Supabase vertrekt | `consent.cy.ts`: melding, velden blijven, geen enkele aanvraag naar Auth, ook na uitvinken |
+| 012 AC3 met vinkje | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 60) | `consent.cy.ts`, en `register-database.cy.ts` met een echt wegwerpaccount |
+| 012 AC4 verklaring en terug | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 61) | `consent.cy.ts`: pijl en terugknop van de browser. De terugknop van Android niet |
+| 012 AC5 leeg na wisselen of uitloggen | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 60): leeg na uitloggen. Alleen automatisch getest: leeg na wisselen naar inloggen | `consent.cy.ts`, `registerForm.test.ts` |
+| 012 AC6 link en schermlezer | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 61, 62) | `consent.cy.ts` en `primitives.test.mjs`: naam, rol en stand. Geen echte schermlezer gebruikt |
 | 012 BR-43, BR-44 alleen in het geheugen | Geslaagd | Niet van toepassing | `consent.cy.ts`: niets in URL of opslag, leeg na herladen |
 | 013 AC1 tekst vergeleken met de code | In orde, gelezen | Niet van toepassing | Tabel in `development-summary.md`, alle onderwerpen staan erin. Steekproef in de code: groepen staan standaard aan, en `sw.js` slaat Supabase over. Elke zin is nagekeken in `code-review.md`, hier niet opnieuw |
-| 013 AC2, AC3, AC4 akkoorddatum, Vercel en IP-adres, versiedatum | Geslaagd | Niet getest | `consent.cy.ts` |
+| 013 AC2, AC3, AC4 akkoorddatum, Vercel en IP-adres, versiedatum | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 61): de versiedatum (AC4). Alleen automatisch getest: de tekst over de akkoorddatum, Vercel en het IP-adres (AC2, AC3) | `consent.cy.ts` |
 | 013 AC5 weergave en taal | Nog niet van toepassing | Nog niet van toepassing | Staan terecht nog niet in de tekst (BR-46). Opnieuw testen na deel 2 en 3 |
-| 013 AC6 links en terug | Geslaagd | Niet getest | `account.cy.ts`, vier tests van Story_010 |
+| 013 AC6 links en terug | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 50, 61) | `account.cy.ts`, vier tests van Story_010 |
 
 **Risico's:** alleen de app controleert het vinkje, niet de server (N50, aanvaard). OQ-04 blijft open.
 
-**Zelf te testen:** test 60 tot 62 in `gsm-tests.md`.
+**Zelf te testen:** test 60 tot 62 in `gsm-tests.md`. **Bijgewerkt op 29 december 2026:** gemeld door Loïc als ok.
 
 ## Story_014: instellingen en weergave in zwart-wit (deel 2)
 
 - **Datum:** 28 december 2026, nog niet gecommitte code op `f15d51f`, na ronde 1 van de code review (N51 tot N55 opgelost)
-- **Stand:** automatisch alles geslaagd, geen nieuwe defecten. Op een gsm nog niets getest.
+- **Stand:** automatisch alles geslaagd, geen nieuwe defecten. Op een gsm nog niets getest. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 
 | Commando | Resultaat |
 | --- | --- |
@@ -959,26 +960,26 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| AC1 tandwiel, terug, geen tab | Geslaagd | Niet getest | `display.cy.ts`: pijl en terugknop van de browser. De terugknop van Android is alleen in de code gelezen |
-| AC2 hele app meteen | Geslaagd | Niet getest | `display.cy.ts`: pagina, tabbalk, themakleur, en ingevulde velden blijven staan. De statusbalk is alleen in de code gelezen |
-| AC3 blijft na herstart en uitloggen | Geslaagd | Niet getest | `display.cy.ts`: herladen, uitloggen en account verwijderen. `displayService.test.ts` ook voor native, met nagebootste opslag |
-| AC4 zuiver zwart en wit, rand en focus | Geslaagd | Niet getest | `display.cy.ts` meet in beide modi elk zichtbaar element, ook fout, laden, leeg, offline en melding. Svg's en het scanscherm vallen buiten die meting. Kleuren: `theme.test.ts`. Randen: `primitives.test.mjs` |
-| AC5 zonder kleur te begrijpen | Geslaagd | Niet getest | `display.cy.ts`: icoon bij fout en keuze, score in cijfers en woorden |
-| AC6 foto's en QR-code | Geslaagd | Niet getest | `display.cy.ts`: geen filter op foto's, QR-code zwart op wit in beide modi. `theme.test.ts` voor de QR-kleuren in alle drie |
-| AC7 grootste letters | **Deels** | Niet getest | `display.cy.ts` (N51, N52) op gewone grootte. Op 200 % alleen nagebootst en bekeken door de reviewer. Enkel een toestel bewijst dit |
-| AC8 naam, rol en 48 bij 48 | Geslaagd | Niet getest | `display.cy.ts` meet Profiel en Instellingen, en `aria-checked` bij de keuze. De grootte op andere schermen is nagekeken door de reviewer. TalkBack niet gebruikt |
-| AC9 ongeldige keuze | Geslaagd | Niet getest | `display.cy.ts`, `displayService.test.ts`: ook als de opslag weigert |
-| AC10 Normaal blijft gelijk | Geslaagd, beperkt | Niet getest | Bestaande tests ongewijzigd geslaagd en kleuren vergeleken in `display.cy.ts`. Het uiterlijk zelf is bekeken door de reviewer, niet door een test |
-| Story_013 AC5, deel weergave | Geslaagd | Niet getest | `display.cy.ts`: de weergave staat in de privacytekst. Taal volgt in deel 3 |
+| AC1 tandwiel, terug, geen tab | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 63, 65, 72): het tandwiel, de pijl en de Android-terugknop. Alleen automatisch getest: dat Instellingen geen tab is | `display.cy.ts`: pijl en terugknop van de browser. De terugknop van Android is alleen in de code gelezen |
+| AC2 hele app meteen | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 63) | `display.cy.ts`: pagina, tabbalk, themakleur, en ingevulde velden blijven staan. De statusbalk is alleen in de code gelezen |
+| AC3 blijft na herstart en uitloggen | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 64) | `display.cy.ts`: herladen, uitloggen en account verwijderen. `displayService.test.ts` ook voor native, met nagebootste opslag |
+| AC4 zuiver zwart en wit, rand en focus | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 68, 90): Profiel, Home, Groepen, een groep en het scanscherm. Alleen automatisch getest: de andere schermen, meldingen, laadschermen, lege lijsten, en rand en focus | `display.cy.ts` meet in beide modi elk zichtbaar element, ook fout, laden, leeg, offline en melding. Svg's en het scanscherm vallen buiten die meting. Kleuren: `theme.test.ts`. Randen: `primitives.test.mjs` |
+| AC5 zonder kleur te begrijpen | Geslaagd | Alleen automatisch getest: geen gsm-test let op begrijpen zonder kleur | `display.cy.ts`: icoon bij fout en keuze, score in cijfers en woorden |
+| AC6 foto's en QR-code | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 63, 68, 90) | `display.cy.ts`: geen filter op foto's, QR-code zwart op wit in beide modi. `theme.test.ts` voor de QR-kleuren in alle drie |
+| AC7 grootste letters | **Deels** | Ok, gemeld door Loïc op 29 december 2026 (test 66) | `display.cy.ts` (N51, N52) op gewone grootte. Op 200 % alleen nagebootst en bekeken door de reviewer. Enkel een toestel bewijst dit |
+| AC8 naam, rol en 48 bij 48 | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 67): naam, rol en de gekozen optie op Instellingen, met TalkBack. Alleen automatisch getest: de maat van 48 bij 48 | `display.cy.ts` meet Profiel en Instellingen, en `aria-checked` bij de keuze. De grootte op andere schermen is nagekeken door de reviewer. TalkBack niet gebruikt |
+| AC9 ongeldige keuze | Geslaagd | Alleen automatisch getest: een ongeldige bewaarde keuze is op een gsm niet na te doen | `display.cy.ts`, `displayService.test.ts`: ook als de opslag weigert |
+| AC10 Normaal blijft gelijk | Geslaagd, beperkt | Alleen automatisch getest: geen gsm-test vergelijkt Normaal met de vorige versie | Bestaande tests ongewijzigd geslaagd en kleuren vergeleken in `display.cy.ts`. Het uiterlijk zelf is bekeken door de reviewer, niet door een test |
+| Story_013 AC5, deel weergave | Geslaagd | Alleen automatisch getest: de inhoud van de privacytekst | `display.cy.ts`: de weergave staat in de privacytekst. Taal volgt in deel 3 |
 
-**Risico's:** AC7, de statusbalk, het scanscherm in zwart-wit en TalkBack zijn alleen op een gsm te bewijzen.
+**Risico's:** AC7, de statusbalk, het scanscherm in zwart-wit en TalkBack zijn alleen op een gsm te bewijzen. **Bijgewerkt op 29 december 2026:** zie AC2, AC4, AC7 en AC8 in de tabel.
 
-**Zelf te testen:** test 63 tot 68 in `gsm-tests.md`.
+**Zelf te testen:** test 63 tot 68 in `gsm-tests.md`. **Bijgewerkt op 29 december 2026:** gemeld door Loïc als ok.
 
 ## Story_015 en eindtest van Story_012 tot Story_015 (deel 3)
 
 - **Datum:** 28 december 2026, nog niet gecommitte code op `ea60497`, na ronde 1 van de code review (N56 tot N62 opgelost). De code is tijdens de tests niet veranderd
-- **Stand:** automatisch alles geslaagd, geen nieuwe defecten. Op een gsm nog niets getest.
+- **Stand:** automatisch alles geslaagd, geen nieuwe defecten. Op een gsm nog niets getest. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 
 | Commando | Resultaat |
 | --- | --- |
@@ -990,18 +991,18 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| 015 AC1 taal bij de eerste start | Geslaagd | Niet getest | `language.cy.ts`, en `languageService.test.ts` voor web en Android met een nagebootst toestel |
-| 015 AC2 meteen, velden blijven | Geslaagd | Niet getest | `language.cy.ts`: login, registreren (ook vinkje en foutmelding), Instellingen en Toevoegen |
-| 015 AC3 blijft bewaard | Geslaagd | Niet getest | `language.cy.ts`: herladen, uitloggen en account verwijderen. `languageService.test.ts`: een andere toesteltaal |
-| 015 AC4 geen Nederlands in fr en en | Geslaagd, **niet elk scherm** | Niet getest | `language.cy.ts` op de gewone schermen, lege lijsten, fouten en onbekend adres. `translations.test.ts` zoekt losse zinnen in alle code. Niet op het scherm gezien in fr en en: scannen, en de meldingen over camera en locatie |
-| 015 AC5 datums en getallen | Geslaagd | Niet getest | `language.cy.ts`, `format.test.ts`. Niet bewezen voor Hermes op Android |
-| 015 AC6 woord om te wissen | Geslaagd | Niet getest | `language.cy.ts`: per taal weigert de knop de twee andere woorden en kleine letters. De privacytekst noemt hetzelfde woord |
+| 015 AC1 taal bij de eerste start | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 69) | `language.cy.ts`, en `languageService.test.ts` voor web en Android met een nagebootst toestel |
+| 015 AC2 meteen, velden blijven | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 71, 72, 76) | `language.cy.ts`: login, registreren (ook vinkje en foutmelding), Instellingen en Toevoegen |
+| 015 AC3 blijft bewaard | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 70) | `language.cy.ts`: herladen, uitloggen en account verwijderen. `languageService.test.ts`: een andere toesteltaal |
+| 015 AC4 geen Nederlands in fr en en | Geslaagd, **niet elk scherm** | Deels ok, gemeld door Loïc op 29 december 2026 (test 73, 74, 76, 91): camera, locatie, scannen, zonder internet, de fotokaarten en de labels van TalkBack. Alleen automatisch getest: de andere schermen en meldingen | `language.cy.ts` op de gewone schermen, lege lijsten, fouten en onbekend adres. `translations.test.ts` zoekt losse zinnen in alle code. Niet op het scherm gezien in fr en en: scannen, en de meldingen over camera en locatie |
+| 015 AC5 datums en getallen | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 78) | `language.cy.ts`, `format.test.ts`. Niet bewezen voor Hermes op Android |
+| 015 AC6 woord om te wissen | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 51, 75): de knop werkt alleen met het woord van de taal. Alleen automatisch getest: dat de privacytekst hetzelfde woord noemt | `language.cy.ts`: per taal weigert de knop de twee andere woorden en kleine letters. De privacytekst noemt hetzelfde woord |
 | 015 AC7 ontbrekende sleutel | Geslaagd | Niet van toepassing | `translations.test.ts`. Zelf nagekeken in een kopie: één sleutel weg uit nl, fr of en, en de test faalt telkens |
-| 015 AC8 schermlezerlabels | Geslaagd, beperkt | Niet getest | `language.cy.ts` en `translations.test.ts`. TalkBack niet gebruikt |
-| 015 AC9 ongeldige of onleesbare taal | Geslaagd | Niet getest | `language.cy.ts`, `languageService.test.ts` |
+| 015 AC8 schermlezerlabels | Geslaagd, beperkt | Ok, gemeld door Loïc op 29 december 2026 (test 76) | `language.cy.ts` en `translations.test.ts`. TalkBack niet gebruikt |
+| 015 AC9 ongeldige of onleesbare taal | Geslaagd | Alleen automatisch getest: een ongeldige bewaarde taal is op een gsm niet na te doen | `language.cy.ts`, `languageService.test.ts` |
 | 015 AC10 bestaande tests in het Nederlands | Geslaagd | Niet van toepassing | `tests/support/dutch.ts`, `cypress/support/e2e.ts`. Geen test verwijderd. Zie de opmerking hieronder |
-| 013 AC5 weergave en taal in de privacytekst | Geslaagd | Niet getest | `language.cy.ts` en `display.cy.ts`, en de tekst vergeleken met `languageService.ts` |
-| 012, 013 en 014, alle andere criteria | Opnieuw geslaagd | Niet getest | Dezelfde tests als hierboven bij deel 1 en 2. 014 AC7 (grote letters) blijft **deels**: enkel een toestel bewijst dit |
+| 013 AC5 weergave en taal in de privacytekst | Geslaagd | Alleen automatisch getest: de inhoud van de privacytekst | `language.cy.ts` en `display.cy.ts`, en de tekst vergeleken met `languageService.ts` |
+| 012, 013 en 014, alle andere criteria | Opnieuw geslaagd | Zie de tabellen bij deel 1 en 2 | Dezelfde tests als hierboven bij deel 1 en 2. 014 AC7 (grote letters) blijft **deels**: enkel een toestel bewijst dit. **Bijgewerkt op 29 december 2026:** ok op een gsm (test 66) |
 
 **Opmerking:** `photo-service.test.mjs` controleert bij een geweigerde camera nu de zin in het vertaalbestand, en niet meer of het scherm die toont. Test 73 op de gsm vangt dat op.
 
@@ -1009,15 +1010,15 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 
 - Een build van vóór deel 3 werkt niet met deze code: `expo-localization` is native. Maak eerst een nieuwe build.
 - Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.
-- Een start zonder flits, de toestemmingsvensters, TalkBack en grote letters in het Frans zijn alleen op een gsm te bewijzen.
+- Een start zonder flits, de toestemmingsvensters, TalkBack en grote letters in het Frans zijn alleen op een gsm te bewijzen. **Bijgewerkt op 29 december 2026:** Loïc meldde ze als ok (test 69, 70, 73, 76 en 77).
 - Nog open: OQ-04, en N50 is aanvaard.
 
-**Zelf te testen:** test 60 tot 78 in `gsm-tests.md`. Tot dan blijven Story_012 tot Story_015 op Doing.
+**Zelf te testen:** test 60 tot 78 in `gsm-tests.md`. Tot dan blijven Story_012 tot Story_015 op Doing. **Bijgewerkt op 29 december 2026:** gemeld door Loïc als ok.
 
 ## Story_016 en Story_017: profielfoto en groepsbanner (deel 4)
 
 - **Datum:** 28 december 2026, hertest op commit `d294e5c` van `profielfoto-groepsbanner`. De code is tijdens de tests niet veranderd
-- **Stand:** automatisch geslaagd wat zonder migratie 008 te testen is, nu ook op de gewone webexport. **T4 is opgelost.** 3 tests zijn overgeslagen omdat 008 nog niet in Supabase staat. Op een gsm nog niets getest.
+- **Stand:** automatisch geslaagd wat zonder migratie 008 te testen is, nu ook op de gewone webexport. **T4 is opgelost.** 3 tests zijn overgeslagen omdat 008 nog niet in Supabase staat. Op een gsm nog niets getest. **Bijgewerkt op 29 december 2026:** zie de kolom "Op toestel".
 
 | Commando, op `d294e5c` | Resultaat |
 | --- | --- |
@@ -1053,24 +1054,24 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 
 | Criterium | Automatisch | Op toestel | Bewijs |
 | --- | --- | --- | --- |
-| 016 AC1 meteen, na herladen, feed en leden | Geslaagd | Niet getest | `profile-photo.cy.ts`, en met de echte database in `photo-banner-database.cy.ts` |
-| 016 AC2 oude bestand pas na het bewaren weg | Geslaagd | Niet getest | `profile-photo.cy.ts`, `storedPhoto.test.ts`. Echte database: het oude bestand is weg |
-| 016 AC3 verwijderen | Geslaagd | Niet getest | `profile-photo.cy.ts`. Echte database: pad leeg en bestand weg |
-| 016 AC4 fouten | Geslaagd | Niet getest | `profile-photo.cy.ts`, `storedPhoto.test.ts`, `photoTimeout.test.ts` |
-| 016 AC5 annuleren en geweigerde camera | **Deels** | Niet getest | Annuleren: `profile-photo.cy.ts`. De camera bestaat niet op web |
-| 016 AC6 knoppen uit | Geslaagd | Niet getest | `profile-photo.cy.ts` |
-| 016 AC7 talen, weergaven, labels, 48 hoog | Geslaagd, beperkt | Niet getest | `profile-photo.cy.ts`. TalkBack en grote letters niet gebruikt |
+| 016 AC1 meteen, na herladen, feed en leden | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 79, 81, 87) | `profile-photo.cy.ts`, en met de echte database in `photo-banner-database.cy.ts` |
+| 016 AC2 oude bestand pas na het bewaren weg | Geslaagd | Alleen automatisch getest: het oude bestand in de opslag is niet te zien in de app | `profile-photo.cy.ts`, `storedPhoto.test.ts`. Echte database: het oude bestand is weg |
+| 016 AC3 verwijderen | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 94): overal weer de eerste letter. Alleen automatisch getest: dat het bestand weg is | `profile-photo.cy.ts`. Echte database: pad leeg en bestand weg |
+| 016 AC4 fouten | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 84, 85): een melding, en de oude foto blijft staan. Alleen automatisch getest: de tekst en de taal van de melding | `profile-photo.cy.ts`, `storedPhoto.test.ts`, `photoTimeout.test.ts` |
+| 016 AC5 annuleren en geweigerde camera | **Deels** | Ok, gemeld door Loïc op 29 december 2026 (test 80) | Annuleren: `profile-photo.cy.ts`. De camera bestaat niet op web |
+| 016 AC6 knoppen uit | Geslaagd | Alleen automatisch getest: geen gsm-test let op de knoppen tijdens het bewaren | `profile-photo.cy.ts` |
+| 016 AC7 talen, weergaven, labels, 48 hoog | Geslaagd, beperkt | Deels ok, gemeld door Loïc op 29 december 2026 (test 90, 91, 92): weergaven, talen en TalkBack. Alleen automatisch getest: knoppen van minstens 48 hoog | `profile-photo.cy.ts`. TalkBack en grote letters niet gebruikt |
 | 016 AC8 buitenstaander | Geslaagd | Niet van toepassing | Echte database: test2 als buitenstaander en een bezoeker zonder login krijgen geen link en geen bestand |
-| 016 AC9 privacytekst | Geslaagd | Niet getest | Drie talen gelezen en naast de regels gelegd |
-| 017 AC1 detail, lijst, herladen | Geslaagd | Niet getest | `group-banner.cy.ts`. Echte database: alleen voor de maker |
-| 017 AC2 lid ziet de banner, zonder knoppen | **Deels** | Niet getest | Nagebootst en PGlite geslaagd. Echte database: geen knoppen. Dat het lid hem ziet, wacht op 008 |
+| 016 AC9 privacytekst | Geslaagd | Niet getest: de inhoud van de tekst is alleen op de computer nagelezen | Drie talen gelezen en naast de regels gelegd |
+| 017 AC1 detail, lijst, herladen | Geslaagd | Ok, gemeld door Loïc op 29 december 2026 (test 82, 83) | `group-banner.cy.ts`. Echte database: alleen voor de maker |
+| 017 AC2 lid ziet de banner, zonder knoppen | **Deels** | Ok, gemeld door Loïc op 29 december 2026 (test 86) | Nagebootst en PGlite geslaagd. Echte database: geen knoppen. Dat het lid hem ziet, wacht op 008 |
 | 017 AC3 lid wijzigt niets, app meldt een fout | Geslaagd | Niet van toepassing | Echte database: 0 rijen gewijzigd, en het bestand blijft. De melding: `group-banner.cy.ts` |
 | 017 AC4 buitenstaander, en na het verlaten | **Deels** | Niet van toepassing | Echte database: buitenstaander en bezoeker krijgen niets. Na het verlaten: alleen PGlite, wacht op 008 |
 | 017 AC5 geen vreemd pad | **Alleen lokaal** | Niet van toepassing | PGlite: fout 23514. Wacht op 008 |
-| 017 AC6 maker verwijdert zijn account | **Alleen lokaal** | Niet getest | PGlite: nieuwe maker, banner leeg, en hij kan er een zetten. Wacht op 008 |
-| 017 AC7 icoon zonder banner | Geslaagd | Niet getest | `group-banner.cy.ts` |
-| 017 AC8 zoals 016 AC2 tot AC7 | Geslaagd, camera **niet** | Niet getest | `group-banner.cy.ts`, `storedPhoto.test.ts` |
-| 017 AC9 privacytekst | Geslaagd | Niet getest | `group-banner.cy.ts`, drie talen gelezen. De zinnen over leden en een nieuwe maker kloppen pas na 008 |
+| 017 AC6 maker verwijdert zijn account | **Alleen lokaal** | Ok, gemeld door Loïc op 29 december 2026 (test 95) | PGlite: nieuwe maker, banner leeg, en hij kan er een zetten. Wacht op 008 |
+| 017 AC7 icoon zonder banner | Geslaagd | Deels ok, gemeld door Loïc op 29 december 2026 (test 93): het icoon zonder banner. Alleen automatisch getest: een banner die niet laadt | `group-banner.cy.ts` |
+| 017 AC8 zoals 016 AC2 tot AC7 | Geslaagd, camera **niet** | Deels ok, gemeld door Loïc op 29 december 2026 (test 83, 84, 85, 90 tot 93): vervangen, verwijderen, fouten, weergaven, talen en TalkBack. Alleen automatisch getest: het oude bestand, de knoppen tijdens het bewaren en 48 hoog. **Niet getest:** de camera voor een banner, want test 80 gaat over de profielfoto | `group-banner.cy.ts`, `storedPhoto.test.ts` |
+| 017 AC9 privacytekst | Geslaagd | Alleen automatisch getest: de inhoud van de privacytekst | `group-banner.cy.ts`, drie talen gelezen. De zinnen over leden en een nieuwe maker kloppen pas na 008 |
 
 ### Overgeslagen tests
 
@@ -1093,12 +1094,12 @@ Alle drie in `photo-banner-database.cy.ts`, omdat 008 nog niet in Supabase staat
 
 Vóór en na de runs, ook bij de hertest, las ik als test1 en test2 de eigen ratings, zichtbare groepen en leden, profielfoto, eigen bieren en cafés, en de bestanden in de eigen fotomap. Alle momenten zijn gelijk, met 0 ratings en 0 bestanden. Accounts zijn niet op te lijsten met deze rechten: dat de wegwerpaccounts weg zijn, steunt op het opruimen in de tests zelf.
 
-**Zelf te testen:** test 79 tot 95 in `gsm-tests.md`, na 008. Alleen op een gsm te bewijzen: de camera en haar toestemming, bewaren na het wegvegen van de app, een wegvallend netwerk (N63), TalkBack en grote letters. Tot dan blijven Story_016 en Story_017 op Doing.
+**Zelf te testen:** test 79 tot 95 in `gsm-tests.md`, na 008. Alleen op een gsm te bewijzen: de camera en haar toestemming, bewaren na het wegvegen van de app, een wegvallend netwerk (N63), TalkBack en grote letters. Tot dan blijven Story_016 en Story_017 op Doing. **Bijgewerkt op 29 december 2026:** gemeld door Loïc als ok.
 
 ## Story_018 tot Story_022: feedback van testers (deel 1)
 
 - **Datum:** 28 december 2026, op commit `80f400c` van `feedback-testers`. De code van de app is niet gewijzigd, alleen de specs
-- **Stand:** alle automatische tests slagen, maar **AC1 van Story_022 en BR-77 kloppen niet na het joinen van een groep (N69)**. AC5 van Story_021 is op Android niet bewezen, en de review meldt daar een fout (N68). Op een gsm is niets getest
+- **Stand:** alle automatische tests slagen, maar **AC1 van Story_022 en BR-77 kloppen niet na het joinen van een groep (N69)**. AC5 van Story_021 is op Android niet bewezen, en de review meldt daar een fout (N68). Op een gsm is niets getest. **Bijgewerkt op 29 december 2026:** zie "Alleen op een gsm te testen" hieronder
 
 | Controle | Resultaat |
 | --- | --- |
@@ -1148,12 +1149,12 @@ Met dezelfde vertraging slagen ze nu, en ook drie keer na elkaar zonder (3 keer 
 
 ### Alleen op een gsm te testen
 
-De Android-terugknop vanaf het café, Instellingen en na het posten (na N68), "Meer tonen" met de grootste letters van Android, de toppers met de vinger, en TalkBack op de pijl, "Meer tonen" en de melding op Home.
+De Android-terugknop vanaf het café, Instellingen en na het posten (na N68), "Meer tonen" met de grootste letters van Android, de toppers met de vinger, en TalkBack op de pijl, "Meer tonen" en de melding op Home. **Bijgewerkt op 29 december 2026:** Loïc meldde als ok: de terugknop vanaf het café (test 97) en Instellingen (65), "Meer tonen" met grote letters (108), en de toppers met de vinger (99). **Niet getest op een gsm:** de terugknop na het posten, en TalkBack op "Meer tonen" en de melding op Home. De pijl is weg sinds Story_029.
 
 ## Story_023 en Story_024, en hertest van N69 en N70 (deel 2)
 
 - **Datum:** 28 december 2026, op commit `51188b6` van `feedback-testers`. Alleen specs gewijzigd
-- **Stand:** alle criteria slagen op web, en N69 en N70 zijn opgelost. **Een nieuwe fout: N72.** Op een gsm is niets getest
+- **Stand:** alle criteria slagen op web, en N69 en N70 zijn opgelost. **Een nieuwe fout: N72.** Op een gsm is niets getest. **Bijgewerkt op 29 december 2026:** zie "Alleen op een gsm te testen" hieronder
 
 | Controle | Resultaat |
 | --- | --- |
@@ -1184,12 +1185,12 @@ De Android-terugknop vanaf het café, Instellingen en na het posten (na N68), "M
 
 ### Alleen op een gsm te testen
 
-De Android-terugknop: vanaf een detail naar de lijst, van detail naar topbier naar Home, en op Home uit de app. TalkBack op de kaarten en toppers (N73).
+De Android-terugknop: vanaf een detail naar de lijst, van detail naar topbier naar Home, en op Home uit de app. TalkBack op de kaarten en toppers (N73). **Bijgewerkt op 29 december 2026:** Loïc meldde test 96, 98 en 107 als ok.
 
 ## Story_025 en Story_026, en hertest van N72 tot N74 (deel 3)
 
 - **Datum:** 28 december 2026, op commit `7d65695` van `feedback-testers`. Alleen specs gewijzigd
-- **Stand:** alle tests slagen, en N72 en N74 zijn opgelost. **Eén fout: N75, een vorig account komt terug.** Echte likes zijn niet getest, want 009 is niet uitgevoerd in Supabase. Op een gsm is niets getest
+- **Stand:** alle tests slagen, en N72 en N74 zijn opgelost. **Eén fout: N75, een vorig account komt terug.** Echte likes zijn niet getest, want 009 is niet uitgevoerd in Supabase. Op een gsm is niets getest. **Bijgewerkt op 29 december 2026:** zie de laatste regel van dit deel
 
 | Controle | Resultaat |
 | --- | --- |
@@ -1224,12 +1225,12 @@ De Android-terugknop: vanaf een detail naar de lijst, van detail naar topbier na
 - **Daarna herladen:** verwacht login, maar Anna is weer ingelogd.
 - **Bert logt intussen in:** verwacht dat zijn aanvragen met zijn account gaan, maar ze gaan met het token van Anna. Los dit op voor de testers de app krijgen. De proef faalt en staat niet in git.
 
-Alleen op een gsm te testen: likes na 009, de uitleg met de Android-terugknop, en TalkBack op het hartje, het aantal en de uitleg.
+Alleen op een gsm te testen: likes na 009, de uitleg met de Android-terugknop, en TalkBack op het hartje, het aantal en de uitleg. **Bijgewerkt op 29 december 2026:** Loïc meldde test 101 tot 105 en 107 als ok.
 
 ## Story_027, hertest van N75 tot N78, en eindstand van de feedback van testers
 
 - **Datum:** 29 december 2026, op commit `e9060ec` van `feedback-testers`
-- **Stand:** alle automatische tests slagen en er staan geen fouten meer open. Op een gsm is niets getest
+- **Stand:** alle automatische tests slagen en er staan geen fouten meer open. Op een gsm is niets getest. **Bijgewerkt op 29 december 2026:** Loïc meldde test 96 tot 108 als ok
 
 | Controle | Resultaat |
 | --- | --- |
@@ -1273,7 +1274,7 @@ De tests voor een gsm staan in `gsm-tests.md`, test 96 tot 108.
 | `npx expo export -p web` | Geslaagd |
 | Migraties 008 en 009 | Uitgevoerd in Supabase. De 8 tests die erop wachtten, slagen nu in de echte database |
 
-Nog te testen op een gsm: test 109 tot 111 in `gsm-tests.md`, vooral het scannen van de kleinere QR-code.
+Nog te testen op een gsm: test 109 tot 111 in `gsm-tests.md`, vooral het scannen van de kleinere QR-code. **Bijgewerkt op 29 december 2026:** gemeld door Loïc als ok.
 
 ## Story_029: Periode op Home en kleine verbeteringen
 
@@ -1286,7 +1287,7 @@ Nog te testen op een gsm: test 109 tot 111 in `gsm-tests.md`, vooral het scannen
 | `npx tsc --noEmit` | Alleen de bekende TS2307 |
 | `npx expo export -p web` | Geslaagd |
 
-Nog te testen op een gsm: test 99, 112 en 113 in `gsm-tests.md`.
+Nog te testen op een gsm: test 99, 112 en 113 in `gsm-tests.md`. **Bijgewerkt op 29 december 2026:** gemeld door Loïc als ok.
 
 ## Kort getest op een gsm door Loïc
 
@@ -1294,7 +1295,7 @@ Nog te testen op een gsm: test 99, 112 en 113 in `gsm-tests.md`.
 - **Toestel:** OnePlus Nord 3 5G met Android 16, en twee Samsungs en een Nokia (modellen niet genoteerd)
 - **In orde:** alle genummerde gsm-tests, hier en in `gsm-tests.md`
 - **Bron:** de melding van Loïc zelf. `adf-testing` heeft dit niet nagekeken en er zijn geen waarnemingen per test
-- **Oudere verslagen hierboven** blijven staan zoals ze toen waren, ook waar "Niet getest" bij een criterium staat
+- **Oudere verslagen hierboven** blijven staan zoals ze toen waren. Alleen de kolom "Op toestel" is bijgewerkt, en waar nodig staat er "Bijgewerkt op 29 december 2026" bij
 
 ## De zes eisen van de opdracht
 
