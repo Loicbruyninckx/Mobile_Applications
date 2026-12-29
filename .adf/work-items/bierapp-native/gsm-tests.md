@@ -9,7 +9,7 @@ Vul bij elke test **ok** of **fout** in, met kort wat je zag. Geef je antwoorden
 - [ ] Development build: start `npx expo start --dev-client`. Zit je op eduroam, gebruik dan je hotspot of `--tunnel`.
 - [ ] Voor test 3, 10, 64, 69 en 70 heb je de preview-build nodig: `eas build -p android --profile preview`. Een development build haalt de code van je computer en start dus niet in vliegtuigmodus.
 
-Toestel en Android-versie: OnePlus Nord 3 5G met Android 16, en andere Android-gsm's (modellen niet genoteerd)
+Toestel en Android-versie: OnePlus Nord 3 5G met Android 16, en twee Samsungs en een Nokia (modellen niet genoteerd)
 
 ## Kort nagekeken door Loïc
 

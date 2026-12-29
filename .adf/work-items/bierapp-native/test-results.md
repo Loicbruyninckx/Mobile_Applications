@@ -1291,7 +1291,7 @@ Nog te testen op een gsm: test 99, 112 en 113 in `gsm-tests.md`.
 ## Kort getest op een gsm door Loïc
 
 - **Gemeld op:** 29 december 2026. Build en datum van uitvoering zijn niet genoteerd
-- **Toestel:** OnePlus Nord 3 5G met Android 16, en andere Android-gsm's (modellen niet genoteerd)
+- **Toestel:** OnePlus Nord 3 5G met Android 16, en twee Samsungs en een Nokia (modellen niet genoteerd)
 - **In orde:** alle genummerde gsm-tests, hier en in `gsm-tests.md`
 - **Bron:** de melding van Loïc zelf. `adf-testing` heeft dit niet nagekeken en er zijn geen waarnemingen per test
 - **Oudere verslagen hierboven** blijven staan zoals ze toen waren, ook waar "Niet getest" bij een criterium staat

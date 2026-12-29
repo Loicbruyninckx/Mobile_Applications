@@ -37,7 +37,7 @@
 - **Automatisch (Eindrapport, commit `3e286b1`):** alles geslaagd, met 95 unit tests in Vitest, 97 oudere tests en 139 Cypress-tests.
 - **Automatisch (28 december 2026, commit `d294e5c`, op een gewone webexport):** 263 unit tests, 112 oudere tests en 265 van 268 Cypress-tests geslaagd. De 3 andere worden overgeslagen tot migratie 008 uitgevoerd is.
 - **Story_018 tot Story_027:** zie de laatste secties van `test-results.md`. De likes zijn op 29 december 2026 ook in de echte database getest.
-- **Op toestel:** Loïc meldde op 29 december 2026 dat alle tests uit `gsm-tests.md` in orde zijn.
+- **Op toestel:** Loïc meldde op 29 december 2026 dat alle tests uit `gsm-tests.md` in orde zijn, op een OnePlus Nord 3 5G, twee Samsungs en een Nokia (modellen niet genoteerd).
 - **Gebruikerstest:** testers gebruikten de app op 28 december 2026, hun feedback is verwerkt (Story_018 tot Story_027), en op 29 december testten ze de aangepaste versie opnieuw.
 
 ## Open punten

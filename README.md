@@ -258,7 +258,7 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 
 **Nog niet bewezen**
 
-- Loïc testte de app zelf op een OnePlus Nord 3 5G (Android 16) en op andere Android-gsm's, en meldde alle tests uit [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md) als in orde.
+- Loïc testte de app zelf op een OnePlus Nord 3 5G (Android 16) en op twee Samsungs en een Nokia (modellen niet genoteerd), en meldde alle tests uit [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md) als in orde.
 - Een account met foto's, ratings en groepen verwijderen is nog niet automatisch getest in de echte database.
 - De Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.
 
