@@ -30,7 +30,7 @@ git checkout <branch>
 npm install
 ```
 
-Gebruik als `<branch>`: [INVULLEN: branch op GitHub met deze versie]. Nu staat ze op `feedback-testers`, en die branch is nog niet gepusht.
+Gebruik als `<branch>`: `feedback-testers`. Daar staat deze versie.
 
 Maak in de hoofdmap een bestand `.env`. De waarden staan in je Supabase-project. Gebruik de publieke `anon`-sleutel, nooit de `service_role`-sleutel.
 

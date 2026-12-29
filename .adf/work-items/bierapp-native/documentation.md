@@ -54,6 +54,6 @@ Voor gebruikers en lezers staan ze uitgelegd in de README, bij "Bekende beperkin
 | E4, E5, E7, E11 | `npm audit`, eigen profielrij verwijderen, groepscodes raden, scriptnaam `storybook` | Loïc beslist, allemaal klein |
 | E8, E9 | Enkele ADF-documenten en opmerkingen in de tracker lopen achter | `adf-context`, `adf-architecture`, `adf-story-writer` en `adf-development` |
 | N38 tot N42 | Oude veldfout in een nieuw formulier, foute titel bij een laadfout, fouten die niet voorgelezen worden, café dat verdwijnt tijdens het posten, onduidelijke tekst bij "Nieuw bier" | `adf-development`, na de build |
-| `[INVULLEN: ...]` | Twee keer in de README: de link naar de Android-build, en de branch op GitHub | Loïc, na de build en het pushen |
+| `[INVULLEN: ...]` | Eén keer in de README: de link naar de Android-build | Loïc, na de build |
 
 E3 en E10 (README) zijn met deze documentatie opgelost.
