@@ -30,16 +30,21 @@ Een iOS-versie is er niet.
 
 ## Testaccount
 
-Dit account werkt op de live PWA en in de Android-app:
+Je kan zelf een account aanmaken, hieronder vind je al 3 testaccounts met een groep en ratings. 
 
-| | |
-| --- | --- |
-| E-mail | `loic@test.be` |
-| Wachtwoord | `Loic1234!` |
 
-Het account zit in een groep met een paar ratings, zodat de feed meteen gevuld is. De toppers en de hotspot van de week zie je pas als een bier of café de laatste 7 dagen minstens 2 ratings kreeg. Je kan ook zelf een account maken via *Maak een account*.
+| |                               |
+| --- |-------------------------------|
+| E-mail | `loic.bruyninckx@voorbeeld.be` |
+| Wachtwoord | `Loic1234!`                   |
+| E-mail | `demi.caluwaert@voorbeeld.be` |
+| Wachtwoord | `Demi1234!`                   |
+| E-mail | `koen.wouters@voorbeeld.be`   |
+| Wachtwoord | `Koen1234!`                   |
 
-> **Verwijder het testaccount niet.** "Account verwijderen" is definitief en geldt ook voor de live PWA. Wil je die functie testen, maak dan eerst een eigen account.
+Loïc is de eigenaar van 3 groepen. en heeft zelf al een aantal ratings gepost. Demi is lid van deze 3 groepen, en heeft een aantal ratings gepost. Koen is geen lid van geen enkele groep, en heeft nog geen ratings gepost.
+
+> **Het verwijderen van een account is definitief. **
 
 ## Functies
 
