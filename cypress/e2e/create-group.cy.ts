@@ -26,13 +26,16 @@ describe('Groep maken (echte database)', () => {
     get('new-group-name').type(E2E_GROUP_NAME);
     get('create-group-button').click();
 
+    get('group-invite-button').click();
     get('group-qr')
       .scrollIntoView()
       .should('be.visible')
       .and('have.attr', 'aria-label', `QR-code om lid te worden van ${E2E_GROUP_NAME}`)
       .find('svg path')
       .should('exist');
+    get('group-members-button').click();
     get(`member-${context.test1Id}`).should('contain.text', '(jij)');
+    get('group-members-close').click();
 
     cy.location('pathname')
       .should('match', /^\/groepen\/[0-9a-f-]{36}$/)

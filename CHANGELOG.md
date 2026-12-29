@@ -7,7 +7,7 @@ Deze punten komen mee in versie 2.0.0.
 **Nieuw**
 
 - Tik op een rating en zie de grote foto, de volledige review, het café en de likes.
-- Geef een rating een like en zie wie ze leuk vindt. Dit werkt pas na migratie `009_likes.sql`.
+- Geef een rating een like en zie wie ze leuk vindt.
 - Tik op de hotspot van de week en zie het café, met de ratings van je groepen. Vroeger opende de groep.
 - Tik op een topper van de week en zie wie het bier ratete, en met welke score.
 - Zie in een groep alle ratings van die groep. Home toont de ratings van al je groepen.
@@ -23,6 +23,7 @@ Deze punten komen mee in versie 2.0.0.
 - De terugknop gaat naar het vorige scherm.
 - De privacyverklaring noemt nu ook likes en de uitleg.
 - Alle schermen hebben dezelfde koppen en meldingen.
+- Het groepsscherm is korter: *Toevoegen* toont de code en de QR-code, een tik op het aantal leden toont wie lid is, en de maker wijzigt de banner met een potlood.
 
 ## 2.0.0: native app voor Android (nog niet uitgebracht)
 

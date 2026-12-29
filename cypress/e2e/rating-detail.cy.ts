@@ -205,7 +205,7 @@ describe('Een rating in detail (Story_023)', () => {
     expectOpen('vol', 'Duvel');
     get('detail-back').click();
     cy.location('pathname').should('equal', `/groepen/${ALFA.id}`);
-    get('group-qr').should('exist');
+    get('group-members-button').should('exist');
 
     cy.visit(`/cafe/${KROEG.id}`);
     get('cafe-feed').find('[data-testid="feed-card-open"]').first().click();

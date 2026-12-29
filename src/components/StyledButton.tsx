@@ -10,12 +10,15 @@ interface StyledButtonProps {
   label: string;
   onPress: () => void;
   variant?: ButtonVariant;
-  size?: 'md' | 'lg';
+  /** `sm` is voor een knop naast een titel of tekst (Story_028). */
+  size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
   /** Dimt de knop en negeert tikken. De schermlezer leest "uitgeschakeld" voor (Story_003, review B1). */
   disabled?: boolean;
   /** Voor de schermlezer, als de tekst op de knop alleen te weinig zegt (Story_008). */
   accessibilityLabel?: string;
+  /** Alleen voor een knop die iets open- en dichtklapt. */
+  isExpanded?: boolean;
   testID?: string;
 }
 
@@ -31,6 +34,7 @@ export function StyledButton({
   isLoading = false,
   disabled = false,
   accessibilityLabel = label,
+  isExpanded,
   testID,
 }: StyledButtonProps) {
   const colors = useColors();
@@ -56,11 +60,12 @@ export function StyledButton({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      aria-expanded={isExpanded}
     >
       {isLoading ? (
         <Spinner size="small" color={textColor} />
       ) : (
-        <Text size="lg" weight="bold" font="display" color={textColor} align="center">{label}</Text>
+        <Text size={size === 'sm' ? 'md' : 'lg'} weight="bold" font="display" color={textColor} align="center">{label}</Text>
       )}
     </FocusPressable>
   );
@@ -76,6 +81,7 @@ const useStyles = createThemedStyles(({ colors, isHighContrast }) =>
       paddingVertical: 8,
       ...(isHighContrast ? { borderWidth: 2, borderColor: colors.accent } : {}),
     },
+    sm: { minHeight: 48, paddingHorizontal: 16 },
     md: { minHeight: 52 },
     lg: { minHeight: 60 },
     primary: { backgroundColor: colors.accent },

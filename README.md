@@ -54,10 +54,10 @@ Voer de bestanden uit `supabase/migrations/` uit in de SQL Editor van Supabase, 
 | `005_delete_account_lock.sql` | Een groep verdwijnt niet als twee leden tegelijk hun account verwijderen | Niet zeker, opnieuw uitvoeren mag |
 | `006_username_taken.sql` | De juiste melding als een gebruikersnaam bezet is | Uitgevoerd |
 | `007_fix_cafe_cities.sql` | Herstelt de stad van 18 cafés uit een eerdere versie van de cafélijst. Op een nieuwe database doet het niets | Uitgevoerd |
-| `008_group_banner.sql` | Alleen leden zien de banner van een groep, alleen de maker beheert hem | **Nog niet uitgevoerd** |
-| `009_likes.sql` | Likes bij ratings, met de rechten erbij | **Nog niet uitgevoerd** |
+| `008_group_banner.sql` | Alleen leden zien de banner van een groep, alleen de maker beheert hem | Uitgevoerd |
+| `009_likes.sql` | Likes bij ratings, met de rechten erbij | Uitgevoerd |
 
-- **Voer 008 en 009 uit vóór testers deze versie krijgen.** Zonder 008 ziet alleen de maker zijn banner. Zonder 009 zijn er geen hartjes en werkt de rest, maar de uitleg noemt het hartje dan wel al.
+- Gebruik je een eigen database, voer dan ook 008 en 009 uit. Zonder 008 ziet alleen de maker zijn banner. Zonder 009 zijn er geen hartjes en werkt de rest, maar de uitleg noemt het hartje dan wel al.
 - 002 tot 009 mag je opnieuw uitvoeren. Voer je 004 opnieuw uit, voer dan daarna ook 005 opnieuw uit.
 - **Testdata:** `seed-bieren.sql`, `seed-cafes-1.sql` en `seed-cafes-2.sql` in `supabase/` voegen Belgische bieren en cafés toe. `seed.sql` is alleen voor de Cypress-tests.
 
@@ -115,13 +115,13 @@ Het account zit in een groep met een paar ratings, zodat de feed meteen gevuld i
 | **Topper van de week** | Een tik op een topper toont wie in je groepen het bier de laatste 7 dagen ratete, en met welke score |
 | **Ratings** | Al je eigen ratings. Je kan zoeken en sorteren op score of datum |
 | **Groepen** | Een groep maken, of lid worden met een code of een QR-code (scannen kan alleen op Android) |
-| **Een groep** | De code, de QR-code, de leden en alle ratings van die groep. De maker beheert de banner |
+| **Een groep** | De code, de QR-code, de leden en alle ratings van die groep. Met *Toevoegen* klappen de code en de QR-code open. Een tik op het aantal leden toont wie lid is. De maker wijzigt de banner met het potlood |
 | **Profiel** | Je naam en profielfoto wijzigen, de privacyverklaring lezen, uitloggen of je account verwijderen |
 | **Instellingen** | Via het tandwiel op Profiel: je naam, profielfoto, weergave en taal wijzigen, en de uitleg opnieuw openen |
 
 **Op meer dan één scherm**
 
-- **Likes:** een hartje met het aantal, in de feeds en bij een rating. Eén like per persoon, en je kan hem weghalen. Een tik op het aantal toont wie de rating leuk vindt. Dit werkt pas na migratie 009.
+- **Likes:** een hartje met het aantal, in de feeds en bij een rating. Eén like per persoon, en je kan hem weghalen. Een tik op het aantal toont wie de rating leuk vindt.
 - **Lange reviews** zijn ingeklapt tot 3 regels, met "Meer tonen" en "Minder tonen".
 - **Lange lijsten** komen per 20 ratings, met "Meer laden".
 - **Zonder internet** zie je een melding, en blijft je formulier ingevuld als het posten mislukt.
@@ -178,7 +178,7 @@ Je hebt een tweede scherm nodig, bijvoorbeeld een browser met een ander account.
 
 | Stap | Verwacht resultaat |
 | --- | --- |
-| 1. Open op het tweede scherm een groep waar je op je gsm nog geen lid van bent | De QR-code staat onder de groepscode |
+| 1. Open op het tweede scherm een groep waar je op je gsm nog geen lid van bent, en tik op *Toevoegen* naast de titel | De groepscode en de QR-code klappen open |
 | 2. Tik op je gsm op *Groepen* en dan op *Scan QR-code* | De eerste keer vraagt Android toestemming voor de camera |
 | 3. Weiger | "Geen toegang tot je camera", met de knoppen *Code intypen* en *Camera toestaan* |
 | 4. Tik op *Camera toestaan* en sta de camera toe | Je ziet het camerabeeld. Weiger je nog eens, dan zegt de app dat je de camera in de instellingen moet toestaan |
@@ -262,7 +262,6 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 **Nog niet bewezen**
 
 - **Op een gsm is alleen de locatie bij een foto getest** (OnePlus Nord 3 5G, Android 16). De camera, het scannen, ingelogd blijven, het toetsenbord, de terugknop, grote letters en TalkBack zijn daar nog niet nagekeken.
-- Banners voor andere leden en likes zijn nog niet getest in de echte database, want 008 en 009 zijn niet uitgevoerd.
 - Een account met foto's, ratings en groepen verwijderen is ook nog niet getest in de echte database.
 - De Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.
 
@@ -296,5 +295,5 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 
 - **Opdracht 1, de PWA (1.0.0):** live.
 - **Opdracht 2, de native app (2.0.0):** gebouwd, maar nog niet uitgebracht. Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) nog op `Doing`, omdat er tests op een gsm openstaan.
-- **Nog te doen:** migraties 008 en 009 uitvoeren, een nieuwe Android-build maken, de tests op een gsm en de gebruikerstest.
+- **Nog te doen:** een nieuwe Android-build maken, de tests op een gsm en de gebruikerstest.
 - **Niet in deze versie:** pushmeldingen, publicatie in de stores, ratings bewaren zonder internet, e-mail of wachtwoord wijzigen, en iOS.

@@ -60,7 +60,7 @@ describe('Info over het café van de hotspot (Story_021)', () => {
     openApp();
     get('home-hotspot').should('have.attr', 'aria-label').and('contain', KROEG.name);
     openCafe();
-    get('group-qr').should('not.exist');
+    get('group-members-button').should('not.exist');
     get('cafe-name').should('have.text', KROEG.name).and('have.attr', 'role', 'heading');
     get('cafe-city').should('have.text', KROEG.city);
     // (5 + 4 + 23 x 2) / 25 = 2,2. De rating in twee groepen telt één keer, die van de vreemde en van het andere café niet.

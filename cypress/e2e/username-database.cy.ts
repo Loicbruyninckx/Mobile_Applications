@@ -95,6 +95,7 @@ describe('Gebruikersnaam wijzigen (Story_008, echte database)', () => {
     cy.contains('[data-testid="feed-card"]', FEED_REVIEW).should('contain.text', NEW_NAME);
     cy.get('[data-testid="tab-groepen"]').click();
     cy.get(`[data-testid="group-card-${context.groupId}"]`).click();
+    cy.get('[data-testid="group-members-button"]').click();
     cy.get(`[data-testid="member-${context.test1Id}"]`).should('contain.text', NEW_NAME);
   });
 

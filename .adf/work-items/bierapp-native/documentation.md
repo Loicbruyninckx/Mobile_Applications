@@ -24,8 +24,8 @@
 ## Aandachtspunten bij het uitbrengen
 
 - **Migraties:** voer 001 tot 005 in volgorde uit. 005 vervangt de functie uit 004. Wie 004 opnieuw uitvoert, voert daarna ook 005 opnieuw uit. **Of 005 al in de database staat, is niet bekend.** Opnieuw uitvoeren kan geen kwaad.
-- **Migratie 008:** voer `008_group_banner.sql` uit vóór je deze code start of publiceert. Zonder 008 ziet alleen de maker zijn banner en kloppen de zinnen over de banner in de privacyverklaring niet.
-- **Migratie 009:** voer `009_likes.sql` uit vóór testers deze versie krijgen. Zonder 009 zijn er geen hartjes en werkt de rest, maar de uitleg noemt het hartje dan toch (N77). Het script is herhaalbaar.
+- **Migratie 008:** uitgevoerd in Supabase, gezien op 29 december 2026. Voor een andere database: voer `008_group_banner.sql` uit vóór je deze code start of publiceert. Zonder 008 ziet alleen de maker zijn banner en kloppen de zinnen over de banner in de privacyverklaring niet.
+- **Migratie 009:** uitgevoerd in Supabase, gezien op 29 december 2026. Voor een andere database: voer `009_likes.sql` uit vóór testers deze versie krijgen. Zonder 009 zijn er geen hartjes en werkt de rest, maar de uitleg noemt het hartje dan toch (N77). Het script is herhaalbaar.
 - **Nieuwe build:** zonder een nieuwe Android-build zie je de feedback van testers niet op een gsm.
 - **Gedeelde database:** de app en de live PWA gebruiken dezelfde database. Een databasewijziging geldt voor allebei.
 - **Demo-account:** wie er "Account verwijderen" mee test, sluit de demo voor iedereen af (E3). De README waarschuwt daarvoor. Kijk voor het indienen na of de login nog werkt.
@@ -36,7 +36,7 @@
 
 - **Automatisch (Eindrapport, commit `3e286b1`):** alles geslaagd, met 95 unit tests in Vitest, 97 oudere tests en 139 Cypress-tests.
 - **Automatisch (28 december 2026, commit `d294e5c`, op een gewone webexport):** 263 unit tests, 112 oudere tests en 265 van 268 Cypress-tests geslaagd. De 3 andere worden overgeslagen tot migratie 008 uitgevoerd is.
-- **Story_018 tot Story_027:** zie de laatste secties van `test-results.md`. De likes zijn alleen lokaal en nagebootst getest, tot 009 uitgevoerd is.
+- **Story_018 tot Story_027:** zie de laatste secties van `test-results.md`. De likes zijn op 29 december 2026 ook in de echte database getest.
 - **Op toestel:** alleen Story_005 is getest en geslaagd. De andere stories staan nog open (E1).
 - **Gebruikerstest:** moet nog gebeuren.
 
@@ -48,8 +48,6 @@ Voor gebruikers en lezers staan ze uitgelegd in de README, bij "Bekende beperkin
 | --- | --- | --- |
 | E1 | De toesteltests en de gebruikerstest | Loïc |
 | E2 | Migratie 005 uitvoeren of nakijken | Loïc |
-| 008 | Migratie 008 uitvoeren en daarna `photo-banner-database.cy.ts` opnieuw draaien | Loïc |
-| 009 | Migratie 009 uitvoeren en daarna `likes-database.cy.ts` opnieuw draaien | Loïc |
 | E6 | Een limiet op grootte en type voor de bucket `photos` | Loïc |
 | E4, E5, E7, E11 | `npm audit`, eigen profielrij verwijderen, groepscodes raden, scriptnaam `storybook` | Loïc beslist, allemaal klein |
 | E8, E9 | Enkele ADF-documenten en opmerkingen in de tracker lopen achter | `adf-context`, `adf-architecture`, `adf-story-writer` en `adf-development` |

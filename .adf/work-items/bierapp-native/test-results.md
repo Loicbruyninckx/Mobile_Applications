@@ -1260,3 +1260,17 @@ Alleen op een gsm te testen: likes na 009, de uitleg met de Android-terugknop, e
 | Eisen: Instellingen, UX, .adf en agents in git | Geslaagd | `settings.cy.ts`, `consistency.cy.ts`, unit tests |
 
 De tests voor een gsm staan in `gsm-tests.md`, test 96 tot 108.
+
+## Story_028: Een korter groepsscherm
+
+- **Datum:** 29 december 2026, op `opdracht-2-native`
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 370 van 370 geslaagd. Bij `node --test` faalde 1 test in `primitives.test.mjs`, na aanpassing geslaagd |
+| Cypress, alles | 492 van 496 geslaagd, 0 overgeslagen. De 4 andere tests, in `group-qr.cy.ts` en `language.cy.ts`, zijn aangepast aan de pop-up. Beide bestanden slagen daarna |
+| `npx tsc --noEmit` | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd |
+| Migraties 008 en 009 | Uitgevoerd in Supabase. De 8 tests die erop wachtten, slagen nu in de echte database |
+
+Nog te testen op een gsm: test 109 tot 111 in `gsm-tests.md`, vooral het scannen van de kleinere QR-code.

@@ -143,6 +143,14 @@ Vooraf:
 | 99 | Veeg met je vinger door de toppers. Tik daarna op de pijl | Beide schuiven door. De pijl verdwijnt aan het einde | |
 | 100 | Post een rating met een foto en een lange review | Home opent met "Rating opgeslagen!". De review is ingeklapt en "Meer tonen" werkt. Op Bier raten is het formulier leeg | |
 
+### Groepsscherm
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 109 | Open een groep en tik op "Toevoegen". Scan de QR-code met een andere gsm | De code en de QR-code klappen open, en de code wordt herkend | |
+| 110 | Tik op het aantal leden en druk op de Android-terugknop. Doe het ook met TalkBack | De leden staan in een pop-up. De terugknop sluit alleen de pop-up. TalkBack leest niet wat erachter staat | |
+| 111 | Tik als maker op het potlood in de banner | De keuzes voor de banner openen. Een ander lid ziet geen potlood | |
+
 ### Likes, met twee accounts en na 009
 
 | # | Doe dit | Je moet dit zien | Resultaat |

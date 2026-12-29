@@ -34,7 +34,7 @@ function openGroups(start: Partial<PhotoBackend> = {}, options: Parameters<typeo
 function openGroup(start: Partial<PhotoBackend> = {}, options: Parameters<typeof openApp>[0] = {}) {
   openGroups(start, options);
   get(`group-card-${ALFA.id}`).click();
-  get(`member-${MY_ID}`).should('exist');
+  get('group-members-button').should('exist');
 }
 
 const openCard = () => get('group-banner-edit').click();
@@ -44,7 +44,7 @@ describe('Groepsbanner (Story_017)', () => {
   it('AC1: de maker voegt een banner toe, en hij staat op het detail, in de lijst en er nog na herladen', () => {
     openGroup();
     get('group-banner-icon').should('be.visible');
-    get('group-banner-edit').should('have.text', nl.group.bannerAdd);
+    get('group-banner-edit').should('have.attr', 'aria-label', nl.group.bannerAdd);
     openCard();
     cy.focused().should('have.text', nl.group.bannerTitle).and('have.attr', 'role', 'heading');
     get('group-banner-remove').should('not.exist');
@@ -56,7 +56,7 @@ describe('Groepsbanner (Story_017)', () => {
     cy.get('@saveBanner').its('request.url').should('contain', `id=eq.${ALFA.id}`);
     expectPhotoLoaded('group-banner-image');
     get('group-banner-image').should('have.attr', 'role', 'img').and('have.attr', 'aria-label', 'Banner van Alfa');
-    get('group-banner-edit').should('have.text', nl.group.bannerChange);
+    get('group-banner-edit').should('have.attr', 'aria-label', nl.group.bannerChange);
     cy.reload();
     cy.waitForHydration();
     expectPhotoLoaded('group-banner-image');
@@ -208,7 +208,7 @@ describe('Groepsbanner (Story_017)', () => {
     get(THUMB).should('not.exist');
     get(`group-card-${ALFA.id}`).click();
     get('group-banner-icon').should('be.visible');
-    get('group-banner-edit').should('have.text', nl.group.bannerChange).click();
+    get('group-banner-edit').should('have.attr', 'aria-label', nl.group.bannerChange).click();
     get('group-banner-remove').should('be.visible');
   });
 
@@ -232,7 +232,7 @@ describe('Groepsbanner (Story_017)', () => {
       const t = TEXTS[language];
       openGroup({ banner: OLD }, { language });
       get('group-banner-image').should('have.attr', 'aria-label', t.group.bannerLabel.replace('{{group}}', 'Alfa'));
-      get('group-banner-edit').should('have.text', t.group.bannerChange);
+      get('group-banner-edit').should('have.attr', 'aria-label', t.group.bannerChange);
       openCard();
       [t.group.bannerTitle, t.group.bannerHint, t.photo.pick, t.group.bannerRemove].forEach((text) => cy.contains(text).should('exist'));
       expectGoodButtons(['group-banner-gallery', 'group-banner-remove', 'group-banner-cancel']);
@@ -241,7 +241,7 @@ describe('Groepsbanner (Story_017)', () => {
       get('group-banner-error').should('have.text', t.errors.bannerSave);
       get('group-banner-remove').click();
       get('group-toast').should('have.text', t.group.bannerRemoved);
-      get('group-banner-edit').should('have.text', t.group.bannerAdd);
+      get('group-banner-edit').should('have.attr', 'aria-label', t.group.bannerAdd);
       get('tab-profiel').click();
       get('privacy-row').click();
       get('privacy-screen').should('contain.text', t.privacy.data.banner).and('contain.text', t.privacy.who.banner).and('contain.text', t.privacy.location.text);

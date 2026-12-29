@@ -18,6 +18,8 @@ export interface Colors {
   error: string;
   warning: string;
   success: string;
+  /** Het vlak achter een pop-up, over het scherm heen (Story_028). */
+  overlay: string;
   /** De blokjes en de achtergrond van een QR-code. Gelijk in elke weergave, anders scant hij slecht (BR-52). */
   qrDark: string;
   qrLight: string;
@@ -42,6 +44,7 @@ function twoColors(ink: string, paper: string): Colors {
     error: ink,
     warning: ink,
     success: ink,
+    overlay: paper,
     ...QR,
   };
 }
@@ -61,6 +64,7 @@ export const palettes: Record<DisplayMode, Colors> = {
     error: '#FF6B6B',
     warning: '#FFC94D',
     success: '#DAFF3E',
+    overlay: 'rgba(0, 0, 0, 0.75)',
     ...QR,
   },
   'black-on-white': twoColors(BLACK, WHITE),

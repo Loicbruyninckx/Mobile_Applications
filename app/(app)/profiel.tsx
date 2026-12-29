@@ -154,19 +154,24 @@ export default function ProfielScreen() {
     );
   }
 
-  const photoManager = user !== undefined && (
+  const photoManager = user !== undefined && (!profilePhoto.isOpen ? (
+    <StyledButton
+      label={t(user.avatar.path !== undefined ? 'profile.photoChange' : 'profile.photoAdd')}
+      variant="secondary"
+      onPress={profilePhoto.open}
+      testID="profile-photo-edit"
+    />
+  ) : (
     <PhotoManager
       photo={profilePhoto}
       hasPhoto={user.avatar.path !== undefined}
       canTakePhoto={canTakePhoto}
-      addLabel={t('profile.photoAdd')}
-      changeLabel={t('profile.photoChange')}
       removeLabel={t('photo.remove')}
       title={t('profile.photoTitle')}
       hint={t('profile.photoHint')}
       testID="profile-photo"
     />
-  );
+  ));
   /** Er is hoogstens één kaart open. Dan zijn de knoppen "Foto wijzigen" en "Wijzig" weg (design, K16). */
   const isCardOpen = newUsername !== undefined || profilePhoto.isOpen;
 

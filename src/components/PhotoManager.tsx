@@ -14,8 +14,6 @@ interface PhotoManagerProps {
   hasPhoto: boolean;
   /** Zet dit uit waar geen camera is, zoals op web (BR-60). */
   canTakePhoto: boolean;
-  addLabel: string;
-  changeLabel: string;
   removeLabel: string;
   title: string;
   /** Zegt wie de foto ziet en dat ze meteen bewaard wordt. */
@@ -24,16 +22,14 @@ interface PhotoManagerProps {
 }
 
 /**
- * De knop en de kaart om één bewaarde foto te beheren: de profielfoto (Story_016) of de banner van een groep (Story_017).
- * Dicht is het één knop. Open is het een kaart met alle keuzes, onder elkaar. Toont alleen wat het krijgt.
+ * De kaart om één bewaarde foto te beheren: de profielfoto (Story_016) of de banner van een groep (Story_017).
+ * Dicht toont ze niets: het scherm heeft zelf een knop die `photo.open` oproept. Open staan alle keuzes onder elkaar.
  * Er is geen voorbeeld en geen bevestiging: een gekozen foto wordt meteen bewaard (design hoofdstuk 8).
  */
 export function PhotoManager({
   photo,
   hasPhoto,
   canTakePhoto,
-  addLabel,
-  changeLabel,
   removeLabel,
   title,
   hint,
@@ -43,9 +39,7 @@ export function PhotoManager({
   const colors = useColors();
   const isBusy = photo.busy !== undefined;
 
-  if (!photo.isOpen) {
-    return <StyledButton label={hasPhoto ? changeLabel : addLabel} variant="secondary" onPress={photo.open} testID={`${testID}-edit`} />;
-  }
+  if (!photo.isOpen) return undefined;
 
   return (
     <Card highlighted>

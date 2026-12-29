@@ -31,6 +31,7 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 | 25 | Story_025 | Een rating liken | Feedback van testers | Doing | Deel feedback 3 |
 | 26 | Story_026 | Uitleg bij de eerste keer inloggen | Feedback van testers | Doing | Deel feedback 3 |
 | 27 | Story_027 | De eisen van de opdracht | Feedback van testers | Doing | Deel feedback 4 |
+| 28 | Story_028 | Een korter groepsscherm | Feedback van testers | Doing | Vraag van 29 december |
 
 ## Opmerkingen
 
@@ -62,3 +63,5 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Story_025 en Story_026: gebouwd op 28 december 2026, met de reviewpunten N72 tot N74. Loïc voert `009_likes.sql` nog zelf uit. Tot dan staan er geen hartjes, en slaan 5 tests in `likes-database.cy.ts` zichzelf over. Nog na te kijken door `adf-code-reviewer` en te testen op toestel.
 - Story_027: de code is gebouwd op 28 december 2026, met de reviewpunten N75 en N76. De README (AC1 en AC2) is voor `adf-documenter`. Nog na te kijken door `adf-code-reviewer` en te testen op toestel.
 - Story_018 tot Story_027: nagekeken en automatisch getest op 29 december 2026, N68 tot N78 zijn afgehandeld. Ze blijven op `Doing` tot de gsm-tests 96 tot 108 gedaan zijn, en Story_025 ook tot `009_likes.sql` uitgevoerd is.
+- Story_028: gebouwd en automatisch getest op 29 december 2026, niet nagekeken door `adf-code-reviewer`. Blijft op `Doing` tot de gsm-tests 109 tot 111 gedaan zijn.
+- `008_group_banner.sql` en `009_likes.sql`: uitgevoerd in Supabase, gezien op 29 december 2026. De oudere opmerkingen hierboven die zeggen dat dit nog moet, gelden niet meer.

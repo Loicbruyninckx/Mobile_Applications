@@ -422,7 +422,9 @@ describe('Groepen', () => {
     get('create-group-button').click();
     cy.wait('@create').its('request.body').should('deep.equal', { name: 'Beta' });
     cy.location('pathname').should('equal', '/groepen/groep-b');
+    get('group-invite-button').click();
     get('group-qr').should('exist');
+    get('group-members-button').click();
     get(`member-${USER_ID}`).should('contain.text', '(jij)');
   });
 

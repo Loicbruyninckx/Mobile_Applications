@@ -44,11 +44,14 @@ describe('Groep joinen met een code', () => {
     cy.get(testgroepCard()).should('be.visible');
 
     cy.get(testgroepCard()).click();
-    // test2 maakte de groep niet, maar ziet de QR-code wel. De leden staan eronder (Story_006, BR-18).
+    // test2 maakte de groep niet, maar ziet de QR-code wel. De leden staan in een pop-up (Story_006, BR-18).
+    cy.get('[data-testid="group-invite-button"]').click();
     cy.get('[data-testid="group-qr"]').scrollIntoView().should('be.visible');
+    cy.get('[data-testid="group-members-button"]').click();
     cy.get(`[data-testid="member-${context.test1Id}"]`).scrollIntoView().should('be.visible');
     cy.get(`[data-testid="member-${context.test2Id}"]`).scrollIntoView().should('be.visible');
 
+    cy.get('[data-testid="group-members-close"]').click();
     cy.get('[data-testid="tab-index"]').click();
     cy.contains('[data-testid="feed-card"]', FEED_REVIEW).scrollIntoView().should('be.visible');
   });

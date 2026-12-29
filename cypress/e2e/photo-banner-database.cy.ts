@@ -69,7 +69,7 @@ describe('Wie ziet een profielfoto en een banner? (echte database)', () => {
   function openGroup() {
     get('tab-groepen').click();
     get(`group-card-${group.id}`).scrollIntoView().click();
-    get(`member-${context.test1Id}`).should('exist');
+    get('group-members-button').should('exist');
   }
 
   /** Slaat een test over die 008 nodig heeft. De reden staat in de titel, het logboek en de terminal. */
@@ -140,7 +140,9 @@ describe('Wie ziet een profielfoto en een banner? (echte database)', () => {
     access('test2', avatar).should('deep.equal', FULL_ACCESS);
     loginAs('TEST2');
     openGroup();
+    get('group-members-button').click();
     expectPhotoLoaded(`member-${context.test1Id}-avatar-image`);
+    get('group-members-close').click();
     get('group-banner-edit').should('not.exist');
     ['', `${context.test2Id}/11111111-1111-4111-8111-111111111111.jpg`].forEach((path) => tryBanner('test2', path).should('eq', '0 gewijzigd'));
     cy.task('removeAsTest2', banner).should('eq', 0);

@@ -181,7 +181,7 @@ describe('Na het opslaan naar Home (Story_019)', () => {
       cy.wait('@save');
       cy.wait(1000);
       cy.location('pathname').should('equal', `/groepen/${BETA.id}`);
-      get('group-qr').should('exist');
+      get('group-members-button').should('exist');
       get('tab-index').click();
       get('rating-toast').should('be.visible').and('contain.text', nl.add.saved);
       get('tab-toevoegen').click();

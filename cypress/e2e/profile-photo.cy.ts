@@ -61,7 +61,9 @@ describe('Profielfoto (Story_016)', () => {
     cy.contains('[data-testid="feed-card"]', nl.common.you).find('[data-testid="feed-card-avatar-image"]').should('exist');
     get('tab-groepen').click();
     get(`group-card-${ALFA.id}`).click();
+    get('group-members-button').click();
     expectPhotoLoaded(`member-${MY_ID}-avatar-image`);
+    get('group-members-close').click();
     get('tab-profiel').click();
     cy.reload();
     cy.waitForHydration();
@@ -226,6 +228,7 @@ describe('Profielfoto (Story_016)', () => {
     });
     get('tab-groepen').click();
     get(`group-card-${ALFA.id}`).click();
+    get('group-members-button').click();
     expectPhotoLoaded(`member-${FRIEND_ID}-avatar-image`);
     cy.then(() => expect(backend.signed).to.have.length(2));
   });

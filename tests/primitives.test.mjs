@@ -287,8 +287,6 @@ const managerProps = (photo = {}, props = {}) => ({
   photo: { isOpen: true, ...photo },
   hasPhoto: true,
   canTakePhoto: true,
-  addLabel: 'Toevoegen',
-  changeLabel: 'Wijzigen',
   removeLabel: 'Verwijder',
   title: 'Titel',
   hint: 'Uitleg',
@@ -297,11 +295,9 @@ const managerProps = (photo = {}, props = {}) => ({
 });
 const buttonIds = () => pressables.map((item) => item.testID);
 
-test('Story_016, BR-60: PhotoManager toont dicht één knop, en open alleen de keuzes die kunnen', () => {
-  app.render('PhotoManager', managerProps({ isOpen: false }));
-  app.render('PhotoManager', managerProps({ isOpen: false }, { hasPhoto: false }));
-  assert.deepEqual(pressables.map((item) => item.accessibilityLabel), ['Wijzigen', 'Toevoegen']);
-  pressables = [];
+test('Story_016, BR-60: PhotoManager toont dicht niets, en open alleen de keuzes die kunnen', () => {
+  assert.equal(app.render('PhotoManager', managerProps({ isOpen: false })), '');
+  assert.deepEqual(buttonIds(), []);
   app.render('PhotoManager', managerProps());
   assert.deepEqual(buttonIds(), ['foto-camera', 'foto-gallery', 'foto-remove', 'foto-cancel']);
   assert.ok(pressables.every((item) => item.accessibilityRole === 'button' && flatten(item.style).minHeight >= 48));

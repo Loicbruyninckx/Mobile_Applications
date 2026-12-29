@@ -208,16 +208,13 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
     get('feed-more').should('not.exist');
   });
 
-  it('AC2, AC3: het groepsdetail toont onder de leden de volledige feed van alleen die groep', () => {
+  it('AC2, AC3: het groepsdetail toont de volledige feed van alleen die groep', () => {
     stubFeeds();
     openApp();
     get('tab-groepen').click();
     get(`group-card-${ALFA.id}`).click();
     get('group-feed').scrollIntoView().should('contain.text', nl.group.feed);
     expectNames(ALFA_ROWS.slice(0, 20), 'group-feed');
-    get(`member-${MY_ID}`).then(($member) => {
-      get('group-feed').should(($feed) => expect($feed[0].getBoundingClientRect().top).to.be.greaterThan($member[0].getBoundingClientRect().bottom));
-    });
     loadMore('group-feed');
     expectNames(ALFA_ROWS.slice(0, 40), 'group-feed');
     loadMore('group-feed');
@@ -244,7 +241,7 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
     expectNames(ALFA_ROWS.slice(0, 40), 'group-feed');
     get('tab-profiel').click();
     cy.go('back');
-    get('group-qr').should('exist');
+    get('group-members-button').should('exist');
     expectNames(ALFA_ROWS.slice(0, 40), 'group-feed');
   });
 
@@ -275,7 +272,7 @@ describe('De feed van al mijn groepen en van één groep (Story_022)', () => {
     get('tab-groepen').click();
     get(`group-card-${ALFA.id}`).click();
     get('feed-error').should('contain.text', nl.errors.feedLoad);
-    get('group-qr').should('exist');
+    get('group-members-button').should('exist');
     cy.then(() => {
       feeds.failFeed = false;
       feeds.rows = [];

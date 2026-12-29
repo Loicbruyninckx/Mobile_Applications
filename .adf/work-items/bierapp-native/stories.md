@@ -1260,6 +1260,28 @@ Als lector wil ik de app kunnen starten en elke eis kunnen nakijken, zodat ik ze
 
 ---
 
+### Story_028: Een korter groepsscherm
+
+- **Deel:** vraag van Loïc, 29 december 2026
+- **Layer tags:** Front-End
+- **Afhankelijk van:** Story_006, Story_017, Story_022
+- **Regressie:** ja
+
+**Beschrijving**
+Als lid wil ik een groepsscherm met alleen het nodige, zodat ik sneller bij de ratings ben.
+
+**Acceptatiecriteria**
+
+- AC1: De titel is kleiner en er staan geen profielfoto's meer naast.
+- AC2: De maker wijzigt de banner met een potlood rechts boven in de banner. Andere leden zien het potlood niet.
+- AC3: Naast de titel staat "Toevoegen". Een tik klapt de groepscode, "Kopieer" en de QR-code open, en "Sluiten" klapt ze dicht. Ze zijn eerst dicht.
+- AC4: Een tik op het aantal leden toont de leden in een pop-up. Sluiten kan met het kruisje, een tik ernaast, de Android-terugknop of Escape.
+- AC5: De knoppen zijn minstens 48 hoog en hebben een label voor de schermlezer.
+
+**Buiten scope:** onthouden wat open stond.
+
+---
+
 ## Traceerbaarheid
 
 | Requirement | Regels en alternatieven | Story |
@@ -1284,6 +1306,7 @@ Als lector wil ik de app kunnen starten en elke eis kunnen nakijken, zodat ik ze
 | E5 Feedback: likes | BR-83 tot BR-87 | Story_025 |
 | E5 Feedback: uitleg | BR-88, BR-89 | Story_026 |
 | E5 Feedback: eisen van de opdracht | BR-90 | Story_027 |
+| E5 Korter groepsscherm | geen aparte regel | Story_028 |
 
 E1 tot E5 en BR-41 tot BR-90 komen uit de opdrachten van Loïc van 28 december 2026. Ze staan niet in `analysis.md`.
 

@@ -3,7 +3,7 @@ import { useScreenReaderFocus } from '../../hooks/useScreenReaderFocus';
 import { createThemedStyles } from '../../hooks/useTheme';
 import { fonts } from '../../theme/colors';
 
-type TextSize = 'sm' | 'md' | 'lg' | 'xl' | 'xxl';
+type TextSize = 'sm' | 'md' | 'lg' | 'heading' | 'xl' | 'xxl';
 type TextWeight = 'normal' | 'medium' | 'bold';
 
 interface TextProps {
@@ -27,7 +27,7 @@ interface TextProps {
 }
 
 /** Grote titels groeien beperkt mee, anders breekt een woord in het midden. Gewone tekst heeft geen grens (Story_014, design 7E). */
-const MAX_SCALES: Partial<Record<TextSize, number>> = { xl: 1.6, xxl: 1.3 };
+const MAX_SCALES: Partial<Record<TextSize, number>> = { heading: 1.8, xl: 1.6, xxl: 1.3 };
 
 function fontFamily(font: 'body' | 'display', weight: TextWeight): string {
   if (font === 'display') return weight === 'bold' ? fonts.display : fonts.displayMedium;
@@ -53,7 +53,7 @@ export function Text({
 }: TextProps) {
   const styles = useStyles();
   const ref = useScreenReaderFocus(focusOnMount);
-  const family = font ?? (size === 'xl' || size === 'xxl' ? 'display' : 'body');
+  const family = font ?? (size === 'heading' || size === 'xl' || size === 'xxl' ? 'display' : 'body');
 
   return (
     <RNText
@@ -84,6 +84,7 @@ const useStyles = createThemedStyles(({ colors }) =>
     sm: { fontSize: 13, lineHeight: 18 },
     md: { fontSize: 15, lineHeight: 22 },
     lg: { fontSize: 18, lineHeight: 24 },
+    heading: { fontSize: 24, lineHeight: 30, letterSpacing: -0.3 },
     xl: { fontSize: 30, lineHeight: 36, letterSpacing: -0.5 },
     xxl: { fontSize: 42, lineHeight: 46, letterSpacing: -1 },
     underline: { textDecorationLine: 'underline' },

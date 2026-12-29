@@ -55,8 +55,14 @@ describe('Elke knop is groot genoeg en heeft een rol en een label (Story_027, AC
     get('tab-groepen').click();
     expectAllGood('groepen');
     get(`group-card-${ALFA.id}`).click();
-    get('copy-code-button').should('exist');
+    get('group-members-button').should('exist');
     expectAllGood('groep');
+    get('group-invite-button').click();
+    get('copy-code-button').should('exist');
+    expectAllGood('groep, met de uitnodiging open');
+    get('group-members-button').click();
+    expectAllGood('groep, met de leden open');
+    get('group-members-close').click();
     get('tab-toevoegen').click();
     expectAllGood('toevoegen');
     get('tab-mijn-ratings').click();
@@ -130,6 +136,7 @@ describe('Tekst op een smal scherm (Story_027, AC5)', () => {
       );
       get('tab-groepen').click();
       get(`group-card-${ALFA.id}`).click();
+      get('group-invite-button').click();
       get('group-code').should(($code) => {
         const lineHeight = parseFloat(getComputedStyle($code[0]).lineHeight);
         expect($code[0].getBoundingClientRect().height, 'één regel').to.be.lessThan(lineHeight * 1.5);

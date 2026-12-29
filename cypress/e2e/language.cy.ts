@@ -341,6 +341,7 @@ LANGUAGES.forEach((language) => {
     get('beer-result').first().should('contain.text', expected.abv);
     get('tab-groepen').click();
     get(`group-card-${ALFA.id}`).click();
+    get('group-members-button').click();
     cy.contains(t.group.memberSince.replace('{{date}}', expected.date)).should('exist');
   });
 });
@@ -453,6 +454,11 @@ FOREIGN.forEach((language) => {
       get('join-error').should('have.text', t.errors.codeLength.replace('{{length}}', '6'));
       check();
       get(`group-card-${ALFA.id}`).click();
+      check();
+      get('group-invite-button').click();
+      get('group-members-button').click();
+      cy.contains('[role="heading"]', t.group.members).should('be.visible');
+      get('group-members-close').click();
       get('group-qr').should('have.attr', 'aria-label', t.group.qrLabel.replace('{{group}}', 'Alfa'));
       check();
       get('copy-code-button').click();

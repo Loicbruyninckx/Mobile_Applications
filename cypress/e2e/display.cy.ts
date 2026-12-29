@@ -282,12 +282,19 @@ MODES.forEach((mode) => {
       get('new-group-button').click();
       expectOnlyBlackAndWhite();
       get(`group-card-${ALFA.id}`).click();
+      get('group-invite-button').click();
       get('group-qr').scrollIntoView();
       expectOnlyBlackAndWhite();
       cy.get('[data-testid="group-qr"] svg').then(($svg) => {
         expect($svg.find('rect').last().css('fill'), 'achtergrond').to.equal('rgb(255, 255, 255)');
         expect($svg.find('path').css('stroke'), 'blokjes').to.equal('rgb(0, 0, 0)');
       });
+      get('group-members-button').click();
+      get('group-members').should('be.visible').should(($card) => {
+        const style = getComputedStyle($card[0]);
+        expect([style.backgroundColor, style.borderTopWidth]).to.deep.equal([mode === 'black-on-white' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)', '2px']);
+      });
+      get('group-members-close').click();
       get('copy-code-button').click();
       get('group-toast').should('be.visible');
       expectOnlyBlackAndWhite();

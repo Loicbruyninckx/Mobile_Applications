@@ -3,9 +3,9 @@ import QRCode from 'react-native-qrcode-svg';
 import { useLanguage } from '../hooks/useLanguage';
 import { useColors } from '../hooks/useTheme';
 
-const SIZE = 240;
-/** Vier van de 21 blokjes is ongeveer 46. Met een smallere lichte rand scant de code slecht. */
-const QUIET_ZONE = 48;
+const SIZE = 200;
+/** Vier van de 21 blokjes is ongeveer 38. Met een smallere lichte rand scant de code slecht. */
+const QUIET_ZONE = 40;
 
 interface GroupQrCodeProps {
   /** De volledige inhoud, zoals `toGroupQrText` ze maakt. */
