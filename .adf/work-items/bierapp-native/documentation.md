@@ -37,8 +37,8 @@
 - **Automatisch (Eindrapport, commit `3e286b1`):** alles geslaagd, met 95 unit tests in Vitest, 97 oudere tests en 139 Cypress-tests.
 - **Automatisch (28 december 2026, commit `d294e5c`, op een gewone webexport):** 263 unit tests, 112 oudere tests en 265 van 268 Cypress-tests geslaagd. De 3 andere worden overgeslagen tot migratie 008 uitgevoerd is.
 - **Story_018 tot Story_027:** zie de laatste secties van `test-results.md`. De likes zijn op 29 december 2026 ook in de echte database getest.
-- **Op toestel:** alleen Story_005 is getest en geslaagd. De andere stories staan nog open (E1).
-- **Gebruikerstest:** moet nog gebeuren.
+- **Op toestel:** Loïc meldde op 29 december 2026 dat alle tests uit `gsm-tests.md` in orde zijn.
+- **Gebruikerstest:** testers gebruikten de app op 28 december 2026, hun feedback is verwerkt (Story_018 tot Story_027), en op 29 december testten ze de aangepaste versie opnieuw.
 
 ## Open punten
 
@@ -46,7 +46,6 @@ Voor gebruikers en lezers staan ze uitgelegd in de README, bij "Bekende beperkin
 
 | Punt | Wat | Voor |
 | --- | --- | --- |
-| E1 | De toesteltests en de gebruikerstest | Loïc |
 | E2 | Migratie 005 uitvoeren of nakijken | Loïc |
 | E6 | Een limiet op grootte en type voor de bucket `photos` | Loïc |
 | E4, E5, E7, E11 | `npm audit`, eigen profielrij verwijderen, groepscodes raden, scriptnaam `storybook` | Loïc beslist, allemaal klein |

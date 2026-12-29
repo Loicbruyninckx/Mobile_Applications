@@ -258,7 +258,7 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 
 **Nog niet bewezen**
 
-- Loïc testte de app zelf op een gsm en meldde alle tests uit [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md) als in orde.
+- Loïc testte de app zelf op een OnePlus Nord 3 5G (Android 16) en op andere Android-gsm's, en meldde alle tests uit [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md) als in orde.
 - Een account met foto's, ratings en groepen verwijderen is nog niet automatisch getest in de echte database.
 - De Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.
 
@@ -292,5 +292,6 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 
 - **Opdracht 1, de PWA (1.0.0):** live.
 - **Opdracht 2, de native app (2.0.0):** gebouwd. De webversie staat op `main`, de nieuwe Android-build volgt nog. Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) op `Done`. Story_028 en Story_029 zijn niet nagekeken door `adf-code-reviewer`.
-- **Nog te doen:** een nieuwe Android-build maken en de gebruikerstest.
+- **Gebruikerstest:** testers gebruikten de app op 28 december 2026, hun feedback is verwerkt (Story_018 tot Story_027), en op 29 december testten ze de aangepaste versie opnieuw.
+- **Nog te doen:** een nieuwe Android-build maken.
 - **Niet in deze versie:** pushmeldingen, publicatie in de stores, ratings bewaren zonder internet, e-mail of wachtwoord wijzigen, en iOS.
