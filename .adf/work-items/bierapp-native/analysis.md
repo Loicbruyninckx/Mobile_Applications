@@ -1,7 +1,8 @@
 # Analyse: bierapp-native
 
-- **Datum:** 22 december 2026
-- **Status:** goedgekeurd door Loïc op 22 december 2026
+- **Datum:** 22 december 2026, aangevuld op 29 december 2026
+- **Status:** hoofdstuk 1 tot 8 (R1 tot R10) goedgekeurd door Loïc op 22 december 2026. Ze beschrijven de stand van die dag. Op 29 december 2026 is daarin alleen de status van OQ-01 tot OQ-03 bijgewerkt
+- **Aanvulling:** hoofdstuk 9 (Story_012 tot Story_029) is geschreven op 29 december 2026, **na de bouw**, en is niet apart goedgekeurd
 - **Template:** `analysis_template_v1.0.md`. Weggelaten omdat ze hier niets toevoegen: naamgeving, business events, audit, capaciteit, observability en het volledige domeinmodel (dat staat in `.adf/project-context.md`).
 
 ## 1. Doel en scope
@@ -244,9 +245,9 @@ Details die niet letterlijk in de tien requirements staan, hebben hun bron erbij
 | --- | --- | --- | --- | --- |
 | B1 | Kan je een locatie ook na het posten verwijderen? | Beslist op 22 december 2026 | Nee, alleen in het formulier vóór het posten | Loïc |
 | B2 | Blijft een formulier bewaard als de app afgesloten wordt? | Beslist op 22 december 2026 | Nee, alleen zolang de app open is | Loïc |
-| OQ-01 | In welke regio staan de gegevens bij Supabase? Nodig voor R9 | Open, blokkeert niet | Het stappenplan raadt Frankfurt aan. Nakijken in Supabase | Loïc |
-| OQ-02 | Welk contactadres komt in de privacyverklaring? | Open, blokkeert niet | Nog in te vullen bij taak 6c | Loïc |
-| OQ-03 | Aanvaardt de lector een app die alleen voor Android is? | Open, blokkeert niet | R10 blijft gelden tot de lector iets anders zegt | Loïc |
+| OQ-01 | In welke regio staan de gegevens bij Supabase? Nodig voor R9 | Beslist op 22 december 2026 | `eu-central-1` (Frankfurt), nagekeken door Loïc. Bron: 9.5 | Loïc |
+| OQ-02 | Welk contactadres komt in de privacyverklaring? | Beslist op 22 december 2026 | Het e-mailadres van Loïc. Bron: 9.5 | Loïc |
+| OQ-03 | Aanvaardt de lector een app die alleen voor Android is? | Beslist op 22 december 2026 | Loïc besliste dat alleen Android goed is. Een antwoord van de lector staat niet in de repo. Bron: 9.5 | Loïc |
 
 ## 8. Traceerbaarheid
 
@@ -264,3 +265,70 @@ De kolom "Taak" volgt de nummers die Loïc aan de stories geeft. Architectuur en
 | R8 | CAP-08 | BR-30 tot BR-35 | 6c |
 | R9 | CAP-09 | BR-36 tot BR-38 | 6c |
 | R10 | CAP-10 | BR-39 en BR-40 | Alle taken |
+
+## 9. Aanvulling: Story_012 tot Story_029 (29 december 2026)
+
+Dit hoofdstuk is geschreven op 29 december 2026, toen alles al gebouwd was. Loïc vroeg deze uitbreidingen op 28 en 29 december rechtstreeks aan, en ze gingen toen meteen naar de stories. De analyse is dus overgeslagen en hier **achteraf beschreven**, op basis van `stories.md`, de git-geschiedenis en de code.
+
+De nummers E1 tot E5 en BR-41 tot BR-90 komen uit `stories.md`. De volledige regels en acceptatiecriteria staan daar.
+
+### 9.1 Requirements
+
+| ID | Gevraagd op | Requirement | Regels | Stories |
+| --- | --- | --- | --- | --- |
+| E1 | 28 december | Bij het registreren bewust akkoord gaan met een privacyverklaring die klopt met de app | BR-41 tot BR-47 | Story_012, Story_013 |
+| E2 | 28 december | Een scherm Instellingen met drie weergaven: Normaal, Zwart op wit en Wit op zwart | BR-48 tot BR-53 | Story_014 |
+| E3 | 28 december | De app in het Nederlands, Frans of Engels | BR-54 tot BR-59 | Story_015 |
+| E4 | 28 december | Een profielfoto, en een banner die alleen de maker van de groep beheert | BR-60 tot BR-68 | Story_016, Story_017 |
+| E5 | 28 december | Feedback van testers, lijsten en Home: lange reviews inklappen, na het posten naar Home, zien dat er meer toppers zijn | BR-69 tot BR-73 | Story_018 tot Story_020 |
+| E5 | 28 december | Feedback van testers, doorklikken: een café, een rating en een topper openen, en feeds per 20 ratings | BR-74 tot BR-82 | Story_021 tot Story_024 |
+| E5 | 28 december | Een rating liken en zien wie dat deed | BR-83 tot BR-87 | Story_025 |
+| E5 | 28 december | Een korte uitleg bij de eerste keer inloggen | BR-88, BR-89 | Story_026 |
+| E5 | 28 december | De eisen van de opdracht: een volledige README, `.adf` en agents in git, naam en foto wijzigen vanuit Instellingen | BR-90 | Story_027 |
+| E5 | 29 december | Een korter groepsscherm: uitnodigen achter een knop, leden in een pop-up, banner wijzigen met een potlood | Geen aparte regel | Story_028 (commit ef8a6c4) |
+| E5 | 29 december | Op Home kiezen van hoelang geleden je ratings ziet, een knop terug naar boven en kleine verbeteringen | Geen aparte regel | Story_029 (commit 39fbf2b) |
+
+Buiten scope bleven onder meer: meldingen bij een like, een rating wijzigen of verwijderen, andere talen, en weergave of taal bewaren in het account. De volledige lijst staat per story.
+
+### 9.2 Wat hierdoor verandert aan de oorspronkelijke analyse
+
+Hoofdstuk 1 tot 8 zijn hiervoor niet herschreven. Waar ze botsen met deze tabel, geldt deze tabel.
+
+| Oorspronkelijk | Nu | Bron |
+| --- | --- | --- |
+| BR-37 en hoofdstuk 4: verklaring en foutmeldingen in het Nederlands | In het Nederlands, Frans en Engels | BR-56, B4 in `stories.md` |
+| CAP-08: VERWIJDER typen om je account te wissen | Het woord dat het scherm vraagt, per taal | BR-58 |
+| CAP-07: naam wijzigen op Profiel | Ook te openen vanuit Instellingen | Story_027 |
+| F3: Mijn ratings in één lijst | Per 20 ratings, met "Meer laden" | Story_022 |
+| F5: hoogstens 50 ratings en een groepsfilter op Home | Per 20 ratings van al je groepen, met een keuze per periode. De feed van één groep staat op het groepsscherm | Story_022, Story_029 |
+| CAP-05: de QR-code staat op het groepsdetail | Ze klapt daar open met de knop "Toevoegen" | Story_028 |
+
+Ook binnen de aanvulling verving Story_029 iets: de pijl uit BR-73 en de filterchips per groep uit Story_022 (AC1) zijn weg.
+
+### 9.3 Extra gevoelige gegevens
+
+Dit vult hoofdstuk 5 aan.
+
+| Gegeven | Wie ziet het | Verdwijnt |
+| --- | --- | --- |
+| Profielfoto | De gebruiker en zijn groepsgenoten | Bij verwijderen of vervangen, of bij account verwijderen |
+| Banner van een groep | De leden van die groep | Bij verwijderen of vervangen, of als de maker zijn account verwijdert |
+| Like | Wie de rating mag zien. Buiten je groepen staat er "Onbekend" | Bij weghalen, of met de rating of het account |
+| Dat je de uitleg zag | Staat bij het account in Supabase | Bij account verwijderen |
+| Weergave en taal | Alleen het eigen toestel | Blijven staan, ook na uitloggen of account verwijderen |
+
+### 9.4 Afhankelijkheden
+
+- `008_group_banner.sql` en `009_likes.sql`, volgens de tracker uitgevoerd in Supabase.
+- Een nieuwe Android-build: `expo-localization` bevat native code (Story_015).
+
+### 9.5 Open vragen nagekeken op 29 december 2026
+
+| ID | Stand | Bron |
+| --- | --- | --- |
+| OQ-01 | Beslist door Loïc op 22 december 2026 | `stories.md`, Story_010 en de tabel onderaan (commit 9fb010d). De privacytekst noemt Frankfurt |
+| OQ-02 | Beslist door Loïc op 22 december 2026 | `design.md`, de regel "Beslist: OQ-02" (commit 4ac33bc). Het adres staat in `app/privacy.tsx` |
+| OQ-03 | Beslist door Loïc op 22 december 2026 | `stories.md`, de tabel onderaan (commit 9fb010d). Een antwoord van de lector is niet gevonden, dus het risico in hoofdstuk 6 blijft bestaan |
+| OQ-04 | **Open**, blokkeert niet | Is `auth.audit_log_entries` gevuld in Supabase? Vraag uit Story_013. Loïc kan dit nakijken. Tot dan zegt de privacytekst "kunnen" (BR-47) |
+
+De beslissingen B3 tot B10 staan in `stories.md`. Ook open, uit de tracker: of `005_delete_account_lock.sql` (Story_009) in Supabase staat, is niet bevestigd.
