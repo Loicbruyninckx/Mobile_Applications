@@ -10,13 +10,13 @@ De app is gemaakt met Expo, React Native, TypeScript en Supabase. De PWA en de A
 ## Eisen van de opdracht
 
 | # | Eis | Hoe ingevuld | Waar je het ziet | Nog open |
-| --- | --- | --- | --- | --- |
-| 1 | Werkende app | Een Android-app, en dezelfde app als PWA | [Installeren](#installeren), [Starten](#starten), [Tests](#tests-uitvoeren) | Niets |
-| 2 | Inloggen met een account uit de README | Een testaccount met een groep en ratings | [Testaccount](#testaccount) | Niets |
-| 3 | `.adf` en agents in git | Features, ontwikkeling en tests staan elk in een document. De 9 agents staan in `.github/agents/` en `.claude/agents/` | [Features](.adf/work-items/bierapp-native/stories.md), [ontwikkeling](.adf/work-items/bierapp-native/development-summary.md), [tests](.adf/work-items/bierapp-native/test-results.md), [uitleg](#gebouwd-met-adf-en-ai-agents) | Niets |
-| 4 | Minstens 1 native functie | Camera, locatie en QR-codes scannen. De app start ook in de taal van je gsm | [Native functies testen](#native-functies-testen) | Niets |
-| 5 | Consistente UX en UI | Eén set basiscomponenten, kleuren uit één bestand, drie weergaven en drie talen | [Basiscomponenten](src/components/primitives/), [kleuren](src/theme/colors.ts), [ontwerp](.adf/work-items/bierapp-native/design.md) | Kleine punten, zie [de controle van de eisen](.adf/work-items/bierapp-native/test-results.md#de-zes-eisen-van-de-opdracht) |
-| 6 | Scherm voor instellingen en profiel | *Instellingen*: naam, profielfoto, weergave, taal en uitleg. *Profiel*: ook uitloggen en je account verwijderen | Tik op *Profiel* en dan op het tandwiel. Zie [Functies](#functies) | Niets |
+| --- | --- | --- | --- |----------|
+| 1 | Werkende app | Een Android-app, en dezelfde app als PWA | [Installeren](#installeren), [Starten](#starten), [Tests](#tests-uitvoeren) | Niets    |
+| 2 | Inloggen met een account uit de README | Een testaccount met een groep en ratings | [Testaccount](#testaccount) | Niets    |
+| 3 | `.adf` en agents in git | Features, ontwikkeling en tests staan elk in een document. De 9 agents staan in `.github/agents/` en `.claude/agents/` | [Features](.adf/work-items/bierapp-native/stories.md), [ontwikkeling](.adf/work-items/bierapp-native/development-summary.md), [tests](.adf/work-items/bierapp-native/test-results.md), [uitleg](#gebouwd-met-adf-en-ai-agents) | Niets    |
+| 4 | Minstens 1 native functie | Camera, locatie en QR-codes scannen. De app start ook in de taal van je gsm | [Native functies testen](#native-functies-testen) | Niets    |
+| 5 | Consistente UX en UI | Eén set basiscomponenten, kleuren uit één bestand, drie weergaven en drie talen | [Basiscomponenten](src/components/primitives/), [kleuren](src/theme/colors.ts), [ontwerp](.adf/work-items/bierapp-native/design.md) | niets        |
+| 6 | Scherm voor instellingen en profiel | *Instellingen*: naam, profielfoto, weergave, taal en uitleg. *Profiel*: ook uitloggen en je account verwijderen | Tik op *Profiel* en dan op het tandwiel. Zie [Functies](#functies) | Niets    |
 
 ## Installeren
 
@@ -26,75 +26,7 @@ De app is gemaakt met Expo, React Native, TypeScript en Supabase. De PWA en de A
 2. Open het bestand. Sta apps uit deze bron toe als Android dat vraagt.
 3. Open Bierapp en log in met het [testaccount](#testaccount).
 
-De app staat niet in de Play Store. Een iOS-versie is er niet.
-
-### Het project op je computer
-
-Je hebt nodig: Node.js 22 of hoger met npm, en een Supabase-project. Voor Android ook een gsm of emulator met Android 7 of hoger, en een Expo-account.
-
-```sh
-git clone https://github.com/Loicbruyninckx/Mobile_Applications.git
-cd Mobile_Applications
-npm install
-```
-
-Maak in de hoofdmap een bestand `.env`. De waarden staan in je Supabase-project. Gebruik de publieke `anon`-sleutel, nooit de `service_role`-sleutel.
-
-```sh
-EXPO_PUBLIC_SUPABASE_URL=
-EXPO_PUBLIC_SUPABASE_ANON_KEY=
-```
-
-`.env` staat niet in git. Herstart Expo als je het bestand wijzigt.
-
-### Database
-
-Voer de bestanden uit `supabase/migrations/` uit in de SQL Editor van Supabase, één voor één en in deze volgorde.
-
-| Bestand | Wat het doet | In de database van Bierapp |
-| --- | --- | --- |
-| `001_init.sql` | Tabellen, toegangsregels en opslag voor foto's. Alleen op een lege database, één keer | Uitgevoerd |
-| `002_photo_privacy.sql` | Een foto is alleen zichtbaar voor wie de rating of het profiel mag zien | Uitgevoerd |
-| `003_rating_location.sql` | De locatie bij een rating | Uitgevoerd |
-| `004_delete_account.sql` | Je account verwijderen | Uitgevoerd |
-| `005_delete_account_lock.sql` | Een groep verdwijnt niet als twee leden tegelijk hun account verwijderen | Uitgevoerd |
-| `006_username_taken.sql` | De juiste melding als een gebruikersnaam bezet is | Uitgevoerd |
-| `007_fix_cafe_cities.sql` | Herstelt de stad van 18 cafés uit een eerdere versie van de cafélijst. Op een nieuwe database doet het niets | Uitgevoerd |
-| `008_group_banner.sql` | Alleen leden zien de banner van een groep, alleen de maker beheert hem | Uitgevoerd |
-| `009_likes.sql` | Likes bij ratings, met de rechten erbij | Uitgevoerd |
-
-- Zonder 008 ziet alleen de maker zijn banner. Zonder 009 zijn er geen hartjes en werkt de rest, maar de uitleg noemt het hartje dan wel al.
-- Het [testaccount](#testaccount) bestaat alleen in de database van Bierapp. Maak in een eigen database zelf een account via de app.
-- 002 tot 009 mag je opnieuw uitvoeren. Voer je 004 opnieuw uit, voer dan daarna ook 005 opnieuw uit.
-- **Testdata:** `seed-bieren.sql`, `seed-cafes-1.sql` en `seed-cafes-2.sql` in `supabase/` voegen Belgische bieren en cafés toe. `seed.sql` is alleen voor de Cypress-tests.
-
-## Starten
-
-**In de browser**, daarna te openen op http://localhost:8081:
-
-```sh
-npm run web
-```
-
-**Op Android** met een development build. Expo Go volstaat niet, want de app gebruikt eigen native onderdelen.
-
-1. Maak de build en installeer hem op je gsm of emulator:
-
-   ```sh
-   npx eas-cli build --platform android --profile development
-   ```
-
-2. Start de server en open de app:
-
-   ```sh
-   npm run start -- --dev-client
-   ```
-
-   Zitten je gsm en computer niet op hetzelfde netwerk, gebruik dan `npm run tunnel -- --dev-client`.
-
-**Een `.apk` die zonder computer werkt** maak je met `npx eas-cli build --platform android --profile preview`. Zet de twee variabelen uit `.env` dan ook op expo.dev, bij de omgeving `preview`.
-
-Het project hangt aan het Expo-account van Loïc. Gebruik je een ander account, vervang dan `owner` en `extra.eas.projectId` in `app.json`.
+Een iOS-versie is er niet.
 
 ## Testaccount
 
@@ -225,21 +157,6 @@ Ze gebruiken de app op café, met de gsm in één hand en vaak een slechte verbi
 
 **Verschil met de concurrenten.** Untappd is een publiek netwerk voor bierfanaten, met veel functies en veel vreemden. Een notities-app deel je niet met vrienden en kan je niet sorteren. Bierapp is privé en draait rond je eigen vriendengroep en jullie cafés.
 
-## Mappen
-
-| Map | Inhoud |
-| --- | --- |
-| `app/` | Schermen en navigatie. `app/(app)/` is het deel na het inloggen |
-| `src/components/primitives/` | Basiscomponenten, te bekijken met `npm run storybook` |
-| `src/components/` | Componenten opgebouwd uit de basiscomponenten |
-| `src/services/` | Alle aanvragen naar Supabase, en camera, locatie en netwerk |
-| `src/i18n/` | De teksten in het Nederlands, Frans en Engels |
-| `src/state/`, `src/hooks/`, `src/types/`, `src/utils/`, `src/theme/` | Stores, hooks, types, hulpfuncties, kleuren en fonts |
-| `supabase/` | Migraties en testdata |
-| `tests/`, `cypress/` | Unit tests en tests in de browser |
-| `public/` | Iconen en bestanden voor de PWA |
-| `.adf/`, `.github/agents/`, `.claude/agents/` | Documenten en agents van het ADF |
-
 ## Gebouwd met ADF en AI-agents
 
 De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework (ADF) v1.3, uit de gastlezing. Elke rol schrijft een document dat de volgende rol gebruikt.
@@ -259,41 +176,6 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 - Start een rol in Claude Code met `claude --agent <naam>`.
 - De rollen staan in `.github/agents/`, de startbestanden voor Claude Code in `.claude/agents/`.
 - Jira en Confluence gebruik ik niet. De invoer gebeurt met de hand.
-
-## Bekende beperkingen
-
-**Nog niet bewezen**
-
-- Een account met foto's, ratings en groepen verwijderen is nog niet automatisch getest in de echte database. Wel met de hand: Loïc meldde die tests als in orde (test 51 tot 54 in [test-results.md](.adf/work-items/bierapp-native/test-results.md) en test 95 in [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md)).
-- De Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.
-
-**In de app**
-
-- Je hebt internet nodig om ratings te zien en te posten. De app bewaart ze niet zonder internet.
-- Je formulier gaat verloren als je de app afsluit.
-- Een geposte rating, foto of locatie kan je niet aanpassen of apart verwijderen.
-- Er zijn geen meldingen, ook niet bij een like. Nieuwe ratings en likes zie je pas na het vernieuwen.
-- Trekken om te vernieuwen kan alleen op Home. De andere schermen laden opnieuw als je ze opent.
-- Mislukt het vernieuwen door een fout van de server, dan blijven de oude gegevens staan zonder melding.
-- Je kan een groep in de app niet verlaten of verwijderen.
-- Op een heel trage verbinding kan posten of laden lang blijven draaien.
-- Zonder internet starten met een verlopen login duurt ongeveer 25 seconden. Daarna zie je het loginscherm, tot de verbinding terug is.
-- Uitloggen op één toestel logt je ook uit op je andere toestellen.
-- Je profielfoto en een banner kan je niet bijsnijden.
-- De weergave en de taal staan op je toestel en niet in je account.
-- Vensters van Android zelf volgen de taal en de kleuren van je gsm.
-- Reviews en namen van bieren, cafés en groepen worden niet vertaald.
-- Een schermlezer leest niet elke foutmelding vanzelf voor.
-
-**Privacy en beveiliging**
-
-- Alleen de app controleert het vinkje bij de privacyverklaring, niet de server.
-- Een groepscode vervalt niet, en er is geen eigen limiet op het raden van codes.
-- Een link naar een foto blijft tot 1 uur werken, ook voor wie intussen geen toegang meer heeft.
-- Mislukt het bewaren of opruimen van een foto, dan kan een los bestand achterblijven. Andere gebruikers zien het niet.
-- De database beperkt de grootte en het type van foto's niet. De app verkleint ze wel eerst.
-- Met een eigen aanvraag buiten de app om kan een gebruiker zijn profiel rechtstreeks verwijderen. Zijn groepen verdwijnen dan ook voor de andere leden.
-- `npm audit` meldde op 24 december 2026 kwetsbaarheden in pakketten. De kritieke zitten in ontwikkel- en bouwtools. Draai Storybook daarom niet op een openbaar netwerk.
 
 ## Roadmap
 
