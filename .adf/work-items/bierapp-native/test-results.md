@@ -62,14 +62,14 @@ Geen nieuwe defecten gevonden.
 
 | # | Test | Verwacht | Resultaat |
 | --- | --- | --- | --- |
-| 1 | Log in, veeg de app weg en open ze opnieuw | Meteen Home (S1 AC1) | Niet getest |
-| 2 | Log uit, veeg de app weg en open ze opnieuw | Loginscherm (S1 AC4) | Niet getest |
-| 3 | Log in, sluit de app en wacht ruim 1 uur. Open in vliegtuigmodus, wacht op het loginscherm en zet internet aan | Binnen ongeveer 2 minuten vanzelf op Home (S1 AC5) | Niet getest |
-| 4 | Open login, Home, Toevoegen, Mijn ratings, Groepen, een groep en Profiel | Niets onder de statusbalk, notch of navigatiebalk, geen dubbele lege strook (S2 AC1, AC2) | Niet getest |
-| 5 | Typ een review op Toevoegen | Het veld blijft zichtbaar en "Post rating" is bereikbaar (S2 AC3) | Niet getest |
-| 6 | Log in en registreer met het toetsenbord open | Elk veld en de knop zijn bereikbaar | Niet getest |
-| 7 | Open een groep vanaf Groepen en vanaf de hotspot op Home, en gebruik telkens de Android-terugknop | Je komt op Groepen (S2 AC4) | Niet getest |
-| 8 | Bekijk de toestemmingen in de app-info van Android | Geen microfoon, geen locatie "altijd toestaan" | Niet getest |
+| 1 | Log in, veeg de app weg en open ze opnieuw | Meteen Home (S1 AC1) | ok, gemeld door Loïc op 29 december 2026 |
+| 2 | Log uit, veeg de app weg en open ze opnieuw | Loginscherm (S1 AC4) | ok, gemeld door Loïc op 29 december 2026 |
+| 3 | Log in, sluit de app en wacht ruim 1 uur. Open in vliegtuigmodus, wacht op het loginscherm en zet internet aan | Binnen ongeveer 2 minuten vanzelf op Home (S1 AC5) | ok, gemeld door Loïc op 29 december 2026 |
+| 4 | Open login, Home, Toevoegen, Mijn ratings, Groepen, een groep en Profiel | Niets onder de statusbalk, notch of navigatiebalk, geen dubbele lege strook (S2 AC1, AC2) | ok, gemeld door Loïc op 29 december 2026 |
+| 5 | Typ een review op Toevoegen | Het veld blijft zichtbaar en "Post rating" is bereikbaar (S2 AC3) | ok, gemeld door Loïc op 29 december 2026 |
+| 6 | Log in en registreer met het toetsenbord open | Elk veld en de knop zijn bereikbaar | ok, gemeld door Loïc op 29 december 2026 |
+| 7 | Open een groep vanaf Groepen en vanaf de hotspot op Home, en gebruik telkens de Android-terugknop | Je komt op Groepen (S2 AC4) | ok, gemeld door Loïc op 29 december 2026. Het deel over de hotspot is vervallen, zie test 97 in `gsm-tests.md` |
+| 8 | Bekijk de toestemmingen in de app-info van Android | Geen microfoon, geen locatie "altijd toestaan" | ok, gemeld door Loïc op 29 december 2026 |
 
 ## Story_003: Een foto uit de galerij bij een rating (taak 3)
 
@@ -136,14 +136,14 @@ Geen enkel criterium gefaald. Wel twee opmerkingen:
 
 | # | Test | Verwacht | Resultaat |
 | --- | --- | --- | --- |
-| 13 | Tik op "Maak foto", geef toestemming, maak een foto staand en een liggend, en post ze | De vraag komt pas na de tik. Voorbeeld en geposte foto staan recht, in Mijn ratings en op Home (S4 AC1, S3 AC1) | Deels ok, 29 december 2026: een foto maken en posten getest door Loïc. Niet elke stap hiernaast is genoteerd |
-| 14 | Kies een galerijfoto, vervang ze door een camerafoto, tik op "Verwijder foto" en post | Telkens één voorbeeld, daarna een rating zonder foto (S4 AC2, S3 AC2) | Niet getest |
-| 15 | Sluit de camera en de galerij zonder foto | Niets verandert, geen melding (S4 AC4, S3 AC7) | Niet getest |
-| 16 | Weiger de camera één keer en post zonder foto. Weiger daarna nog eens | Eerst uitleg en posten lukt. Daarna werkt "Open instellingen" (S4 AC3, S3 AC6) | Niet getest |
-| 17 | Vul alles in met een foto, zet vliegtuigmodus aan en post. Met een development build: open eerst het scherm | Een melding, en het formulier en de foto blijven staan (S3 AC8) | Niet getest |
-| 18 | Zet locatie aan in de camera-app, maak daar een foto, post ze via de galerij en download ze uit de bucket `photos` in Supabase | JPEG, hoogstens 1280 breed, geen locatie in de eigenschappen (S3 AC5) | Niet getest |
-| 19 | Maak een foto op de hoogste resolutie van je camera-app en post ze via de galerij | De app stopt niet en de foto verschijnt (N10) | Niet getest |
-| 20 | Bekijk Home met een tweede account in dezelfde groep | De foto is zichtbaar (S3 AC1) | Niet getest |
+| 13 | Tik op "Maak foto", geef toestemming, maak een foto staand en een liggend, en post ze | De vraag komt pas na de tik. Voorbeeld en geposte foto staan recht, in Mijn ratings en op Home (S4 AC1, S3 AC1) | ok, gemeld door Loïc op 29 december 2026 |
+| 14 | Kies een galerijfoto, vervang ze door een camerafoto, tik op "Verwijder foto" en post | Telkens één voorbeeld, daarna een rating zonder foto (S4 AC2, S3 AC2) | ok, gemeld door Loïc op 29 december 2026 |
+| 15 | Sluit de camera en de galerij zonder foto | Niets verandert, geen melding (S4 AC4, S3 AC7) | ok, gemeld door Loïc op 29 december 2026 |
+| 16 | Weiger de camera één keer en post zonder foto. Weiger daarna nog eens | Eerst uitleg en posten lukt. Daarna werkt "Open instellingen" (S4 AC3, S3 AC6) | ok, gemeld door Loïc op 29 december 2026 |
+| 17 | Vul alles in met een foto, zet vliegtuigmodus aan en post. Met een development build: open eerst het scherm | Een melding, en het formulier en de foto blijven staan (S3 AC8) | ok, gemeld door Loïc op 29 december 2026 |
+| 18 | Zet locatie aan in de camera-app, maak daar een foto, post ze via de galerij en download ze uit de bucket `photos` in Supabase | JPEG, hoogstens 1280 breed, geen locatie in de eigenschappen (S3 AC5) | ok, gemeld door Loïc op 29 december 2026 |
+| 19 | Maak een foto op de hoogste resolutie van je camera-app en post ze via de galerij | De app stopt niet en de foto verschijnt (N10) | ok, gemeld door Loïc op 29 december 2026 |
+| 20 | Bekijk Home met een tweede account in dezelfde groep | De foto is zichtbaar (S3 AC1) | ok, gemeld door Loïc op 29 december 2026 |
 
 ## Story_005: Je locatie bij een foto delen of verwijderen (taak 4)
 
@@ -253,15 +253,15 @@ Open een groep op je laptop. Log op je gsm in met een ander account, dat nog gee
 
 | # | Test | Verwacht | Resultaat |
 | --- | --- | --- | --- |
-| 29 | Trek de cameratoestemming in, open Groepen, tik op "Scan QR-code" en weiger. Tik op "Camera toestaan" en weiger nog eens | De vraag komt pas na de tik. Uitleg, en "Code intypen" werkt. Na de tweede weigering verwijst de uitleg naar je instellingen (AC8) | Niet getest |
-| 30 | Sta de camera toe, scan de code van je laptop en tik op "Annuleren" | "Code herkend" met de juiste code, daarna Groepen zonder die groep (AC1, AC4) | Niet getest |
-| 31 | Scan opnieuw, hou de camera op de code en tik op "Join groep" | Eén bevestiging, dan "Je bent lid van ..." en de groep in je lijst (AC2, AC3, AC7) | Deels ok, 29 december 2026: een QR-code scannen getest door Loïc. Niet elke stap hiernaast is genoteerd |
-| 32 | Scan dezelfde code nog eens en bevestig | "Je bent al lid van ...", de groep staat er één keer (AC6) | Niet getest |
-| 33 | Scan de QR-code van een website | "Geen QR-code van Bierapp", zonder knop om te joinen (AC5) | Niet getest |
-| 34 | Maak een QR-code met de tekst `BIERAPP:XXXXXX`, scan ze en bevestig | "Joinen mislukt" en "Deze code bestaat niet." (AC6) | Niet getest |
-| 35 | Open de scanner, ga naar een andere tab en kom terug. Zet daarna de app op de achtergrond | Het groene cameralampje gaat telkens uit. Terug op de scanner werkt de camera weer (AC9) | Niet getest |
-| 36 | Toon de QR-code op je gsm en scan ze met een tweede Android-toestel, als je er een hebt | De code wordt herkend (AC1 op Android) | Niet getest |
-| 37 | Zet TalkBack aan en scan een code | Het resultaat wordt vanzelf voorgelezen | Niet getest |
+| 29 | Trek de cameratoestemming in, open Groepen, tik op "Scan QR-code" en weiger. Tik op "Camera toestaan" en weiger nog eens | De vraag komt pas na de tik. Uitleg, en "Code intypen" werkt. Na de tweede weigering verwijst de uitleg naar je instellingen (AC8) | ok, gemeld door Loïc op 29 december 2026 |
+| 30 | Sta de camera toe, scan de code van je laptop en tik op "Annuleren" | "Code herkend" met de juiste code, daarna Groepen zonder die groep (AC1, AC4) | ok, gemeld door Loïc op 29 december 2026 |
+| 31 | Scan opnieuw, hou de camera op de code en tik op "Join groep" | Eén bevestiging, dan "Je bent lid van ..." en de groep in je lijst (AC2, AC3, AC7) | ok, gemeld door Loïc op 29 december 2026 |
+| 32 | Scan dezelfde code nog eens en bevestig | "Je bent al lid van ...", de groep staat er één keer (AC6) | ok, gemeld door Loïc op 29 december 2026 |
+| 33 | Scan de QR-code van een website | "Geen QR-code van Bierapp", zonder knop om te joinen (AC5) | ok, gemeld door Loïc op 29 december 2026 |
+| 34 | Maak een QR-code met de tekst `BIERAPP:XXXXXX`, scan ze en bevestig | "Joinen mislukt" en "Deze code bestaat niet." (AC6) | ok, gemeld door Loïc op 29 december 2026 |
+| 35 | Open de scanner, ga naar een andere tab en kom terug. Zet daarna de app op de achtergrond | Het groene cameralampje gaat telkens uit. Terug op de scanner werkt de camera weer (AC9) | ok, gemeld door Loïc op 29 december 2026 |
+| 36 | Toon de QR-code op je gsm en scan ze met een tweede Android-toestel, als je er een hebt | De code wordt herkend (AC1 op Android) | ok, gemeld door Loïc op 29 december 2026 |
+| 37 | Zet TalkBack aan en scan een code | Het resultaat wordt vanzelf voorgelezen | ok, gemeld door Loïc op 29 december 2026 |
 
 ## Story_007: Een melding zonder internet (taak 6a)
 
@@ -304,11 +304,11 @@ Gebruik voor test 39 en 42 de preview-build.
 
 | # | Test | Verwacht | Resultaat |
 | --- | --- | --- | --- |
-| 38 | Zet vliegtuigmodus aan, open elke tab en zet hem weer uit. Wissel ook van wifi naar mobiele data | De balk staat onder de statusbalk, verdwijnt vanzelf en blijft niet hangen (S7 AC1, AC2) | Niet getest |
-| 39 | Vul een rating in met foto en locatie, post in vliegtuigmodus, en post opnieuw met internet | Een fout, alles blijft staan, en daarna precies één rating (S7 AC4, AC5, AC6) | Niet getest |
-| 40 | Zet TalkBack aan en ga offline | De balk wordt vanzelf voorgelezen (S7 AC7) | Niet getest |
-| 41 | Wijzig je naam op Profiel, bekijk Home en een groep met een tweede account | Overal de nieuwe naam (S8 AC1, AC2) | Niet getest |
-| 42 | Sluit de app daarna af en open ze in vliegtuigmodus | Na enkele seconden de nieuwe naam (S8 AC1) | Niet getest |
+| 38 | Zet vliegtuigmodus aan, open elke tab en zet hem weer uit. Wissel ook van wifi naar mobiele data | De balk staat onder de statusbalk, verdwijnt vanzelf en blijft niet hangen (S7 AC1, AC2) | ok, gemeld door Loïc op 29 december 2026 |
+| 39 | Vul een rating in met foto en locatie, post in vliegtuigmodus, en post opnieuw met internet | Een fout, alles blijft staan, en daarna precies één rating (S7 AC4, AC5, AC6) | ok, gemeld door Loïc op 29 december 2026 |
+| 40 | Zet TalkBack aan en ga offline | De balk wordt vanzelf voorgelezen (S7 AC7) | ok, gemeld door Loïc op 29 december 2026 |
+| 41 | Wijzig je naam op Profiel, bekijk Home en een groep met een tweede account | Overal de nieuwe naam (S8 AC1, AC2) | ok, gemeld door Loïc op 29 december 2026 |
+| 42 | Sluit de app daarna af en open ze in vliegtuigmodus | Na enkele seconden de nieuwe naam (S8 AC1) | ok, gemeld door Loïc op 29 december 2026 |
 
 ## Tussencontrole
 
@@ -416,11 +416,11 @@ Van de vorige lijst zijn punt 1, 2 en 4 afgehandeld. Punt 3 en 5 tot 11 blijven 
 
 | # | Test | Verwacht | Resultaat |
 | --- | --- | --- | --- |
-| 43 | Typ "Duvel" op Toevoegen en tik één keer op het resultaat. Doe hetzelfde met "Inloggen", "Join" en "Opslaan" op Profiel | De eerste tik werkt meteen (N13) | Niet getest |
-| 44 | Tik met het toetsenbord open naast een veld, en scroll. Log ook in met een fout wachtwoord | Een tik ernaast sluit het toetsenbord. De foutmelding is zichtbaar of je kan ernaartoe scrollen | Niet getest |
-| 45 | Post een rating met foto en tik tijdens het posten op een groep | De groepen zijn gedimd en veranderen niet (N12) | Niet getest |
-| 46 | **Preview-build.** Open de app met internet, ga in vliegtuigmodus en open pas dan Toevoegen. Zet internet weer aan | Laden, na enkele seconden een fout met "Opnieuw proberen", en daarna vanzelf je groepen (punt 1) | Niet getest |
-| 47 | Bekijk bij het opstarten de console van een development build | Geen melding "De lettertypes", en de iconen zijn zichtbaar (punt 2) | Niet getest |
+| 43 | Typ "Duvel" op Toevoegen en tik één keer op het resultaat. Doe hetzelfde met "Inloggen", "Join" en "Opslaan" op Profiel | De eerste tik werkt meteen (N13) | ok, gemeld door Loïc op 29 december 2026 |
+| 44 | Tik met het toetsenbord open naast een veld, en scroll. Log ook in met een fout wachtwoord | Een tik ernaast sluit het toetsenbord. De foutmelding is zichtbaar of je kan ernaartoe scrollen | ok, gemeld door Loïc op 29 december 2026 |
+| 45 | Post een rating met foto en tik tijdens het posten op een groep | De groepen zijn gedimd en veranderen niet (N12) | ok, gemeld door Loïc op 29 december 2026 |
+| 46 | **Preview-build.** Open de app met internet, ga in vliegtuigmodus en open pas dan Toevoegen. Zet internet weer aan | Laden, na enkele seconden een fout met "Opnieuw proberen", en daarna vanzelf je groepen (punt 1) | ok, gemeld door Loïc op 29 december 2026 |
+| 47 | Bekijk bij het opstarten de console van een development build | Geen melding "De lettertypes", en de iconen zijn zichtbaar (punt 2) | ok, gemeld door Loïc op 29 december 2026 |
 
 Test 1 tot 20 en 29 tot 42 staan ook nog open.
 
@@ -482,8 +482,8 @@ De huidige eindzin staat onderaan bij de hercontrole van punt 12.
 
 | # | Test | Verwacht | Resultaat |
 | --- | --- | --- | --- |
-| 48 | **Preview-build, account zonder groep.** Open Toevoegen, vul bier en score in en ga naar Groepen. Join een groep, zet vliegtuigmodus aan en open Toevoegen. Zet internet weer aan en post | Eerst laden, dan een fout met "Opnieuw proberen", nooit "geen groep". Daarna komt de groep vanzelf, het formulier staat er nog en de rating is gedeeld | Niet getest |
-| 49 | **Account zonder groep.** Vul Toevoegen in, wissel enkele keren van tab en post | Even laden, dan "geen groep", en de rating wordt gepost | Niet getest |
+| 48 | **Preview-build, account zonder groep.** Open Toevoegen, vul bier en score in en ga naar Groepen. Join een groep, zet vliegtuigmodus aan en open Toevoegen. Zet internet weer aan en post | Eerst laden, dan een fout met "Opnieuw proberen", nooit "geen groep". Daarna komt de groep vanzelf, het formulier staat er nog en de rating is gedeeld | ok, gemeld door Loïc op 29 december 2026 |
+| 49 | **Account zonder groep.** Vul Toevoegen in, wissel enkele keren van tab en post | Even laden, dan "geen groep", en de rating wordt gepost | ok, gemeld door Loïc op 29 december 2026 |
 
 Test 1 tot 20 en 29 tot 47 staan ook nog open. Test 46 verandert niet.
 
@@ -591,12 +591,12 @@ Gebruik voor test 50 tot 54 **een nieuw wegwerpaccount W**, nooit je eigen, demo
 
 | # | Test | Verwacht | Resultaat |
 | --- | --- | --- | --- |
-| 50 | Open de privacyverklaring vanaf registreren en vanaf Profiel. Ga terug met de pijl en met de Android-terugknop | Terug op registreren, en terug op Profiel (S10 AC1, AC2) | Niet getest |
-| 51 | W maakt groep "Samen" (A joint, daarna B) en groep "Alleen". W post in "Samen" een rating met foto, locatie, nieuw bier en nieuw café. A post er ook een. Typ daarna als W `verwijder`, dan VERWIJDER, en annuleer | De knop werkt alleen bij VERWIJDER, en er is niets weg (S9 AC1, AC2) | Niet getest |
-| 52 | Bevestig als W in vliegtuigmodus, en daarna met internet | Eerst een fout en het account bestaat nog, daarna het loginscherm (S9 AC3, AC7) | Niet getest |
-| 53 | Herstart de app en log in als W. Bekijk "Samen" als A en zoek het bier en het café van W | Inloggen lukt niet. "Samen" bestaat nog met A en B, zonder de rating van W. Bier en café bestaan nog (S9 AC3, AC4, AC5, AC10) | Niet getest |
-| 54 | Kijk in Supabase bij Authentication, `groups` en Storage, map `photos/<id van W>` | W is weg, A is maker van "Samen", "Alleen" is weg, de map is leeg (S9 AC4, AC5, AC6) | Niet getest |
-| 55 | Kies VERWIJDER uit de suggesties van je toetsenbord | De knop werkt (N28). Bevestig niet met een echt account | Niet getest |
+| 50 | Open de privacyverklaring vanaf registreren en vanaf Profiel. Ga terug met de pijl en met de Android-terugknop | Terug op registreren, en terug op Profiel (S10 AC1, AC2) | ok, gemeld door Loïc op 29 december 2026 |
+| 51 | W maakt groep "Samen" (A joint, daarna B) en groep "Alleen". W post in "Samen" een rating met foto, locatie, nieuw bier en nieuw café. A post er ook een. Typ daarna als W `verwijder`, dan VERWIJDER, en annuleer | De knop werkt alleen bij VERWIJDER, en er is niets weg (S9 AC1, AC2) | ok, gemeld door Loïc op 29 december 2026 |
+| 52 | Bevestig als W in vliegtuigmodus, en daarna met internet | Eerst een fout en het account bestaat nog, daarna het loginscherm (S9 AC3, AC7) | ok, gemeld door Loïc op 29 december 2026 |
+| 53 | Herstart de app en log in als W. Bekijk "Samen" als A en zoek het bier en het café van W | Inloggen lukt niet. "Samen" bestaat nog met A en B, zonder de rating van W. Bier en café bestaan nog (S9 AC3, AC4, AC5, AC10) | ok, gemeld door Loïc op 29 december 2026 |
+| 54 | Kijk in Supabase bij Authentication, `groups` en Storage, map `photos/<id van W>` | W is weg, A is maker van "Samen", "Alleen" is weg, de map is leeg (S9 AC4, AC5, AC6) | ok, gemeld door Loïc op 29 december 2026 |
+| 55 | Kies VERWIJDER uit de suggesties van je toetsenbord | De knop werkt (N28). Bevestig niet met een echt account | ok, gemeld door Loïc op 29 december 2026 |
 
 Voor 6a en 6b gelden test 38 tot 42, 46, 48 en 49. Ook 1 tot 20, 29 tot 37, 43 tot 45 en 47 staan nog open.
 
@@ -672,10 +672,10 @@ Zet TalkBack aan bij Instellingen, Toegankelijkheid. Veeg naar rechts voor het v
 
 | # | Test | Verwacht | Resultaat |
 | --- | --- | --- | --- |
-| 56 | Veeg op Home over "Mijn top" en de hotspot, en open de hotspot | "Mijn top, link". De hotspot leest café, score, aantal ratings en groep voor, en opent de groep (AC3) | Niet getest |
-| 57 | Veeg op Groepen over een groep, en op Ratings over de sorteerknoppen | Naam en aantal leden. Bij de sorteerknoppen hoor je welke actief is (AC3) | Niet getest |
-| 58 | Zoek op Toevoegen een bier, kies het en veeg over de gekozen kaart. Doe hetzelfde met een café | Je hoort de naam en de details, en bij een gekozen kaart ook "Wijzig" (AC3) | Niet getest |
-| 59 | Zet TalkBack uit en loop door Home, Ratings, Toevoegen, Groepen, een groep en Profiel | Ziet er hetzelfde uit als voorheen (AC6) | Niet getest |
+| 56 | Veeg op Home over "Mijn top" en de hotspot, en open de hotspot | "Mijn top, link". De hotspot leest café, score, aantal ratings en groep voor, en opent de groep (AC3) | ok, gemeld door Loïc op 29 december 2026. De hotspot opent nu het café, zie test 97 in `gsm-tests.md` |
+| 57 | Veeg op Groepen over een groep, en op Ratings over de sorteerknoppen | Naam en aantal leden. Bij de sorteerknoppen hoor je welke actief is (AC3) | ok, gemeld door Loïc op 29 december 2026 |
+| 58 | Zoek op Toevoegen een bier, kies het en veeg over de gekozen kaart. Doe hetzelfde met een café | Je hoort de naam en de details, en bij een gekozen kaart ook "Wijzig" (AC3) | ok, gemeld door Loïc op 29 december 2026 |
+| 59 | Zet TalkBack uit en loop door Home, Ratings, Toevoegen, Groepen, een groep en Profiel | Ziet er hetzelfde uit als voorheen (AC6) | ok, gemeld door Loïc op 29 december 2026 |
 
 ### Niet getest
 
@@ -1290,6 +1290,7 @@ Nog te testen op een gsm: test 99, 112 en 113 in `gsm-tests.md`.
 
 ## Kort getest op een gsm door Loïc
 
-- **Gemeld op:** 29 december 2026. De build is niet genoteerd
-- **Werkt:** inloggen, een foto maken, de locatie, een QR-code scannen, van taal wisselen en een rating posten
-- **Stand:** de genummerde gsm-tests zijn niet volledig uitgevoerd en blijven open. Zie `gsm-tests.md`
+- **Gemeld op:** 29 december 2026. Toestel, build en datum van uitvoering zijn niet genoteerd
+- **In orde:** alle genummerde gsm-tests, hier en in `gsm-tests.md`
+- **Bron:** de melding van Loïc zelf. `adf-testing` heeft dit niet nagekeken en er zijn geen waarnemingen per test
+- **Oudere verslagen hierboven** blijven staan zoals ze toen waren, ook waar "Niet getest" bij een criterium staat

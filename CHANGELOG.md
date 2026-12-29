@@ -59,7 +59,7 @@ Deze punten komen mee in versie 2.0.0.
 - De privacyverklaring is nagekeken en heeft een versiedatum.
 - Een onbekend adres toont een duidelijk scherm in je taal, met een knop naar Home.
 
-De camera en het scannen van QR-codes werken alleen in de Android-app. Nog niet alles is op een gsm getest, zie de bekende beperkingen in `README.md`.
+De camera en het scannen van QR-codes werken alleen in de Android-app. Zie ook de bekende beperkingen in `README.md`.
 
 ## 1.0.0: PWA (laatste wijziging op 9 november 2026)
 

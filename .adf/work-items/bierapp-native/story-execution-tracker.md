@@ -4,35 +4,35 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 
 | LineId | StoryId | Title | Epic | Status | Taak |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Story_001 | Ingelogd blijven na een herstart | Basis op Android | Doing | 1 |
-| 2 | Story_002 | Alles zichtbaar naast notch, statusbalk en toetsenbord | Basis op Android | Doing | 2 |
-| 3 | Story_003 | Een foto uit de galerij bij een rating, alleen zichtbaar voor je groepen | Foto en locatie | Doing | 3 |
-| 4 | Story_004 | Een foto maken met de camera bij een rating | Foto en locatie | Doing | 3 |
-| 5 | Story_005 | Je locatie bij een foto delen of verwijderen | Foto en locatie | Doing | 4 |
-| 6 | Story_006 | Een groep joinen met een QR-code | Groepen | Doing | 5 |
-| 7 | Story_007 | Een melding zonder internet, met behoud van je formulier | Betrouwbaar op café | Doing | 6a |
-| 8 | Story_008 | Je gebruikersnaam aanpassen | Account en privacy | Doing | 6b |
-| 9 | Story_009 | Je account en foto's verwijderen | Account en privacy | Doing | 6c |
-| 10 | Story_010 | De privacyverklaring lezen zonder account | Account en privacy | Doing | 6c |
-| 11 | Story_011 | Code opruimen volgens de schoolregels | Codekwaliteit | Doing | 6d |
-| 12 | Story_012 | Akkoord gaan met de privacyverklaring bij het registreren | Instellingen, taal en weergave | Doing | Deel 1 |
-| 13 | Story_013 | Een privacyverklaring die klopt met de app | Instellingen, taal en weergave | Doing | Deel 1 |
-| 14 | Story_014 | Een weergave in zwart-wit kiezen in Instellingen | Instellingen, taal en weergave | Doing | Deel 2 |
-| 15 | Story_015 | De app in het Nederlands, Frans of Engels | Instellingen, taal en weergave | Doing | Deel 3 |
-| 16 | Story_016 | Een profielfoto toevoegen, vervangen en verwijderen | Foto's van jezelf en je groep | Doing | Deel 4 |
-| 17 | Story_017 | Een banner voor je groep | Foto's van jezelf en je groep | Doing | Deel 4 |
-| 18 | Story_018 | Lang commentaar inklappen | Feedback van testers | Doing | Deel feedback 1 |
-| 19 | Story_019 | Na het opslaan naar Home | Feedback van testers | Doing | Deel feedback 1 |
-| 20 | Story_020 | Zien dat er meer toppers zijn | Feedback van testers | Doing | Deel feedback 1 |
-| 21 | Story_022 | De feed van al mijn groepen en van één groep | Feedback van testers | Doing | Deel feedback 2 |
-| 22 | Story_021 | Info over het café van de hotspot | Feedback van testers | Doing | Deel feedback 1 |
-| 23 | Story_023 | Een rating in detail | Feedback van testers | Doing | Deel feedback 2 |
-| 24 | Story_024 | Wie ratete deze topper | Feedback van testers | Doing | Deel feedback 2 |
-| 25 | Story_025 | Een rating liken | Feedback van testers | Doing | Deel feedback 3 |
-| 26 | Story_026 | Uitleg bij de eerste keer inloggen | Feedback van testers | Doing | Deel feedback 3 |
-| 27 | Story_027 | De eisen van de opdracht | Feedback van testers | Doing | Deel feedback 4 |
-| 28 | Story_028 | Een korter groepsscherm | Feedback van testers | Doing | Vraag van 29 december |
-| 29 | Story_029 | Periode op Home en kleine verbeteringen | Feedback van testers | Doing | Vraag van 29 december |
+| 1 | Story_001 | Ingelogd blijven na een herstart | Basis op Android | Done | 1 |
+| 2 | Story_002 | Alles zichtbaar naast notch, statusbalk en toetsenbord | Basis op Android | Done | 2 |
+| 3 | Story_003 | Een foto uit de galerij bij een rating, alleen zichtbaar voor je groepen | Foto en locatie | Done | 3 |
+| 4 | Story_004 | Een foto maken met de camera bij een rating | Foto en locatie | Done | 3 |
+| 5 | Story_005 | Je locatie bij een foto delen of verwijderen | Foto en locatie | Done | 4 |
+| 6 | Story_006 | Een groep joinen met een QR-code | Groepen | Done | 5 |
+| 7 | Story_007 | Een melding zonder internet, met behoud van je formulier | Betrouwbaar op café | Done | 6a |
+| 8 | Story_008 | Je gebruikersnaam aanpassen | Account en privacy | Done | 6b |
+| 9 | Story_009 | Je account en foto's verwijderen | Account en privacy | Done | 6c |
+| 10 | Story_010 | De privacyverklaring lezen zonder account | Account en privacy | Done | 6c |
+| 11 | Story_011 | Code opruimen volgens de schoolregels | Codekwaliteit | Done | 6d |
+| 12 | Story_012 | Akkoord gaan met de privacyverklaring bij het registreren | Instellingen, taal en weergave | Done | Deel 1 |
+| 13 | Story_013 | Een privacyverklaring die klopt met de app | Instellingen, taal en weergave | Done | Deel 1 |
+| 14 | Story_014 | Een weergave in zwart-wit kiezen in Instellingen | Instellingen, taal en weergave | Done | Deel 2 |
+| 15 | Story_015 | De app in het Nederlands, Frans of Engels | Instellingen, taal en weergave | Done | Deel 3 |
+| 16 | Story_016 | Een profielfoto toevoegen, vervangen en verwijderen | Foto's van jezelf en je groep | Done | Deel 4 |
+| 17 | Story_017 | Een banner voor je groep | Foto's van jezelf en je groep | Done | Deel 4 |
+| 18 | Story_018 | Lang commentaar inklappen | Feedback van testers | Done | Deel feedback 1 |
+| 19 | Story_019 | Na het opslaan naar Home | Feedback van testers | Done | Deel feedback 1 |
+| 20 | Story_020 | Zien dat er meer toppers zijn | Feedback van testers | Done | Deel feedback 1 |
+| 21 | Story_022 | De feed van al mijn groepen en van één groep | Feedback van testers | Done | Deel feedback 2 |
+| 22 | Story_021 | Info over het café van de hotspot | Feedback van testers | Done | Deel feedback 1 |
+| 23 | Story_023 | Een rating in detail | Feedback van testers | Done | Deel feedback 2 |
+| 24 | Story_024 | Wie ratete deze topper | Feedback van testers | Done | Deel feedback 2 |
+| 25 | Story_025 | Een rating liken | Feedback van testers | Done | Deel feedback 3 |
+| 26 | Story_026 | Uitleg bij de eerste keer inloggen | Feedback van testers | Done | Deel feedback 3 |
+| 27 | Story_027 | De eisen van de opdracht | Feedback van testers | Done | Deel feedback 4 |
+| 28 | Story_028 | Een korter groepsscherm | Feedback van testers | Done | Vraag van 29 december |
+| 29 | Story_029 | Periode op Home en kleine verbeteringen | Feedback van testers | Done | Vraag van 29 december |
 
 ## Opmerkingen
 
@@ -67,3 +67,4 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Story_028: gebouwd en automatisch getest op 29 december 2026, niet nagekeken door `adf-code-reviewer`. Blijft op `Doing` tot de gsm-tests 109 tot 111 gedaan zijn.
 - `008_group_banner.sql` en `009_likes.sql`: uitgevoerd in Supabase, gezien op 29 december 2026. De oudere opmerkingen hierboven die zeggen dat dit nog moet, gelden niet meer.
 - Story_029: gebouwd en automatisch getest op 29 december 2026, niet nagekeken door `adf-code-reviewer`. Blijft op `Doing` tot de gsm-tests 112 en 113 gedaan zijn.
+- **Alle stories op `Done` op 29 december 2026.** Reden: Loïc meldde die dag dat alle gsm-tests uitgevoerd en in orde zijn. De oudere opmerkingen hierboven over `Doing` en "nog te testen op toestel" gelden niet meer. Story_028 en Story_029 zijn niet nagekeken door `adf-code-reviewer`. Of `005_delete_account_lock.sql` (Story_009) in Supabase staat, is niet bevestigd.

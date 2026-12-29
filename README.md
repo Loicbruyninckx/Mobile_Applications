@@ -258,8 +258,8 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 
 **Nog niet bewezen**
 
-- **Op een gsm zijn de belangrijkste functies getest:** inloggen, een foto maken, de locatie, een QR-code scannen, van taal wisselen en een rating posten. De locatie is er volledig getest (OnePlus Nord 3 5G, Android 16). Niet elke test uit [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md) is daar uitgevoerd, bijvoorbeeld die voor TalkBack en grote letters.
-- Een account met foto's, ratings en groepen verwijderen is ook nog niet getest in de echte database.
+- Loïc testte de app zelf op een gsm en meldde alle tests uit [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md) als in orde.
+- Een account met foto's, ratings en groepen verwijderen is nog niet automatisch getest in de echte database.
 - De Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.
 
 **In de app**
@@ -291,6 +291,6 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 ## Roadmap
 
 - **Opdracht 1, de PWA (1.0.0):** live.
-- **Opdracht 2, de native app (2.0.0):** gebouwd. De webversie staat op `main`, de nieuwe Android-build volgt nog. Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) nog op `Doing`, omdat er tests op een gsm openstaan.
-- **Nog te doen:** een nieuwe Android-build maken, de overige tests op een gsm en de gebruikerstest.
+- **Opdracht 2, de native app (2.0.0):** gebouwd. De webversie staat op `main`, de nieuwe Android-build volgt nog. Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) op `Done`. Story_028 en Story_029 zijn niet nagekeken door `adf-code-reviewer`.
+- **Nog te doen:** een nieuwe Android-build maken en de gebruikerstest.
 - **Niet in deze versie:** pushmeldingen, publicatie in de stores, ratings bewaren zonder internet, e-mail of wachtwoord wijzigen, en iOS.
