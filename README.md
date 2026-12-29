@@ -291,7 +291,7 @@ De native app is gebouwd met AI-agents volgens het Augmented Delivery Framework 
 ## Roadmap
 
 - **Opdracht 1, de PWA (1.0.0):** live.
-- **Opdracht 2, de native app (2.0.0):** gebouwd. De webversie staat op `main`, de nieuwe Android-build volgt nog. Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) op `Done`. Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten open (N79 tot N86).
+- **Opdracht 2, de native app (2.0.0):** gebouwd. De webversie staat op `main`, de nieuwe Android-build volgt nog. Alle stories staan in de [tracker](.adf/work-items/bierapp-native/story-execution-tracker.md) op `Done`. Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten, waarvan 7 open (N79 tot N85).
 - **Gebruikerstest:** testers gebruikten de app op 28 december 2026, hun feedback is verwerkt (Story_018 tot Story_027), en op 29 december testten ze de aangepaste versie opnieuw.
 - **Nog te doen:** een nieuwe Android-build maken.
 - **Niet in deze versie:** pushmeldingen, publicatie in de stores, ratings bewaren zonder internet, e-mail of wachtwoord wijzigen, en iOS.

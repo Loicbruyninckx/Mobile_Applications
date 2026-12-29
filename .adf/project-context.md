@@ -183,7 +183,7 @@ Resultaten van 29 december 2026, uit `test-results.md`. Voor dit bestand zijn de
 - Een deel van de Cypress-tests gebruikt een nagebootste server (`cypress/support/fakeBackend.ts`). Een ander deel schrijft in de echte Supabase-database en ruimt daarna op.
 - Cypress vraagt een draaiende webversie op poort 8081, `.env`, `cypress.env.json` (voorbeeld: `cypress.env.example.json`) en de data uit `supabase/seed.sql`.
 - **Op een gsm:** Loïc meldde op 29 december 2026 dat alle tests uit `gsm-tests.md` in orde zijn, op een OnePlus Nord 3 5G (Android 16), twee Samsungs en een Nokia (modellen niet genoteerd). Er zijn geen waarnemingen per test.
-- Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten open (N79 tot N86).
+- Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten, waarvan 7 open (N79 tot N85).
 - Er zijn geen automatische tests op Android, geen linter en geen CI.
 
 ## Build en omgeving

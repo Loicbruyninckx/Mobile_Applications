@@ -43,7 +43,7 @@ Samengevat op 29 december 2026. De eerdere opmerkingen staan in de git-geschiede
 - **Alle stories op `Done` op 29 december 2026.** Reden: Loïc meldde die dag dat alle gsm-tests uitgevoerd en in orde zijn.
 - Story_018 tot Story_027 zijn op 29 december 2026 nagekeken en automatisch getest. N68 tot N78 zijn afgehandeld.
 - Story_028 en Story_029 zijn op 29 december 2026 automatisch getest.
-- Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten open (N79 tot N86).
+- Story_028 en Story_029 zijn achteraf nagekeken door `adf-code-reviewer` op 29 december 2026: geslaagd met opmerkingen, 8 kleine punten, waarvan 7 open (N79 tot N85).
 
 **Gebouwd**
 
