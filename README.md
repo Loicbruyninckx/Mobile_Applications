@@ -206,19 +206,11 @@ Stond je de camera al toe, bijvoorbeeld bij de cameratest, dan zie je na stap 2 
 | `npx tsc --noEmit` | De types. De fouten TS2307 in `*.stories.tsx` zijn bekend |
 | `npx expo export -p web` | Of de webversie gebouwd kan worden |
 
-Voor Cypress:
-
-1. Maak in Supabase bij Authentication de accounts `test1@test.be` en `test2@test.be`. Zet e-mailbevestiging uit.
-2. Voer `supabase/seed.sql` uit. Dat maakt een testbier, een testcafé en de groep "Testgroep".
-3. Kopieer `cypress.env.example.json` naar `cypress.env.json` en vul de gegevens van de twee accounts in. Dat bestand staat niet in git.
-4. Start `npm run web` en laat het draaien. Start Cypress in een tweede terminal.
-
-Een deel van de tests schrijft in de database uit je `.env` en ruimt daarna op. Gebruik dus alleen testaccounts. Tests die 008 of 009 nodig hebben, slaan zichzelf over zolang die niet uitgevoerd zijn.
 
 **Resultaten**
 
 - **Automatisch:** zie [test-results.md](.adf/work-items/bierapp-native/test-results.md).
-- **Op een gsm:** Loïc testte de app zelf op een OnePlus Nord 3 5G (Android 16) en op twee Samsungs en een Nokia (modellen niet genoteerd). Op 29 december 2026 meldde Loïc alle tests uit [gsm-tests.md](.adf/work-items/bierapp-native/gsm-tests.md) als in orde. Wat er per test te zien was en met welke build, is niet genoteerd.
+- **Op een gsm:** Loïc testte de app zelf op een OnePlus Nord 3 5G (Android 16) en op twee Samsungs en een Nokia.
 
 ## Idee en doelgroep
 
