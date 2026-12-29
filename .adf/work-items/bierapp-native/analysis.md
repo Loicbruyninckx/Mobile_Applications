@@ -1,7 +1,7 @@
 # Analyse: bierapp-native
 
 - **Datum:** 22 december 2026, aangevuld op 29 december 2026
-- **Status:** hoofdstuk 1 tot 8 (R1 tot R10) goedgekeurd door Loïc op 22 december 2026. Ze beschrijven de stand van die dag. Op 29 december 2026 is daarin alleen de status van OQ-01 tot OQ-03 bijgewerkt
+- **Status:** hoofdstuk 1 tot 8 (R1 tot R10) goedgekeurd door Loïc op 22 december 2026. Ze beschrijven de stand van die dag. Op 29 december 2026 is daarin alleen de status van OQ-01 tot OQ-03 en van het risico over iOS bijgewerkt
 - **Aanvulling:** hoofdstuk 9 (Story_012 tot Story_029) is geschreven op 29 december 2026, **na de bouw**, en is niet apart goedgekeurd
 - **Template:** `analysis_template_v1.0.md`. Weggelaten omdat ze hier niets toevoegen: naamgeving, business events, audit, capaciteit, observability en het volledige domeinmodel (dat staat in `.adf/project-context.md`).
 
@@ -237,7 +237,7 @@ Details die niet letterlijk in de tien requirements staan, hebben hun bron erbij
 | Foto's zijn nu te ruim leesbaar | Privacylek | BR-08 komt vóór het uploaden |
 | Account verwijderen is definitief | Verlies van echte gegevens | Alleen testen met een wegwerpaccount |
 | Geen automatische native tests | Fouten op Android vallen laat op | Handmatig testen op een toestel |
-| Het stappenplan vermeldt "Both iOS and Android" als vereiste van school | Alleen Android kan te weinig zijn | OQ-03 |
+| Het stappenplan vermeldt "Both iOS and Android" als vereiste van school | Alleen Android kan te weinig zijn. **Vervallen op 29 december 2026:** volgens Loïc is alleen Android verplicht | OQ-03 |
 
 ## 7. Beslissingen en open vragen
 
@@ -247,7 +247,7 @@ Details die niet letterlijk in de tien requirements staan, hebben hun bron erbij
 | B2 | Blijft een formulier bewaard als de app afgesloten wordt? | Beslist op 22 december 2026 | Nee, alleen zolang de app open is | Loïc |
 | OQ-01 | In welke regio staan de gegevens bij Supabase? Nodig voor R9 | Beslist op 22 december 2026 | `eu-central-1` (Frankfurt), nagekeken door Loïc. Bron: 9.5 | Loïc |
 | OQ-02 | Welk contactadres komt in de privacyverklaring? | Beslist op 22 december 2026 | Het e-mailadres van Loïc. Bron: 9.5 | Loïc |
-| OQ-03 | Aanvaardt de lector een app die alleen voor Android is? | Beslist op 22 december 2026 | Loïc besliste dat alleen Android goed is. Een antwoord van de lector staat niet in de repo. Bron: 9.5 | Loïc |
+| OQ-03 | Aanvaardt de lector een app die alleen voor Android is? | Beslist op 22 december 2026 | Alleen Android is goed. Volgens Loïc (29 december 2026) is ook alleen Android verplicht. Bron: 9.5 | Loïc |
 
 ## 8. Traceerbaarheid
 
@@ -328,7 +328,7 @@ Dit vult hoofdstuk 5 aan.
 | --- | --- | --- |
 | OQ-01 | Beslist door Loïc op 22 december 2026 | `stories.md`, Story_010 en de tabel onderaan (commit 9fb010d). De privacytekst noemt Frankfurt |
 | OQ-02 | Beslist door Loïc op 22 december 2026 | `design.md`, de regel "Beslist: OQ-02" (commit 4ac33bc). Het adres staat in `app/privacy.tsx` |
-| OQ-03 | Beslist door Loïc op 22 december 2026 | `stories.md`, de tabel onderaan (commit 9fb010d). Een antwoord van de lector is niet gevonden, dus het risico in hoofdstuk 6 blijft bestaan |
+| OQ-03 | Beslist door Loïc op 22 december 2026 | `stories.md`, de tabel onderaan (commit 9fb010d). Op 29 december 2026 meldde Loïc dat alleen Android verplicht is. Het risico in hoofdstuk 6 is dus vervallen |
 | OQ-04 | **Open**, blokkeert niet | Is `auth.audit_log_entries` gevuld in Supabase? Vraag uit Story_013. Loïc kan dit nakijken. Tot dan zegt de privacytekst "kunnen" (BR-47) |
 
-De beslissingen B3 tot B10 staan in `stories.md`. Ook open, uit de tracker: of `005_delete_account_lock.sql` (Story_009) in Supabase staat, is niet bevestigd.
+De beslissingen B3 tot B10 staan in `stories.md`. `005_delete_account_lock.sql` (Story_009) is uitgevoerd door Loïc op 29 december 2026.

@@ -30,7 +30,7 @@ Expo SDK 52, expo-router, TypeScript (strict), Zustand, Supabase, Cypress (E2E),
 - Kleuren en fonts komen alleen uit `src/theme/colors.ts`.
 - Knoppen zijn minstens 48 hoog.
 - Alles wat klikbaar is, heeft een `accessibilityLabel` en `accessibilityRole`.
-- Alle teksten in de app zijn in het Nederlands.
+- Alle teksten in de app zijn er in het Nederlands, Frans en Engels, via `src/i18n` (Story_015).
 
 ## Werkafspraken
 

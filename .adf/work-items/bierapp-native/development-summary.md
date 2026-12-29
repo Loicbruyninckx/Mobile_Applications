@@ -548,7 +548,7 @@ Op de gsm ook:
 
 - **Datum:** 23 december 2026
 - **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn. De Cypress-tests met de echte Supabase slaagden die dag ook
-- **Database:** `supabase/migrations/004_delete_account.sql`, uitgevoerd door Loïc. Of `005_delete_account_lock.sql` uitgevoerd is, is **niet bevestigd** (review N26, zie onderaan)
+- **Database:** `supabase/migrations/004_delete_account.sql`, uitgevoerd door Loïc. `005_delete_account_lock.sql` is uitgevoerd door Loïc op 29 december 2026 (review N26, zie onderaan)
 - **Pakketten:** geen nieuwe
 
 ### Wat is er gewijzigd
@@ -680,7 +680,7 @@ Gezocht naar `any`, `null`, `never`, `as` en `console`, zonder `import ... as` e
 
 - **Datum:** 23 december 2026
 - **Status:** gebouwd. Loïc meldde op 29 december 2026 dat alle gsm-tests in orde zijn
-- **Database:** `supabase/migrations/005_delete_account_lock.sql`, uitvoering **niet bevestigd**. De app werkt ook zonder, maar dan blijft N26 bestaan
+- **Database:** `supabase/migrations/005_delete_account_lock.sql`, uitgevoerd door Loïc op 29 december 2026. De app werkt ook zonder, maar dan blijft N26 bestaan
 - **Pakketten:** geen nieuwe
 
 ### Wat is er gewijzigd
@@ -711,7 +711,7 @@ Gezocht naar `any`, `null`, `never`, `as` en `console`, zonder `import ... as` e
 
 ### Zelf testen
 
-1. Voer `005_delete_account_lock.sql` uit in Supabase.
+1. Voer `005_delete_account_lock.sql` uit in Supabase. Gedaan door Loïc op 29 december 2026.
 2. Voeg een bier toe met een komma in de naam en post. Zoek het daarna opnieuw: het staat in de lijst.
 3. Vul een nieuw café in, tik niet op "Gebruik dit café" en post. Er komt een melding en er is niets gepost.
 4. Voer test 55 uit `test-results.md` uit (VERWIJDER kiezen uit de suggesties). Bevestig niet met een echt account.

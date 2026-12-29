@@ -1345,7 +1345,7 @@ V2 tot V6 komen uit het lezen van de code en zijn niet nagespeeld.
 
 ### Risico
 
-**Alleen Android:** Loïc besliste dat op 22 december 2026 (OQ-03). In de repo staat geen antwoord van de lector. Vraagt de opdracht ook iOS, dan is eis 1 niet volledig.
+**Alleen Android:** Loïc besliste dat op 22 december 2026 (OQ-03). In de repo staat geen antwoord van de lector. Vraagt de opdracht ook iOS, dan is eis 1 niet volledig. **Later op 29 december 2026** meldde Loïc dat alleen Android verplicht is, dus dit punt is vervallen.
 
 ### Nog te doen door Loïc
 

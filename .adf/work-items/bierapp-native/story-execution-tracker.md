@@ -65,7 +65,7 @@ Samengevat op 29 december 2026. De eerdere opmerkingen staan in de git-geschiede
 | `002_photo_privacy.sql` | Story_003 | Uitgevoerd |
 | `003_rating_location.sql` | Story_005 | Uitgevoerd |
 | `004_delete_account.sql` | Story_009 | Uitgevoerd |
-| `005_delete_account_lock.sql` (review N26) | Story_009 | **Niet bevestigd** |
+| `005_delete_account_lock.sql` (review N26) | Story_009 | Uitgevoerd door Loïc op 29 december 2026 |
 | `006_username_taken.sql` | Story_008 | Uitgevoerd |
 | `007_fix_cafe_cities.sql` | Geen story, herstelt de stad van 18 cafés | Uitgevoerd |
 | `008_group_banner.sql` | Story_017 | Uitgevoerd, gezien op 29 december 2026 |
@@ -81,6 +81,5 @@ Samengevat op 29 december 2026. De eerdere opmerkingen staan in de git-geschiede
 
 **Nog open, blokkeert niet**
 
-- `005_delete_account_lock.sql`: Loïc kijkt na of het script uitgevoerd is. Opnieuw uitvoeren mag.
 - OQ-04 (Story_013): is `auth.audit_log_entries` gevuld in Supabase?
 - Story_015: de Franse en Engelse teksten zijn nog niet nagelezen door iemand die de taal goed kent.

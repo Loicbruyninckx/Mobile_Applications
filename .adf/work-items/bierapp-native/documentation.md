@@ -26,7 +26,7 @@
 
 ## Aandachtspunten bij het uitbrengen
 
-- **Migraties:** voer op een nieuwe database 001 tot 009 in volgorde uit. 001 mag maar één keer, de andere zijn herhaalbaar. 005 vervangt de functie uit 004. Wie 004 opnieuw uitvoert, voert daarna ook 005 opnieuw uit. **Of 005 al in de database staat, is niet bekend.** Opnieuw uitvoeren kan geen kwaad. 006 en 007 zijn uitgevoerd. 007 herstelt oude cafés en doet niets op een nieuwe database.
+- **Migraties:** voer op een nieuwe database 001 tot 009 in volgorde uit. 001 mag maar één keer, de andere zijn herhaalbaar. 005 vervangt de functie uit 004. Wie 004 opnieuw uitvoert, voert daarna ook 005 opnieuw uit. 005 is uitgevoerd door Loïc op 29 december 2026. 006 en 007 zijn uitgevoerd. 007 herstelt oude cafés en doet niets op een nieuwe database.
 - **Migratie 008:** uitgevoerd in Supabase, gezien op 29 december 2026. Voor een andere database: voer `008_group_banner.sql` uit vóór je deze code start of publiceert. Zonder 008 ziet alleen de maker zijn banner en kloppen de zinnen over de banner in de privacyverklaring niet.
 - **Migratie 009:** uitgevoerd in Supabase, gezien op 29 december 2026. Voor een andere database: voer `009_likes.sql` uit vóór testers deze versie krijgen. Zonder 009 zijn er geen hartjes en werkt de rest, maar de uitleg noemt het hartje dan toch (N77). Het script is herhaalbaar.
 - **Nieuwe build:** zonder een nieuwe Android-build zie je de feedback van testers niet op een gsm.
@@ -50,7 +50,6 @@ Voor gebruikers en lezers staan ze uitgelegd in de README, bij "Bekende beperkin
 
 | Punt | Wat | Voor |
 | --- | --- | --- |
-| E2 | Migratie 005 uitvoeren of nakijken | Loïc |
 | E6 | Een limiet op grootte en type voor de bucket `photos` | Loïc |
 | E4, E5, E7, E11 | `npm audit`, eigen profielrij verwijderen, groepscodes raden, scriptnaam `storybook` | Loïc beslist, allemaal klein |
 | OQ-04 | Is `auth.audit_log_entries` gevuld in Supabase? | Loïc |

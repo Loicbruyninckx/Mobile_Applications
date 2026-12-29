@@ -132,7 +132,7 @@ Vaste patronen:
 | `002_photo_privacy.sql` | Foto alleen zichtbaar voor wie de rating of het profiel mag zien | Uitgevoerd |
 | `003_rating_location.sql` | Locatie bij een rating | Uitgevoerd |
 | `004_delete_account.sql` | Functie `delete_own_account` | Uitgevoerd |
-| `005_delete_account_lock.sql` | Verwijderingen van accounts wachten op elkaar | **Niet bevestigd** |
+| `005_delete_account_lock.sql` | Verwijderingen van accounts wachten op elkaar | Uitgevoerd door Loïc op 29 december 2026 |
 | `006_username_taken.sql` | Functie `is_username_taken`, ook zonder login | Uitgevoerd |
 | `007_fix_cafe_cities.sql` | Herstelt de stad van 18 cafés | Uitgevoerd |
 | `008_group_banner.sql` | Rechten op de banner van een groep | Uitgevoerd, gezien op 29 december 2026 |
@@ -234,6 +234,5 @@ De volledige regels staan in `CLAUDE.md`. Voor elke wijziging geldt vooral:
 
 - **Tijd:** nog twee dagen tot de deadline op het moment van bijwerken.
 - **Gedeelde database:** een foute migratie breekt ook de live PWA. Nieuwe kolommen horen optioneel te zijn.
-- **Migratie 005:** zolang die niet bevestigd is, kan een groep verdwijnen als de maker en zijn opvolger tegelijk hun account verwijderen. Opnieuw uitvoeren mag.
 - **Privacy:** een signed URL blijft tot 1 uur werken, ook voor wie intussen geen toegang meer heeft. Foto's en locatie zijn gevoelig.
 - **Geen automatische native tests:** gedrag op Android wordt met de hand getest.

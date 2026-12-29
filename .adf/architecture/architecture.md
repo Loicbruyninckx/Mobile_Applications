@@ -122,7 +122,7 @@ Geschreven op 29 december 2026, na de bouw. Alleen Story_016, Story_017 en Story
 - Volgorde: 001 tot 009. Vanaf 002 is elk script herhaalbaar. 005 vervangt de functie uit 004, zodat verwijderingen van accounts op elkaar wachten (ADR005). Voer je 004 later opnieuw uit, voer dan ook 005 opnieuw uit, anders is die vergrendeling weg.
 - Loïc voert een migratie uit **vóór** de code die ze nodig heeft, gestart of gepubliceerd wordt. De live PWA blijft intussen werken met de oude code.
 - 002 moet actief zijn vóór iemand een foto kan uploaden.
-- Stand op 29 december 2026: alles is uitgevoerd in Supabase, behalve dat 005 **niet bevestigd** is.
+- Stand op 29 december 2026: alles is uitgevoerd in Supabase. 005 is uitgevoerd door Loïc op 29 december 2026.
 
 **Beveiliging, niet onderhandelbaar**
 
@@ -183,7 +183,6 @@ Geschreven op 29 december 2026, na de bouw, op basis van de code.
 | Opruimen van een foto mislukt, bijvoorbeeld zonder internet (AF-05) | Aanvaard: alleen de eigenaar kan ze lezen, en ze verdwijnt bij het verwijderen van zijn account |
 | Een fout in een migratie raakt de live PWA | Alleen aanvullen, daarna ook de PWA nakijken |
 | Geen automatische native tests | Handmatig testen op Android, met `gsm-tests.md`. Losse logica staat in aparte functies en heeft unit tests: `tests/unit/` (Vitest, 25 bestanden) en `tests/*.test.mjs` (`node --test`, 10 bestanden). Die testen geen echt toestel |
-| Migratie 005 is niet bevestigd. Zonder 005 kan een groep verdwijnen als de maker en zijn opvolger tegelijk hun account verwijderen | Loïc kijkt dit na in Supabase. Opnieuw uitvoeren mag |
 | Twee Expo-pakketten kunnen botsen in de webbundel (T4) | `expo-image-manipulator` alleen in `photoJpeg.ts`, dat niet in de webbundel zit. `tests/web-bundle.test.mjs` bewaakt dit |
 | Meer dan 1000 gedeelde ratings in 7 dagen: `readRatingsSince` leest geen tweede bladzijde. Toppers en hotspot tellen dan niet alles | Gezien op 29 december 2026, nog niet beslist. Kleine kans bij vriendengroepen |
 
@@ -197,5 +196,5 @@ Stand op 29 december 2026, overgenomen uit hoofdstuk 7 en 9.5 van `analysis.md`:
 | --- | --- | --- | --- |
 | OQ-01 Regio | Beslist door Loïc op 22 december 2026 | `eu-central-1` (Frankfurt) | `stories.md`, Story_010 en de tabel onderaan (commit 9fb010d) |
 | OQ-02 Contactadres | Beslist door Loïc op 22 december 2026 | Het e-mailadres van Loïc, in `app/privacy.tsx` | `design.md`, "Beslist: OQ-02" (commit 4ac33bc) |
-| OQ-03 Alleen Android | Beslist door Loïc op 22 december 2026 | Alleen Android is goed. Een antwoord van de lector staat niet in de repo | `stories.md`, de tabel onderaan (commit 9fb010d) |
+| OQ-03 Alleen Android | Beslist door Loïc op 22 december 2026 | Alleen Android is goed. Volgens Loïc (29 december 2026) is ook alleen Android verplicht | `stories.md`, de tabel onderaan (commit 9fb010d) |
 | OQ-04 Logboek | **Open**, blokkeert niet | Is `auth.audit_log_entries` gevuld in Supabase? Tot dan zegt de privacytekst "kunnen" | `stories.md`, Story_013 |

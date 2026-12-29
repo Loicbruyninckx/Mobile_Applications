@@ -59,7 +59,7 @@ Voer de bestanden uit `supabase/migrations/` uit in de SQL Editor van Supabase, 
 | `002_photo_privacy.sql` | Een foto is alleen zichtbaar voor wie de rating of het profiel mag zien | Uitgevoerd |
 | `003_rating_location.sql` | De locatie bij een rating | Uitgevoerd |
 | `004_delete_account.sql` | Je account verwijderen | Uitgevoerd |
-| `005_delete_account_lock.sql` | Een groep verdwijnt niet als twee leden tegelijk hun account verwijderen | Niet zeker, opnieuw uitvoeren mag |
+| `005_delete_account_lock.sql` | Een groep verdwijnt niet als twee leden tegelijk hun account verwijderen | Uitgevoerd |
 | `006_username_taken.sql` | De juiste melding als een gebruikersnaam bezet is | Uitgevoerd |
 | `007_fix_cafe_cities.sql` | Herstelt de stad van 18 cafés uit een eerdere versie van de cafélijst. Op een nieuwe database doet het niets | Uitgevoerd |
 | `008_group_banner.sql` | Alleen leden zien de banner van een groep, alleen de maker beheert hem | Uitgevoerd |

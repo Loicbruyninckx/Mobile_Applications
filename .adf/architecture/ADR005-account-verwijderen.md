@@ -61,4 +61,4 @@ Mislukt een stap, dan stopt de app en toont ze een fout. Opnieuw proberen is alt
 - Stap 1 verwijdert ook de profielfoto en de banners, want die staan in dezelfde map (ADR006). De app wacht eerst op een fotowijziging die nog bezig is, en elke aanvraag heeft een tijdslimiet. N27 geldt dus nog voor een foto bij een rating.
 - Krijgt een groep een nieuwe maker, dan maakt een trigger uit 008 de banner leeg.
 - Likes verdwijnen mee via cascade (`009_likes.sql`). De functie uit 005 is daarvoor niet gewijzigd.
-- Of 005 uitgevoerd is in Supabase, is niet bevestigd.
+- 005 is in Supabase uitgevoerd door Loïc op 29 december 2026.
