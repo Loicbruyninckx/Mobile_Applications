@@ -16,7 +16,7 @@ interface HotspotCardProps {
   testID?: string;
 }
 
-/** Het populairste café van de week. Een tik opent de groep (Story_011, AC3). */
+/** Het populairste café van de week. Een tik opent info over het café (Story_021, AC1). */
 export function HotspotCard({ hotspot, onPress, testID }: HotspotCardProps) {
   const { t } = useLanguage();
   const colors = useColors();

@@ -10,6 +10,7 @@ import { Screen } from '../../src/components/primitives/Screen';
 import { Spinner } from '../../src/components/primitives/Spinner';
 import type { IconName } from '../../src/components/primitives/Icon';
 import { useColors } from '../../src/hooks/useTheme';
+import { TAB_BACK_BEHAVIOR } from '../../src/utils/backNavigation';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -30,12 +31,21 @@ const TABS: TabConfig[] = [
 ];
 
 /** Schermen die geen tab zijn, met de tab die dan actief blijft (Story_014, AC1). */
-const PARENT_TABS: Partial<Record<string, string>> = { instellingen: 'profiel' };
+const PARENT_TABS: Partial<Record<string, string>> = {
+  instellingen: 'profiel',
+  'cafe/[id]': 'index',
+  'details/[id]': 'index',
+  'topbier/[id]': 'index',
+};
+
+/** Schermen zonder tabbalk: de uitleg heeft haar eigen knoppen (Story_026). */
+const WITHOUT_TAB_BAR = ['uitleg'];
 
 function TabBar({ state, navigation }: TabBarProps) {
   const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const routeName = state.routes[state.index]?.name ?? '';
+  if (WITHOUT_TAB_BAR.includes(routeName)) return undefined;
   const activeName = PARENT_TABS[routeName] ?? routeName;
 
   return (
@@ -77,6 +87,7 @@ export default function AppLayout() {
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
+      backBehavior={TAB_BACK_BEHAVIOR}
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.background } }}
     >
       {TABS.map((tab) => (

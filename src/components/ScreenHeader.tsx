@@ -29,7 +29,7 @@ export function ScreenHeader({
     <View style={styles.base}>
       <BackButton onPress={onButtonPress} label={buttonLabel} icon={buttonIcon} disabled={buttonDisabled} testID={testID} />
       <View style={styles.title}>
-        <Text color={colors.textSecondary} weight="medium" align="center">{title}</Text>
+        <Text color={colors.textSecondary} weight="medium" align="center" accessibilityRole="header">{title}</Text>
       </View>
       <View style={styles.spacer} />
     </View>

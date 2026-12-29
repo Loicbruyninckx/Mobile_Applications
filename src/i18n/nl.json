@@ -15,6 +15,10 @@
     "somethingWrong": "Er ging iets mis",
     "unknown": "Onbekend",
     "you": "Jij",
+    "showMore": "Meer tonen",
+    "showLess": "Minder tonen",
+    "loadMore": "Meer laden",
+    "toHome": "Naar Home",
     "required": "{{label}} (verplicht)",
     "removeItem": "{{label}} verwijderen",
     "closeMenu": "Menu sluiten",
@@ -32,6 +36,8 @@
   "count": {
     "members": { "one": "{{number}} lid", "many": "{{number}} leden" },
     "beers": { "one": "{{number}} bier", "many": "{{number}} bieren" },
+    "ratings": { "one": "{{number}} rating", "many": "{{number}} ratings" },
+    "likesShow": { "one": "{{number}} like. Toon wie", "many": "{{number}} likes. Toon wie" },
     "stars": { "one": "{{number}} ster", "many": "{{number}} sterren" },
     "weekBeers": { "one": "bier", "many": "bieren" },
     "weekStyles": { "one": "nieuwe stijl", "many": "nieuwe stijlen" },
@@ -110,6 +116,8 @@
     "toGroups": "Naar groepen",
     "topTitle": "Toppers deze week",
     "topAside": "in je groepen",
+    "topNext": "Meer toppers tonen",
+    "topOpen": "{{beer}}, gemiddeld {{score}} van 5 sterren. Toon wie dit bier ratete",
     "noTopTitle": "Nog geen toppers deze week",
     "noTopText": "Een bier komt hier zodra het minstens 2 keer geraten is. Tijd voor een pint?",
     "timesRated": "{{number}}× geraten",
@@ -130,7 +138,8 @@
     "rateFirst": "Rate je eerste bier",
     "noResultTitle": "Geen resultaten",
     "noResultText": "Niets gevonden voor “{{query}}”.",
-    "photoOf": "Foto van {{beer}}"
+    "photoOf": "Foto van {{beer}}",
+    "rank": "plaats {{rank}} in je top"
   },
   "add": {
     "header": "Nieuwe rating",
@@ -183,7 +192,10 @@
     "openSettings": "Open instellingen",
     "added": "Foto toegevoegd",
     "removed": "Foto verwijderd",
-    "cameraDenied": "Geen toegang tot je camera. Kies een foto uit je galerij of post zonder foto."
+    "cameraDenied": "Geen toegang tot je camera. Kies een foto uit je galerij of post zonder foto.",
+    "saving": "Bezig met bewaren…",
+    "removing": "Bezig met verwijderen…",
+    "cameraDeniedShort": "Geen toegang tot je camera. Kies een foto uit je galerij."
   },
   "location": {
     "askTitle": "Je groep ziet waar je bent.",
@@ -220,6 +232,7 @@
   },
   "group": {
     "notFound": "Groep niet gevonden",
+    "header": "Groep",
     "inviteWith": "Nodig vrienden uit met",
     "copy": "Kopieer",
     "copied": "Code gekopieerd! Stuur hem naar je vrienden.",
@@ -227,9 +240,63 @@
     "qrInfo": "Laat vrienden deze QR-code scannen bij Groepen in de Android-app, of laat ze de code intypen.",
     "qrLabel": "QR-code om lid te worden van {{group}}",
     "members": "Leden",
+    "feed": "Ratings in deze groep",
+    "noFeedText": "Zodra iemand een bier deelt met deze groep, verschijnt het hier.",
     "memberMe": "{{name}} (jij)",
     "memberSince": "Lid sinds {{date}}",
-    "creator": "Maker"
+    "creator": "Maker",
+    "bannerLabel": "Banner van {{group}}",
+    "bannerAdd": "Banner toevoegen",
+    "bannerChange": "Banner wijzigen",
+    "bannerTitle": "Banner van je groep",
+    "bannerHint": "Je banner wordt meteen bewaard. Alleen de leden van deze groep zien hem.",
+    "bannerRemove": "Verwijder banner",
+    "bannerSaved": "De banner is bewaard.",
+    "bannerRemoved": "De banner is verwijderd."
+  },
+  "cafe": {
+    "header": "Café",
+    "ratings": "Ratings in je groepen",
+    "noneText": "Niemand in je groepen ratete hier al een bier.",
+    "notFound": "Café niet gevonden",
+    "notFoundText": "Dit café bestaat niet of is verwijderd."
+  },
+  "detail": {
+    "header": "Rating",
+    "open": "Open de rating van {{name}} voor {{beer}}, {{score}} van 5 sterren",
+    "notFound": "Rating niet gevonden",
+    "notFoundText": "Deze rating is verwijderd of je hebt er geen toegang toe."
+  },
+  "topBeer": {
+    "header": "Topper van de week",
+    "who": "Wie ratete dit bier?",
+    "period": "De laatste 7 dagen, in je groepen",
+    "noneText": "Er zijn geen ratings meer van de laatste 7 dagen.",
+    "notFound": "Bier niet gevonden",
+    "notFoundText": "Dit bier bestaat niet of is verwijderd."
+  },
+  "likes": {
+    "add": "Like de rating van {{name}} voor {{beer}}",
+    "remove": "Haal je like weg bij de rating van {{name}} voor {{beer}}",
+    "title": "Leuk gevonden door"
+  },
+  "intro": {
+    "skip": "Overslaan",
+    "title": "Welkom bij Bierapp",
+    "text": "Onthoud welke bieren je lekker vond en zie wat je vrienden drinken.",
+    "doTitle": "Wat kan je doen?",
+    "do1": "Rate een bier, met een foto, een café en je commentaar als je wil.",
+    "do2": "Maak een groep of word lid met een code van een vriend.",
+    "do3": "Zie op Home wat je groepen dronken. Tik op een rating voor meer.",
+    "do4": "Vind al je eigen bieren terug bij je ratings.",
+    "symbolsTitle": "Wat betekenen de symbolen?",
+    "star": "Een score van 1 tot 5 sterren",
+    "heart": "Een like. Tik op het aantal om te zien wie.",
+    "add": "Een nieuwe rating toevoegen",
+    "location": "Een café of een gedeelde locatie",
+    "groups": "Je groepen",
+    "settings": "Instellingen, via Profiel: weergave, taal en deze uitleg",
+    "done": "Aan de slag"
   },
   "scan": {
     "title": "QR-code scannen",
@@ -257,6 +324,14 @@
     "usernameHint": "3 tot 30 tekens. Je vrienden zien deze naam.",
     "save": "Opslaan",
     "usernameSaved": "Je gebruikersnaam is aangepast.",
+    "photoLabel": "Je profielfoto",
+    "photoNone": "Je hebt nog geen profielfoto",
+    "photoAdd": "Foto toevoegen",
+    "photoChange": "Foto wijzigen",
+    "photoTitle": "Profielfoto",
+    "photoHint": "Je foto wordt meteen bewaard. Je groepsgenoten zien ze.",
+    "photoSaved": "Je profielfoto is bewaard.",
+    "photoRemoved": "Je profielfoto is verwijderd.",
     "privacy": "Privacyverklaring",
     "logout": "Uitloggen",
     "deleteAccount": "Account verwijderen"
@@ -266,12 +341,13 @@
     "title": "Account verwijderen?",
     "warning": "Dit is definitief. Je kan je account niet herstellen.",
     "goesTitle": "Dit verdwijnt",
-    "goesAccount": "Je account, e-mailadres en gebruikersnaam",
+    "goesAccount": "Je account, e-mailadres, gebruikersnaam en profielfoto",
     "goesRatings": "Al je ratings, met reviews, foto's en locaties",
+    "goesLikes": "Je likes, en de likes bij je ratings",
     "goesPlace": "Je plaats in je groepen",
     "goesGroups": "Groepen waar je alleen in zit",
     "staysTitle": "Dit blijft",
-    "staysGroups": "Groepen met andere leden. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker.",
+    "staysGroups": "Groepen met andere leden. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker en verdwijnt de banner.",
     "staysBeers": "Bieren en cafés die je toevoegde, zonder je naam",
     "typeWord": "Typ $t(delete.word) om te bevestigen",
     "busy": "Je account wordt verwijderd. Sluit de app niet.",
@@ -286,7 +362,8 @@
     "displayInfo": "De zwart-witte weergaven zijn er voor wie slecht ziet. Foto's blijven in kleur.",
     "language": "Taal",
     "chooseLanguage": "Taal kiezen, nu {{language}}",
-    "saved": "Je keuzes blijven bewaard op dit toestel, ook als je uitlogt."
+    "saved": "Je keuzes blijven bewaard op dit toestel, ook als je uitlogt.",
+    "intro": "Uitleg over de app"
   },
   "offline": {
     "banner": "Geen internet. Je ziet misschien oude gegevens."
@@ -321,6 +398,11 @@
     "photosDelete": "Niet al je foto's konden verwijderd worden. Controleer je internet en probeer opnieuw.",
     "photoOpen": "Deze foto kon niet geopend worden. Kies een andere foto.",
     "photoUpload": "Je foto kon niet geüpload worden. Je rating is nog niet gepost. Controleer je internet en probeer opnieuw.",
+    "profilePhotoSave": "Je profielfoto kon niet bewaard worden. Controleer je internet en probeer opnieuw.",
+    "profilePhotoRemove": "Je profielfoto kon niet verwijderd worden. Controleer je internet en probeer opnieuw.",
+    "bannerSave": "De banner kon niet bewaard worden. Controleer je internet en probeer opnieuw.",
+    "bannerRemove": "De banner kon niet verwijderd worden. Controleer je internet en probeer opnieuw.",
+    "bannerDenied": "De banner is niet gewijzigd. Alleen de maker van de groep kan dat.",
     "settingsOpen": "De instellingen konden niet geopend worden. Open ze zelf op je toestel.",
     "mapOpen": "De kaart kon niet geopend worden.",
     "groupsLoad": "Je groepen konden niet geladen worden.",
@@ -335,6 +417,11 @@
     "myWeekLoad": "Je weekoverzicht kon niet geladen worden. Controleer je internetverbinding.",
     "ratingsLoad": "Je ratings konden niet geladen worden. Controleer je internetverbinding.",
     "feedLoad": "De feed kon niet geladen worden. Controleer je internetverbinding.",
+    "cafeLoad": "Het café kon niet geladen worden. Controleer je internetverbinding.",
+    "ratingLoad": "De rating kon niet geladen worden. Controleer je internetverbinding.",
+    "topBeerLoad": "Het bier kon niet geladen worden. Controleer je internetverbinding.",
+    "likeSave": "Je like is niet aangepast. Controleer je internet en probeer opnieuw.",
+    "likersLoad": "We konden niet laden wie dit leuk vindt. Controleer je internetverbinding.",
     "offlinePost": "Geen internet. Je rating is niet gepost, maar alles staat er nog. Probeer opnieuw als je weer verbinding hebt.",
     "shareFailed": "Je rating is opgeslagen, maar delen met je groepen is mislukt.",
     "beerInvalid": "Bier toevoegen: een van de velden is ongeldig.",
@@ -363,18 +450,25 @@
       "login": "Je e-mailadres en wachtwoord, om in te loggen. Van je wachtwoord bewaart Supabase alleen een onleesbare code.",
       "username": "Je gebruikersnaam en de aanmaakdatum van je account.",
       "ratings": "Je ratings: bier, score, review, café, datum en de groepen waarmee je ze deelt.",
-      "photos": "Je foto's, als je die toevoegt. Verborgen locatiegegevens in het fotobestand bewaren we niet.",
-      "location": "Je locatie, als je die bij een foto deelt: de coördinaten en soms een plaatsnaam. Met je toestemming halen we ze per foto één keer op, nooit op de achtergrond.",
+      "likes": "Je likes: welke rating je leuk vindt en wanneer je dat aangaf. Je kan een like weer weghalen zolang je de rating kan zien.",
+      "photos": "De foto's bij je ratings, als je die toevoegt. Verborgen locatiegegevens in een fotobestand bewaren we niet. Dat geldt ook voor je profielfoto en een banner.",
+      "profilePhoto": "Je profielfoto, als je die toevoegt.",
+      "banner": "De banner van een groep die je maakte, als je die toevoegt.",
+      "location": "Je locatie, als je die bij de foto van een rating deelt: de coördinaten en soms een plaatsnaam. Met je toestemming halen we ze per foto één keer op, nooit op de achtergrond.",
       "groups": "Je groepen, wanneer je lid werd en welke groepen je maakte.",
-      "beers": "Bieren en cafés die je toevoegt, en welk account ze toevoegde."
+      "beers": "Bieren en cafés die je toevoegt, en welk account ze toevoegde.",
+      "intro": "Dat je de uitleg van de app gezien hebt."
     },
     "who": {
       "title": "Wie ziet wat",
       "email": "Je e-mailadres zien andere gebruikers niet.",
       "username": "Je gebruikersnaam zien de leden van je groepen. Ze zien ook wanneer je lid werd en of je de groep maakte.",
+      "profilePhoto": "Je profielfoto zien de leden van je groepen, ook wie later lid wordt. Andere gebruikers zien ze niet.",
+      "banner": "De banner van een groep zien alleen de leden van die groep, ook wie later lid wordt. Alleen de maker kan hem toevoegen, vervangen of verwijderen.",
       "taken": "Iedereen kan nagaan of een gebruikersnaam of e-mailadres al gebruikt wordt. Je andere gegevens komen daar niet bij.",
       "ratings": "Een rating, met foto en locatie, zie jij en zien de groepen waarmee je ze deelt. Bij het posten staan al je groepen standaard aan. Zet je ze allemaal uit, dan ziet geen andere gebruiker ze.",
       "newMembers": "Wie later lid wordt van een groep, ziet ook oudere ratings van die groep.",
+      "likes": "Wie een rating mag zien, ziet ook hoeveel likes ze heeft en wie ze gaf. Zit die persoon niet in een van je groepen, dan zie je geen naam.",
       "beers": "Bieren en cafés die je toevoegt, kan elke gebruiker vinden. De app toont niet wie ze toevoegde.",
       "photoLink": "Een link naar een foto werkt hoogstens 1 uur."
     },
@@ -384,7 +478,7 @@
     },
     "location": {
       "title": "Locatie bij een foto",
-      "text": "Gaf je de app al toegang tot je locatie, dan haalt ze die vanzelf op als je een foto kiest. Je ziet dat onder de foto en kan de locatie weghalen vóór je post."
+      "text": "Gaf je de app al toegang tot je locatie, dan haalt ze die vanzelf op als je een foto bij een rating kiest. Je ziet dat onder de foto en kan de locatie weghalen vóór je post. Bij een profielfoto of banner halen we geen locatie op."
     },
     "camera": {
       "title": "Camera en QR-code",
@@ -408,13 +502,13 @@
     },
     "howLong": {
       "title": "Hoe lang we ze bewaren",
-      "text": "Tot je je account verwijdert. Wat dan blijft bestaan, lees je onder \"$t(privacy.deleteAll.title)\". Een locatie kan je weghalen vóór je de rating post. Daarna verdwijnt ze alleen als je je account verwijdert. Dat geldt ook voor je ratings en foto's.",
+      "text": "Tot je je account verwijdert. Wat dan blijft bestaan, lees je onder \"$t(privacy.deleteAll.title)\". Een locatie kan je weghalen vóór je de rating post. Daarna verdwijnt ze alleen als je je account verwijdert. Dat geldt ook voor je ratings en de foto's erbij. Je profielfoto en de banner van een groep die je maakte, kan je altijd vervangen of verwijderen. De app verwijdert dan het oude bestand. Mislukt dat, of mislukt het bewaren van een nieuwe foto, dan kan er een los bestand achterblijven. Dat blijft bewaard tot je je account verwijdert, en alleen jij kan het openen.",
       "technical": "Voor technische gegevens bij Supabase en Vercel kunnen andere termijnen gelden."
     },
     "deleteAll": {
       "title": "Alles verwijderen",
-      "how": "Ga naar Profiel, tik op \"$t(profile.deleteAccount)\" en typ $t(delete.word). Je account, ratings, foto's en locaties verdwijnen dan. Groepen waar je alleen in zit, verdwijnen ook.",
-      "stays": "Groepen met andere leden blijven bestaan. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker. Bieren en cafés die je toevoegde, blijven ook bestaan, zonder je naam."
+      "how": "Ga naar Profiel, tik op \"$t(profile.deleteAccount)\" en typ $t(delete.word). Je account, profielfoto, ratings, likes, foto's, banners en locaties verdwijnen dan. Groepen waar je alleen in zit, verdwijnen ook.",
+      "stays": "Groepen met andere leden blijven bestaan. Was jij de maker, dan wordt het lid dat er het langst in zit de nieuwe maker en heeft de groep geen banner meer. Bieren en cafés die je toevoegde, blijven ook bestaan, zonder je naam."
     },
     "questions": {
       "title": "Vragen?",

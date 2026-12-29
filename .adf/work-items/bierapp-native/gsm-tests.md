@@ -1,4 +1,4 @@
-# Zelf testen op je gsm: taak 1 en 2, en deel 1 tot 3
+# Zelf testen op je gsm: taak 1 en 2, deel 1 tot 4 en de feedback van testers
 
 Vul bij elke test **ok** of **fout** in, met kort wat je zag. Geef je antwoorden daarna aan de rol `adf-testing`, die verwerkt ze in `test-results.md`.
 
@@ -32,7 +32,7 @@ Toestel en Android-versie: ....................
 | 5 | Typ een review op Toevoegen, en daarna een nieuw café | Het veld blijft zichtbaar en "Post rating" is bereikbaar | |
 | 6 | Log in en registreer met het toetsenbord open | Elk veld en de knop zijn bereikbaar | |
 | 7a | Open een groep vanaf Groepen en gebruik de Android-terugknop | Je komt op Groepen | |
-| 7b | Open een groep via de hotspot op Home en gebruik de Android-terugknop | Je komt op Groepen, niet op Home | |
+| 7b | Vervallen: de hotspot opent nu een café. Zie test 97 | | |
 | 11 | Scroll op Home en Mijn ratings helemaal naar onder | Niets schuift onder de statusbalk en de laatste kaart is volledig zichtbaar | |
 | 12 | Zet Android op navigatie met gebaren en daarna op drie knoppen. Bekijk telkens Home en login | De tabbalk en de onderste knoppen op login blijven vrij | |
 
@@ -73,6 +73,98 @@ Een keuze in de app gaat altijd voor op de taal van je gsm. Wis voor test 69 dus
 | 76 | Zet TalkBack aan en ga in het Frans en in het Engels door login, de tabbalk, een rating met sterren en Instellingen | Elke knop heeft een naam in de gekozen taal, zonder Nederlands. Na een keuze op login blijf je bij de taalknop. Noteer of de stem de tekst verstaanbaar uitspreekt: TalkBack kan de stem van je gsm-taal gebruiken | |
 | 77 | Zet de letters van je gsm op de grootste stand en de app in het Frans. Bekijk login en registreren (het vakje "J'accepte la déclaration de confidentialité"), de tabbalk ("Noter une bière"), Groupes, Paramètres, de fout over de locatie, "Supprimer le compte" en de privacyverklaring | Geen afgekapte of overlappende tekst, en elke knop is bereikbaar | |
 | 78 | Bekijk in het Frans en Engels de datums bij je groep, de tijd in de feed en een score met een komma | Frans: "23 déc. 2026" en 4,5. Engels: "23 Dec 2026" en 4.5. Geen Nederlandse maanden | |
+
+## Deel 4: profielfoto en groepsbanner
+
+Vooraf:
+
+- [ ] Voer eerst `supabase/migrations/008_group_banner.sql` uit in de SQL Editor van Supabase. Zonder 008 mislukken test 86, 89 en 95.
+- [ ] Je hebt drie accounts nodig: **maker**, **lid** en **buitenstaander**. Neem voor de maker een **nieuw wegwerpaccount**, want test 95 verwijdert het. Gebruik nooit het demo-account.
+- [ ] De maker test op je gsm. Het lid en de buitenstaander mogen in een browser, elk in een eigen privévenster.
+- [ ] De maker maakt een groep en het lid wordt lid met de code. De buitenstaander deelt geen enkele groep met hen.
+
+### Maker
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 79 | Tik op Profiel op "Foto toevoegen" en maak een foto met de camera | De ronde foto staat er meteen, met "Je profielfoto is bewaard." Ze staat ook op Home en bij de leden van je groep | |
+| 80 | Weiger de camera, en weiger daarna nog eens. Open daarna de galerij en ga terug zonder te kiezen | Uitleg, en na de tweede keer een knop naar de instellingen. Annuleren verandert niets | |
+| 81 | Vervang de foto, veeg de app weg en open ze opnieuw | De nieuwe foto staat er, niet de oude | |
+| 82 | Open je groep en tik op "Banner toevoegen" | De banner staat op het groepsdetail en in de lijst op Groepen, in kleur | |
+| 83 | Vervang de banner en ga meteen terug naar Groepen | Na het laden zie je de nieuwe banner | |
+| 84 | Zet vliegtuigmodus aan en vervang je foto en de banner | Telkens een melding, en de oude foto blijft staan | |
+| 85 | Zet een traag of wegvallend netwerk op: deel wifi van een ander toestel en zet daar het internet uit. Kies een banner, ga terug en open Profiel. Wijzig daar je foto | Na hoogstens enkele minuten een melding. Geen enkele knop blijft voor altijd uit | |
+
+### Lid
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 86 | Open Groepen en de groep | De banner en de profielfoto van de maker, maar geen knop om de banner te wijzigen | |
+| 87 | Laat de maker een rating delen en open Home | De ronde foto van de maker staat in de feed. Wie geen foto heeft, toont de eerste letter van zijn naam | |
+
+### Buitenstaander
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 88 | Kopieer als lid in de browser het adres van de groep en open het als buitenstaander | "Groep niet gevonden", zonder banner of leden | |
+| 89 | Word lid met de code. Kijk naar de banner. Laat de maker de banner daarna nog eens vervangen | Je ziet de banner pas als je lid bent, en ook de nieuwe | |
+
+### Weergave, talen en TalkBack
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 90 | Bekijk Profiel, Home, Groepen en de groep in Zwart op wit en Wit op zwart | De foto's blijven in kleur, al de rest is zwart en wit | |
+| 91 | Open beide fotokaarten in het Frans en het Engels, met de letters op de grootste stand | Geen Nederlands en geen afgekapte tekst | |
+| 92 | Zet TalkBack aan en ga door beide fotokaarten | Elke knop heeft een naam. "Bezig met bewaren" en de meldingen worden voorgelezen | |
+
+### Verwijderen en overdragen
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 93 | Verwijder als maker de banner en voeg daarna een nieuwe toe | Eerst het groepsicoon, ook bij het lid, daarna de nieuwe banner | |
+| 94 | Verwijder als maker je profielfoto | Overal je eerste letter, ook bij het lid | |
+| 95 | **Definitief, alleen met het wegwerpaccount.** De groep heeft een banner. Verwijder als maker je account. Open daarna de groep als lid | De groep bestaat nog, zonder banner. Het langste lid is nu de maker en kan zelf een banner toevoegen | |
+
+## Feedback van testers
+
+Vooraf:
+
+- [ ] Installeer een **nieuwe build** van deze versie.
+- [ ] Voer `008_group_banner.sql` en daarna `009_likes.sql` uit in de SQL Editor van Supabase. Zonder 009 zijn er geen hartjes en kan je test 101 tot 103 niet doen.
+- [ ] Je hebt **twee accounts** in dezelfde groep nodig. Het tweede mag in een browser. Maak voor test 104 een nieuw account.
+
+### Lijsten en terugknop
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 96 | Open een rating vanaf Home, vanuit een groep en vanaf Ratings. Druk telkens op de Android-terugknop | Je komt terug waar je was, en de lijst staat er nog | |
+| 97 | Tik op de hotspot, open daar een rating en druk twee keer op de Android-terugknop | Eerst het café, dan Home | |
+| 98 | Tik op een topper, open een rating en druk drie keer op de Android-terugknop | Eerst de topper, dan Home, en dan sluit de app. Je zit nooit vast in een lus | |
+| 99 | Veeg met je vinger door de toppers. Tik daarna op de pijl | Beide schuiven door. De pijl verdwijnt aan het einde | |
+| 100 | Post een rating met een foto en een lange review | Home opent met "Rating opgeslagen!". De review is ingeklapt en "Meer tonen" werkt. Op Bier raten is het formulier leeg | |
+
+### Likes, met twee accounts en na 009
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 101 | Geef met account A een rating van B een like. Ververs Home bij B en tik op het aantal | Het hartje is vol bij A. B ziet 1 like en de naam van A | |
+| 102 | Tik bij A een paar keer snel op het hartje, en haal de like daarna weg. Ververs bij B | Nooit meer dan één like van A, en op het einde 0 | |
+| 103 | Zet vliegtuigmodus aan en tik op een hartje | Het hartje springt terug met een melding, na hoogstens ongeveer 15 seconden | |
+
+### Uitleg en instellingen
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 104 | Log in met een nieuw account en druk op de Android-terugknop. Sluit de app en open ze opnieuw | Eerst de uitleg, dan Home. De uitleg komt niet terug | |
+| 105 | Open de uitleg via Instellingen en druk op de Android-terugknop | Je komt op Instellingen | |
+| 106 | Tik op Instellingen op "Wijzig gebruikersnaam", en later op de knop voor je foto | Profiel opent met de juiste kaart al open. De terugknop werkt | |
+
+### TalkBack en grote letters
+
+| # | Doe dit | Je moet dit zien | Resultaat |
+| --- | --- | --- | --- |
+| 107 | Zet TalkBack aan en ga door een kaart in de feed, een topper, het hartje, het aantal likes en de uitleg | Een kaart noemt naam, bier, score en café. Bij het hartje hoor je of je een like geeft of weghaalt | |
+| 108 | Zet de letters van je gsm op de grootste stand. Bekijk Home, een rating, een café, een topper en de uitleg | Geen afgekapte tekst, en elke knop is bereikbaar. "Meer tonen" staat er alleen bij lange reviews | |
 
 ## Gaat er iets mis?
 

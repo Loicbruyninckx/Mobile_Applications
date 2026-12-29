@@ -24,12 +24,21 @@ const USER = { id: 'user-1', email: 'test@voorbeeld.be', username: 'Oud' };
 let app;
 let fake;
 
+const supabaseConfig = { url: 'https://nep.supabase.co', anonKey: 'anon' };
+/** De metadata gaat met een gewone aanvraag, zodat de bewaarde sessie ongemoeid blijft (review N75). */
+const fakeFetch = async (url, { method, headers, body }) => {
+  assert.equal(`${method} ${url}`, 'PUT https://nep.supabase.co/auth/v1/user');
+  assert.equal(headers.Authorization, 'Bearer token-1');
+  fake.log.push({ metadata: JSON.parse(body) });
+  return fake.metadataError ? { ok: false } : { ok: true, json: async () => ({}) };
+};
+
 const supabase = {
   auth: {
     getSession: async () => ({ data: { session: fake.session } }),
-    updateUser: async (change) => {
-      fake.log.push({ metadata: change });
-      return { error: fake.metadataError };
+    refreshSession: async () => {
+      fake.log.push('login vernieuwd');
+      return { error: null };
     },
     signUp: async (request) => {
       fake.log.push({ signUp: request.options.data.username });
@@ -50,8 +59,11 @@ const supabase = {
   }),
 };
 
+const realFetch = globalThis.fetch;
+
 before(async () => {
-  globalThis.usernameTestMocks = { 'react-native': { Platform: { OS: 'android' } }, '../services/supabaseClient': { supabase }, './supabaseClient': { supabase } };
+  globalThis.fetch = fakeFetch;
+  globalThis.usernameTestMocks = { 'react-native': { Platform: { OS: 'android' } }, '../services/supabaseClient': { supabase, supabaseConfig }, './supabaseClient': { supabase, supabaseConfig } };
   await build({
     stdin: {
       contents: `export * from './src/services/authService'; export { useAuthStore } from './src/state/useAuthStore';`,
@@ -67,7 +79,7 @@ before(async () => {
       {
         name: 'mocks',
         setup(pluginBuild) {
-          pluginBuild.onResolve({ filter: /^(react-native|\.\/supabaseClient)$/ }, ({ path }) => ({ path, namespace: 'mock' }));
+          pluginBuild.onResolve({ filter: /^(react-native|expo-.*|\.\/supabaseClient)$/ }, ({ path }) => ({ path, namespace: 'mock' }));
           pluginBuild.onLoad({ filter: /.*/, namespace: 'mock' }, ({ path }) => ({
             contents: `module.exports = globalThis.usernameTestMocks[${JSON.stringify(path)}];`,
           }));
@@ -79,11 +91,12 @@ before(async () => {
 });
 
 beforeEach(() => {
-  fake = { log: [], session: { user: { id: USER.id } }, error: null, metadataError: null };
+  fake = { log: [], session: { access_token: 'token-1', user: { id: USER.id } }, error: null, metadataError: null };
   app.useAuthStore.setState({ user: USER, isAuthenticated: true });
 });
 
 after(() => {
+  globalThis.fetch = realFetch;
   delete globalThis.usernameTestMocks;
   rmSync(outDir, { recursive: true, force: true });
 });
@@ -96,6 +109,7 @@ test('AC1, AC6: bewaart de naam zonder spaties, alleen bij het eigen id, en daar
   assert.deepEqual(fake.log, [
     { table: 'profiles', values: { username: 'Loic' }, column: 'id', id: 'user-1' },
     { metadata: { data: { username: 'Loic' } } },
+    'login vernieuwd',
   ]);
   assert.deepEqual(app.useAuthStore.getState().user, { ...USER, username: 'Loic' });
 });

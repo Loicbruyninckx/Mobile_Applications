@@ -2,6 +2,7 @@ import { envValue } from '../support/env';
 
 describe('Inloggen en uitloggen', () => {
   it('1a: inloggen lukt en je blijft ingelogd na verversen', () => {
+    cy.task('markIntroSeen');
     cy.visit('/');
     cy.location('pathname').should('eq', '/login');
     cy.get('[data-testid="login-button"]').should('be.visible');

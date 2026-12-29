@@ -1116,3 +1116,301 @@ De volledige suite is na ronde 1 opnieuw gedraaid door testing: 222 van 222, zie
 | 13 | EN | Don't want that? Then just carry on and post. | Wil je dat niet? Post dan gewoon verder. |
 | 14 | EN | The black and white displays are for people with low vision. | De zwart-witte weergaven zijn er voor wie slecht ziet. |
 | 15 | EN | Early Saturday | Zaterdagnacht (tussen 0 en 6 uur) |
+
+---
+
+## Story_016 en Story_017: profielfoto en groepsbanner (deel 4)
+
+- **Datum:** 28 december 2026
+- **Status:** gebouwd, **nog te testen op toestel**
+- **Database:** `supabase/migrations/008_group_banner.sql` is **nog niet uitgevoerd in Supabase**. Loïc doet dat, vóór hij deze code start of publiceert. Zonder 008 zien leden de banner niet, wordt het pad niet gecontroleerd en wordt de banner niet leeg bij een nieuwe maker. De profielfoto heeft 008 niet nodig.
+- **Pakketten:** geen nieuwe
+
+### Hoe het werkt
+
+- **Volgorde (ADR006):** uploaden, huidig pad lezen, nieuw pad bewaren, en pas dan het oude bestand wissen. Bij verwijderen wordt eerst het pad leeg en dan pas het bestand gewist.
+- **Een bewaarfout:** weigert de database, dan gaat de nieuwe upload weg. Kwam er geen duidelijk antwoord, dan leest de app het pad opnieuw. Staat het nieuwe pad er toch, dan is het gelukt. Anders volgt een fout, en blijft de upload staan (N67).
+- **Links:** elk scherm vraagt al zijn links in één aanvraag.
+- **Rechten:** de database bepaalt wie leest en schrijft. De app verbergt alleen de knop.
+
+### Wat is er gewijzigd
+
+| Bestand | Wijziging | Voor |
+| --- | --- | --- |
+| `supabase/migrations/008_group_banner.sql` | Nieuw: leden lezen de banner, een check op het pad, en een trigger die de banner leegmaakt bij een nieuwe maker | 017 AC1, AC3 tot AC6 |
+| `photoService.ts` | `replaceStoredPhoto`, `removeStoredPhoto` en `toStoredPhoto`, gedeeld door profielfoto en banner | 016 AC2 tot AC4, 017 AC8 |
+| `avatarService.ts` | Nieuw: eigen profielfoto lezen, bewaren en verwijderen | 016 AC1 tot AC4 |
+| `groupService.ts` | `getMyGroupList`, `getGroupDetail`, `saveGroupBanner`, `removeGroupBanner` | 017 AC1, AC3, AC8 |
+| `ratingService.ts`, `homeService.ts`, `authService.ts` | Lezen ook de profielfoto van de auteur en van jezelf | 016 AC1 |
+| `useAuthStore.ts` | Bewaart de eigen foto. Een laat antwoord zet een oude foto niet terug | 016 AC1, AC3 |
+| `PhotoManager.tsx`, `usePhotoManager.ts` | Nieuw: één kaart voor profielfoto en banner | 016 AC5, AC6, 017 AC8 |
+| `Avatar.tsx` | Foto, of één hoofdletter zonder foto of als de foto niet laadt | BR-61 |
+| `GroupBanner.tsx`, `GroupCard.tsx`, `MemberRow.tsx`, `AvatarStack.tsx`, `FeedCard.tsx`, `MenuRow.tsx` | Tonen de foto of banner. `MenuRow` kan uit staan | 016 AC1, AC6, 017 AC1, AC7 |
+| Schermen Profiel, Home, Groepen, groepsdetail en privacy | Gebruiken het bovenstaande | 016, 017 |
+| `nl.json`, `fr.json`, `en.json` | Nieuwe teksten en een aangevulde privacytekst | 016 AC7, 017 AC8, AC9 |
+
+### Privacytekst vergeleken met de code
+
+| Zin | Code | Klopt |
+| --- | --- | --- |
+| Verborgen locatiegegevens bewaren we niet, ook niet bij een profielfoto of banner | Alle foto's gaan door `uploadPhoto`, die een nieuwe JPEG maakt. Cypress zoekt de gps-gegevens in de upload van de profielfoto | Ja |
+| Bij een profielfoto of banner halen we geen locatie op | `usePhotoManager` gebruikt `locationService` niet | Ja |
+| Je profielfoto zien alleen de leden van je groepen | Policy uit 002, nagekeken met de echte database | Ja |
+| De banner zien alleen de leden, en alleen de maker beheert hem | Policy uit 008 en `groups_update_creator` uit 001 | **Pas na 008**. Tot dan ziet alleen de maker hem |
+| De app verwijdert het oude bestand. Mislukt dat, of mislukt het bewaren van een nieuwe foto, dan kan een los bestand achterblijven dat alleen jij kan openen (aangepast na N67, in drie talen) | `removeUnusedPhoto` en `savePhotoPath`. Geen rij verwijst nog naar het bestand | Ja |
+| Na het verwijderen van je account heeft een groep met een nieuwe maker geen banner | Trigger uit 008. `deleteAllMyPhotos` wist de map | **Pas na 008**. Tot dan blijft er een pad naar een gewist bestand staan |
+
+### Controle
+
+| Controle | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 241 van 241 geslaagd |
+| `node --test tests/*.test.mjs` | 110 van 110 geslaagd |
+| `npx tsc --noEmit` | Alleen de 25 bekende TS2307-fouten van `@storybook/react` |
+| `npx tsc --noEmit -p cypress/tsconfig.json` | Geen fouten |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+| 008 op een lokale wegwerp-Postgres (PGlite) | 19 van 19 geslaagd, met 001 tot 006 en nagebootste `auth` en `storage` |
+| Cypress, nagebootst: `profile-photo`, `group-banner` | 19 van 19 en 15 van 15 geslaagd |
+| Cypress, echte database: `photo-banner-database` | 6 geslaagd, **2 overgeslagen** omdat 008 niet uitgevoerd is |
+| Cypress: `photo`, `display`, `language`, `account`, `create-group` | 12, 28, 42, 9 en 1, alle geslaagd |
+
+- De eerste run van `group-banner` had 5 fouten, alle in de test zelf: vier keer een verkeerde vorm van `cy.intercept`, en één keer stond de knop buiten beeld na het sluiten van de kaart.
+- Schermafdrukken van Home, Profiel, de open kaart, Groepen en het groepsdetail bekeken in Normaal, in het Nederlands.
+- In bestaande tests zijn alleen nagebootste pakketten en testgegevens aangevuld. Er is geen verwachting versoepeld.
+- Niet getest: een echt toestel, de camera, TalkBack, 008 op de echte Supabase, en de volledige Cypress-suite.
+
+### Opgelost na de code review (N63 tot N67)
+
+| # | Oplossing |
+| --- | --- |
+| N63 | Elke aanvraag van een fotowijziging heeft een limiet: 60 seconden voor de upload, 30 seconden voor de rest. Daarna breekt de app ze echt af (`AbortController`), op web en Android. De wachtrij komt dus altijd vrij, ook bij "Account verwijderen". Nieuw bestand: `src/services/photoChangeClient.ts` |
+| N64 | `useLoadOnFocus` geeft niets meer terug. Een Cypress-test bewaakt het. Zonder de oplossing faalt die test |
+| N65 | Eén taak, `restorePhotoTest`, probeert elke stap en meldt pas op het einde wat mislukte. Wat vooraf niet gelezen is, wijzigt ze niet |
+| N66 | Twee tests voor een late lading van de banner, op het detail en in de lijst. BR-67 heeft een test met de echte database en een wegwerpaccount. Ze heeft 008 nodig |
+| N67 | De app wist een nieuwe upload alleen als de database de wijziging weigert: een 4xx met een foutcode. Bij geen antwoord, een afgebroken aanvraag of een 5xx leest ze het pad opnieuw. Staat de nieuwe foto er, dan is het gelukt. Anders volgt een fout en blijft het bestand staan |
+
+- **Een afgebroken upload** kan toch aangekomen zijn. De app wist dat pad daarom, ook met een limiet. Bij een duidelijke weigering van de server hoeft dat niet.
+- **Een afgebroken bewaring** volgt de herleesregel van ADR006, zoals aangepast na N67.
+- **De privacytekst** in `design.md` (`privacy.howLong.text`) toont nog de vorige zin. De tekst in de app gaat voor.
+- **Laden en het posten van een rating** hebben geen limiet, zoals voorheen.
+- **Een tweede Supabase-client** was nodig, want `remove()` van Supabase Storage aanvaardt geen signaal. Hij bewaart geen eigen sessie en gebruikt de login van de gewone client.
+- **Na een stilgevallen upload** duurt het hoogstens ongeveer 2 minuten voor de volgende wijziging begint: 60 seconden, en dan het opruimen.
+- **Een aanvraag van een fotowijziging wordt niet vanzelf herhaald** na een netwerkfout. De server kan anders een lange wachttijd opleggen.
+- **De limiet dekt niet** het laatste deel van "Account verwijderen" (`delete_own_account` en uitloggen). Dat was al zo.
+- **BR-67 zonder 008:** de overdracht is één keer nagespeeld op de echte database. Het andere lid werd de maker en het pad van de banner bleef staan, zoals verwacht. Het wegwerpaccount en de groep zijn opgeruimd.
+- **Aangepaste test:** `account.test.mjs` kent nu de tweede client, en eist dat die geen eigen sessie bewaart. In `storedPhoto.test.ts` heeft de geweigerde upload nu een status, zoals bij Supabase.
+- **`gsm-tests.md`** heeft een deel 4: test 79 tot 95 voor maker, lid en buitenstaander.
+
+| Controle na de review | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 251 van 251 geslaagd |
+| `node --test tests/*.test.mjs` | 110 van 110 geslaagd |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+| Cypress | 93 geslaagd, 3 overgeslagen omdat 008 ontbreekt: `profile-photo` 20, `group-banner` 17, `photo-banner-database` 6 (+3), `photo` 12, `photo-privacy` 6, `account` 9, `register-database` 1, `create-group` 1, `offline` 21 |
+
+Na N67 opnieuw gedraaid: unit 263 van 263, node 110 van 110, `tsc` alleen de bekende TS2307, `profile-photo` 20 van 20 en `group-banner` 17 van 17. De andere cijfers in de tabel zijn van vóór N67.
+
+Het afbreken op Android is nagekeken in de code van React Native en getest met een nagebootst netwerk, **niet op een toestel**. Dat is test 85 in `gsm-tests.md`.
+
+### Opgelost na het testen (T4)
+
+- **Oorzaak:** in de gewone webexport kregen `expo-network` en `expo-image-manipulator` dezelfde verkleinde naam. Daardoor kreeg `expo-network` de verkeerde module en bleef de offline-balk weg.
+- **Oplossing:** `expo-image-manipulator` zit niet meer in de webbundel, want web gebruikt een canvas. Het maken van de JPEG staat nu in `photoJpeg.ts` (Android) en `photoJpeg.web.ts` (web), met de gedeelde instellingen in `photoJpegSettings.ts`. Het gedrag is gelijk gebleven.
+- **Geen botsing meer:** van alle geïnstalleerde pakketten gebruiken alleen deze twee `registerWebModule`. In de gewone webexport blijft er één over, die van `expo-network`. In de Android-export zit `ExpoImageManipulator` nog wel.
+- **Test:** `tests/web-bundle.test.mjs` faalt als `expo-image-manipulator` terugkomt op web, of als een tweede Expo-pakket in de webbundel `registerWebModule` gebruikt.
+
+| Controle na T4 | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 263 van 263 geslaagd |
+| `node --test tests/*.test.mjs` | 112 van 112 geslaagd, waarvan 2 nieuw |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` en `-p android` | Geslaagd, naar mappen buiten de repo |
+| Cypress op de **gewone** webexport | 73 van 73 geslaagd: `offline` 21, `photo` 12, `profile-photo` 20, `group-banner` 17, `login` 3 |
+
+De volledige Cypress-suite moet nog opnieuw op een gewone export, door `adf-testing`. De Android-export bewijst alleen dat de module in de bundel zit, niet dat ze werkt op een toestel.
+
+### Na het uitvoeren van 008
+
+Draai `npx cypress run --spec cypress/e2e/photo-banner-database.cy.ts`. Dan moeten er 9 van 9 slagen en mag er geen enkele overgeslagen worden.
+
+### Keuzes en aandachtspunten
+
+- **Fotowijzigingen gaan na elkaar.** Zo blijft er geen bestand achter bij twee wijzigingen tegelijk. Account verwijderen wacht mee, dus een trage upload vertraagt dat, met een limiet (N63).
+- **De eigen foto komt altijd uit de store**, op elk scherm.
+- **Leeg is `''` of `null`.** De app bewaart `''`, de trigger zet `null`. Beide betekenen: geen foto.
+- **De check in 008 is `not valid`.** Bestaande rijen worden niet nagekeken, nieuwe en gewijzigde wel.
+- **Een los bestand kan blijven staan** als het wissen mislukt, of als er na het bewaren geen duidelijk antwoord kwam. Alleen de eigenaar kan het openen. Het verdwijnt met het account.
+- **De test herkent 008** door een fout pad te zetten op een eigen wegwerpgroep. Die groep, de testfoto's en de profielfoto van de testaccounts worden achteraf opgeruimd of hersteld.
+- **`README.md` en `CHANGELOG.md`** zijn niet aangepast. Dat is voor `adf-documenter`. In de tabel met migraties moet 008 erbij.
+
+## Story_018 tot Story_022: feedback van testers (deel 1)
+
+Gebouwd op 28 december 2026 op de branch `feedback-testers`, in de volgorde 018, 019, 020, 022, 021. Geen databasewijziging en geen nieuwe pakketten.
+
+### Wat is er gewijzigd
+
+| Story | Oplossing | Tests |
+| --- | --- | --- |
+| 018 | `ExpandableText` toont 3 regels met "Meer tonen". De volledige tekst staat ook in een vak zonder hoogte, om te meten. De knop komt pas na het meten | `expandable-text.cy.ts` |
+| 019 | `useRatingToastStore` geeft de melding door aan Home, en `useRatingToast` toont ze 3 seconden. Een nieuw nummer bouwt het formulier opnieuw op, dus het is leeg en staat bovenaan | `after-post.cy.ts`, `ratingToastStore.test.ts` |
+| 020 | `TopBeerRow` met pijl. `layoutTopBeers` kiest de breedte van de kaarten | `top-beers-row.cy.ts`, `topBeerLayout.test.ts` |
+| 022 | `feedService` laadt per 20 met een cursor (tijd en id). `RatingFeed` en `useRatingFeed` zijn dezelfde voor Home, groep en café. Mijn ratings toont er 20 tegelijk | `feeds.cy.ts`, `feeds-database.cy.ts`, `feedPages.test.ts`, `feedService.test.ts` |
+| 021 | Nieuw scherm `cafe/[id]`, met `cafeService`. `useGoBack` voor de pijl en de Android-terugknop | `cafe.cy.ts`, `feedService.test.ts` |
+
+### Hoe de feed laadt
+
+- **21 rijen vragen, 20 tonen.** Komt de 21e mee, dan staat er "Meer laden". Alleen de foto's van de getoonde 20 krijgen een link.
+- **De cursor is de ruwe tekst** uit de database, met de microseconden. `feeds-database.cy.ts` bewijst dat de echte Supabase hem aanvaardt.
+- **Terug op Home** vraagt de app één keer zoveel ratings als er al stonden. `mergeRefreshed` zet ze voor de rest, zonder dubbels of gaten.
+- **Aantal aanvragen:** Home doet er evenveel als voorheen. Het groepsdetail doet er één meer, voor de feed, maar vraagt nog altijd alle links in één keer.
+- **Eén functie** (`toFeedRating`) zet de rijen om, voor Home en voor de feed.
+- **Meer dan 1000 rijen:** `readAllRows` leest door voor de scores van een café en voor Mijn ratings. Een feed ververst hoogstens 999 ratings tegelijk.
+
+### Aangepaste tests
+
+- **`safe-area.cy.ts`:** de twee tests van de hotspot verwachten nu het café, met terug naar Home. `cleanup.cy.ts` hoefde niet te wijzigen. `group-qr.cy.ts` scrolt nu naar de code.
+- **`regression.cy.ts` en `location.cy.ts`:** drie tests openen na het posten eerst weer Toevoegen, want Home staat dan open (Story_019).
+- **`fakeBackend.ts`:** `selectRatings` filtert, sorteert en begrenst nu zoals de database. `regression.cy.ts` gebruikt dat ook.
+- **`translations.test.ts`:** "Café" (Frans) en "rating(s)" (Engels) zijn terecht gelijk aan het Nederlands.
+
+### Keuzes en aandachtspunten
+
+- **Na het posten staat Home op "Alles"**, anders kan de nieuwe rating achter een filterchip verborgen zitten.
+- **De gekozen groepen op Toevoegen blijven na het posten staan**, zoals voorheen. Zo deelt niemand per ongeluk weer met een groep die hij uitzette.
+- **"Meer laden" telt niet meer** als de lijst intussen anders eindigt. De gebruiker tikt dan opnieuw.
+- **Terug bij tabs** gaat nu naar het vorige scherm (`backBehavior="history"`), ook met de Android-knop. Vroeger was dat altijd Home.
+- **`/details/<id>`** stuurt nog door naar Home. Dat wijzigt met Story_023.
+- **Een tik op de reviewtekst** doet nog niets. Tekst en knop staan al los van elkaar voor Story_023.
+- **De webserver op poort 8081** volgde geen wijzigingen op. De tests liepen daarom op een eigen server op 8082, met `CYPRESS_BASE_URL`.
+
+### Nog te testen op toestel
+
+De Android-terugknop (vanaf het café, een groep en Instellingen), "Meer tonen" met grote letters, de pijl bij de toppers met de vinger, en TalkBack.
+
+### Controle
+
+| Controle | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 292 van 292 geslaagd |
+| `node --test tests/*.test.mjs` | 112 van 112 geslaagd |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+| Cypress, alles | 314 geslaagd, 1 gefaald, 3 overgeslagen omdat 008 ontbreekt |
+
+De ene fout was `group-qr.cy.ts`: het groepsdetail is langer door de feed, dus de code schoof uit beeld. De test scrolt er nu naartoe en slaagt (3 van 3). De volledige suite is daarna niet opnieuw gedraaid.
+
+## Story_023 en Story_024: feedback van testers (deel 2)
+
+Gebouwd op 28 december 2026, na de reviewpunten van deel 1. Geen databasewijziging en geen nieuwe pakketten.
+
+| Punt | Oplossing | Tests |
+| --- | --- | --- |
+| N68 | Elk scherm met een terugknop gebruikt `useGoBack(parent)`. Op Home verlaat de Android-knop de app | `backNavigation.test.ts`, met de echte `TabRouter` |
+| N69 | `useRatingFeed` onthoudt de groepen achter de lijst. Zijn ze anders, dan begint de lijst opnieuw | `feeds.cy.ts`, `feedPages.test.ts` |
+| N70 | Een trage post springt niet meer weg uit een ander scherm. De melding hoort bij wie postte | `after-post.cy.ts` |
+| 023 | Detailscherm `details/[id]`. `OpenRatingButton` is het deel van een kaart dat opent | `rating-detail.cy.ts`, `feedService.test.ts` |
+| 024 | Nieuw scherm `topbier/[id]` met `topBeerService`. `TopBeerCard` is een knop | `top-beer.cy.ts`, `feedService.test.ts`, `topBeerPeriod.test.ts` |
+
+### Keuzes en aandachtspunten
+
+- **Detail blijft in de tabs, zonder extra Stack.** Een ander id krijgt een nieuw scherm, en terug gaat telkens naar de lijst. De unit tests bewijzen dat, ook voor Home, topbier, detail en twee keer terug.
+- **De tests van N68** gebruiken de echte router en de echte terugfuncties. Alleen expo-router en het toestel zijn nagebootst. De knop zelf test je op een gsm.
+- **Terug vanaf een groep** gaat naar het vorige scherm. Meestal is dat Groepen, en na een rechtstreekse link altijd.
+- **De reviewtekst staat nu onder de kop van de kaart**, over de volle breedte. Zo staat er geen knop in een knop. Een tik erop opent ook het detail, maar is geen extra stop voor de schermlezer.
+- **Topper en lijst** gebruiken dezelfde functie (`readRatingsSince`) en hetzelfde begin, dat Home in de link meegeeft. Wijkt dat meer dan een dag af, zoals in een oude link, dan gelden de laatste 7 dagen.
+- **`DetailStatus` en `useDetail`** zijn gedeeld: niet gevonden, fout en skelet zijn op elk detailscherm gelijk.
+- **Bij een detail blijft de tab Home actief**, ook als je vanuit een groep of Mijn ratings kwam.
+
+### Aangepaste tests
+
+- **`cleanup.cy.ts`:** `/details/1` toont nu "Rating niet gevonden" in plaats van door te sturen. Uitgelogd blijft het login.
+- **`ratingToastStore.test.ts`:** de meldingen hebben nu een gebruiker. **`translations.test.ts`:** "Rating" is ook Engels.
+
+### Controle
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 316 van 316 en 112 van 112 geslaagd |
+| Cypress, alles | 388 geslaagd, 0 gefaald, 3 overgeslagen omdat 008 ontbreekt |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+
+Nog te testen op toestel: de Android-terugknop vanaf elk scherm, en TalkBack op de kaarten.
+
+## Story_025 en Story_026: feedback van testers (deel 3)
+
+Gebouwd op 28 december 2026, na de reviewpunten van deel 2. Eén nieuwe migratie: `009_likes.sql`. Geen nieuwe pakketten.
+
+| Punt | Oplossing | Tests |
+| --- | --- | --- |
+| N72 | Een groep en de scanner gaan met `backToGroups` (`dismissTo`) altijd naar de lijst | `safe-area.cy.ts`, `backNavigation.test.ts` |
+| N73 | Het label van een kaart noemt ook stijl, café, groep, tijdstip, plaats en datum. Bij een topper ook het aantal | `rating-detail.cy.ts`, `top-beer.cy.ts` |
+| N74 | Zonder vorig scherm gaat elk scherm naar Home. De unit test drukt door tot de app sluit | `backNavigation.test.ts` |
+| 025 | `likeService`, `useLikeStore`, `LikeButton` en `LikersCard` | `likes.cy.ts`, `likes-database.cy.ts`, `likeService.test.ts`, `likeStore.test.ts` |
+| 026 | Scherm `uitleg.tsx`, `useIntro`, `hasSeenIntro` en `markIntroSeen` | `intro.cy.ts`, `intro.test.ts`, `register-database.cy.ts` |
+
+### Keuzes en aandachtspunten
+
+- **De tabel `rating_likes` heeft een eigen `id` als sleutel**, met `unique (rating_id, user_id)`. Met die twee als primaire sleutel ziet de API de tabel als koppeltabel tussen ratings en profiles, en weigert ze elke vraag met `author:profiles(...)` (PGRST201). Dan vallen alle feeds weg, ook in de live PWA. Nagekeken met leesvragen op de echte API, waar groups en profiles dat al tonen. De coördinator bevestigde het met een echte Postgres en PostgREST 12, 13 en 14: met de samengestelde sleutel breken de feeds, met deze vorm werken feeds en rechten.
+- **Eén store voor alle likes.** Feed en detail kloppen dus altijd met elkaar. Een antwoord dat ouder is dan je laatste tik telt niet.
+- **Een fout bij het laden blijft stil.** Er staat dan geen hartje, ook geen 0. Zo werkt de app zonder 009.
+- **Privacytekst:** "Je kan een like weer weghalen zolang je de rating kan zien." Wie een groep verlaat, kan dat daar niet meer (B9). De versiedatum is 29 december 2026, zoals in het ontwerp.
+- **De uitleg telt als gezien zodra ze uit beeld gaat**, dus ook met de terugknop van de browser. Dat staat als `seen_intro` in de metadata van het account.
+- **De app vraagt en bewaart dit met een gewone aanvraag** (`userMetadata.ts`), niet met `getUser` of `updateUser`. Die raken de sessie op het toestel aan, ook als er intussen iemand anders ingelogd is (N75). Ook `updateUsername` doet het zo. Daarna vernieuwt `refreshSession` de login, zodat de nieuwe naam er ook zonder internet staat. Die functie kijkt wel na of dezelfde login er nog is.
+- **Een like bewaren stopt na 15 seconden** (`withTimeLimit`). Dan springt het hartje terug met de gewone melding (N76).
+
+### Aangepaste tests
+
+- **Exacte labels** in `rating-detail.cy.ts` en `top-beer.cy.ts` zijn langer door N73. De versiedatum in `consent.cy.ts` en `language.cy.ts` is nieuw.
+- **`backNavigation.test.ts`:** een link naar Instellingen gaat naar Home in plaats van Profiel (N74).
+- **`fakeBackend.ts` en `cy.login`:** deze accounts zagen de uitleg al. test1 en test2 krijgen dat echt in hun metadata. **`display.cy.ts`:** één Tab-stap extra op Instellingen.
+
+### Controle
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 351 van 351 en 112 van 112 geslaagd |
+| Cypress, alles | 447 geslaagd, 0 gefaald, 8 overgeslagen: 3 wachten op 008 en 5 op 009 |
+| `009_likes.sql` in PGlite, na 001 tot 008 en twee keer na elkaar | Geslaagd, ook voor een buitenstaander en een gewist account. Niet uitgevoerd in Supabase |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+
+Nog te testen op toestel: de hartjes na het uitvoeren van 009, de uitleg met de Android-terugknop, en TalkBack op beide.
+
+## Story_027: de eisen van de opdracht (deel 4)
+
+Gebouwd op 28 december 2026, samen met de reviewpunten N75 en N76. Geen nieuwe migratie of pakketten. De README is voor de documenter.
+
+| Eis | Waar in de code | Resultaat |
+| --- | --- | --- |
+| Login, registreren, ingelogd blijven | `app/login.tsx`, `authService.ts`, `secureSessionStorage.ts` | In orde. Titels zijn nu een kop |
+| `.adf` en agents in git | `.gitignore`, `requirements.test.ts` | In orde. Een test bewaakt dit |
+| Native: camera en foto | `photoService.ts`, `usePhotoManager.ts`, `scan.tsx` | In orde |
+| Native: locatie | `locationService.ts`, `LocationField.tsx` | In orde |
+| Instellingen: taal en weergave | `instellingen.tsx` | In orde |
+| Instellingen: naam en profielfoto | `instellingen.tsx`, `profiel.tsx`, `useProfileCardStore.ts` | Aangepast: nieuwe kaart Profiel |
+| Kop en terugknop | `ScreenHeader.tsx` en alle schermen | Aangepast: elke titel is een kop voor de schermlezer, en een groep die niet laadt heeft ook een kop |
+| Laadstaat, lege staat en fout | `DetailStatus.tsx`, `groepen/[id].tsx` | Aangepast: een groep die niet bestaat heeft een knop naar Home. Bij een fout staat er "Er ging iets mis" met "Opnieuw proberen" |
+| Marges en kaarten | `WeekStats.tsx`, `groepen/[id].tsx` | Aangepast: de cijfers van je week raken elkaar niet, en de groepscode breekt niet af op 360 breed |
+| Knoppen minstens 48, met label en rol | `consistency.cy.ts` | In orde op alle schermen uit die test |
+| Geen losse kleuren of teksten | `src/theme/colors.ts`, `src/i18n` | In orde |
+
+### Keuzes en aandachtspunten
+
+- **De gevraagde kaart staat in het geheugen, niet in de URL.** Profiel leest ze één keer. Zo opent een later bezoek of herladen niets. Wordt er nog een foto of naam bewaard, dan blijft die kaart staan.
+- **Past de groepscode niet naast "Kopieer", dan staat de knop eronder.**
+- **Opgeruimd:** alleen drie onnodige exports. De vier delen lieten geen ongebruikte sleutels of componenten achter. Oudere ongebruikte code van het startproject, zoals `ItemCard`, `Container` en `Menu`, bleef staan.
+- **Aangepaste tests:** `display.cy.ts` heeft twee Tab-stappen extra op Instellingen. `intro.test.ts`, `username.test.ts` en `username.test.mjs` bootsen de gewone aanvraag van N75 na.
+
+### Controle
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 369 van 369 en 112 van 112 geslaagd |
+| Cypress, alles | 480 geslaagd, 0 gefaald, 8 overgeslagen: 3 wachten op 008 en 5 op 009 |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| `npx expo export -p web` | Geslaagd, naar een map buiten de repo |
+
+De schermen zijn nagekeken met schermafdrukken op 360x740 in Normaal, met een nagebootste backend. Het scanscherm staat daar niet bij, want op web bestaat het niet.
+Nog te testen op toestel: camera, locatie, scanner, TalkBack en de kaart Profiel met de Android-terugknop.

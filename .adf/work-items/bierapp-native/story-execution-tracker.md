@@ -19,6 +19,18 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 | 13 | Story_013 | Een privacyverklaring die klopt met de app | Instellingen, taal en weergave | Doing | Deel 1 |
 | 14 | Story_014 | Een weergave in zwart-wit kiezen in Instellingen | Instellingen, taal en weergave | Doing | Deel 2 |
 | 15 | Story_015 | De app in het Nederlands, Frans of Engels | Instellingen, taal en weergave | Doing | Deel 3 |
+| 16 | Story_016 | Een profielfoto toevoegen, vervangen en verwijderen | Foto's van jezelf en je groep | Doing | Deel 4 |
+| 17 | Story_017 | Een banner voor je groep | Foto's van jezelf en je groep | Doing | Deel 4 |
+| 18 | Story_018 | Lang commentaar inklappen | Feedback van testers | Doing | Deel feedback 1 |
+| 19 | Story_019 | Na het opslaan naar Home | Feedback van testers | Doing | Deel feedback 1 |
+| 20 | Story_020 | Zien dat er meer toppers zijn | Feedback van testers | Doing | Deel feedback 1 |
+| 21 | Story_022 | De feed van al mijn groepen en van één groep | Feedback van testers | Doing | Deel feedback 2 |
+| 22 | Story_021 | Info over het café van de hotspot | Feedback van testers | Doing | Deel feedback 1 |
+| 23 | Story_023 | Een rating in detail | Feedback van testers | Doing | Deel feedback 2 |
+| 24 | Story_024 | Wie ratete deze topper | Feedback van testers | Doing | Deel feedback 2 |
+| 25 | Story_025 | Een rating liken | Feedback van testers | Doing | Deel feedback 3 |
+| 26 | Story_026 | Uitleg bij de eerste keer inloggen | Feedback van testers | Doing | Deel feedback 3 |
+| 27 | Story_027 | De eisen van de opdracht | Feedback van testers | Doing | Deel feedback 4 |
 
 ## Opmerkingen
 
@@ -42,3 +54,11 @@ De volgorde van de rijen is de volgorde van uitvoering. Status: `ToDo`, `Doing` 
 - Story_014: gebouwd op 28 december 2026, nog te testen op toestel (statusbalk, grote letters, TalkBack, QR-code scannen). Geen databasewijziging. De privacytekst (Story_013, AC5) is aangevuld. Zie `development-summary.md`.
 - Story_015: gebouwd op 28 december 2026, nog te testen op toestel met een **nieuwe Android-build** (`expo-localization` is native). Geen databasewijziging. Loïc leest de Franse en Engelse teksten nog na. Zie `development-summary.md`.
 - Story_013: na Story_015 opnieuw vergeleken met de code. De taalkeuze is toegevoegd en de tekst is er in drie talen.
+- Story_016 en Story_017: gebouwd op 28 december 2026, nog te testen op toestel. **`008_group_banner.sql` is nog uit te voeren door Loïc in Supabase**, vóór hij deze code start of publiceert. Tot dan slaan drie tests in `photo-banner-database.cy.ts` zichzelf over. N63 tot N67 uit de review zijn opgelost. Zie `development-summary.md`.
+- Story_013: na Story_016 en Story_017 opnieuw vergeleken met de code. De zinnen over de banner kloppen pas na 008.
+- Story_018 tot Story_027: toegevoegd op 28 december 2026 op vraag van Loïc, branch `feedback-testers`. Story_022 komt vóór Story_021, want het caféscherm gebruikt dezelfde lijst. Story_025 brengt `009_likes.sql` mee, die Loïc zelf uitvoert. Story_013 wordt opnieuw nagekeken na Story_025 en Story_026.
+- Story_018 tot Story_022: gebouwd op 28 december 2026, nog na te kijken door `adf-code-reviewer` en te testen op toestel (Android-terugknop, grote letters, TalkBack). Geen databasewijziging. Zie `development-summary.md`.
+- Story_023 en Story_024: gebouwd op 28 december 2026, met de reviewpunten N68 tot N70. Nog na te kijken door `adf-code-reviewer` en te testen op toestel (Android-terugknop, TalkBack). Geen databasewijziging.
+- Story_025 en Story_026: gebouwd op 28 december 2026, met de reviewpunten N72 tot N74. Loïc voert `009_likes.sql` nog zelf uit. Tot dan staan er geen hartjes, en slaan 5 tests in `likes-database.cy.ts` zichzelf over. Nog na te kijken door `adf-code-reviewer` en te testen op toestel.
+- Story_027: de code is gebouwd op 28 december 2026, met de reviewpunten N75 en N76. De README (AC1 en AC2) is voor `adf-documenter`. Nog na te kijken door `adf-code-reviewer` en te testen op toestel.
+- Story_018 tot Story_027: nagekeken en automatisch getest op 29 december 2026, N68 tot N78 zijn afgehandeld. Ze blijven op `Doing` tot de gsm-tests 96 tot 108 gedaan zijn, en Story_025 ook tot `009_likes.sql` uitgevoerd is.

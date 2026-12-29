@@ -170,6 +170,8 @@ describe('Locatie bij een foto (Story_005)', () => {
       .its('request.body')
       .should('deep.equal', FAKE_GROUPS.map((group) => ({ rating_id: 'nieuw', group_id: group.id })));
     cy.get('[data-testid="rating-toast"]').should('contain.text', 'opgeslagen');
+    // Na het posten staat Home open (Story_019).
+    cy.get('[data-testid="tab-toevoegen"]').click();
     chip().should('not.have.attr', 'aria-disabled');
     chip().click();
     chip().should('have.attr', 'aria-checked', 'false');

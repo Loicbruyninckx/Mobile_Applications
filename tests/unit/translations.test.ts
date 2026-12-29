@@ -45,9 +45,9 @@ describe('De vertaalbestanden (Story_015, AC7)', () => {
 
   it('Frans en Engels zijn echt vertaald: alleen deze teksten zijn gelijk aan het Nederlands', () => {
     const same = (language: Language) => dutchKeys.filter((key) => texts[language].get(key) === texts.nl.get(key));
-    expect(same('fr')).toEqual(['add.alcoholExample', 'count.weekCafes.many', 'count.weekCafes.one', 'time.minutes']);
+    expect(same('fr')).toEqual(['add.alcoholExample', 'cafe.header', 'count.weekCafes.many', 'count.weekCafes.one', 'time.minutes']);
     expect(same('en')).toEqual([
-      'add.alcohol', 'add.post', 'common.percent', 'common.quote', 'groups.join', 'home.greeting', 'home.recent', 'login.registerTitleAccent', 'privacy.header', 'score.label', 'tabs.home', 'tabs.ratings', 'time.days', 'time.minutes',
+      'add.alcohol', 'add.post', 'common.percent', 'common.quote', 'count.ratings.many', 'count.ratings.one', 'detail.header', 'groups.join', 'home.greeting', 'home.recent', 'login.registerTitleAccent', 'privacy.header', 'score.label', 'tabs.home', 'tabs.ratings', 'time.days', 'time.minutes',
     ]);
   });
 

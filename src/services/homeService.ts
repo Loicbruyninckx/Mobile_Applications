@@ -1,76 +1,28 @@
 import { AppError } from '../i18n/AppError';
 import { supabase } from './supabaseClient';
 import { getCurrentUserId } from './authService';
+import { readAvatarPath } from './avatarService';
 import { getMyGroups } from './groupService';
 import { getSignedPhotoUrls } from './photoService';
-import { getGroupFeed } from './ratingService';
-import {
-  BEER_COLUMNS,
-  CAFE_COLUMNS,
-  RATING_COLUMNS,
-  readNestedRow,
-  readNestedRows,
-  readOptionalString,
-  readString,
-  type Row,
-  toBeer,
-  toCafe,
-  toRating,
-} from './rowParsers';
+import { addPhotoLinks, getFeedPhotoPaths, readFeedRatings, readRatingsSince } from './feedService';
+import { readNestedRow, readOptionalString, readString, type Row } from './rowParsers';
 import type { Beer } from '../types/Beer';
 import type { Cafe } from '../types/Cafe';
 import type { GroupWithMemberCount } from '../types/Group';
 import type { ActiveFriend, HomeData, Hotspot, TopBeer, WeekStats } from '../types/Home';
 import type { FeedRating } from '../types/Rating';
+import { averageScore } from '../utils/averageScore';
+import { weekStartOf } from '../utils/topBeerPeriod';
 
 const HOUR = 60 * 60 * 1000;
-const DAY = 24 * HOUR;
 const ACTIVE_WINDOW = 3 * HOUR;
-const WEEK_WINDOW = 7 * DAY;
 const MIN_RATINGS = 2;
 const TOP_BEER_COUNT = 5;
-
-interface WeekRating extends FeedRating {
-  authorAvatarPath?: string;
-}
 
 interface MyRatingSummary {
   style?: string;
   cafeId?: string;
   createdAt: string;
-}
-
-async function getSharedRatingsSince(groupIds: string[], since: Date): Promise<WeekRating[]> {
-  if (groupIds.length === 0) return [];
-
-  const { data, error } = await supabase
-    .from('ratings')
-    .select(
-      `${RATING_COLUMNS}, beer:beers(${BEER_COLUMNS}), cafe:cafes(${CAFE_COLUMNS}), author:profiles(username, avatar_url), rating_shares!inner(group_id)`,
-    )
-    .in('rating_shares.group_id', groupIds)
-    .gte('created_at', since.toISOString())
-    .order('created_at', { ascending: false });
-  if (error) {
-    throw new AppError('errors.weekLoad');
-  }
-
-  return data.flatMap((row: Row) => {
-    const beerRow = readNestedRow(row, 'beer');
-    if (beerRow === undefined) return [];
-    const cafeRow = readNestedRow(row, 'cafe');
-    const authorRow = readNestedRow(row, 'author');
-    return [
-      {
-        ...toRating(row),
-        beer: toBeer(beerRow),
-        cafe: cafeRow !== undefined ? toCafe(cafeRow) : undefined,
-        authorName: authorRow !== undefined ? readString(authorRow, 'username') : undefined,
-        authorAvatarPath: authorRow !== undefined ? readOptionalString(authorRow, 'avatar_url') : undefined,
-        groupIds: readNestedRows(row, 'rating_shares').map((share) => readString(share, 'group_id')),
-      },
-    ];
-  });
 }
 
 async function getMyRatingSummaries(userId: string): Promise<MyRatingSummary[]> {
@@ -98,10 +50,6 @@ function isAfter(iso: string, since: Date): boolean {
   return new Date(iso).getTime() >= since.getTime();
 }
 
-function average(ratings: FeedRating[]): number {
-  return ratings.reduce((sum, rating) => sum + rating.score, 0) / ratings.length;
-}
-
 function groupBy<T>(items: T[], keyOf: (item: T) => string | undefined): Map<string, T[]> {
   const groups = new Map<string, T[]>();
   for (const item of items) {
@@ -119,9 +67,9 @@ function compareRanking(
   return b.averageScore - a.averageScore || b.ratingCount - a.ratingCount || a.name.localeCompare(b.name);
 }
 
-function findActiveFriends(ratings: WeekRating[], myUserId: string, now: Date, toUri: ToUri): ActiveFriend[] {
+function findActiveFriends(ratings: FeedRating[], myUserId: string, now: Date, toUri: ToUri): ActiveFriend[] {
   const since = new Date(now.getTime() - ACTIVE_WINDOW);
-  const latestPerUser = new Map<string, WeekRating>();
+  const latestPerUser = new Map<string, FeedRating>();
   for (const rating of ratings) {
     if (rating.userId === myUserId || !isAfter(rating.createdAt, since)) continue;
     if (!latestPerUser.has(rating.userId)) latestPerUser.set(rating.userId, rating);
@@ -153,7 +101,7 @@ function computeWeekStats(myRatings: MyRatingSummary[], weekStart: Date): WeekSt
   };
 }
 
-function computeTopBeers(ratings: WeekRating[], toUri: ToUri): TopBeer[] {
+function computeTopBeers(ratings: FeedRating[], toUri: ToUri): TopBeer[] {
   const perBeer = groupBy(ratings, (rating) => rating.beerId);
 
   const ranked = [...perBeer.values()]
@@ -163,7 +111,7 @@ function computeTopBeers(ratings: WeekRating[], toUri: ToUri): TopBeer[] {
       return {
         beer,
         name: beer.name,
-        averageScore: average(beerRatings),
+        averageScore: averageScore(beerRatings),
         ratingCount: beerRatings.length,
         photoPath: beerRatings.find((rating) => rating.photoUrl !== undefined)?.photoUrl,
       };
@@ -180,7 +128,7 @@ function computeTopBeers(ratings: WeekRating[], toUri: ToUri): TopBeer[] {
   }));
 }
 
-function computeHotspot(ratings: WeekRating[], groups: GroupWithMemberCount[]): Hotspot | undefined {
+function computeHotspot(ratings: FeedRating[], groups: GroupWithMemberCount[]): Hotspot | undefined {
   const perCafe = groupBy(ratings, (rating) => rating.cafeId);
 
   const best = [...perCafe.values()]
@@ -188,7 +136,7 @@ function computeHotspot(ratings: WeekRating[], groups: GroupWithMemberCount[]): 
     .flatMap((cafeRatings) => {
       const cafe: Cafe | undefined = cafeRatings[0].cafe;
       if (cafe === undefined) return [];
-      return [{ cafe, name: cafe.name, averageScore: average(cafeRatings), ratingCount: cafeRatings.length, cafeRatings }];
+      return [{ cafe, name: cafe.name, averageScore: averageScore(cafeRatings), ratingCount: cafeRatings.length, cafeRatings }];
     })
     .sort(compareRanking)[0];
   if (best === undefined) return undefined;
@@ -207,38 +155,60 @@ function computeHotspot(ratings: WeekRating[], groups: GroupWithMemberCount[]): 
     cafe: best.cafe,
     averageScore: best.averageScore,
     ratingCount: best.ratingCount,
-    groupId: topGroup.group.id,
     groupName: topGroup.group.name,
     groupRatingCount: topGroup.count,
   };
 }
 
-export async function getHomeData(now: Date = new Date()): Promise<HomeData> {
+/** Leest het eigen fotopad. Mislukt dat, dan laadt Home gewoon verder en blijft de foto die er al stond (Story_016). */
+async function readMyAvatar(userId: string): Promise<{ path?: string } | undefined> {
+  try {
+    return { path: await readAvatarPath(userId) };
+  } catch {
+    return undefined;
+  }
+}
+
+interface HomeOptions {
+  /** De groep van de gekozen filterchip. Ben je er geen lid meer van, dan komt de feed van alle groepen. */
+  groupId?: string;
+  /** Hoeveel ratings van de feed, bijvoorbeeld zoveel als er al stonden (Story_022, AC7). */
+  feedCount?: number;
+  now?: Date;
+}
+
+/**
+ * Haalt alles voor Home op, met het begin van de feed (Story_022, AC1).
+ * Alle foto's krijgen hun link in één aanvraag, ook de eigen profielfoto (Story_016, AC1).
+ */
+export async function getHomeData({ groupId, feedCount, now = new Date() }: HomeOptions = {}): Promise<HomeData> {
   const userId = await getCurrentUserId();
-  const weekStart = new Date(now.getTime() - WEEK_WINDOW);
+  const weekStart = weekStartOf(now);
 
   const groups = await getMyGroups();
   const groupIds = groups.map((group) => group.id);
+  const feedGroupId = groupIds.find((id) => id === groupId);
 
-  const [weekRatings, myRatings, feed] = await Promise.all([
-    getSharedRatingsSince(groupIds, weekStart),
+  const [weekRatings, myRatings, feed, myAvatar] = await Promise.all([
+    readRatingsSince(groupIds, weekStart),
     getMyRatingSummaries(userId),
-    getGroupFeed(groupIds),
+    readFeedRatings({ groupIds: feedGroupId !== undefined ? [feedGroupId] : groupIds }, { count: feedCount }),
+    readMyAvatar(userId),
   ]);
 
-  const paths = [
-    ...weekRatings.flatMap((rating) => [rating.photoUrl, rating.authorAvatarPath]),
-    ...feed.map((rating) => rating.photoUrl),
-  ];
-  const signed = await getSignedPhotoUrls(paths);
+  const signed = await getSignedPhotoUrls([...getFeedPhotoPaths(weekRatings), ...getFeedPhotoPaths(feed.ratings), myAvatar?.path]);
   const toUri: ToUri = (path) => (path !== undefined ? signed.get(path) : undefined);
 
   return {
+    myAvatar: myAvatar !== undefined ? { ...myAvatar, uri: toUri(myAvatar.path) } : undefined,
     groups,
     activeFriends: findActiveFriends(weekRatings, userId, now, toUri),
     week: computeWeekStats(myRatings, weekStart),
+    weekStart: weekStart.toISOString(),
     topBeers: computeTopBeers(weekRatings, toUri),
     hotspot: computeHotspot(weekRatings, groups),
-    feed: feed.map((rating) => ({ ...rating, imageUri: toUri(rating.photoUrl) })),
+    feed: addPhotoLinks(feed.ratings, signed),
+    feedCursor: feed.nextCursor,
+    feedGroupId,
   };
 }

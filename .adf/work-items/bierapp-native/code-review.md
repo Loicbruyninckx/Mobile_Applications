@@ -819,3 +819,226 @@ De 200 % is nagebootst op web. De tabbalk is daarin niet te beoordelen, want de 
 | N62 Frans | **Opgelost** | De voorgestelde teksten zijn overgenomen |
 
 **Uitgevoerd:** tsc (alleen TS2307), unit tests 191 van 191, `node --test` 104 van 104, en de webexport. Er is geen browser of Cypress gestart, want de tester gebruikt die. De nieuwe Cypress-tests zijn gelezen, niet gedraaid. Geen bestaande test is verzwakt: "1 janv." werd "1er janv." door N58.
+
+
+## Story_016 en Story_017: profielfoto en groepsbanner (deel 4)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** alle niet-gecommitte wijzigingen en nieuwe bestanden op `profielfoto-groepsbanner`, naast ADR006 en `design.md` hoofdstuk 8
+- **Advies:** **geslaagd met opmerkingen**. Los N63 en N64 op vóór de commit
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N63 | Belangrijk | **Eén hangende upload blokkeert de hele wachtrij.** React Native zet op Android geen tijdslimiet op aanvragen. Scenario: de maker kiest een banner, het netwerk valt stil zonder fout, hij gaat terug en verwijdert zijn account. `deleteAllMyPhotos` wacht dan op die upload: "Je account wordt verwijderd. Sluit de app niet." blijft staan, zonder knop om te annuleren. Ook elke volgende foto wacht mee. Hangt de profielfoto zelf, dan blijven "Uitloggen", "Account verwijderen" en "Annuleren" uit. Alleen de app herstarten helpt | `src/services/photoService.ts:152` (`afterOtherPhotoChanges`) en `:256` (`deleteAllMyPhotos`) | Breek de aanvragen van een fotowijziging echt af na bijvoorbeeld 60 seconden, zodat de wachtrij verder gaat en de gewone foutmelding komt. Alleen stoppen met wachten volstaat niet: een late upload kan dan na het opruimen toch aankomen. Voeg een test toe met een upload die nooit antwoordt |
+| N64 | Belangrijk | **Profiel geeft een fout in de console bij elk bezoek.** `loadAvatar` geeft een Promise terug, `useLoadOnFocus` geeft die door aan `useFocusEffect`, en die meldt dan met `console.error`: "An effect function must not return anything besides a function". In een ontwikkelbuild op Android komt dat als foutmelding in beeld. In een productiebuild is er geen gevolg. TypeScript ziet dit niet, want `() => void` aanvaardt ook een Promise | `src/hooks/useLoadOnFocus.ts:15`, opgeroepen in `app/(app)/profiel.tsx:46` | In de hook: `useCallback(() => { load(); }, [load, reconnectCount])`. Dan kan geen enkel scherm dit nog fout doen |
+| N65 | Klein | **`photo-banner-database.cy.ts` ruimt niet altijd op.** (a) Mislukt een taak in `after`, bijvoorbeeld de eerste (`readBannerPath`) door een netwerkfout, dan stopt de rest: de profielfoto's komen niet terug en de testgroep blijft staan. (b) Mislukt `before` vóór `isTest2InTestgroep`, dan is `wasMember` nog `false` en haalt `after` test2 uit Testgroep, ook als hij lid was | `cypress/e2e/photo-banner-database.cy.ts:18` en `:47-64` | (a) Zet elke stap in een eigen `after`, of laat één taak alles proberen en pas op het einde falen. Zet de profielfoto's eerst terug. (b) Begin met `undefined` en herstel het lidmaatschap alleen als het gelezen is |
+| N66 | Klein | **Geen test in de repo bewaakt BR-67 en AC6 van Story_017.** Dat de banner leeg wordt bij een nieuwe maker, is alleen nagekeken met een los script buiten de repo. De echte-databasetest doet dat niet. Wie de trigger later breekt, merkt niets. Ook dat een late lading van het groepsdetail of de lijst geen oude banner terugzet, heeft geen test. Voor de profielfoto bestaat die wel | `cypress/e2e/photo-banner-database.cy.ts`, `cypress/e2e/group-banner.cy.ts` | Voeg een test toe met een wegwerpaccount als maker, of zet deze controle als manuele stap in het testplan. Voeg voor de late lading een test toe zoals in `profile-photo.cy.ts` |
+
+### Nagekeken en in orde
+
+- **008:** zelf uitgevoerd op een lokale wegwerpdatabase, na 001 tot 006: 19 van 19 controles.
+  - Een lid, buitenstaander of bezoeker zonder login wijzigt niets. Een buitenstaander leest niets, ook niet na het verlaten van de groep.
+  - Een maker kan geen vreemd pad instellen. Een groepsnaam die gelijk is aan een pad opent niets.
+  - Twee keer uitvoeren werkt, ook met een oude foute rij. `delete_own_account` geeft de groep door met een lege banner.
+  - De triggerfunctie is niet rechtstreeks aan te roepen.
+- **Live PWA:** `main` schrijft deze kolommen niet, leest lege tekst als "geen foto" en maakt al links voor profielfoto's.
+- **Volgorde:** uploaden, bewaren, dan pas wissen. Bij nul rijen, een netwerkfout na het bewaren en een andere gebruiker verdwijnt nooit een foto die nog in gebruik is. Bij twee toestellen tegelijk kan een los bestand achterblijven. Dat is aanvaard (AF-05).
+- **Verouderde state:** late antwoorden en een andere gebruiker of groep overschrijven niets. Een vervallen link geeft de letter of het icoon.
+- **Tonen:** rond, met één letter als terugval, op Profiel, Home, in de feed en bij de leden. De banner staat op detail en lijst. Alleen de maker ziet knoppen.
+- **Links:** één aanvraag per scherm. Toevoegen en joinen vragen er geen.
+- **Privacytekst:** elke gewijzigde zin klopt met de code, en de drie talen zeggen hetzelfde. De zinnen over de banner kloppen pas na 008.
+- **Schoolregels:** geen `null`, `never` of `as` zonder reden in de nieuwe code, buiten `as const`, dat al in de repo voorkwam. API-calls staan in `src/services`.
+- **Bestaande tests:** niet verzwakt, alleen nagebootste pakketten en testgegevens aangevuld.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de bekende TS2307 |
+| `npm run test:unit` en `node --test tests/*.test.mjs` | 241 van 241 en 110 van 110 |
+| `npx expo export -p web`, naar een tijdelijke map | Geslaagd |
+| 008 op PGlite, met nagebootste `auth` en `storage` | 19 van 19. Het script stond er al van development; gelezen en opnieuw gedraaid |
+
+N63 en N64 zijn gevonden door de code te lezen, ook die van React Native en expo-router. Ze zijn niet nagespeeld op een toestel. Niet gedraaid: Cypress, een echt toestel, TalkBack en 008 op de echte Supabase.
+
+### Hercontrole van N63 tot N66 (ronde 1)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** de wijzigingen van deze ronde, en de code van `supabase-js` 2.118.0, `storage-js` en React Native 0.76 waar ze op steunen
+- **Advies:** **geslaagd met opmerkingen**. N63 tot N66 zijn opgelost. Los N67 op vóór de commit
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N63 hangende upload | **Opgelost** | Elke netwerkaanvraag van een fotowijziging stopt na 60 s (upload) of 30 s (de rest), en de wachtrij loopt verder. Getest met de echte Supabase-client en een netwerk dat nooit antwoordt. Laden, het posten van een rating en `delete_own_account` zelf hebben geen limiet. Dat was al zo |
+| N64 Promise in `useFocusEffect` | **Opgelost** | De hook geeft niets meer terug, voor elk scherm |
+| N65 opruimen van de databasetest | **Opgelost** | Eén taak probeert elke stap en meldt pas op het einde een fout. Wat vooraf niet gelezen is, blijft zoals het is |
+| N66 ontbrekende tests | **Opgelost in de code, nog niet bewezen** | Nieuwe tests voor de overdracht en voor een late lading van detail en lijst. De overdrachttest slaat zichzelf over tot 008 uitgevoerd is. Ik heb deze Cypress-tests gelezen, niet gedraaid |
+
+**`photoChangeClient.ts`**
+
+| Vraag | Oordeel |
+| --- | --- |
+| Juiste token | In orde. Elke aanvraag leest het token opnieuw bij de gewone client, die het zo nodig vernieuwt. Na uitloggen vertrekt de aanvraag zonder login en weigert de database. Na een wissel van gebruiker geldt het token van de nieuwe gebruiker. De plaats ligt vast op de vorige, dus RLS weigert. Dit volgt uit de code; vernieuwen en wisselen hebben geen eigen test |
+| Tweede sessie of verversing | In orde. Met `accessToken` maakt Supabase geen tweede auth-client, dus geen opslag en geen timer |
+| Tokens in logs | In orde. Mislukt het lezen van de sessie, dan logt Supabase hoogstens de fout, zonder token |
+| Afbreken in RN 0.76 en op web | In orde volgens de code. RN heeft `AbortController`, en `AbortSignal.timeout` wordt terecht niet gebruikt. Niet nagespeeld op een toestel |
+| Oude foto te vroeg weg | In orde. Ze verdwijnt alleen als het nieuwe pad zeker bewaard is |
+| Bewaarde foto toch gewist | **Niet uitgesloten**, zie N67 |
+
+**Nieuwe bevinding**
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N67 | Belangrijk | **Een afgebroken bewaring kan later toch lukken, terwijl de app de nieuwe foto al gewist heeft.** Afbreken stopt de app, niet zeker de server. Scenario: het netwerk valt stil tijdens het bewaren, de app breekt af na 30 s, en het netwerk komt terug. Het herlezen ziet nog het oude pad, de app wist de nieuwe foto, en daarna verwerkt de database de wijziging alsnog. Het pad wijst dan naar een gewist bestand: de gebruiker ziet de letter of het icoon, en de oude foto is niet meer gekoppeld. De kans is klein, maar de limiet maakt ze groter. ADR006 kiest zelf: een los bestand is beter dan een kapotte foto | `src/services/photoService.ts`, `savePhotoPath`. De test "een afgebroken bewaring volgt de herleesregel" in `tests/unit/photoTimeout.test.ts` legt dit gedrag nu vast | Wis de nieuwe upload alleen als de server de wijziging echt weigerde, dus met een antwoord. Zonder antwoord blijft ze staan, ook als het herlezen het oude pad toont. Laat `savePath` daarvoor doorgeven of er een antwoord was. Pas de tests en ADR006 aan. Een afgebroken **upload** mag wel gewist worden, want daar verwijst nog niets naar |
+
+**Uitgevoerd:** tsc voor de app (alleen TS2307) en voor Cypress (geen fouten), unit tests 251 van 251, `node --test` 110 van 110, en de webexport. Niet gedraaid: Cypress, een toestel en 008 op de echte Supabase. N67 komt uit de code en is niet nagespeeld.
+
+### N67 na de hercontrole
+
+**Opgelost** volgens de aangepaste ADR006. `savePhotoPath` wist de nieuwe upload alleen als de database echt weigert. Zonder duidelijk antwoord blijft het bestand staan. Nagelezen door de coördinator van deze opdracht, niet door de reviewrol. De tests staan in `storedPhoto.test.ts` en `photoTimeout.test.ts`.
+
+## Story_018 tot Story_022: feedback van testers (deel 1)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** `git diff 2dcc572..80f400c`, naast de epic "Feedback van testers" en `design.md` hoofdstuk 9
+- **Advies:** **aanpassen vóór deel 2**. Los N68 en N69 op
+
+### Blokkerend
+
+| # | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- |
+| N68 | **De Android-terugknop zit vast in een lus.** Door `backBehavior="history"` onthoudt de app elk bezocht scherm, maar sommige terugknoppen gaan *vooruit* met `navigate`. (a) Profiel, Instellingen, terug: Profiel. Nog eens terug: weer Instellingen, dan weer Profiel, zonder einde. (b) Hotspot, dan tab Home: terug gaat naar het café, daar is geen vorig scherm meer, dus `useGoBack` navigeert naar Home, en terug opent weer het café. De app verlaten lukt zo nooit. (c) Na het posten of sluiten gaat terug op Home naar het lege formulier in plaats van uit de app. Vroeger verliet terug op Home altijd de app | `app/(app)/_layout.tsx:81`, `app/(app)/instellingen.tsx:25`, `src/hooks/useGoBack.ts:8`, `app/(app)/toevoegen.tsx:293` en `:298` | Instellingen gebruikt `useGoBack` (`router.back()`). Home vangt de Android-knop op en verlaat de app met `BackHandler.exitApp()`. Dat lost (a), (b) en (c) op en houdt `history` voor Story_023. Test de volgorde van schermen met de echte `TabRouter`: Cypress ziet de Android-knop niet |
+| N69 | **Na het joinen van een groep ontbreken ratings in de feed op Home (BR-77).** `mergeRefreshed` plakt de oude lijst achter het nieuwe begin, maar die oude lijst kent de nieuwe groep niet. Scenario: Home toont 10 ratings van Alfa, alles geladen. Je wordt lid van Beta met 50 ratings en gaat terug naar Home. Eindigt het nieuwe begin op een rating van Alfa, dan volgen alleen de oude van Alfa en is `nextCursor` leeg: "Meer laden" verdwijnt en de oudere ratings van Beta zijn onbereikbaar tot je de lijst omlaag trekt. Met meer dan 20 van Alfa ontstaat een gat in het midden. Er staat geen melding bij | `src/utils/feedPages.ts:8`, opgeroepen in `app/(app)/index.tsx` (`load`) en `app/(app)/cafe/[id].tsx` (`load`) | Behoud de rest alleen als de groepen achter de feed dezelfde zijn als bij de vorige lading. Anders `show` zonder `keepRest`. Voeg een test toe: Home laden, een groep erbij, terug naar Home, en alles is te bereiken |
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N70 | Klein | **Een trage post werkt door nadat je weg bent.** Tijdens het bewaren blijven de tabs werken. (a) Ga je naar een groep, dan springt de app bij het antwoord plots naar Home. (b) Log je intussen uit, dan blijft de melding in de store staan. Wie daarna inlogt, ook een ander account, ziet "opgeslagen" | `app/(app)/toevoegen.tsx:290`, `src/state/useRatingToastStore.ts` | Navigeer alleen als Toevoegen nog in beeld is. Zet de melding alleen klaar als dezelfde gebruiker nog ingelogd is |
+| N71 | Klein | **De test voor AC5 bewijst het laatste deel niet.** "Ook Meer laden van de vorige keuze komt er niet meer bij" vertraagt die aanvraag niet. Het antwoord is er wellicht al vóór de tik op de andere chip, dus de test kan slagen zonder de controle op `choice` in `useRatingFeed` | `cypress/e2e/feeds.cy.ts`, test "AC5: wie snel van chip wisselt" | Vertraag de aanvraag met `or` bijvoorbeeld 1 seconde, en wacht daarna langer dan die seconde |
+
+### Nagekeken en in orde
+
+- **Late antwoorden:** `requestId`, `latestFilter` en `choice` houden een vorige chip tegen. Een ander café of een andere groep krijgt een nieuw scherm (`key`).
+- **Cursor:** ruwe tijd plus id, met één rij extra. Een nieuwe of verwijderde rating geeft geen dubbel of gat, behalve bij N69.
+- **Alleen mijn groepen:** feed, café, gemiddelde en aantal filteren zelf op `group_id`, naast RLS. Een eigen, niet gedeelde rating komt er niet in.
+- **Fouten:** wat er stond, blijft staan. Mislukt alleen de feed, dan blijft de groep staan.
+- **`ExpandableText`:** meet met `onLayout`, dat op Android en web werkt. De meetkopie is op beide verborgen voor de schermlezer.
+- **`TopBeerRow`:** breedte, einde en terugscrollen kloppen, ook met één kaart en grote letters.
+- **Schoolregels en vertalingen:** geen `null`, `never` of `as` zonder reden in de nieuwe app-code. API-calls staan in `src/services`. De drie talen zijn volledig. Zwart-wit gebruikt de themakleuren.
+- **Aangepaste tests:** niet verzwakt. Ze volgen Story_019 en Story_021.
+
+### Uitgevoerde controles
+
+N68 en N69 zijn nagespeeld met een los script buiten de repo, met de geïnstalleerde `TabRouter` (7.6.4) en de echte `mergeRefreshed`. N70 en N71 komen uit de code. Niet gedraaid: unit tests, Cypress, tsc, de webexport en een toestel. De tester draait de tests apart.
+
+## Story_023 en Story_024, en hercontrole van N68 tot N71 (deel 2)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** `git diff cddd763..51188b6`
+- **Advies:** **geslaagd met opmerkingen**. Niets blokkeert deel 3. Los N72 en N73 op vóór het einde
+
+### Hercontrole
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N68 terugknop in een lus | **Opgelost** | Nagespeeld met de echte `TabRouter`: Instellingen, detail na detail, een tabknop tijdens een detail, en topbier, detail, Home, ander topbier. Alles eindigt op Home en verlaat daar de app. `exitApp` staat alleen op Home en alleen zolang Home in beeld is. Er blijft één zeldzaam geval, zie N74 |
+| N69 gat na het joinen | **Opgelost** | Andere groepen geven een nieuwe lijst, en een "Meer laden" dat nog liep telt dan niet |
+| N70 trage post | **Opgelost** | Geen sprong uit een ander scherm. Een ander account ziet de melding niet |
+| N71 test van AC5 | **Opgelost** | De aanvraag van "Meer laden" is nu 1,5 seconde vertraagd, en de test wacht 2 seconden |
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N72 | Belangrijk | **Na het verversen van een groepspagina op web is de lijst met groepen niet meer te bereiken via de app.** De Stack van Groepen kent dan alleen die ene groep. Scenario: ververs `/groepen/<id>`, tik op Home, tik op Groepen (de groep staat er) en tik op de pijl. `canGoBack()` is waar door de tabs, dus je belandt op Home in plaats van op Groepen. Opnieuw proberen geeft hetzelfde. Vóór deze ronde ging de pijl altijd naar Groepen (Story_002, AC4). De bestaande test tikt meteen na het openen op de pijl en ziet dit niet | `app/(app)/groepen/[id].tsx:56`, `src/utils/backNavigation.ts:12` | Zet voor de groep `router.dismissTo('/groepen')` terug, voor de pijl en de Android-knop. Dat blijft binnen de Stack en geeft geen lus. Voeg dit scenario toe aan `safe-area.cy.ts` |
+| N73 | Belangrijk | **TalkBack leest minder voor op de kaarten dan vroeger.** De kop van de kaart is nu één knop, en haar label vervangt alle tekst erin. In de feed vallen stijl, café, groep en tijdstip weg, in Mijn ratings ook de rang en de datum. De groep staat ook niet op het detailscherm. Bij een topper ontbreekt het aantal ratings | `src/components/OpenRatingButton.tsx:28`, `src/components/TopBeerCard.tsx:32` | Geef de zichtbare details mee in het label, bijvoorbeeld de regel met stijl, café en groep, en het tijdstip. Test dat het label het café bevat |
+| N74 | Klein | **Een rechtstreekse link naar Instellingen geeft op Android nog een lus.** Terug opent Profiel met `replace`, maar bij tabs blijft Instellingen dan in de geschiedenis: Profiel, terug, Instellingen, terug, Profiel. De unit test drukt maar één keer op terug en mist dit. Alleen via een link van buiten de app | `src/utils/backNavigation.ts:14`, `tests/unit/backNavigation.test.ts`, test "een link rechtstreeks" | Laat Instellingen zonder vorig scherm naar Home gaan, zoals de andere schermen. Druk in de test door tot de app sluit |
+
+### Nagekeken en in orde
+
+- **Toegang:** het detail filtert niet zelf op groepen, maar RLS geeft alleen eigen of gedeelde ratings. Geen toegang, verwijderd en een ongeldig id geven dezelfde tekst.
+- **Vorige rating of gebruiker:** een ander id is een nieuw scherm, late antwoorden tellen niet, en uitloggen breekt de tabs met hun gegevens af.
+- **Topper en lijst:** dezelfde functie, dezelfde groepen en het begin van Home. Staat Home langer dan een dag open zonder te laden, dan geldt nu min 7 dagen en kan de lijst afwijken. Dat is de gedocumenteerde keuze.
+- **Niet gevonden, fout en offline:** alleen een geldig antwoord zonder rij is "niet gevonden". Een netwerkfout of verlopen sessie geeft "Opnieuw proberen". Wat er stond, blijft staan.
+- **Kaarten:** geen knop in een knop. De reviewtekst is geen knop en geen stop voor de Tab-toets. TalkBack kan hem volgens de code wel als gewone tekst lezen.
+- **Terugkeren:** de lijst blijft bestaan en ververst zonder skelet, dus ook de scrollpositie blijft.
+
+**Uitgevoerd:** een los script buiten de repo met de echte `TabRouter` en `StackRouter`, voor N68, N72 en N74. De rest komt uit de code. Niet gedraaid: unit tests, Cypress, tsc, de webexport en een toestel met TalkBack.
+
+## Story_025 en Story_026, en hercontrole van N72 tot N74 (deel 3)
+
+- **Datum:** 28 december 2026
+- **Bekeken:** `git diff 69b1c25..7d65695`, en de code van `auth-js` 2.118.0
+- **Advies:** **geslaagd met opmerkingen**. Los N75 op vóór de testers. De likes en `009_likes.sql` zijn in orde
+
+### Hercontrole
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N72 groep na verversen | **Opgelost** | Groep en scanner gaan met `dismissTo` altijd naar de lijst. De nieuwe test volgt het scenario |
+| N73 label voor TalkBack | **Opgelost** | Stijl, café, groep, tijdstip, plaats en datum staan in het label, en bij een topper het aantal |
+| N74 lus via Instellingen | **Opgelost** | Zonder vorig scherm opent Home. De test drukt door tot de app sluit, voor elk scherm met deze terugknop |
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N75 | Middel | **Een traag antwoord op "uitleg gezien" zet de login van de vorige gebruiker terug.** Supabase leest eerst de sessie en schrijft ze na het antwoord opnieuw weg, zonder na te kijken of ze nog geldt. Scenario: Anna sluit de uitleg op een traag netwerk en logt uit vóór het antwoord. Dan staat haar login weer op het toestel. Logde Bert intussen in, dan toont de app zijn naam, maar gaan de aanvragen met het account van Anna: hij ziet haar ratings en kan in haar naam posten. Het is tijdelijk, want uitloggen trekt de sessie ook op de server in: ten laatste als haar token vervalt, wordt Bert uitgelogd. De kans is klein. Vernieuwt het token net tijdens het bewaren, dan kan ook een gewone gebruiker later uitgelogd worden | `src/services/authService.ts:168` (`markIntroSeen`), opgeroepen in `src/hooks/useIntro.ts:55` | Bewaar dit zonder de sessie aan te raken: in `src/services` een gewone `PUT` naar `/auth/v1/user` met het huidige token en een tijdslimiet. De gebruiker nakijken vóór de aanvraag volstaat niet. Voeg een test toe met een antwoord dat pas na opnieuw inloggen komt |
+| N76 | Klein | **Een hangende aanvraag blokkeert één hartje.** Valt het netwerk stil zonder fout, dan blijft de rating in `saving` staan. Verder tikken doet niets en er komt geen melding, tot de aanvraag toch stopt of de app herstart. Zelfde oorzaak als N63 | `src/state/useLikeStore.ts:62`, `src/services/likeService.ts` (`saveLike`) | Breek het bewaren na bijvoorbeeld 15 seconden af met `abortSignal`. Dan springt het hartje terug met de gewone melding |
+| N77 | Klein | **De uitleg noemt het hartje ook als 009 niet uitgevoerd is.** Er zijn dan nergens hartjes, wat botst met AC5. Wie de uitleg al zag, krijgt ze later niet vanzelf opnieuw | `app/(app)/uitleg.tsx:22` | Geen code nodig: voer `009_likes.sql` uit vóór de testers deze versie krijgen. Zet dat in het eindverslag |
+
+### Nagekeken en in orde
+
+- **009, rechten:** RLS op lezen, geven en weghalen volgt de zichtbaarheid van de rating. Alleen in eigen naam, `anon` heeft geen rechten en niemand kan een like wijzigen. Een onbekende en een verborgen rating geven dezelfde weigering, want RLS komt vóór de sleutelcontroles. Een dubbele like toont alleen je eigen gegevens.
+- **009, herhalen en omgeving:** een tweede keer uitvoeren behoudt de likes. `delete_own_account` blijft gelijk: likes van en op het account verdwijnen via `cascade`. Bestaande tabellen en regels wijzigen niet. De sleutelkeuze voor de live PWA test de coördinator apart.
+- **Snel tikken en late antwoorden:** één bewaring per rating tegelijk. Een vraag van vóór of tijdens het bewaren telt niet meer. Een ander account begint leeg.
+- **Zonder tabel en boven 1000 likes:** de likes zitten in een aparte vraag, dus de feed blijft werken, zonder hartjes of melding. Aantallen en namen lezen door voorbij 1000 rijen.
+- **Uitleg:** sluit niemand op, ook niet na een link of verversen. Mislukt het bewaren, dan komt ze pas bij een volgende start terug. Elk account krijgt zijn eigen uitleg.
+- **Verse `getUser`:** een netwerkfout logt niet uit. Alleen een sessie die op de server beëindigd is, doet dat.
+- **Metadata:** de app stuurt alleen `seen_intro`. Supabase voegt samen, dus de naam blijft staan.
+- **Privacytekst:** klopt in de drie talen met de code, ook over "Onbekend" en over een like weghalen. De datum is 29 december, zoals in het ontwerp.
+- **Hartje:** vol of leeg, en het label zegt wat een tik doet. Dus ook zonder kleur te herkennen.
+
+**Uitgevoerd:** een los script buiten de repo met de echte Supabase-client en een nagebootst netwerk. Het toonde dat de sessie van N75 terugkomt, na uitloggen en na inloggen met een ander account, en dat `getUser` offline niet uitlogt. De rest komt uit de code. Niet gedraaid: 009 op een database, unit tests, Cypress, tsc, de webexport en een toestel.
+
+## Hercontrole van N75 en N76, en Story_027 (deel 4, laatste review)
+
+- **Datum:** 29 december 2026
+- **Bekeken:** `git diff b433b95..5045aa6`. Daarna `752c1cc..5045aa6`: de bestaande tests, en `src` en `app` op de schoolregels
+- **Advies:** **geslaagd met opmerkingen**. Niets houdt de oplevering tegen
+
+| # | Status | Nagekeken |
+| --- | --- | --- |
+| N75 oude login terug | **Opgelost** | De metadata gaat met een gewone aanvraag, die de sessie op het toestel niet leest of schrijft na het antwoord. `refreshSession` na een naamswijziging gooit een laat antwoord weg als er intussen iemand anders inlogt. De tests spelen dit na met de echte Supabase-client, na uitloggen en met een ander account |
+| N76 hangende like | **Opgelost** | Na 15 seconden stopt de aanvraag en springt het hartje terug met de melding. Bewaarde de server de like toch, dan geeft een nieuwe tik geen fout: een dubbele like telt als gelukt, en een like weghalen die al weg is ook. Na de volgende lading klopt het hartje sowieso |
+| N77 uitleg zonder 009 | **Open, geen code** | Loïc voert `009_likes.sql` uit vóór de testers deze versie krijgen |
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N78 | Opgelost op 29 december | **De nieuwe naam kan kort bij een ander account staan.** Uitloggen kan terwijl de naam nog bewaard wordt, en dat kan nu tot ongeveer 30 seconden duren. Logt Bert in die tijd in, dan toont de app hem de nieuwe naam van Anna, tot een herstart. Alleen de weergave is fout: zijn login en gegevens blijven van hem | `src/state/useAuthStore.ts:106` (`updateUsername`) | Onthoud het id vóór het bewaren, en wijzig de naam alleen als dezelfde gebruiker er nog is |
+
+### Nagekeken en in orde
+
+- **Token:** staat alleen in de `Authorization`-header naar Supabase. Het komt niet in een log, foutmelding of URL.
+- **Instellingen:** opent de gevraagde kaart één keer en sluit de andere. De vraag staat alleen in het geheugen, dus herladen opent niets.
+- **Bestaande tests:** geen enkele verwijderd zonder vervanging of verzwakt. Aangepast zijn alleen controles waarvan het gedrag bewust wijzigde: de hotspot, `/details/1`, Home na het posten, de privacydatum en de Tab-volgorde. De nagebootste database filtert nu strenger.
+- **Schoolregels:** geen `never`, en geen Supabase of `fetch` buiten `src/services`. De enige nieuwe `null` is `useRef<ScrollView>(null)`, zoals React het vraagt en zoals al in de code stond. De enige nieuwe `as` is een `as const` in een lijst die al bestond.
+
+**Uitgevoerd:** de unit tests van de uitleg, de likes, de profielkaart en de eisen. Niet gedraaid: Cypress, de volledige tests, tsc, de webexport, 009 op een database en een toestel.

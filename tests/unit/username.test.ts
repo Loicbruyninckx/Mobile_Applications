@@ -3,17 +3,17 @@ import { login, register, updateUsername } from '../../src/services/authService'
 
 const LENGTH_ERROR = 'Je gebruikersnaam moet 3 tot 30 tekens lang zijn.';
 
-const mocks = vi.hoisted(() => ({ update: vi.fn(), updateUser: vi.fn(), signUp: vi.fn(), signIn: vi.fn(), rpc: vi.fn() }));
+const mocks = vi.hoisted(() => ({ update: vi.fn(), saveMetadata: vi.fn(), signUp: vi.fn(), signIn: vi.fn(), rpc: vi.fn() }));
 
 vi.mock('react-native', () => ({ Platform: { OS: 'android' } }));
+vi.mock('../../src/services/userMetadata', () => ({ saveUserMetadata: mocks.saveMetadata }));
 vi.mock('../../src/services/supabaseClient', () => ({
   removeStoredSession: vi.fn(),
   supabase: {
     auth: {
-      getSession: async () => ({ data: { session: { user: { id: 'u1' } } } }),
+      getSession: async () => ({ data: { session: { access_token: 't', user: { id: 'u1' } } } }),
       signInWithPassword: mocks.signIn,
       signUp: mocks.signUp,
-      updateUser: mocks.updateUser,
     },
     rpc: mocks.rpc,
     from: () => ({
@@ -27,7 +27,7 @@ vi.mock('../../src/services/supabaseClient', () => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.updateUser.mockResolvedValue({});
+  mocks.saveMetadata.mockResolvedValue(undefined);
   // Zonder sessie, zoals Supabase antwoordt als e-mailbevestiging aan staat.
   mocks.signUp.mockResolvedValue({ data: { user: { id: 'u1' } } });
 });
@@ -58,7 +58,7 @@ describe('lengtecontrole van de gebruikersnaam (Story_008, BR-27)', () => {
   it.each(INVALID)('weigert %s bij wijzigen, zonder iets te bewaren', async (_label, input) => {
     await expect(updateUsername(input)).rejects.toThrow(LENGTH_ERROR);
     expect(mocks.update).not.toHaveBeenCalled();
-    expect(mocks.updateUser).not.toHaveBeenCalled();
+    expect(mocks.saveMetadata).not.toHaveBeenCalled();
   });
 
   it.each(INVALID)('weigert %s bij registreren, zonder account te maken', async (_label, input) => {

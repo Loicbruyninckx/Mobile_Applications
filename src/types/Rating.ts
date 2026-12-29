@@ -54,5 +54,7 @@ export interface MyRating extends RatingWithDetails {
 export interface FeedRating extends RatingWithDetails {
   /** Ontbreekt als het profiel niet te lezen is. Het scherm toont dan "Onbekend". */
   authorName?: string;
+  /** Het pad van de profielfoto van de auteur, geen URL (Story_016). */
+  authorAvatarPath?: string;
   groupIds: string[];
 }

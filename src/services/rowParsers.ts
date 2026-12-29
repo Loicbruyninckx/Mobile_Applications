@@ -2,7 +2,7 @@ import type { Beer } from '../types/Beer';
 import type { Cafe } from '../types/Cafe';
 import type { Group } from '../types/Group';
 import type { RatingLocation } from '../types/Location';
-import type { Rating, Score } from '../types/Rating';
+import type { FeedRating, Rating, RatingWithDetails, Score } from '../types/Rating';
 
 export type Row = Record<string, unknown>;
 
@@ -23,6 +23,9 @@ export function readOptionalNumber(row: Row, key: string): number | undefined {
   return undefined;
 }
 
+/** Zo weigert de database een id dat geen uuid is, bijvoorbeeld in een getypte link. */
+export const INVALID_ID = '22P02';
+
 export const SCORES: Score[] = [1, 2, 3, 4, 5];
 
 export function toScore(value: unknown): Score | undefined {
@@ -34,6 +37,11 @@ export const CAFE_COLUMNS = 'id, name, city, created_by, created_at';
 export const GROUP_COLUMNS = 'id, name, photo_url, invite_code, created_by, created_at';
 export const RATING_COLUMNS =
   'id, user_id, beer_id, cafe_id, score, review, photo_url, latitude, longitude, location_label, created_at';
+export const RATING_DETAIL_COLUMNS = `${RATING_COLUMNS}, beer:beers(${BEER_COLUMNS}), cafe:cafes(${CAFE_COLUMNS})`;
+/** Voor het detailscherm: ook een rating die met niemand gedeeld is (Story_023, BR-79). */
+export const RATING_PAGE_COLUMNS = `${RATING_DETAIL_COLUMNS}, author:profiles(username, avatar_url), rating_shares(group_id)`;
+/** Met `!inner` komen alleen gedeelde ratings mee. Een rating in meer groepen is één rij (Story_022, BR-78). */
+export const FEED_RATING_COLUMNS = `${RATING_DETAIL_COLUMNS}, author:profiles(username, avatar_url), rating_shares!inner(group_id)`;
 
 export function toBeer(row: Row): Beer {
   return {
@@ -102,6 +110,27 @@ export function readNestedRows(row: Row, key: string): Row[] {
   return value.flatMap((item: unknown) =>
     typeof item === 'object' && item ? [Object.fromEntries(Object.entries(item))] : [],
   );
+}
+
+/** Leest een rating met haar bier en café. Zonder bier is er niets te tonen en is het resultaat undefined. */
+export function toRatingWithDetails(row: Row): RatingWithDetails | undefined {
+  const beerRow = readNestedRow(row, 'beer');
+  if (beerRow === undefined) return undefined;
+  const cafeRow = readNestedRow(row, 'cafe');
+  return { ...toRating(row), beer: toBeer(beerRow), cafe: cafeRow !== undefined ? toCafe(cafeRow) : undefined };
+}
+
+/** Leest een gedeelde rating met haar auteur en groepen, voor de feed en voor Home (Story_016 en Story_022). */
+export function toFeedRating(row: Row): FeedRating | undefined {
+  const rating = toRatingWithDetails(row);
+  if (rating === undefined) return undefined;
+  const authorRow = readNestedRow(row, 'author');
+  return {
+    ...rating,
+    authorName: authorRow !== undefined ? readString(authorRow, 'username') : undefined,
+    authorAvatarPath: authorRow !== undefined ? readOptionalString(authorRow, 'avatar_url') : undefined,
+    groupIds: readNestedRows(row, 'rating_shares').map((share) => readString(share, 'group_id')),
+  };
 }
 
 /**

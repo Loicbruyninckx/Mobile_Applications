@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import { formatNumber, translate, type Message, type TranslationKey } from '../../src/i18n';
 import { toMessage } from '../../src/i18n/AppError';
 import { useLanguage } from '../../src/hooks/useLanguage';
@@ -10,6 +10,8 @@ import { hasLocationPermission, requestLocation } from '../../src/services/locat
 import { canTakePhoto, openAppSettings, pickPhotoFromGallery, takePhoto } from '../../src/services/photoService';
 import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
 import { useSearch } from '../../src/hooks/useSearch';
+import { useAuthStore } from '../../src/state/useAuthStore';
+import { useRatingToastStore, type RatingToast } from '../../src/state/useRatingToastStore';
 import { Screen } from '../../src/components/primitives/Screen';
 import { Stack } from '../../src/components/primitives/Stack';
 import { Row } from '../../src/components/primitives/Row';
@@ -18,7 +20,6 @@ import { Text } from '../../src/components/primitives/Text';
 import { Card } from '../../src/components/primitives/Card';
 import { InputField } from '../../src/components/primitives/InputField';
 import { ErrorText } from '../../src/components/primitives/ErrorText';
-import { Toast } from '../../src/components/primitives/Toast';
 import { StyledButton } from '../../src/components/StyledButton';
 import { StarRating } from '../../src/components/StarRating';
 import { ScreenHeader } from '../../src/components/ScreenHeader';
@@ -50,12 +51,6 @@ interface BeerForm {
 interface CafeForm {
   name: string;
   city: string;
-}
-
-interface ToastState {
-  message: Message;
-  emoji?: string;
-  variant: 'success' | 'error';
 }
 
 function beerSubtitle(beer: { brewery?: string; style?: string; abv?: number }): string | undefined {
@@ -112,7 +107,10 @@ export default function ToevoegenScreen() {
 
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<Message | undefined>();
-  const [toast, setToast] = useState<ToastState | undefined>();
+  const showToast = useRatingToastStore((state) => state.show);
+  const navigation = useNavigation();
+  /** Een nieuw nummer bouwt het scherm opnieuw op, zodat een leeg formulier ook weer bovenaan staat (Story_019, AC3). */
+  const [formNumber, setFormNumber] = useState(0);
 
   /**
    * Laadt de groepen om mee te delen. Mislukt het, dan blijven de groepen die er al stonden staan, zodat de keuze
@@ -136,12 +134,6 @@ export default function ToevoegenScreen() {
 
   // Ook als de verbinding terug is, anders wordt een rating met niemand gedeeld (Story_007).
   useLoadOnFocus(loadGroups);
-
-  useEffect(() => {
-    if (toast === undefined) return;
-    const timer = setTimeout(() => setToast(undefined), 3000);
-    return () => clearTimeout(timer);
-  }, [toast]);
 
   const toggleGroup = (groupId: string) => {
     setUnselectedGroupIds((ids) =>
@@ -279,17 +271,33 @@ export default function ToevoegenScreen() {
     openAppSettings().catch((e: unknown) => setPhotoError(toMessage(e, 'errors.settingsOpen')));
   };
 
+  /** Maakt het formulier leeg en zet het bovenaan. De keuze van de groepen blijft staan, zoals voorheen (Story_019, AC3). */
   const resetForm = () => {
     setBeerQuery('');
     setBeerChoice(undefined);
     setBeerForm(undefined);
+    setBeerFormError(undefined);
     setScore(undefined);
     setReview('');
     changePhoto(undefined);
     setCafeQuery('');
     setCafeChoice(undefined);
     setCafeForm(undefined);
+    setCafeFormError(undefined);
     setError(undefined);
+    setFormNumber((current) => current + 1);
+  };
+
+  /**
+   * Na het bewaren: een leeg formulier, en naar Home met de melding. Ook als alleen het delen mislukte (Story_019, BR-71).
+   * Ging de gebruiker intussen naar een ander scherm, dan blijft hij daar en wacht de melding op Home.
+   * Is hij intussen uitgelogd, dan gebeurt er niets meer (review N70).
+   */
+  const finish = (toast: RatingToast) => {
+    if (useAuthStore.getState().user?.id !== toast.userId) return;
+    resetForm();
+    showToast(toast);
+    if (navigation.isFocused()) router.navigate('/');
   };
 
   const handleClose = () => {
@@ -323,6 +331,9 @@ export default function ToevoegenScreen() {
       return;
     }
 
+    const userId = useAuthStore.getState().user?.id;
+    if (userId === undefined) return;
+
     setIsSaving(true);
     try {
       await addRating({
@@ -335,12 +346,10 @@ export default function ToevoegenScreen() {
         location: locationStatus?.kind === 'found' ? locationStatus.location : undefined,
         groupIds: groups.map((g) => g.id).filter((id) => !unselectedGroupIds.includes(id)),
       });
-      resetForm();
-      setToast({ message: { key: 'add.saved' }, emoji: '🍺', variant: 'success' });
+      finish({ userId, message: { key: 'add.saved' }, emoji: '🍺', variant: 'success' });
     } catch (e) {
       if (e instanceof RatingShareError) {
-        resetForm();
-        setToast({ message: e.text, variant: 'error' });
+        finish({ userId, message: e.text, variant: 'error' });
       } else {
         setError(toMessage(e, 'errors.saveFailed'));
       }
@@ -393,7 +402,7 @@ export default function ToevoegenScreen() {
 
   return (
     <Stack flex={1}>
-      <Screen padding="lg">
+      <Screen key={formNumber} padding="lg">
         <Stack gap="lg">
           <Stack gap="md">
             <ScreenHeader
@@ -403,7 +412,7 @@ export default function ToevoegenScreen() {
               buttonDisabled={isSaving}
               testID="rating-close"
             />
-            <Text size="xxl" weight="bold">
+            <Text size="xxl" weight="bold" accessibilityRole="header">
               {t('add.titleStart')} <Text size="xxl" weight="bold" color={colors.accent}>{t('add.titleAccent')}</Text>
             </Text>
             <Text size="sm" color={colors.textSecondary}>
@@ -424,7 +433,7 @@ export default function ToevoegenScreen() {
           ) : beerForm !== undefined ? (
             <Card highlighted>
               <Stack gap="md" padding="md">
-                <Text size="lg" weight="bold" font="display">{t('add.newBeer')}</Text>
+                <Text size="lg" weight="bold" font="display" accessibilityRole="header">{t('add.newBeer')}</Text>
                 <InputField
                   label={t('add.name')}
                   required
@@ -557,7 +566,7 @@ export default function ToevoegenScreen() {
           ) : cafeForm !== undefined ? (
             <Card highlighted>
               <Stack gap="md" padding="md">
-                <Text size="lg" weight="bold" font="display">{t('add.newCafe')}</Text>
+                <Text size="lg" weight="bold" font="display" accessibilityRole="header">{t('add.newCafe')}</Text>
                 <InputField
                   label={t('add.name')}
                   required
@@ -616,14 +625,6 @@ export default function ToevoegenScreen() {
         )}
         <StyledButton label={t('add.post')} onPress={handleSave} isLoading={isSaving} size="lg" testID="save-rating-button" />
       </Stack>
-
-      <Toast
-        visible={toast !== undefined}
-        message={toast !== undefined ? t(toast.message) : ''}
-        emoji={toast?.emoji}
-        variant={toast?.variant}
-        testID="rating-toast"
-      />
     </Stack>
   );
 }

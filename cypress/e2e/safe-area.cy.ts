@@ -104,25 +104,43 @@ describe('Terug van groepsdetail naar Groepen (Story_002, AC4)', () => {
     goBackToGroepen();
   });
 
-  it('vanaf de hotspot op Home', () => {
+  // De hotspot opent sinds Story_021 het café en niet meer de groep. Terug gaat daar naar het vorige scherm.
+  const openHotspotAndGoBack = () => {
     cy.get('[data-testid="home-hotspot"]').click();
-    cy.location('pathname').should('eq', `/groepen/${ALFA.id}`);
-    goBackToGroepen();
-  });
+    cy.location('pathname').should('eq', '/cafe/cafe');
+    cy.get('[data-testid="cafe-name"]').should('be.visible').and('have.text', 'Testcafé');
+    cy.get('[data-testid="cafe-back"]').click();
+    cy.location('pathname').should('eq', '/');
+    cy.get('[data-testid="home-hotspot"]').should('be.visible');
+  };
 
-  it('vanaf de hotspot, terwijl er nog een andere groep openstond', () => {
+  it('de hotspot op Home opent het café, en terug gaat naar Home', openHotspotAndGoBack);
+
+  it('na het café van de hotspot staat de groep die openstond er nog, en die gaat terug naar Groepen', () => {
     cy.get('[data-testid="tab-groepen"]').click();
     cy.get(`[data-testid="group-card-${BETA.id}"]`).click();
     cy.location('pathname').should('eq', `/groepen/${BETA.id}`);
     cy.get('[data-testid="tab-index"]').click();
-    cy.get('[data-testid="home-hotspot"]').click();
-    cy.location('pathname').should('eq', `/groepen/${ALFA.id}`);
+    openHotspotAndGoBack();
+    cy.get('[data-testid="tab-groepen"]').click();
+    cy.location('pathname').should('eq', `/groepen/${BETA.id}`);
     goBackToGroepen();
   });
 
   it('via een rechtstreekse link', () => {
     cy.visit(`/groepen/${ALFA.id}`);
     cy.waitForHydration();
+    goBackToGroepen();
+  });
+
+  it('na het verversen van de groep, via Home en terug naar de tab Groepen (review N72)', () => {
+    cy.visit(`/groepen/${ALFA.id}`);
+    cy.waitForHydration();
+    cy.get('[data-testid="group-back"]').should('be.visible');
+    cy.get('[data-testid="tab-index"]').click();
+    cy.location('pathname').should('eq', '/');
+    cy.get('[data-testid="tab-groepen"]').click();
+    cy.location('pathname').should('eq', `/groepen/${ALFA.id}`);
     goBackToGroepen();
   });
 });

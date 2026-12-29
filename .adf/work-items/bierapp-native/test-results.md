@@ -1013,3 +1013,250 @@ Er is niets nieuws gevonden dat de preview-build technisch tegenhoudt.
 - Nog open: OQ-04, en N50 is aanvaard.
 
 **Zelf te testen:** test 60 tot 78 in `gsm-tests.md`. Tot dan blijven Story_012 tot Story_015 op Doing.
+
+## Story_016 en Story_017: profielfoto en groepsbanner (deel 4)
+
+- **Datum:** 28 december 2026, hertest op commit `d294e5c` van `profielfoto-groepsbanner`. De code is tijdens de tests niet veranderd
+- **Stand:** automatisch geslaagd wat zonder migratie 008 te testen is, nu ook op de gewone webexport. **T4 is opgelost.** 3 tests zijn overgeslagen omdat 008 nog niet in Supabase staat. Op een gsm nog niets getest.
+
+| Commando, op `d294e5c` | Resultaat |
+| --- | --- |
+| `npm run test:unit` | 263 van 263 |
+| `node --test tests/*.test.mjs` | 112 van 112, met 2 nieuwe tests voor T4 |
+| `npx tsc --noEmit` | Alleen de 25 bekende TS2307-fouten van `@storybook/react` in `*.stories.tsx`. Ook voor `cypress/tsconfig.json` geen fouten |
+| `npx expo export -p web`, de gewone export | Geslaagd, naar een map buiten de repo |
+| `npm run cypress:run`, volledig, op die export | 265 geslaagd, 0 mislukt, **3 overgeslagen**, van 268 in 29 bestanden, ook die met de echte Supabase. Niets herhaald |
+| 008 op een lokale wegwerp-Postgres (PGlite), met 001 tot 006 en nagebootste `auth` en `storage` | 26 van 26: de 19 van development en 7 eigen controles. Gedraaid op `33d3f74`, en 008 is sindsdien niet veranderd |
+
+### Defect T4: op de gewone webexport werkte de offline-melding niet (opgelost)
+
+**Eerste test, op `33d3f74`:**
+
+| Run | Resultaat |
+| --- | --- |
+| Volledige suite op de gewone export | **20 geslaagd, 209 mislukt**, 3 overgeslagen, 36 niet gestart. 206 keer dezelfde fout van T4, de 3 andere waren een gevolg |
+| Zelfde suite op een export met `--no-minify`, om de oorzaak te scheiden | 265 geslaagd, 0 mislukt, 3 overgeslagen |
+
+- **Gevolg:** bij het laden de fout `expo-network.getNetworkStateAsync is not available on web`, en de balk "Geen internet" kwam nooit. Dat brak Story_007 op web.
+- **Oorzaak:** `registerWebModule` van Expo bewaart een module onder de naam van haar klasse. Verkleind heetten die van `expo-network` en `expo-image-manipulator` allebei `s`. Sinds `33d3f74` laadde `expo-image-manipulator` eerst, en dus kreeg `expo-network` de verkeerde module. De ontwikkelserver verkleint geen namen en toonde dit niet.
+- **Oplossing:** `expo-image-manipulator` staat alleen nog in `photoJpeg.ts`, voor Android. Web gebruikt `photoJpeg.web.ts`.
+
+**Hertest, op `d294e5c`:**
+
+- De nieuwe webbundel bevat nog één zo'n module en geen `ImageManipulator`. Zonder internet staat de balk er.
+- **Zelfde gedrag als voorheen:** de code voor web en Android is regel voor regel vergeleken. Alleen de plaats veranderde: breedte 1280, kwaliteit 0,7, JPEG en de foutmelding zijn gelijk. Een Android-bundel bevat de versie met `ImageManipulator` en niet die met een canvas. Niet op een toestel gedraaid.
+- **`tests/web-bundle.test.mjs`** faalt op de oude code en slaagt op de nieuwe. Ze leest de broncode, niet de echte export. Ze ziet alleen pakketten met `expo` in de naam, via `dependencies` en in `.web`-bestanden. Ze gebruikt `esbuild`, dat niet zelf in `package.json` staat maar met Vite meekomt. Draai daarom na een nieuw Expo-pakket ook Cypress op een gewone export.
+
+### Criteria
+
+"Geslaagd" bij Automatisch geldt voor de gewone export van `d294e5c`.
+
+| Criterium | Automatisch | Op toestel | Bewijs |
+| --- | --- | --- | --- |
+| 016 AC1 meteen, na herladen, feed en leden | Geslaagd | Niet getest | `profile-photo.cy.ts`, en met de echte database in `photo-banner-database.cy.ts` |
+| 016 AC2 oude bestand pas na het bewaren weg | Geslaagd | Niet getest | `profile-photo.cy.ts`, `storedPhoto.test.ts`. Echte database: het oude bestand is weg |
+| 016 AC3 verwijderen | Geslaagd | Niet getest | `profile-photo.cy.ts`. Echte database: pad leeg en bestand weg |
+| 016 AC4 fouten | Geslaagd | Niet getest | `profile-photo.cy.ts`, `storedPhoto.test.ts`, `photoTimeout.test.ts` |
+| 016 AC5 annuleren en geweigerde camera | **Deels** | Niet getest | Annuleren: `profile-photo.cy.ts`. De camera bestaat niet op web |
+| 016 AC6 knoppen uit | Geslaagd | Niet getest | `profile-photo.cy.ts` |
+| 016 AC7 talen, weergaven, labels, 48 hoog | Geslaagd, beperkt | Niet getest | `profile-photo.cy.ts`. TalkBack en grote letters niet gebruikt |
+| 016 AC8 buitenstaander | Geslaagd | Niet van toepassing | Echte database: test2 als buitenstaander en een bezoeker zonder login krijgen geen link en geen bestand |
+| 016 AC9 privacytekst | Geslaagd | Niet getest | Drie talen gelezen en naast de regels gelegd |
+| 017 AC1 detail, lijst, herladen | Geslaagd | Niet getest | `group-banner.cy.ts`. Echte database: alleen voor de maker |
+| 017 AC2 lid ziet de banner, zonder knoppen | **Deels** | Niet getest | Nagebootst en PGlite geslaagd. Echte database: geen knoppen. Dat het lid hem ziet, wacht op 008 |
+| 017 AC3 lid wijzigt niets, app meldt een fout | Geslaagd | Niet van toepassing | Echte database: 0 rijen gewijzigd, en het bestand blijft. De melding: `group-banner.cy.ts` |
+| 017 AC4 buitenstaander, en na het verlaten | **Deels** | Niet van toepassing | Echte database: buitenstaander en bezoeker krijgen niets. Na het verlaten: alleen PGlite, wacht op 008 |
+| 017 AC5 geen vreemd pad | **Alleen lokaal** | Niet van toepassing | PGlite: fout 23514. Wacht op 008 |
+| 017 AC6 maker verwijdert zijn account | **Alleen lokaal** | Niet getest | PGlite: nieuwe maker, banner leeg, en hij kan er een zetten. Wacht op 008 |
+| 017 AC7 icoon zonder banner | Geslaagd | Niet getest | `group-banner.cy.ts` |
+| 017 AC8 zoals 016 AC2 tot AC7 | Geslaagd, camera **niet** | Niet getest | `group-banner.cy.ts`, `storedPhoto.test.ts` |
+| 017 AC9 privacytekst | Geslaagd | Niet getest | `group-banner.cy.ts`, drie talen gelezen. De zinnen over leden en een nieuwe maker kloppen pas na 008 |
+
+### Overgeslagen tests
+
+Alle drie in `photo-banner-database.cy.ts`, omdat 008 nog niet in Supabase staat:
+
+- "Story_017 AC1, AC4 (008): een lid ziet de banner, en na het verlaten van de groep niet meer"
+- "Story_017 AC5 (008): de maker kan geen vreemd of fout pad instellen"
+- "Story_017 AC6, BR-67 (008): verwijdert de maker zijn account, dan is de banner leeg en is een ander lid de maker"
+
+### Migratie 008 op PGlite
+
+- Maker en lid lezen de banner. Buitenstaander, anon en wie de groep verliet niet. Lid, buitenstaander en anon wijzigen niets.
+- Een lid kan het bestand niet overschrijven of wissen, en niets uploaden in de map van de maker.
+- Een vreemd of fout pad geeft 23514. Een groepsnaam gelijk aan een fotopad opent niets. Een echt pad past er niet eens in: een naam telt hoogstens 50 tekens.
+- `delete_own_account` (005): het langste lid wordt maker en de banner is leeg, ook bij een oude foute rij en bij een tweede overdracht.
+- 008 twee keer na elkaar, en 004, 005 en weer twee keer 008: geen fouten, en de rechten blijven gelijk.
+- PGlite bewijst de regels, niet de echte Storage API.
+
+### Testdata
+
+Vóór en na de runs, ook bij de hertest, las ik als test1 en test2 de eigen ratings, zichtbare groepen en leden, profielfoto, eigen bieren en cafés, en de bestanden in de eigen fotomap. Alle momenten zijn gelijk, met 0 ratings en 0 bestanden. Accounts zijn niet op te lijsten met deze rechten: dat de wegwerpaccounts weg zijn, steunt op het opruimen in de tests zelf.
+
+**Zelf te testen:** test 79 tot 95 in `gsm-tests.md`, na 008. Alleen op een gsm te bewijzen: de camera en haar toestemming, bewaren na het wegvegen van de app, een wegvallend netwerk (N63), TalkBack en grote letters. Tot dan blijven Story_016 en Story_017 op Doing.
+
+## Story_018 tot Story_022: feedback van testers (deel 1)
+
+- **Datum:** 28 december 2026, op commit `80f400c` van `feedback-testers`. De code van de app is niet gewijzigd, alleen de specs
+- **Stand:** alle automatische tests slagen, maar **AC1 van Story_022 en BR-77 kloppen niet na het joinen van een groep (N69)**. AC5 van Story_021 is op Android niet bewezen, en de review meldt daar een fout (N68). Op een gsm is niets getest
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 292 van 292 en 112 van 112 |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| Cypress volledig, vóór de aanvulling | 315 geslaagd, 0 gefaald, 3 overgeslagen (008), van 318 |
+| Cypress volledig, met 29 nieuwe tests | 344 geslaagd, 0 gefaald, 3 overgeslagen (008), van 347 |
+| `npx expo export -p web` | Niet opnieuw gedraaid. Cypress liep op de ontwikkelserver, niet op een export |
+
+### Criteria
+
+| Criterium | Automatisch | Bewijs |
+| --- | --- | --- |
+| 018 AC1 tot AC4, BR-69 | Geslaagd | `expandable-text.cy.ts` (Home, Mijn ratings), `cafe.cy.ts` (café, nieuw). Topbier volgt met Story_024 |
+| 018 BR-70 smal en breed scherm | Geslaagd | `expandable-text.cy.ts`. De letterinstelling van Android niet |
+| 019 AC1, AC3 | Geslaagd | `after-post.cy.ts`. Nieuw: ook het café en de foto zijn weg |
+| 019 AC2 | Geslaagd | `after-post.cy.ts`, `photo.cy.ts` |
+| 019 AC4 | Geslaagd | `after-post.cy.ts`, zonder internet in `offline.cy.ts` |
+| 019 AC5 | Geslaagd | `after-post.cy.ts`. Nieuw: twee keer posten geeft precies twee meldingen, en geen derde bij een volgend bezoek |
+| 020 AC1 tot AC3 | Geslaagd | `top-beers-row.cy.ts` op 320, 360, 412 en 700. Nieuw: ook met de grote letters van zwart-wit |
+| 020 AC4 | **Deels** | Scrollen via code. Met de vinger niet |
+| 021 AC1 tot AC3, BR-74, BR-75 | Geslaagd | `cafe.cy.ts`. Nieuw: `feeds-database.cy.ts` leest een echt café. Een rating van een vreemde is alleen nagebootst |
+| 021 AC4 | Geslaagd | `cafe.cy.ts`. Nieuw: de echte database geeft voor een fout en een onbekend id "Café niet gevonden" |
+| 021 AC5 | **Web geslaagd, Android niet bewezen** | `cafe.cy.ts`, `safe-area.cy.ts`. Zie N68 |
+| 022 AC1, BR-76 tot BR-78 | **Gefaald na het joinen** | Verder geslaagd in `feeds.cy.ts` en `feeds-database.cy.ts`. Zie N69 |
+| 022 AC2 tot AC4 | Geslaagd | `feeds.cy.ts`. Nieuw: ook fout en terugkeren in een groep, en een andere groep begint leeg |
+| 022 AC5 | Geslaagd | `feeds.cy.ts`. "Meer laden" antwoordt nu echt na de tik op de andere chip (N71) |
+| 022 AC6 | Geslaagd | `feeds.cy.ts` |
+| 022 AC7 | Geslaagd via een andere tab | `feeds.cy.ts`, `cafe.cy.ts`. Een rating openen volgt met Story_023 |
+| DoD-3, DoD-9 | Geslaagd | Nieuw: café en Home in alle 9 combinaties van taal en weergave, op 320 en 360 breed, ook met een fout. Knoppen minstens 48 hoog. Groep en Mijn ratings niet in alle 9 |
+
+### Fouten in de app
+
+- **N69, nagespeeld in de app: na het joinen ontbreken ratings op Home.** Stappen: Home toont alle 10 ratings van Alfa. Word lid van Beta met 50 ratings en ga terug naar Home. Verwacht: na "Meer laden" alle 60. Resultaat: 25 kaarten en geen "Meer laden". Een losse proef, niet in git omdat ze faalt. Development neemt ze op bij de oplossing.
+- **N68, de Android-terugknop in een lus:** niet nagespeeld, want die knop bestaat niet op web.
+
+### Twee tests die één keer faalden: de test, niet de app
+
+In drie herhalingen van beide specs naast elkaar faalde er geen (3 keer 32 van 32). Met een kunstmatige vertraging kwam precies dezelfde fout terug.
+
+| Test | Oorzaak | Aanpassing |
+| --- | --- | --- |
+| `photo.cy.ts`, "een nieuwe foto vervangt de vorige" | De test wachtte op een voorbeeld, maar dat van de eerste foto stond er al. Ze postte soms voor de tweede foto er was | Wacht tot het voorbeeld een andere foto toont |
+| `profile-photo.cy.ts`, "een late lading van Home" | De test verving het trage antwoord soms voor de app de foto vroeg. Ze kon ook slagen met de aanvraag van Profiel | Wacht tot Home de foto vraagt, en ga dan pas weg |
+
+Met dezelfde vertraging slagen ze nu, en ook drie keer na elkaar zonder (3 keer 32 van 32).
+
+### Alleen op een gsm te testen
+
+De Android-terugknop vanaf het café, Instellingen en na het posten (na N68), "Meer tonen" met de grootste letters van Android, de toppers met de vinger, en TalkBack op de pijl, "Meer tonen" en de melding op Home.
+
+## Story_023 en Story_024, en hertest van N69 en N70 (deel 2)
+
+- **Datum:** 28 december 2026, op commit `51188b6` van `feedback-testers`. Alleen specs gewijzigd
+- **Stand:** alle criteria slagen op web, en N69 en N70 zijn opgelost. **Een nieuwe fout: N72.** Op een gsm is niets getest
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 316 van 316 en 112 van 112 |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| Cypress volledig, met 8 nieuwe tests | 396 geslaagd, 0 gefaald, 3 overgeslagen (008), van 399 |
+| `npx expo export -p web` | Niet zelf gedraaid. Development meldt geslaagd |
+
+| Punt | Automatisch | Bewijs |
+| --- | --- | --- |
+| N69 en 022 AC1, BR-77 na het joinen | **Opgelost** | `feeds.cy.ts`: na het joinen van Beta zijn alle 60 ratings te bereiken |
+| N70 trage post | **Opgelost** | `after-post.cy.ts`: geen sprong uit een groep, en geen melding voor een ander account |
+| N68 en 021 AC5, Android-terugknop | Alleen in unit tests | `backNavigation.test.ts` met de echte router. De knop zelf niet |
+| 023 AC1 | Geslaagd | `rating-detail.cy.ts` |
+| 023 AC2 | Geslaagd | `rating-detail.cy.ts`. Nieuw: zonder foto, commentaar of café valt alleen dat deel weg, zonder leeg vak |
+| 023 AC3, BR-80 | Geslaagd | `rating-detail.cy.ts`. Nieuw: een weggevallen verbinding geeft "Opnieuw proberen", en dat lukt daarna |
+| 023 AC4 | Web geslaagd, Android niet | `rating-detail.cy.ts` |
+| 023 AC5 | Geslaagd | Nieuw: ook een laat antwoord van de eerste rating komt niet op het scherm van de tweede |
+| 023 AC6 | Geslaagd | `rating-detail.cy.ts` |
+| 023 BR-79, echte database | Geslaagd | Nieuw, `rating-detail-database.cy.ts`: een buitenstaander en een groepsgenoot krijgen een leeg antwoord voor wat ze niet mogen zien. De auteur opent ook zijn niet gedeelde rating |
+| 024 AC1, AC2, AC4, AC5, BR-81, BR-82 | Geslaagd | `top-beer.cy.ts` |
+| 024 AC3 | Geslaagd | `top-beer.cy.ts`. Nieuw, echte database: een buitenstaander ziet niemand bij het bier, een groepsgenoot wel |
+| DoD-3, DoD-9 | Geslaagd | Beide schermen in alle 9 combinaties van taal en weergave, op 320 en 360 breed, met inhoud, fout en niet gevonden. Nieuw: ook een kale rating, en kaarten van minstens 48 hoog |
+
+### Fout in de app
+
+**N72, nagespeeld op web:** ververs `/groepen/<id>`, tik op Home, dan op Groepen en dan op de pijl. Verwacht: de lijst met groepen (Story_002, AC4). Resultaat: Home. Volgens de review helpt opnieuw proberen niet, dat is hier niet getest. De proef faalt en staat daarom niet in git.
+
+### Alleen op een gsm te testen
+
+De Android-terugknop: vanaf een detail naar de lijst, van detail naar topbier naar Home, en op Home uit de app. TalkBack op de kaarten en toppers (N73).
+
+## Story_025 en Story_026, en hertest van N72 tot N74 (deel 3)
+
+- **Datum:** 28 december 2026, op commit `7d65695` van `feedback-testers`. Alleen specs gewijzigd
+- **Stand:** alle tests slagen, en N72 en N74 zijn opgelost. **Eén fout: N75, een vorig account komt terug.** Echte likes zijn niet getest, want 009 is niet uitgevoerd in Supabase. Op een gsm is niets getest
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 351 van 351 en 112 van 112 |
+| `npx tsc --noEmit`, ook voor Cypress | Alleen de bekende TS2307 |
+| Cypress volledig, met 11 nieuwe tests | 458 geslaagd, 0 gefaald, 8 overgeslagen (3 op 008, 5 op 009), van 466 |
+| `009_likes.sql` op PGlite, na 001 tot 008 | Script van development en 5 eigen controles geslaagd |
+| `npx expo export -p web` | Niet zelf gedraaid. Development meldt geslaagd |
+
+| Punt | Automatisch | Bewijs |
+| --- | --- | --- |
+| N72, N74 | **Opgelost** | `safe-area.cy.ts` volgt het scenario van N72. N74 alleen in `backNavigation.test.ts` |
+| N73 | Label opgelost, TalkBack niet getest | `rating-detail.cy.ts`, `top-beer.cy.ts` |
+| 025 AC1 | Geslaagd | `likes.cy.ts`. Nieuw: ook bij een topper, en liken, meteen het detail openen en terugkeren |
+| 025 AC2 | Geslaagd | Nieuw: tien tikken met 40 ms ertussen. Scherm en nagebootste database zijn daarna gelijk, ook na herladen |
+| 025 AC3 | Geslaagd | Nieuw: ook als de fout pas op het detail komt, en als de tabel dan ontbreekt |
+| 025 AC4, BR-86 | Geslaagd, nagebootst | Nieuw: drie buitenstaanders staan er elk als "Onbekend" |
+| 025 AC5, BR-83 tot BR-85 | **Alleen lokaal** | PGlite. Eigen controles: na het stoppen met delen ziet die groep de likes niet meer, en verwijderen zonder filter raakt alleen eigen likes. De 5 tests op de echte database wachten op 009 |
+| 025 AC6, BR-87 | Geslaagd | 404 op twee manieren, 500 en een netwerkfout, en de echte database zonder 009. Twee keer uitvoeren: PGlite |
+| 025 AC7, 026 AC6 | Geslaagd | `likes.cy.ts`, `intro.cy.ts`, drie talen |
+| Ander account, eigen hartjes | Geslaagd | Nieuw: ook met een like die nog onderweg is |
+| 026 AC1, AC2, AC4, BR-88 | Web geslaagd, Android-terugknop niet | `intro.cy.ts` |
+| 026 AC3 | Geslaagd | Nieuw: ook als het netwerk wegvalt en het account daarna twee keer wisselt |
+| 026 AC5 | Geslaagd na 009 | Zonder 009 noemt de uitleg een hartje dat er niet is (N77) |
+| 026 BR-89 | Geslaagd | Nieuw: een laat antwoord over het vorige account opent niets bij het volgende |
+| DoD-9 | Geslaagd | Likes en uitleg in alle 9 combinaties van taal en weergave op 320 breed |
+
+### Fout in de app
+
+**N75, twee keer nagespeeld in de app met een antwoord na 5 seconden.** Anna sluit de uitleg en logt uit voor dat antwoord er is.
+
+- **Daarna herladen:** verwacht login, maar Anna is weer ingelogd.
+- **Bert logt intussen in:** verwacht dat zijn aanvragen met zijn account gaan, maar ze gaan met het token van Anna. Los dit op voor de testers de app krijgen. De proef faalt en staat niet in git.
+
+Alleen op een gsm te testen: likes na 009, de uitleg met de Android-terugknop, en TalkBack op het hartje, het aantal en de uitleg.
+
+## Story_027, hertest van N75 tot N78, en eindstand van de feedback van testers
+
+- **Datum:** 29 december 2026, op commit `e9060ec` van `feedback-testers`
+- **Stand:** alle automatische tests slagen en er staan geen fouten meer open. Op een gsm is niets getest
+
+| Controle | Resultaat |
+| --- | --- |
+| Unit tests en `node --test` | 370 van 370 en 112 van 112 |
+| `npx tsc --noEmit` | Alleen de bekende TS2307 |
+| Cypress volledig | 486 geslaagd, 0 gefaald, 8 overgeslagen (3 op 008, 5 op 009), van 494 |
+| `npx expo export -p web` | Geslaagd |
+| `009_likes.sql`, twee keer, op een echte Postgres met PostgREST 12, 13 en 14 | De feeds laden nog en de rechten kloppen. Met (rating_id, user_id) als primaire sleutel faalt elke feed (PGRST201) |
+| Testaccount uit de README | Inloggen lukt en de feed toont 6 ratings. Geen toppers of hotspot, want er zijn geen recente ratings. Niets gewijzigd aan het account |
+
+| Reviewpunt | Stand | Bewijs |
+| --- | --- | --- |
+| N75 | Opgelost | `account-switch.cy.ts`: Anna wijzigt iets en logt uit, Bert logt in. Ook bij een naamswijziging en na herladen |
+| N76 | Opgelost | `likes.cy.ts`: na 15 seconden zonder antwoord springt het hartje terug |
+| N78 | Opgelost | `account-switch.cy.ts` en `avatarStore.test.ts` |
+
+| Punt | Stand op web | Bewijs |
+| --- | --- | --- |
+| 1 Commentaar inklappen | Geslaagd | `expandable-text.cy.ts` |
+| 2 Na opslaan naar Home | Geslaagd | `after-post.cy.ts` |
+| 3 Pijl bij de toppers | Geslaagd | `top-beers-row.cy.ts` |
+| 4 Hotspot opent het café | Geslaagd | `cafe.cy.ts` |
+| 5 Feeds van al mijn groepen en van één groep | Geslaagd | `feeds.cy.ts`, `feeds-database.cy.ts` |
+| 6 Rating in detail | Geslaagd | `rating-detail.cy.ts`, `rating-detail-database.cy.ts` |
+| 7 Wie ratete een topper | Geslaagd | `top-beer.cy.ts` |
+| 8 Likes | Geslaagd met een nagebootste server. **In Supabase pas te testen na 009** | `likes.cy.ts`, `likes-database.cy.ts` |
+| 9 Uitleg | Geslaagd | `intro.cy.ts` |
+| Eisen: Instellingen, UX, .adf en agents in git | Geslaagd | `settings.cy.ts`, `consistency.cy.ts`, unit tests |
+
+De tests voor een gsm staan in `gsm-tests.md`, test 96 tot 108.

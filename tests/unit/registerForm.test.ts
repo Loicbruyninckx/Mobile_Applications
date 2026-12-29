@@ -4,10 +4,11 @@ import { useRegisterFormStore } from '../../src/state/useRegisterFormStore';
 
 const services = vi.hoisted(() => ({ login: vi.fn(), register: vi.fn() }));
 vi.mock('../../src/services/authService', () => services);
+vi.mock('../../src/services/avatarService', () => ({}));
 
 const EMPTY = { username: '', email: '', password: '', hasConsent: false };
 const FILLED = { username: 'nieuw', email: 'nieuw@voorbeeld.be', password: 'geheim123', hasConsent: true };
-const USER = { id: '1', email: 'nieuw@voorbeeld.be', username: 'nieuw' };
+const USER = { id: '1', email: 'nieuw@voorbeeld.be', username: 'nieuw', avatar: {} };
 const form = () => useRegisterFormStore.getState();
 
 afterEach(() => {

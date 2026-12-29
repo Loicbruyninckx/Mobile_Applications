@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 import { useLanguage } from '../hooks/useLanguage';
-import { createThemedStyles, useColors, useIsHighContrast, useIsLargeText } from '../hooks/useTheme';
+import { createThemedStyles, useColors, useIsHighContrast } from '../hooks/useTheme';
 import type { TopBeer } from '../types/Home';
+import { formatScore } from '../utils/formatScore';
 import { Card } from './primitives/Card';
 import { Row } from './primitives/Row';
 import { Stack } from './primitives/Stack';
@@ -11,21 +12,30 @@ import { StarDisplay } from './StarDisplay';
 
 interface TopBeerCardProps {
   top: TopBeer;
+  /** `TopBeerRow` kiest de breedte, zodat te zien is dat er meer volgt (Story_020). */
+  width: number;
+  /** Toont wie dit bier ratete (Story_024, AC1). */
+  onPress: () => void;
   testID?: string;
 }
 
-/** Een topper van de week. Bij grote letters is de kaart breder (Story_014, AC7). */
-export function TopBeerCard({ top, testID }: TopBeerCardProps) {
+/** Een topper van de week. Een tik toont wie het bier ratete (Story_024, AC1). */
+export function TopBeerCard({ top, width, onPress, testID }: TopBeerCardProps) {
   const { t } = useLanguage();
   const colors = useColors();
   const styles = useStyles();
   const isHighContrast = useIsHighContrast();
-  const isLargeText = useIsLargeText();
-  const details = [top.beer.style, t('home.timesRated', { number: top.ratingCount })].filter((part) => part !== undefined).join(' · ');
+  const details = [top.beer.style, t('home.timesRated', { number: top.ratingCount })].filter((part) => part !== undefined);
+  const openLabel = t('home.topOpen', { beer: top.beer.name, score: formatScore(top.averageScore) });
 
   return (
-    <View style={isLargeText ? styles.wide : styles.narrow}>
-      <Card testID={testID}>
+    <View style={{ width }}>
+      <Card
+        onPress={onPress}
+        // Het label vervangt voor de schermlezer alle tekst op de kaart, dus ook de stijl en het aantal (review N73).
+        accessibilityLabel={[openLabel, ...details].join(', ')}
+        testID={testID}
+      >
         <Stack padding="sm" gap="sm">
           <PhotoBox uri={top.imageUri}>
             <Stack flex={1} justify="space-between">
@@ -41,7 +51,7 @@ export function TopBeerCard({ top, testID }: TopBeerCardProps) {
             <Text weight="bold" font="display" testID={testID !== undefined ? `${testID}-name` : undefined}>
               {top.beer.name}
             </Text>
-            <Text size="sm" color={colors.textSecondary}>{details}</Text>
+            <Text size="sm" color={colors.textSecondary}>{details.join(' · ')}</Text>
           </Stack>
         </Stack>
       </Card>
@@ -51,8 +61,6 @@ export function TopBeerCard({ top, testID }: TopBeerCardProps) {
 
 const useStyles = createThemedStyles(({ colors, isHighContrast }) =>
   StyleSheet.create({
-    narrow: { width: 172 },
-    wide: { width: 240 },
     // In zwart-wit valt een los cijfer weg op een foto. Daarom staat het op een vol vlak, net als de score.
     rank: {
       alignSelf: 'flex-start',

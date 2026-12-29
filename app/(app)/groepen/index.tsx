@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import type { Message } from '../../../src/i18n';
 import { toMessage } from '../../../src/i18n/AppError';
@@ -6,7 +6,7 @@ import { useLanguage } from '../../../src/hooks/useLanguage';
 import { canScanQrCode } from '../../../src/services/cameraService';
 import {
   createGroup,
-  getMyGroups,
+  getMyGroupList,
   GROUP_NAME_MAX,
   INVITE_CODE_LENGTH,
   joinGroupByCode,
@@ -27,7 +27,7 @@ import { CardSkeleton } from '../../../src/components/CardSkeleton';
 import { useJoinResult } from '../../../src/hooks/useJoinResult';
 import { useLoadOnFocus } from '../../../src/hooks/useLoadOnFocus';
 import { useColors, useIsLargeText } from '../../../src/hooks/useTheme';
-import type { GroupWithMemberCount, JoinGroupResult } from '../../../src/types/Group';
+import type { GroupListItem, JoinGroupResult } from '../../../src/types/Group';
 
 interface ToastState {
   message: Message;
@@ -51,7 +51,7 @@ export default function GroepenScreen() {
   const colors = useColors();
   const isLargeText = useIsLargeText();
   const { joinResult, setJoinResult } = useJoinResult();
-  const [groups, setGroups] = useState<GroupWithMemberCount[] | undefined>();
+  const [groups, setGroups] = useState<GroupListItem[] | undefined>();
   const [loadError, setLoadError] = useState<Message | undefined>();
 
   const [joinCode, setJoinCode] = useState('');
@@ -63,11 +63,19 @@ export default function GroepenScreen() {
   const [isCreating, setIsCreating] = useState(false);
   const [createError, setCreateError] = useState<Message | undefined>();
 
+  const requestId = useRef(0);
+
+  /** Laadt de groepen met hun banner. Alleen het antwoord op de laatste aanvraag telt, anders kan een oude banner terugkomen (Story_017, AC1). */
   const load = useCallback(() => {
+    const request = ++requestId.current;
     setLoadError(undefined);
-    getMyGroups()
-      .then(setGroups)
-      .catch((e: unknown) => setLoadError(toMessage(e, 'errors.loadFailed')));
+    getMyGroupList()
+      .then((loaded) => {
+        if (request === requestId.current) setGroups(loaded);
+      })
+      .catch((e: unknown) => {
+        if (request === requestId.current) setLoadError(toMessage(e, 'errors.loadFailed'));
+      });
   }, []);
 
   useLoadOnFocus(load);
@@ -150,6 +158,8 @@ export default function GroepenScreen() {
             key={group.id}
             name={group.name}
             memberCount={group.memberCount}
+            bannerUri={group.bannerUri}
+            bannerTestID={`group-banner-thumb-${group.id}`}
             onPress={() => openGroup(group.id)}
             testID={`group-card-${group.id}`}
           />
@@ -180,7 +190,7 @@ export default function GroepenScreen() {
       <Screen padding="lg">
         <Stack gap="lg">
           <Row justify="space-between" gap="md" wrap>
-            <Text size="xl" weight="bold">{t('groups.title')}</Text>
+            <Text size="xl" weight="bold" accessibilityRole="header">{t('groups.title')}</Text>
             {newGroupName === undefined && (
               <StyledButton
                 label={t('groups.new')}
@@ -194,7 +204,7 @@ export default function GroepenScreen() {
           <Card variant="accent">
             <Stack gap="md" padding="lg">
               <Stack>
-                <Text size="xl" weight="bold" color={colors.onAccent}>{t('groups.gotCode')}</Text>
+                <Text size="xl" weight="bold" color={colors.onAccent} accessibilityRole="header">{t('groups.gotCode')}</Text>
                 <Text color={colors.onAccent}>
                   {canScanQrCode ? t('groups.typeOrScan') : t('groups.typeOnly')}
                 </Text>
@@ -227,7 +237,7 @@ export default function GroepenScreen() {
           {newGroupName !== undefined && (
             <Card highlighted>
               <Stack gap="md" padding="lg">
-                <Text size="lg" weight="bold" font="display">{t('groups.newTitle')}</Text>
+                <Text size="lg" weight="bold" font="display" accessibilityRole="header">{t('groups.newTitle')}</Text>
                 <InputField
                   label={t('groups.nameLabel')}
                   value={newGroupName}

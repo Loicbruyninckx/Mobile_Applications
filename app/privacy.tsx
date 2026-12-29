@@ -17,8 +17,8 @@ interface PrivacySection {
   bullets?: TranslationKey[];
 }
 
-/** 28 december 2026. Pas deze datum aan als de tekst inhoudelijk verandert (Story_013, BR-45). De maanden tellen vanaf 0. */
-const VERSION_DATE = new Date(2026, 11, 28);
+/** 29 december 2026. Pas deze datum aan als de tekst inhoudelijk verandert (Story_013, BR-45). De maanden tellen vanaf 0. */
+const VERSION_DATE = new Date(2026, 11, 29);
 
 const CONTACT_EMAIL = 'loic.bruyninckx@gmail.com';
 
@@ -42,10 +42,14 @@ const SECTIONS: PrivacySection[] = [
       'privacy.data.login',
       'privacy.data.username',
       'privacy.data.ratings',
+      'privacy.data.likes',
       'privacy.data.photos',
+      'privacy.data.profilePhoto',
+      'privacy.data.banner',
       'privacy.data.location',
       'privacy.data.groups',
       'privacy.data.beers',
+      'privacy.data.intro',
     ],
   },
   {
@@ -53,9 +57,12 @@ const SECTIONS: PrivacySection[] = [
     bullets: [
       'privacy.who.email',
       'privacy.who.username',
+      'privacy.who.profilePhoto',
+      'privacy.who.banner',
       'privacy.who.taken',
       'privacy.who.ratings',
       'privacy.who.newMembers',
+      'privacy.who.likes',
       'privacy.who.beers',
       'privacy.who.photoLink',
     ],

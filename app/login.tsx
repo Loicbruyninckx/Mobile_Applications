@@ -108,14 +108,14 @@ export default function LoginScreen() {
           </LanguagePicker>
           {isRegister ? (
             <>
-              <Text size="xxl" weight="bold">
+              <Text size="xxl" weight="bold" accessibilityRole="header">
                 {t('login.registerTitleStart')} <Text size="xxl" weight="bold" color={colors.accent}>{t('login.registerTitleAccent')}</Text>
               </Text>
             </>
           ) : (
             <>
               <LoginHero />
-              <Text size="xxl" weight="bold">
+              <Text size="xxl" weight="bold" accessibilityRole="header">
                 {t('login.titleStart')}{'\n'}
                 <Text size="xxl" weight="bold" color={colors.accent}>{t('login.titleAccent')}</Text>
               </Text>

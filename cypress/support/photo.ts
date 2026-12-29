@@ -14,10 +14,15 @@ function jpegWithGps(width: number) {
   });
 }
 
-export function choosePhoto(width = 2000) {
+/** Tikt op een knop die de galerij opent en kiest daar een echte foto (Story_003, Story_016 en Story_017). */
+export function pickPhotoWith(buttonTestId: string, width = 2000) {
   jpegWithGps(width).then((contents) => {
-    cy.get('[data-testid="photo-gallery"]').click();
+    cy.get(`[data-testid="${buttonTestId}"]`).click();
     cy.get('[data-testid="file-input"]').selectFile({ contents, fileName: 'bier.jpg', mimeType: 'image/jpeg' }, { force: true });
   });
+}
+
+export function choosePhoto(width = 2000) {
+  pickPhotoWith('photo-gallery', width);
   cy.get('[data-testid="photo-preview"]').should('exist');
 }

@@ -3,8 +3,11 @@ import { router, useFocusEffect } from 'expo-router';
 import type { Message } from '../../src/i18n';
 import { toMessage } from '../../src/i18n/AppError';
 import { useLanguage } from '../../src/hooks/useLanguage';
-import { deleteAccount } from '../../src/services';
+import { useLoadOnFocus } from '../../src/hooks/useLoadOnFocus';
+import { usePhotoManager } from '../../src/hooks/usePhotoManager';
+import { canTakePhoto, deleteAccount } from '../../src/services';
 import { useAuthStore } from '../../src/state/useAuthStore';
+import { useProfileCardStore } from '../../src/state/useProfileCardStore';
 import { Avatar } from '../../src/components/primitives/Avatar';
 import { Card } from '../../src/components/primitives/Card';
 import { Divider } from '../../src/components/primitives/Divider';
@@ -18,14 +21,16 @@ import { Toast } from '../../src/components/primitives/Toast';
 import { BackButton } from '../../src/components/BackButton';
 import { DeleteAccountConfirm } from '../../src/components/DeleteAccountConfirm';
 import { MenuRow } from '../../src/components/MenuRow';
+import { PhotoManager } from '../../src/components/PhotoManager';
 import { StyledButton } from '../../src/components/StyledButton';
 import { useColors } from '../../src/hooks/useTheme';
 
-/** Toont de eigen gegevens, met de naam wijzigen (Story_008), de instellingen (Story_014), de privacyverklaring (Story_010), uitloggen en het account verwijderen (Story_009). */
+/** Toont de eigen gegevens, met de profielfoto (Story_016), de naam wijzigen (Story_008), de instellingen (Story_014), de privacyverklaring (Story_010), uitloggen en het account verwijderen (Story_009). */
 export default function ProfielScreen() {
   const { t } = useLanguage();
   const colors = useColors();
-  const { user, logout, updateUsername, clearUser, isLoading } = useAuthStore();
+  const { user, logout, updateUsername, clearUser, isLoading, loadAvatar, saveAvatar, removeAvatar } = useAuthStore();
+  const takeRequestedCard = useProfileCardStore((state) => state.take);
   const [logoutError, setLogoutError] = useState<Message | undefined>();
 
   /** De naam in het veld. `undefined` betekent dat het veld dicht is. */
@@ -39,6 +44,23 @@ export default function ProfielScreen() {
   const [isDeleting, setIsDeleting] = useState(false);
   /** Hetzelfde als `isDeleting`, maar ook te lezen op het moment dat de gebruiker van tab wisselt. */
   const isDeletingRef = useRef(false);
+
+  useLoadOnFocus(loadAvatar);
+
+  const profilePhoto = usePhotoManager({
+    onSave: async (uri) => {
+      await saveAvatar(uri);
+      setToast({ key: 'profile.photoSaved' });
+    },
+    onRemove: async () => {
+      await removeAvatar();
+      setToast({ key: 'profile.photoRemoved' });
+    },
+    saveError: 'errors.profilePhotoSave',
+    removeError: 'errors.profilePhotoRemove',
+  });
+  /** Tijdens het bewaren van een foto kan je niet uitloggen of je account verwijderen, anders kan ze achterblijven (design, K17). */
+  const isPhotoBusy = profilePhoto.busy !== undefined;
 
   /** Sluit de bevestiging zonder iets te verwijderen (Story_009, AC2). */
   const closeDelete = useCallback(() => {
@@ -55,6 +77,21 @@ export default function ProfielScreen() {
       [closeDelete],
     ),
   );
+
+  /** Opent de kaart die Instellingen vroeg. Wordt er nog iets bewaard, dan blijft die kaart staan (Story_027, AC4). */
+  const openRequestedCard = useRef(() => {});
+  openRequestedCard.current = () => {
+    const card = takeRequestedCard();
+    if (card === undefined || user === undefined || isPhotoBusy || isSaving) return;
+    if (card === 'photo') {
+      closeUsernameForm();
+      if (!profilePhoto.isOpen) profilePhoto.open();
+    } else {
+      if (profilePhoto.isOpen) profilePhoto.close();
+      if (newUsername === undefined) setNewUsername(user.username);
+    }
+  };
+  useFocusEffect(useCallback(() => openRequestedCard.current(), []));
 
   useEffect(() => {
     if (toast === undefined) return;
@@ -117,6 +154,22 @@ export default function ProfielScreen() {
     );
   }
 
+  const photoManager = user !== undefined && (
+    <PhotoManager
+      photo={profilePhoto}
+      hasPhoto={user.avatar.path !== undefined}
+      canTakePhoto={canTakePhoto}
+      addLabel={t('profile.photoAdd')}
+      changeLabel={t('profile.photoChange')}
+      removeLabel={t('photo.remove')}
+      title={t('profile.photoTitle')}
+      hint={t('profile.photoHint')}
+      testID="profile-photo"
+    />
+  );
+  /** Er is hoogstens één kaart open. Dan zijn de knoppen "Foto wijzigen" en "Wijzig" weg (design, K16). */
+  const isCardOpen = newUsername !== undefined || profilePhoto.isOpen;
+
   return (
     <Stack flex={1}>
       <Screen padding="lg" testID="profile-screen">
@@ -132,12 +185,20 @@ export default function ProfielScreen() {
                 />
               </Row>
               <Stack gap="md" align="center">
-                <Avatar name={user.username} size="xl" ring />
+                <Avatar
+                  name={user.username}
+                  uri={user.avatar.uri}
+                  size="xl"
+                  ring
+                  accessibilityLabel={user.avatar.path !== undefined ? t('profile.photoLabel') : t('profile.photoNone')}
+                  testID="profile-photo"
+                />
+                {!isCardOpen && photoManager}
                 <Stack align="center">
-                  <Text size="xl" weight="bold" align="center" testID="profile-username">{user.username}</Text>
+                  <Text size="xl" weight="bold" align="center" testID="profile-username" accessibilityRole="header">{user.username}</Text>
                   <Text size="lg" color={colors.textSecondary} align="center">{user.email}</Text>
                 </Stack>
-                {newUsername === undefined && (
+                {!isCardOpen && (
                   <StyledButton
                     label={t('common.change')}
                     accessibilityLabel={t('profile.changeUsername')}
@@ -147,10 +208,11 @@ export default function ProfielScreen() {
                   />
                 )}
               </Stack>
+              {profilePhoto.isOpen && photoManager}
               {newUsername !== undefined && (
                 <Card highlighted>
                   <Stack gap="md" padding="lg">
-                    <Text size="lg" weight="bold" font="display">{t('profile.usernameTitle')}</Text>
+                    <Text size="lg" weight="bold" font="display" accessibilityRole="header" focusOnMount>{t('profile.usernameTitle')}</Text>
                     {/* Geen maxLength: anders wordt een te lange naam stil afgeknipt (design.md, Story_008). */}
                     <InputField
                       label={t('login.username')}
@@ -177,7 +239,7 @@ export default function ProfielScreen() {
             <Card>
               <MenuRow label={t('profile.privacy')} onPress={() => router.push('/privacy')} testID="privacy-row" />
               <Divider />
-              <MenuRow label={t('profile.logout')} onPress={handleLogout} isLoading={isLoading} danger testID="logout-button" />
+              <MenuRow label={t('profile.logout')} onPress={handleLogout} isLoading={isLoading} disabled={isPhotoBusy} danger testID="logout-button" />
             </Card>
             {logoutError !== undefined && (
               <ErrorText testID="logout-error">{t(logoutError)}</ErrorText>
@@ -186,7 +248,11 @@ export default function ProfielScreen() {
           <Card>
             <MenuRow
               label={t('profile.deleteAccount')}
-              onPress={() => setIsConfirmingDelete(true)}
+              onPress={() => {
+                profilePhoto.close();
+                setIsConfirmingDelete(true);
+              }}
+              disabled={isPhotoBusy}
               danger
               testID="delete-account-button"
             />

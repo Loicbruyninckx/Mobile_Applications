@@ -39,7 +39,7 @@ export function WeekStats({ stats, onTopPress, testID }: WeekStatsProps) {
     <Card variant="accent" testID={testID}>
       <Stack padding="lg" gap="sm">
         <Row justify="space-between" wrap>
-          <Text size="lg" weight="bold" font="display" color={colors.onAccent}>{t('home.yourWeek')}</Text>
+          <Text size="lg" weight="bold" font="display" color={colors.onAccent} accessibilityRole="header">{t('home.yourWeek')}</Text>
           <FocusPressable
             onPress={onTopPress}
             ringRadius={12}
@@ -66,7 +66,7 @@ const useStyles = createThemedStyles(({ isHighContrast }) =>
     // De extra ruimte in zwart-wit is voor de focusrand, die binnen het element ligt.
     link: { minHeight: 48, justifyContent: 'center', paddingHorizontal: isHighContrast ? 12 : 0 },
     // Bovenaan gelijk: zo staan de cijfers naast elkaar, ook als een label over twee regels loopt (Story_015).
-    stats: { flexDirection: 'row', alignItems: 'flex-start' },
+    stats: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
     statsLarge: { gap: 8 },
     stat: { flex: 1 },
   }),

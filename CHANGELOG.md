@@ -1,5 +1,29 @@
 # Wijzigingen
 
+## Nog niet uitgebracht: feedback van testers
+
+Deze punten komen mee in versie 2.0.0.
+
+**Nieuw**
+
+- Tik op een rating en zie de grote foto, de volledige review, het café en de likes.
+- Geef een rating een like en zie wie ze leuk vindt. Dit werkt pas na migratie `009_likes.sql`.
+- Tik op de hotspot van de week en zie het café, met de ratings van je groepen. Vroeger opende de groep.
+- Tik op een topper van de week en zie wie het bier ratete, en met welke score.
+- Zie in een groep alle ratings van die groep. Home toont de ratings van al je groepen.
+- Krijg een korte uitleg bij de eerste keer inloggen. Via Instellingen open je ze opnieuw.
+- Wijzig je gebruikersnaam en profielfoto ook vanuit Instellingen.
+
+**Verbeterd**
+
+- Een review van meer dan 3 regels is ingeklapt, met "Meer tonen" en "Minder tonen".
+- Lange lijsten komen per 20 ratings, met "Meer laden".
+- Na het posten opent Home en is het formulier leeg.
+- Bij de toppers van de week toont een pijl dat er nog meer zijn.
+- De terugknop gaat naar het vorige scherm.
+- De privacyverklaring noemt nu ook likes en de uitleg.
+- Alle schermen hebben dezelfde koppen en meldingen.
+
 ## 2.0.0: native app voor Android (nog niet uitgebracht)
 
 **Nieuw**
@@ -11,6 +35,8 @@
 - Zonder internet zie je een melding. Mislukt het posten, dan blijft je formulier ingevuld.
 - Wijzig je gebruikersnaam op Profiel.
 - Verwijder je account met al je ratings en foto's. Dat is definitief.
+- Zet een profielfoto op Profiel. Je vrienden zien ze in de feed en bij de leden van je groep.
+- Geef een groep die je maakte een banner. Alleen de leden zien hem.
 - Lees de privacyverklaring, ook zonder account.
 - Bij het registreren ga je akkoord met de privacyverklaring. Wat je invulde, blijft staan als je ze leest.
 - Kies in Instellingen een weergave in zuiver zwart-wit: Zwart op wit of Wit op zwart. Je keuze blijft bewaard op je toestel.
