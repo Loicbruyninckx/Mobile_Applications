@@ -19,13 +19,13 @@
         <mxCell id="pwa" value="&lt;b&gt;PWA&lt;/b&gt;&lt;br&gt;[react-native-web, op Vercel]&lt;br&gt;Zelfde code, zonder camera en QR-scanner. Sessie in localStorage" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#1168BD;strokeColor=#0B4884;fontColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
           <mxGeometry x="620" y="290" width="260" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="auth" value="&lt;b&gt;Supabase Auth&lt;/b&gt;&lt;br&gt;[Auth-dienst]&lt;br&gt;Accounts en tokens" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#2E6295;fontColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
+        <mxCell id="auth" value="&lt;b&gt;Supabase Auth&lt;/b&gt;&lt;br&gt;[Auth-dienst]&lt;br&gt;Accounts, tokens en metadata (naam, uitleg gezien)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#2E6295;fontColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
           <mxGeometry x="80" y="560" width="240" height="110" as="geometry" />
         </mxCell>
-        <mxCell id="db" value="&lt;b&gt;Database&lt;/b&gt;&lt;br&gt;[Supabase Postgres met RLS]&lt;br&gt;Ratings, locaties, groepen en databasefuncties" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#438DD5;strokeColor=#2E6295;fontColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
+        <mxCell id="db" value="&lt;b&gt;Database&lt;/b&gt;&lt;br&gt;[Supabase Postgres met RLS]&lt;br&gt;Ratings, locaties, likes, groepen en databasefuncties" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#438DD5;strokeColor=#2E6295;fontColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
           <mxGeometry x="410" y="550" width="240" height="130" as="geometry" />
         </mxCell>
-        <mxCell id="storage" value="&lt;b&gt;Fotobucket&lt;/b&gt;&lt;br&gt;[Supabase Storage, privé]&lt;br&gt;Foto&#39;s, leesbaar via signed URLs" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#2E6295;fontColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
+        <mxCell id="storage" value="&lt;b&gt;Fotobucket&lt;/b&gt;&lt;br&gt;[Supabase Storage, privé]&lt;br&gt;Foto&#39;s van ratings, profielen en groepsbanners, via signed URLs" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#438DD5;strokeColor=#2E6295;fontColor=#FFFFFF;fontSize=13;" parent="1" vertex="1">
           <mxGeometry x="740" y="560" width="240" height="110" as="geometry" />
         </mxCell>
         <mxCell id="e1" value="Gebruikt op café" style="endArrow=block;html=1;strokeColor=#555555;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=1;entryX=0.5;entryY=0;" parent="1" source="user" target="android" edge="1">
@@ -34,7 +34,7 @@
         <mxCell id="e2" value="Gebruikt in de browser" style="endArrow=block;html=1;strokeColor=#555555;fontSize=12;labelBackgroundColor=#FFFFFF;exitX=0.75;exitY=1;entryX=0.5;entryY=0;" parent="1" source="user" target="pwa" edge="1">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="services" value="&lt;b&gt;src/services&lt;/b&gt;: alle calls van beide apps, via supabase-js over HTTPS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F2F2F2;strokeColor=#999999;fontColor=#1A1A1A;fontSize=13;" parent="1" vertex="1">
+        <mxCell id="services" value="&lt;b&gt;src/services&lt;/b&gt;: alle calls van beide apps over HTTPS, via supabase-js en één eigen fetch naar Auth" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F2F2F2;strokeColor=#999999;fontColor=#1A1A1A;fontSize=13;" parent="1" vertex="1">
           <mxGeometry x="180" y="440" width="700" height="36" as="geometry" />
         </mxCell>
         <mxCell id="e3" style="endArrow=none;html=1;strokeColor=#555555;exitX=0.5;exitY=1;" parent="1" source="android" edge="1">

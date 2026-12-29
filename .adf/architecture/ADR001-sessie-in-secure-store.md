@@ -34,3 +34,8 @@ Een opslagadapter in `src/services` bewaart de sessie op Android in stukken van 
 - De gebruiker blijft ingelogd na een herstart.
 - Een schrijfactie bestaat uit meerdere stappen. In het slechtste geval moet de gebruiker opnieuw inloggen.
 - Na het verwijderen van de app is de sessie weg.
+
+## Aanvulling op 29 december 2026
+
+- Ook de weergave en de taal staan op Android in SecureStore, elk als één korte waarde (`displayService.ts`, `languageService.ts`). Dat gaat niet via deze adapter. Uitloggen wist ze niet.
+- Naam en "uitleg gezien" bij de login worden bewaard zonder `supabase.auth.updateUser`, want dat kan de sessie van een ander account overschrijven (review N75, `userMetadata.ts`).

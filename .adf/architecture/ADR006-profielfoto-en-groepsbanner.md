@@ -50,3 +50,8 @@ Verwijderen: eerst het pad leegmaken, dan het bestand verwijderen.
 - Voer 008 uit vóór deze code gestart of gepubliceerd wordt. Zonder 008 ziet alleen de maker zijn banner.
 - Een link die al gemaakt is, werkt nog hoogstens 1 uur, ook voor wie net uit de groep ging (ADR002).
 - De oude PWA blijft werken: ze gebruikt deze kolommen niet om te schrijven.
+
+## Aanvulling op 29 december 2026
+
+- `008_group_banner.sql` is uitgevoerd in Supabase, gezien op 29 december 2026.
+- Sinds Story_028 wijzigt de maker de banner met een potlood in de banner. De regels hierboven zijn niet gewijzigd.

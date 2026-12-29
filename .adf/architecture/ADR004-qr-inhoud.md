@@ -30,3 +30,7 @@ De QR-code bevat de tekst `BIERAPP:<code>`, bijvoorbeeld `BIERAPP:ABC234`. De sc
 
 - De gewone camera-app van de gsm kan niets met deze code. Scannen moet in Bierapp.
 - Een foto van de QR-code geeft evenveel toegang als de code zelf, en die vervalt niet. Dat is bestaand gedrag.
+
+## Aanvulling op 29 december 2026
+
+- Sinds Story_028 klapt de QR-code op het groepsscherm pas open met de knop "Toevoegen". De inhoud van de code is niet gewijzigd.

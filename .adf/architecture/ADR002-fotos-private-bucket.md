@@ -38,3 +38,9 @@ De controle op de map is nodig. Anders zet iemand het pad van een vreemde foto i
 
 - **Een signed URL werkt voor iedereen die hem heeft, tot hij na 1 uur vervalt.** Ook iemand die net uit de groep ging, kan hem zolang nog openen. Dat aanvaarden we.
 - Wie later lid wordt van een groep, ziet ook oudere foto's die met die groep gedeeld zijn. Dat geldt nu al voor ratings.
+
+## Aanvulling op 29 december 2026
+
+- Er is een vierde leesregel bij gekomen, voor de banner van een groep: `008_group_banner.sql` (ADR006).
+- Signed URLs maakt nu `photoService.ts`, niet meer `homeService.ts`.
+- Een foto wordt op Android verkleind met `expo-image-manipulator` en op web met een canvas (`photoJpeg.web.ts`). Dat pakket botst in de webbundel met `expo-network` (T4). Het resultaat is op beide een JPEG van hoogstens 1280 breed.

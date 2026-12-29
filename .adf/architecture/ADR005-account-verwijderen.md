@@ -54,3 +54,11 @@ Mislukt een stap, dan stopt de app en toont ze een fout. Opnieuw proberen is alt
 - **Lukt stap 1 maar mislukt stap 2, dan zijn de foto's weg en bestaat het account nog.** De ratings tonen dan geen foto. De gebruiker kan opnieuw proberen.
 - Verwijderen is definitief. Test alleen met een wegwerpaccount.
 - **Aanvaard door Loïc op 23 december 2026 (review N27):** wordt er tijdens het verwijderen nog een foto geüpload, dan kan die in Storage achterblijven. Niemand ziet ze nog, en alleen de beheerder kan ze verwijderen.
+
+## Aanvulling op 29 december 2026
+
+- De volgorde staat in `accountService.ts`.
+- Stap 1 verwijdert ook de profielfoto en de banners, want die staan in dezelfde map (ADR006). De app wacht eerst op een fotowijziging die nog bezig is, en elke aanvraag heeft een tijdslimiet. N27 geldt dus nog voor een foto bij een rating.
+- Krijgt een groep een nieuwe maker, dan maakt een trigger uit 008 de banner leeg.
+- Likes verdwijnen mee via cascade (`009_likes.sql`). De functie uit 005 is daarvoor niet gewijzigd.
+- Of 005 uitgevoerd is in Supabase, is niet bevestigd.

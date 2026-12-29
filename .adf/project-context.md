@@ -65,7 +65,7 @@ De alias `@/*` naar `src/*` staat in `tsconfig.json`, maar de code gebruikt rela
 
 - De 5 tabs zijn Home, Ratings, Bier raten, Groepen en Profiel. De andere schermen in `app/(app)/` zijn geen tab. `groepen/` heeft een eigen Stack in `app/(app)/groepen/_layout.tsx`.
 - `useGoBack` regelt de terugknop op het scherm en die van Android samen.
-- Schermen laden hun data via een service als ze in beeld komen, en opnieuw als het internet terug is (`useLoadOnFocus`). Er is geen datacache.
+- Schermen laden hun data via een service als ze in beeld komen, en opnieuw als het internet terug is (`useLoadOnFocus`). Er is geen datacache. Uitzondering: het groepsscherm `groepen/[id].tsx` laadt niet vanzelf opnieuw als het internet terug is.
 - Feeds komen per 20 ratings, met "Meer laden".
 
 ## Services (`src/services`)
