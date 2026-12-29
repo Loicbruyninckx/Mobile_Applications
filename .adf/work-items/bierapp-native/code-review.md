@@ -1042,3 +1042,63 @@ Geen.
 - **Schoolregels:** geen `never`, en geen Supabase of `fetch` buiten `src/services`. De enige nieuwe `null` is `useRef<ScrollView>(null)`, zoals React het vraagt en zoals al in de code stond. De enige nieuwe `as` is een `as const` in een lijst die al bestond.
 
 **Uitgevoerd:** de unit tests van de uitleg, de likes, de profielkaart en de eisen. Niet gedraaid: Cypress, de volledige tests, tsc, de webexport, 009 op een database en een toestel.
+
+## Story_028, Story_029 en de inlogpagina (review achteraf)
+
+- **Datum:** 29 december 2026
+- **Moment:** deze review gebeurde **achteraf**. De code stond al op `main`, was automatisch getest en door Loïc op gsm getest
+- **Bekeken:** `ef8a6c4` (Story_028), `39fbf2b` (Story_029) en `8d307c2` (stamcafé weg op de inlogpagina), en de bestanden zoals ze nu zijn
+- **Advies:** **geslaagd met opmerkingen**. Niets houdt de oplevering of een Android-build tegen
+
+### Blokkerend
+
+Geen.
+
+### Niet-blokkerend
+
+| # | Ernst | Bevinding | Waar | Voorstel |
+| --- | --- | --- | --- | --- |
+| N79 | Klein | **Na het joinen kan de feed op Home de nieuwe groep missen.** Scenario: word lid van een groep, ga naar Home en tik op "Week" terwijl Home nog ververst. De feed laadt dan met de oude lijst groepen. Het antwoord van Home brengt de nieuwe groep wel mee, maar zijn feed telt niet meer, want de periode is anders. De toppers tonen de nieuwe groep dus wel en de feed niet, tot je een andere periode kiest, ververst of terugkomt | `app/(app)/index.tsx:80` (`load`) en `:98` (`loadFeed`) | Is de periode intussen anders en zijn de groepen niet dezelfde, laad de feed dan opnieuw met de groepen uit het antwoord |
+| N80 | Klein | **In de PWA sluit de terugknop van de browser de pop-up met leden niet, maar verlaat hij de pagina.** De pop-up luistert op web alleen naar Escape. Op een gsm met de PWA kom je met "terug" dus op Groepen. Was het vorige scherm een andere tab, dan blijft de groep bestaan en blijft de pop-up over die tab staan. In de Android-app is dit in orde | `src/components/PopUp.tsx:27`, `app/(app)/groepen/[id].tsx:252` | Sluit de pop-up als het scherm uit beeld gaat, met `useFocusEffect` |
+| N81 | Klein | **De knop naar boven bedekt onderaan een deel van de laatste rating.** Op Ratings staat de score rechts. Zonder review of locatie valt het onderste deel van de laatste score onder de knop, en verder scrollen kan niet. Berekend uit de maten: de score staat 51 tot 75 van de onderrand, de knop 16 tot 64. Ook de rechterrand van "Meer laden" ligt eronder, maar die knop blijft bruikbaar | `src/components/primitives/Screen.tsx:76` en `:102` | Geef de inhoud met `showScrollTop` onderaan ongeveer 80 ruimte |
+| N82 | Klein | **Op een computer zijn niet alle toppers met de muis te bereiken.** De pijl is weg (AC3) en de schuifbalk is verborgen. Passen de kaarten niet naast elkaar, dan helpt alleen een touchpad, Shift met het muiswiel of de Tab-toets. Alleen op web. Op een gsm veeg je gewoon | `src/components/TopBeerRow.tsx:27` | Toon de schuifbalk op web, of aanvaard dit als gevolg van AC3 |
+| N83 | Klein | **De schermlezer noemt de perioden selectievakjes.** Er kan er maar één aan staan, en nergens hoor je waarvoor "Dag" of "Week" dient. De filterchips per groep hadden dezelfde rol, dus dit is niet nieuw | `src/components/ChoiceChip.tsx:32`, `app/(app)/index.tsx:177` | Gebruik `radiogroup` met een label en `radio`, zoals bij de sterren in `StarRating` |
+| N84 | Klein | **`ScrollTopButton` is de enige primitive zonder Storybook-story.** Ze ontbreekt ook in `index.ts` | `src/components/primitives/ScrollTopButton.tsx` | Voeg een story en de export toe. Dat is het nuttigst vóór het indienen, want `CLAUDE.md` beschrijft de primitives met stories |
+| N85 | Klein | **Niet alles van AC5 is getest.** De test van de knop naar boven opent Home, een groep en Ratings, maar geen café of topper. De knop is ook niet getest in zwart-wit, en N79 heeft geen test. In de code staat de knop wel op alle vijf de schermen | `cypress/e2e/feeds.cy.ts:211` | Voeg het café, een topper en één zwart-witweergave toe |
+| N86 | Klein | **De documenten lopen achter.** `development-summary.md` heeft geen deel over Story_028, Story_029 en de inlogpagina. Deze review steunt daarom op de commits, `stories.md` en `test-results.md`. `design.md` noemt `LoginHero` nog, dat verwijderd is | `development-summary.md`, `design.md:703` | Vul de summary kort aan, en noteer in het ontwerp dat `LoginHero` weg is |
+
+### Acceptatiecriteria
+
+| Criterium | Oordeel |
+| --- | --- |
+| Story_028 AC1 tot AC3, AC5 | In orde |
+| Story_028 AC4 | In orde in de Android-app. In de PWA, zie N80 |
+| Story_029 AC1 en AC2 | In orde. Zeldzaam geval na het joinen, zie N79 |
+| Story_029 AC3, AC4 en AC6 | In orde. Gevolg van AC3 op een computer, zie N82 |
+| Story_029 AC5 | In orde op de vijf schermen. Zie N81 en N85 |
+| `8d307c2` | Geen story. `LoginHero` en de vertaling zijn volledig weg uit de code |
+
+### Nagekeken en in orde
+
+- **Grenzen en tijdzone:** de periode telt 1, 7, 30 of 365 keer 24 uur terug vanaf nu, precies op de grens inbegrepen. De vraag gaat in UTC, dus de tijdzone en het zomeruur spelen geen rol. "Dag" is de laatste 24 uur en niet vandaag, zoals AC1 zegt. De klok van het toestel bepaalt "nu".
+- **"Meer laden":** houdt de periode en gaat verder na de laatste rating. De grens schuift intussen op, maar dat geeft geen gaten of dubbels.
+- **Snel wisselen:** de feed wordt eerst leeg. Een laat antwoord of een laat "Meer laden" van een andere periode telt niet.
+- **Leeg en fout:** een lege periode heeft een eigen tekst. Een fout geeft "Opnieuw proberen" voor de gekozen periode.
+- **Na posten of liken:** Home laadt bij het terugkomen opnieuw met de gekozen periode. Wat te oud werd, verdwijnt dan. Likes zitten apart en hangen niet af van de periode.
+- **Pop-up op Android:** de terugknop roept `onRequestClose` op en sluit alleen de pop-up. De titel krijgt de focus van TalkBack, en de achtergrond is geen stop. Loïc meldde test 110 in orde.
+- **Potlood:** alleen als de groep geladen is en jij de maker bent. Tijdens het wijzigen is het weg.
+- **QR-code:** kleiner, maar de lichte rand is nog ruim 4 blokjes. Loïc meldde het scannen in orde (test 109).
+- **Vertalingen:** alle nieuwe teksten staan in het Nederlands, Frans en Engels. Ongebruikte sleutels zijn weg.
+- **Zwart-wit:** de pop-up krijgt een vol vlak met rand en de knop naar boven een rand van 2. Een gekozen periode heeft ook een vinkje.
+- **Schoolregels:** geen `never`, geen API-calls buiten `src/services` en geen losse kleuren. De enige nieuwe `null` is de ref in `Screen`, met de reden erbij. De enige nieuwe `as` is `as const`, dat al in de repo voorkwam. Alle nieuwe knoppen zijn minstens 48 hoog, met een label en een rol.
+- **Bestaande tests:** niet verzwakt. Weg of vervangen zijn alleen de controles van de pijl en de filterchips, die bewust verdwenen.
+
+### Uitgevoerde controles
+
+| Controle | Resultaat |
+| --- | --- |
+| `npx tsc --noEmit` | Alleen de bekende TS2307, 25 keer |
+| `npx vitest run` | 375 van 375 geslaagd |
+| `node --test`, alle bestanden behalve `web-bundle.test.mjs` | 110 van 110 geslaagd |
+
+N79 tot N83 komen uit het lezen van de code en zijn niet nagespeeld in de app. Niet gedraaid: Cypress, Storybook, de webexport, `web-bundle.test.mjs`, een build en een toestel.
